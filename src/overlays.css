@@ -65,7 +65,7 @@
   }
   .m-dialog-heading h2 {
     font-size: 20px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-dialog-panel > .m-actions {
     margin-top: 24px;
@@ -88,7 +88,7 @@
   }
   .m-confirm-body > h2 {
     font-size: 18px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
     letter-spacing: -0.01em;
   }
   .m-confirm-body > div:first-of-type {
@@ -130,7 +130,7 @@
   }
   .m-slide-over > :where(header > div) > h2 {
     font-size: 17px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-slide-over > :where(header > div) > p {
     font-size: 13px;

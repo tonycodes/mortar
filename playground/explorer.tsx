@@ -39,6 +39,8 @@ export const isBrandParam = (key: string) =>
   key === "font-heading" ||
   key === "brand-shape" ||
   key === "brand-surface" ||
+  key === "brand-headings" ||
+  key === "brand-scale" ||
   /^[ld]-[a-z-]+$/.test(key);
 /** Keys that choose what the page shows; choosing one clears the others. */
 const PLACES = [
@@ -63,6 +65,8 @@ export function url(key: string, value: string) {
   if (key === "view" && value === "preview") next.delete("view");
   if (key === "shape" && value === "soft") next.delete("shape");
   if (key === "surface" && value === "bordered") next.delete("surface");
+  if ((key === "headings" || key === "scale") && value === "default")
+    next.delete(key);
   return `?${next}`;
 }
 /** Overview link that keeps appearance, brand, density, shape and surface. */

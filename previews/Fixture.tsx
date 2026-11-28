@@ -1063,6 +1063,14 @@ export function PreviewCase({ name }: { name: string }) {
             items={items}
           />
           <UI.FeatureGrid
+            title="Cards follow the brand's surface"
+            variant="cards"
+            items={items.map((item, i) => ({
+              ...item,
+              icon: [icons.calendar, icons.inbox][i],
+            }))}
+          />
+          <UI.FeatureGrid
             title="Selected engagements"
             columns={2}
             items={[
@@ -1123,6 +1131,14 @@ export function PreviewCase({ name }: { name: string }) {
             </UI.MockWindow>
           </UI.FeatureSection>
           <UI.FeatureSection
+            eyebrow="Reports"
+            title="Every booking, in one view"
+            description="Stacked: the copy sits above a preview that takes the full width."
+            layout="stacked"
+          >
+            {controls}
+          </UI.FeatureSection>
+          <UI.FeatureSection
             eyebrow="API"
             title="Ship your first request in minutes"
             description="One typed client for every endpoint."
@@ -1145,6 +1161,12 @@ export function PreviewCase({ name }: { name: string }) {
             quote="The example shows how a testimonial appears."
             name="Example customer"
             role="Illustrative content"
+          />
+          <UI.Testimonial
+            quote="Start-aligned, the quote reads with the content beside it."
+            name="Example customer"
+            role="Illustrative content"
+            align="start"
           />
           <UI.Testimonial
             quote="We answered twice as many customers in the first month."
@@ -1322,6 +1344,13 @@ export function PreviewCase({ name }: { name: string }) {
             emphasis="next project"
             description="Use one shared foundation."
             actions={[action]}
+          />
+          <UI.CallToAction
+            title="Ready when you are"
+            description="A compact closing band: the copy at the start, the actions at the end."
+            actions={[action, { label: "Talk to sales", href: "#sales" }]}
+            layout="inline"
+            tone="muted"
           />
           <UI.CallToAction
             title="See every conversation in one place"

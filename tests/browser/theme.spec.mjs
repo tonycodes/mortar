@@ -277,3 +277,49 @@ for (const [shape, surface] of [
         await accessibility(page, `[data-mortar-preview="${name}"]`);
         expect(errors).toEqual([]);
       });
+
+test("headings and scale presets restyle titles, not body text", async ({
+  page,
+}) => {
+  const read = async (selector) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          weight: s.fontWeight,
+          size: parseFloat(s.fontSize),
+          spacing: parseFloat(s.letterSpacing),
+        };
+      });
+  const hero = '[data-mortar-preview="Hero"] .m-hero .m-section-title';
+  const description = '[data-mortar-preview="Hero"] .m-hero-description';
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/?component=Hero&theme=light");
+  const base = await read(hero);
+  const body = await read(description);
+  expect(base.weight).toBe("600");
+
+  await page.goto("/?component=Hero&theme=light&headings=light&scale=large");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-mortar-headings",
+    "light",
+  );
+  const light = await read(hero);
+  expect(light.weight).toBe("400");
+  expect(light.size).toBeCloseTo(base.size * 1.15, 0);
+  expect(light.spacing).toBeCloseTo(base.spacing * 1.15 * 0.4, 0);
+  expect((await read(description)).size).toBe(body.size);
+
+  await page.goto("/?component=Hero&theme=light&headings=bold&scale=small");
+  const bold = await read(hero);
+  expect(bold.weight).toBe("700");
+  expect(bold.size).toBeCloseTo(base.size * 0.85, 0);
+
+  // Component titles follow the heading weight; menu labels keep theirs.
+  await page.goto("/?component=Card&theme=light&headings=light");
+  expect(
+    (await read('[data-mortar-preview="Card"] .m-card-title')).weight,
+  ).toBe("500");
+});

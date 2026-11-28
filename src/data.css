@@ -514,7 +514,7 @@
   }
   .m-stacked-list > :where(header) > .m-stacked-title {
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-stacked-list li {
     display: flex;
@@ -802,7 +802,7 @@
   .m-description-heading .m-description-title {
     margin: 0;
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-description-heading p {
     margin: 2px 0 0;

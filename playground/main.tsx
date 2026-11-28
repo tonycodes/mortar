@@ -35,9 +35,12 @@ const EmailPreview = lazy(() =>
   import("./email-preview.js").then((m) => ({ default: m.EmailPreview })),
 );
 // Not in the preview toolbar: an extra row there moves every preview. Try
-// them in the brand builder, or with ?shape= and ?surface= on any page.
+// them in the brand builder, or with ?shape=, ?surface=, ?headings= and
+// ?scale= on any page.
 const SHAPE_OPTIONS = ["soft", "square", "round", "pill"] as const;
 const SURFACE_OPTIONS = ["bordered", "raised", "flat"] as const;
+const HEADING_OPTIONS = ["default", "light", "bold"] as const;
+const SCALE_OPTIONS = ["small", "default", "large"] as const;
 /** A URL value if it is one of the options, else the default. */
 function pick<T extends string>(
   value: string | null,
@@ -342,6 +345,8 @@ function PlaygroundApp() {
       }
       shape={pick(params.get("shape"), SHAPE_OPTIONS, "soft")}
       surface={pick(params.get("surface"), SURFACE_OPTIONS, "bordered")}
+      headings={pick(params.get("headings"), HEADING_OPTIONS, "default")}
+      scale={pick(params.get("scale"), SCALE_OPTIONS, "default")}
     >
       {Template ? (
         <Suspense

@@ -525,3 +525,89 @@ test("content cards read the surface tokens with today's look as the fallback", 
   assert.match(floating, /border: 1px solid var\(--m-line\)/);
   assert.doesNotMatch(floating, /--m-card/);
 });
+
+// Headings and scale: title weight, display tracking and display size.
+test("ThemeProvider writes headings and scale, from its props or the brand", () => {
+  const attrs = (props) =>
+    html(ThemeProvider, { scope: "container", ...props }, "Hi")
+      .match(/data-mortar-headings="([a-z]+)" data-mortar-scale="([a-z]+)"/)
+      ?.slice(1);
+  assert.deepEqual(attrs({}), ["default", "default"]);
+  assert.deepEqual(
+    attrs({ brandTokens: { headings: "light", scale: "large" } }),
+    ["light", "large"],
+  );
+  assert.deepEqual(
+    attrs({
+      brandTokens: { headings: "light", scale: "large" },
+      headings: "bold",
+      scale: "small",
+    }),
+    ["bold", "small"],
+  );
+  for (const props of [{ headings: "heavy" }, { brandTokens: { scale: 2 } }])
+    assert.throws(
+      () => html(ThemeProvider, { scope: "container", ...props }, "Hi"),
+      /Invalid Mortar (headings|scale): .* Use "/,
+    );
+});
+
+test("headings and scale presets declare their tokens; default clears them", async () => {
+  const css = await readSource("src/tokens.css");
+  const body = (selector) => customProperties(selectorBody(css, selector));
+  for (const style of ["default", "light", "bold"])
+    assert.deepEqual(
+      Object.keys(body(`[data-mortar-headings="${style}"]`)).sort(),
+      ["m-tracking-scale", "m-weight-display", "m-weight-heading"],
+      style,
+    );
+  assert.deepEqual(Object.values(body('[data-mortar-headings="default"]')), [
+    "initial",
+    "initial",
+    "initial",
+  ]);
+  assert.equal(
+    body('[data-mortar-scale="default"]')["m-scale-display"],
+    "initial",
+  );
+  assert.equal(body('[data-mortar-scale="small"]')["m-scale-display"], "0.85");
+  assert.equal(body('[data-mortar-scale="large"]')["m-scale-display"], "1.15");
+});
+
+test("titles read the type tokens with today's values as the fallback", async () => {
+  const all = (
+    await Promise.all(
+      [
+        "application",
+        "calendar",
+        "charts",
+        "data",
+        "docs",
+        "ecommerce",
+        "foundation",
+        "marketing",
+        "overlays",
+      ].map((f) => readSource(`src/${f}.css`)),
+    )
+  ).join("\n");
+  // Every read has a fallback, so no preset means no change.
+  assert.doesNotMatch(all, /var\(--m-(weight-heading|weight-display)\)/);
+  assert.doesNotMatch(all, /var\(--m-(scale-display|tracking-scale)\)/);
+  assert.ok(
+    all.match(/var\(--m-weight-heading, var\(--m-weight-/g).length >= 20,
+  );
+  // Display titles scale their size and tracking.
+  const hero = all.match(/\.m-hero \.m-section-title \{([^}]*)\}/)[1];
+  assert.match(
+    hero,
+    /font-size: calc\(clamp\(42px, 6vw, 80px\) \* var\(--m-scale-display, 1\)\)/,
+  );
+  assert.match(
+    hero,
+    /font-weight: var\(--m-weight-display, var\(--m-weight-semibold\)\)/,
+  );
+  assert.match(
+    hero,
+    /letter-spacing: calc\(-0\.045em \* var\(--m-tracking-scale, 1\)\)/,
+  );
+});

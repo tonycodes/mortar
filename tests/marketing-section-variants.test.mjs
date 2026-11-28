@@ -264,3 +264,73 @@ test("variant styles sit in their component's section of marketing.css with sema
     assert.doesNotMatch(styles, /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/);
   }
 });
+
+// Section layouts that let pages differ in structure, not only in colour.
+// Each default renders exactly as before; a layout adds one data attribute.
+test("FeatureGrid cards variant marks the section and styles items as surface cards", async () => {
+  const items = [{ title: "A", description: "a" }];
+  const plain = root(UI.FeatureGrid, { title: "T", items });
+  assert.doesNotMatch(plain, /data-variant/);
+  assert.equal(
+    root(UI.FeatureGrid, { title: "T", items, variant: "plain" }),
+    plain,
+  );
+  assert.match(
+    root(UI.FeatureGrid, { title: "T", items, variant: "cards" }),
+    /^<section class="m-marketing-section" data-variant="cards" data-m-component="FeatureGrid">/,
+  );
+  const css = await readSource("src/marketing.css");
+  const card = css.match(
+    /\[data-variant="cards"\] > \.m-feature-grid > article \{([^}]*)\}/,
+  )[1];
+  assert.match(
+    card,
+    /border: var\(--m-card-border, 1px solid var\(--m-line\)\)/,
+  );
+  assert.match(card, /background: var\(--m-card-fill, var\(--m-surface\)\)/);
+  assert.match(card, /box-shadow: var\(--m-card-shadow, none\)/);
+});
+
+test("FeatureSection stacked layout drops reverse and offset", () => {
+  const props = { title: "T", description: "D", children: h("p", null, "x") };
+  const split = root(UI.FeatureSection, {
+    ...props,
+    reverse: true,
+    offset: true,
+  });
+  assert.match(split, /data-reverse="true" data-offset="true"/);
+  assert.doesNotMatch(split, /data-layout/);
+  const stacked = root(UI.FeatureSection, {
+    ...props,
+    reverse: true,
+    offset: true,
+    layout: "stacked",
+  });
+  assert.match(stacked, /data-layout="stacked"/);
+  assert.doesNotMatch(stacked, /data-reverse|data-offset/);
+});
+
+test("CallToAction inline layout puts the actions after the copy", () => {
+  const base = { title: "T", description: "D", actions: [go] };
+  const center = root(UI.CallToAction, base);
+  assert.equal(root(UI.CallToAction, { ...base, layout: "center" }), center);
+  assert.doesNotMatch(center, /data-layout|m-cta-copy/);
+  assert.equal(
+    root(UI.CallToAction, { ...base, layout: "inline" }),
+    '<section class="m-cta" data-m-component="CallToAction" data-layout="inline"><div class="m-cta-copy"><h2 class="m-section-title">T</h2><p>D</p></div><div class="m-actions"><a data-m-component="ActionLink" class="m-button m-button-primary" href="/go">Go</a></div></section>',
+  );
+  // Media still makes a split, whatever the layout.
+  assert.match(
+    root(UI.CallToAction, { ...base, layout: "inline", media: img("/m.png") }),
+    /data-layout="split"/,
+  );
+});
+
+test("Testimonial start alignment", () => {
+  const props = { quote: "Q", name: "N" };
+  assert.doesNotMatch(root(UI.Testimonial, props), /data-align/);
+  assert.match(
+    root(UI.Testimonial, { ...props, align: "start" }),
+    /^<figure class="m-testimonial" data-align="start"/,
+  );
+});

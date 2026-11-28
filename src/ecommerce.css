@@ -436,7 +436,7 @@
   .m-cart-related-title {
     margin: 0;
     font-size: 17px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-cart-info a:hover {
     text-decoration: underline;
@@ -475,7 +475,7 @@
   .m-order-summary-title {
     margin: 0;
     font-size: 17px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-order-summary dl {
     margin: 0;
@@ -594,7 +594,7 @@
   .m-reviews-title {
     margin: 0;
     font-size: 22px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
     letter-spacing: var(--m-tracking-heading);
   }
   .m-stars {
