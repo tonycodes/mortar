@@ -377,6 +377,7 @@ export function FeatureGrid({
   items,
   marker = "auto",
   columns,
+  variant = "plain",
   tone = "default",
   headingLevel = 2,
 }: {
@@ -390,6 +391,8 @@ export function FeatureGrid({
   marker?: "auto" | "icon" | "number" | "none";
   /** Defaults to a balanced count for the number of items. */
   columns?: 2 | 3 | 4;
+  /** plain: items on the section. cards: each item is a content card, styled by the brand's surface (bordered, raised or flat). */
+  variant?: "plain" | "cards";
   tone?: SectionTone;
   /** The section title's level; item titles sit one level below. */
   headingLevel?: HeadingLevel;
@@ -407,6 +410,7 @@ export function FeatureGrid({
       id={id}
       className={cx("m-marketing-section", className)}
       data-tone={sectionTone(tone)}
+      data-variant={variant === "cards" ? "cards" : undefined}
       {...componentRoot("FeatureGrid")}
     >
       {...titledIntroSlots({ eyebrow, title, description, headingLevel })}
@@ -476,6 +480,7 @@ export function FeatureSection({
   details,
   children,
   reverse = false,
+  layout = "split",
   tone = "default",
   framed = true,
   offset = false,
@@ -491,7 +496,10 @@ export function FeatureSection({
   /** Supporting content under the description, such as a CheckList or actions. */
   details?: ReactNode;
   children: ReactNode;
+  /** Puts the preview before the copy in the split layout. */
   reverse?: boolean;
+  /** split: the copy beside the preview. stacked: the copy centred above a full-width preview (reverse and offset don't apply). */
+  layout?: "split" | "stacked";
   tone?: SectionTone;
   /** Wrap the preview in the sunken frame. Disable when the child brings its own frame. */
   framed?: boolean;
@@ -509,8 +517,9 @@ export function FeatureSection({
     <section
       id={id}
       className={cx("m-feature-section", className)}
-      data-reverse={reverse || undefined}
-      data-offset={offset || undefined}
+      data-layout={layout === "stacked" ? "stacked" : undefined}
+      data-reverse={(layout === "split" && reverse) || undefined}
+      data-offset={(layout === "split" && offset) || undefined}
       data-tone={sectionTone(tone)}
       {...componentRoot("FeatureSection")}
     >
@@ -589,12 +598,15 @@ export function Testimonial({
   role,
   logo,
   avatar,
+  align = "center",
 }: {
   id?: string;
   className?: string;
   quote: string;
   name: string;
   role?: string;
+  /** center: a centred pull quote. start: the quote and attribution read from the start edge, for a section beside other start-aligned content. */
+  align?: "start" | "center";
   /** Company logo above the quote; give the image its company name as alt text. */
   logo?: ReactNode;
   /** Photo or avatar beside the name (decorative). */
@@ -610,6 +622,7 @@ export function Testimonial({
     <figure
       id={id}
       className={cx("m-testimonial", className)}
+      data-align={align === "start" ? "start" : undefined}
       {...componentRoot("Testimonial")}
     >
       {logo && <div className="m-testimonial-logo">{logo}</div>}
@@ -957,6 +970,7 @@ export function CallToAction({
   actions,
   tone = "default",
   media,
+  layout,
   headingLevel = 2,
 }: {
   id?: string;
@@ -970,8 +984,11 @@ export function CallToAction({
   tone?: SectionTone | "accent";
   /** Image or screenshot beside the copy (promo layout). */
   media?: ReactNode;
+  /** center (default without media): centred copy and actions. inline: a compact band, the copy at the start and the actions at the end. split (default with media): the copy beside the media. */
+  layout?: "center" | "inline" | "split";
   headingLevel?: HeadingLevel;
 }) {
+  const shape = media ? "split" : layout === "inline" ? "inline" : "center";
   const copy = (
     <>
       <TitledIntro
@@ -990,12 +1007,28 @@ export function CallToAction({
       className={cx("m-cta", className)}
       {...componentRoot("CallToAction")}
       data-tone={sectionTone(tone)}
-      data-layout={media ? "split" : undefined}
+      data-layout={shape === "center" ? undefined : shape}
     >
-      {media ? (
+      {media || shape === "inline" ? (
         <>
-          <div className="m-cta-copy">{copy}</div>
-          <div className="m-cta-media">{media}</div>
+          <div className="m-cta-copy">
+            {shape === "inline" ? (
+              <TitledIntro
+                title={title}
+                emphasis={emphasis}
+                description={description}
+                descriptionClassName={null}
+                headingLevel={headingLevel}
+              />
+            ) : (
+              copy
+            )}
+          </div>
+          {shape === "inline" ? (
+            <ActionLinks actions={actions} />
+          ) : (
+            <div className="m-cta-media">{media}</div>
+          )}
         </>
       ) : (
         copy

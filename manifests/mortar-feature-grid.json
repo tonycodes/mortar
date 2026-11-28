@@ -21,9 +21,10 @@
       "columns": "2 | 3 | 4",
       "tone": "\"default\" | \"muted\" | \"inverse\"",
       "className": "string (layout only: margins or grid placement)",
-      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2); item titles sit one level below"
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2); item titles sit one level below",
+      "variant": "\"plain\" | \"cards\" (default \"plain\"; cards: each item is a content card styled by the brand's surface)"
     },
-    "usage": "Import { FeatureGrid } from @tonycodes-ui/mortar. Compose with the public typed props. For case-study or project cards, give items an eyebrow (the client), meta (role and dates), href (the title links to the page), footer (the stack) and actions (a \"Read the case study\" link).",
+    "usage": "Import { FeatureGrid } from @tonycodes-ui/mortar. Compose with the public typed props. For case-study or project cards, give items an eyebrow (the client), meta (role and dates), href (the title links to the page), footer (the stack) and actions (a \"Read the case study\" link). Use variant=\"cards\" when the items need to read as separate blocks, such as case studies or plans of work.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Each item title is a heading one level below the section title. An item href makes the title a real link with the global visible focus ring; actions are text links whose label should name the destination. Glyph arrows are aria-hidden. The root element exposes data-m-component for tests and consumers. It is not a styling hook.",
     "dependencies": []
