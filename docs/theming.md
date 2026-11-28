@@ -8,7 +8,7 @@ Mortar's look comes from tokens in [`src/tokens.css`](../src/tokens.css), in thr
 
 Components only read the live `--m-*` tokens. Never style components directly; change tokens.
 
-## Choosing a brand, appearance, density, shape and surface
+## Choosing a brand, appearance, density and look
 
 ```tsx
 <ThemeProvider brand="green" initialAppearance="system" density="compact">
@@ -16,7 +16,7 @@ Components only read the live `--m-*` tokens. Never style components directly; c
 </ThemeProvider>
 ```
 
-ThemeProvider writes `data-mortar-brand`, `data-mortar-appearance`, `data-mortar-density`, `data-mortar-shape` and `data-mortar-surface` on the document root, or on a wrapper with `scope="container"`. Menus, listboxes and dialogs opened inside a container keep its theme. A container also mounts an overlay host: Modal and SlideOver `portal="contained"` render into that host so the backdrop and panel stay inside the wrapper (for embedded widgets) instead of covering the host page. The default `portal="document"` still uses the page-level dialog portal.
+ThemeProvider writes `data-mortar-brand`, `data-mortar-appearance`, `data-mortar-density`, `data-mortar-shape`, `data-mortar-surface`, `data-mortar-headings` and `data-mortar-scale` on the document root, or on a wrapper with `scope="container"`. Menus, listboxes and dialogs opened inside a container keep its theme. A container also mounts an overlay host: Modal and SlideOver `portal="contained"` render into that host so the backdrop and panel stay inside the wrapper (for embedded widgets) instead of covering the host page. The default `portal="document"` still uses the page-level dialog portal.
 
 ## Adding a brand
 
@@ -163,6 +163,37 @@ Any other value throws, like an invalid colour. `brandToCss`, `brandToStyle` and
 
 Components read the shape through the radius scale and `--m-radius-control` (controls only, `pill`), and the surface through `--m-card-border`, `--m-card-fill` and `--m-card-shadow`. Don't set those on components; pick a preset.
 
+### Headings and scale
+
+Type changes a brand's voice as much as its fonts do. Two more presets set it:
+
+| `headings` | Titles and headings                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `default`  | Each title's own weight (semibold, bold for API titles and prose headings) and tracking        |
+| `light`    | Headings in medium and display titles in regular, with looser tracking (0.4× each title's own) |
+| `bold`     | Headings and display titles in bold, with tighter tracking (1.25×)                             |
+
+| `scale`   | Display titles: heroes, section, header, page, auth, API and not-found titles, and prices |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `small`   | 0.85× each title's size                                                                   |
+| `default` | Each title's own size                                                                     |
+| `large`   | 1.15×                                                                                     |
+
+Body text, labels and controls keep density's sizes, and small uppercase labels (navigation groups, menu headings) keep their weight. A light, large serif reads as editorial; bold with `square` reads as utilitarian:
+
+```tsx
+<ThemeProvider
+  brand="atelier"
+  brandTokens={{
+    fonts: { heading: '"Fraunces", Georgia, serif' },
+    headings: "light",
+    scale: "large",
+  }}
+>
+```
+
+They are set and validated like `shape` and `surface`: on the brand or as ThemeProvider props, which win. Titles read `var(--m-weight-heading)` or `var(--m-weight-display)` with their own weight as the fallback, and multiply their size by `--m-scale-display` and their letter-spacing by `--m-tracking-scale`; with no preset they render exactly as before.
+
 ### At runtime, from data
 
 For tenant-specific colours from a database or CMS, pass `brandTokens`:
@@ -239,7 +270,7 @@ Mortar's own styles and the no-JavaScript appearance fallback are ordinary style
 
 ### With the brand builder
 
-The playground's [brand builder](https://mortar.tony.codes/playground/?page=brand) (`/playground/?page=brand`) designs a brand against this contract. Start from a preset, set the light and dark primary pairs, and open Advanced for the optional tokens, surfaces, accent gradient, text and lines; empty fields show the value they derive. Set heading and body fonts, and the shape and surface, below. Light and dark previews, each with an inverse band, an accent band, an accent button, a heading sample and overlays, update as you type, and a table checks contrast: 4.5:1 for text on primary, hover, active and accent, for links, text, secondary and muted text on page, surface and sunken, and for on-accent text on the accent fill (every gradient stop) at rest, hover and active; 3:1 for strong lines on page, surface and sunken, and for the focus ring. Copy the result as the CSS rule (from `brandToCss`) or as the `brandTokens` object. The brand is kept in the URL, so a link shares it. To see any playground page in another shape or surface, add `shape=` or `surface=` to its URL, for example `?recipe=pricing&shape=pill&surface=raised`.
+The playground's [brand builder](https://mortar.tony.codes/playground/?page=brand) (`/playground/?page=brand`) designs a brand against this contract. Start from a preset, set the light and dark primary pairs, and open Advanced for the optional tokens, surfaces, accent gradient, text and lines; empty fields show the value they derive. Set heading and body fonts, and the shape, surface, headings and display size, below. Light and dark previews, each with an inverse band, an accent band, an accent button, a heading sample and overlays, update as you type, and a table checks contrast: 4.5:1 for text on primary, hover, active and accent, for links, text, secondary and muted text on page, surface and sunken, and for on-accent text on the accent fill (every gradient stop) at rest, hover and active; 3:1 for strong lines on page, surface and sunken, and for the focus ring. Copy the result as the CSS rule (from `brandToCss`) or as the `brandTokens` object. The brand is kept in the URL, so a link shares it. To see any playground page in another look, add `shape=`, `surface=`, `headings=` or `scale=` to its URL, for example `?recipe=pricing&shape=pill&surface=raised&headings=light&scale=large`.
 
 ## Marketing surfaces and illustrations
 

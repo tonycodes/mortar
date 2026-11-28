@@ -469,10 +469,10 @@
 
   /* == PageHeading == */
   .m-page-heading .m-page-title {
-    font-size: 28px;
-    letter-spacing: -0.025em;
+    font-size: calc(28px * var(--m-scale-display, 1));
+    letter-spacing: calc(-0.025em * var(--m-tracking-scale, 1));
     line-height: 1.2;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
   }
   .m-page-heading p {
     margin-top: 6px;
@@ -533,7 +533,7 @@
   .m-section-heading-text .m-section-heading-title {
     margin: 0;
     font-size: 17px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-section-heading-text p {
     margin: 4px 0 0;
@@ -727,7 +727,7 @@
   }
   .m-settings-section > :where(div:first-child) > .m-settings-title {
     font-size: 16px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-settings-section > :where(div:first-child) > p {
     margin-top: 6px;
@@ -1029,7 +1029,7 @@
   .m-action-panel-text .m-action-panel-title {
     margin: 0;
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-action-panel-text > p {
     margin: 4px 0 0;
@@ -1073,9 +1073,9 @@
     text-align: left;
   }
   :is(.m-sign-in, .m-auth-panel) :is(.m-sign-in-title, .m-auth-title) {
-    font-size: 26px;
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: -0.03em;
+    font-size: calc(26px * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(-0.03em * var(--m-tracking-scale, 1));
   }
   :is(.m-sign-in > header, .m-auth-header) p,
   :is(.m-sign-in > footer, .m-auth-footer) {

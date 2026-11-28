@@ -70,7 +70,7 @@
   .m-chart-title {
     color: var(--m-ink);
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-chart-description {
     color: var(--m-muted);

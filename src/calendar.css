@@ -24,7 +24,7 @@
   .m-calendar-title {
     margin: 0;
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-calendar-nav {
     display: flex;
@@ -252,7 +252,7 @@
   .m-calendar-agenda-title {
     margin: 0 0 12px;
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-calendar-agenda-list {
     display: grid;

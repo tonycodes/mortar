@@ -68,8 +68,26 @@ export type Shape = "square" | "soft" | "round" | "pill";
  * fills with the recessed colour. Dialogs, menus and toasts are unaffected.
  */
 export type Surface = "bordered" | "raised" | "flat";
+/**
+ * Title weight and display tracking. `default` keeps today's semibold titles.
+ * `light` sets headings in medium and display titles in regular with looser
+ * tracking; `bold` sets both in bold with tighter tracking.
+ */
+export type HeadingStyle = "default" | "light" | "bold";
+/**
+ * The size of display titles (heroes, section, page and auth titles, prices):
+ * `small` (0.85×), `default` or `large` (1.15×). Body text and controls keep
+ * density's sizes.
+ */
+export type TypeScale = "small" | "default" | "large";
 export const SHAPES: readonly Shape[] = ["square", "soft", "round", "pill"];
 export const SURFACES: readonly Surface[] = ["bordered", "raised", "flat"];
+export const HEADING_STYLES: readonly HeadingStyle[] = [
+  "default",
+  "light",
+  "bold",
+];
+export const TYPE_SCALES: readonly TypeScale[] = ["small", "default", "large"];
 
 /** A brand's light and dark values. Inverse bands use the other appearance's. */
 export interface BrandDefinition {
@@ -86,6 +104,16 @@ export interface BrandDefinition {
    * `surface` prop wins over this.
    */
   surface?: Surface;
+  /**
+   * Title weight and display tracking. Applied by ThemeProvider
+   * (`data-mortar-headings`); its `headings` prop wins over this.
+   */
+  headings?: HeadingStyle;
+  /**
+   * Display title size. Applied by ThemeProvider (`data-mortar-scale`); its
+   * `scale` prop wins over this.
+   */
+  scale?: TypeScale;
 }
 
 /** The value if it is one of the options, else a descriptive error. */

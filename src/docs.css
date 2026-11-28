@@ -250,7 +250,7 @@
     margin: 0;
     padding-top: 2px;
     font-size: 17px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
     letter-spacing: -0.01em;
   }
   .m-step-description {
@@ -475,9 +475,9 @@
   }
   .m-api-text .m-api-title {
     margin-top: 16px;
-    font-size: 32px;
-    font-weight: var(--m-weight-bold);
-    letter-spacing: -0.03em;
+    font-size: calc(32px * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-bold));
+    letter-spacing: calc(-0.03em * var(--m-tracking-scale, 1));
     line-height: var(--m-leading-display);
   }
   .m-api-description {

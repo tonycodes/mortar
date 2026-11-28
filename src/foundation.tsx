@@ -9,13 +9,17 @@ import {
 } from "./internal.js";
 import { Portal } from "@headlessui/react";
 import {
+  HEADING_STYLES,
   SHAPES,
   SURFACES,
+  TYPE_SCALES,
   brandOption,
   brandToCss,
   type BrandDefinition,
   type Shape,
   type Surface,
+  type HeadingStyle,
+  type TypeScale,
 } from "./brand.js";
 import {
   createContext,
@@ -28,7 +32,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type { OverlayPortal, Shape, Surface };
+export type { OverlayPortal, Shape, Surface, HeadingStyle, TypeScale };
 
 export type Appearance = "light" | "dark" | "system";
 /**
@@ -44,6 +48,8 @@ type Theme = {
   density: Density;
   shape: Shape;
   surface: Surface;
+  headings: HeadingStyle;
+  scale: TypeScale;
 };
 const ThemeContext = createContext<Theme | null>(null);
 export interface ThemeProviderProps {
@@ -73,6 +79,16 @@ export interface ThemeProviderProps {
    * `data-mortar-surface`.
    */
   surface?: Surface;
+  /**
+   * Title weight and display tracking: `default`, `light` or `bold`. Defaults
+   * to `brandTokens.headings`. Written as `data-mortar-headings`.
+   */
+  headings?: HeadingStyle;
+  /**
+   * Display title size: `small`, `default` or `large`. Defaults to
+   * `brandTokens.scale`. Written as `data-mortar-scale`.
+   */
+  scale?: TypeScale;
   /**
    * document writes the root element. container paints a wrapper and leaves
    * the document unchanged; menus, listboxes and dialogs opened inside it keep
@@ -133,6 +149,8 @@ export function ThemeProvider({
   density = "comfortable",
   shape: shapeProp,
   surface: surfaceProp,
+  headings: headingsProp,
+  scale: scaleProp,
   scope = "document",
   className,
 }: ThemeProviderProps) {
@@ -149,6 +167,18 @@ export function ThemeProvider({
     surfaceProp ?? brandTokens?.surface,
     SURFACES,
     "bordered",
+  );
+  const headings = brandOption(
+    "headings",
+    headingsProp ?? brandTokens?.headings,
+    HEADING_STYLES,
+    "default",
+  );
+  const scale = brandOption(
+    "scale",
+    scaleProp ?? brandTokens?.scale,
+    TYPE_SCALES,
+    "default",
   );
   const [localAppearance, setLocalAppearance] =
     useState<Appearance>(initialAppearance);
@@ -168,6 +198,8 @@ export function ThemeProvider({
     "data-mortar-density": density,
     "data-mortar-shape": shape,
     "data-mortar-surface": surface,
+    "data-mortar-headings": headings,
+    "data-mortar-scale": scale,
     "data-mortar-appearance": resolvedAppearance,
   };
   const host = usePortalHost(scope === "container", attributes);
@@ -182,6 +214,8 @@ export function ThemeProvider({
       "data-mortar-density": density,
       "data-mortar-shape": shape,
       "data-mortar-surface": surface,
+      "data-mortar-headings": headings,
+      "data-mortar-scale": scale,
     };
     const previous = Object.keys(attributes).map(
       (key) => [key, element.getAttribute(key)] as const,
@@ -194,7 +228,7 @@ export function ThemeProvider({
           ? element.removeAttribute(key)
           : element.setAttribute(key, value);
     };
-  }, [brand, density, shape, surface, scope]);
+  }, [brand, density, shape, surface, headings, scale, scope]);
   useEffect(() => {
     if (scope !== "document") return;
     const element = document.documentElement;
@@ -217,7 +251,16 @@ export function ThemeProvider({
         <style data-mortar-brand-style={brand}>{brandCss}</style>
       )}
       <ThemeContext.Provider
-        value={{ appearance, setAppearance, brand, density, shape, surface }}
+        value={{
+          appearance,
+          setAppearance,
+          brand,
+          density,
+          shape,
+          surface,
+          headings,
+          scale,
+        }}
       >
         {children}
       </ThemeContext.Provider>

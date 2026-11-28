@@ -8,6 +8,8 @@ export type {
   OverlayPortal,
   Shape,
   Surface,
+  HeadingStyle,
+  TypeScale,
 } from "./foundation.js";
 export {
   Button,

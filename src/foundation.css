@@ -1449,7 +1449,7 @@
   }
   .m-error-summary-title {
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-error-summary ul {
     display: grid;
@@ -1475,7 +1475,7 @@
   }
   .m-empty h3 {
     font-size: 18px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-empty p {
     color: var(--m-muted);
@@ -1494,7 +1494,7 @@
   }
   .m-empty > :is(h2, h4, h5, h6) {
     font-size: 18px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-empty-extra {
     max-width: 32rem;
@@ -1768,7 +1768,7 @@
   .m-card-heading .m-card-title {
     margin: 0;
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-card-heading p {
     margin: 2px 0 0;

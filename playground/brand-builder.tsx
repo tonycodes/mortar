@@ -35,8 +35,10 @@ import {
   type BrandAppearanceTokens,
   type BrandDefinition,
   type BrandFonts,
+  type HeadingStyle,
   type Shape,
   type Surface,
+  type TypeScale,
 } from "../src/brand.js";
 import { Check, Close } from "../src/icons.js";
 import { isBrandParam } from "./explorer.js";
@@ -45,22 +47,65 @@ type Key = keyof BrandAppearanceTokens;
 type Mode = "light" | "dark";
 // The builder edits font-family lists; emphasisStyle is a keyword, set in code.
 type FontKey = Exclude<keyof BrandFonts, "emphasisStyle">;
+type LookKey = "shape" | "surface" | "headings" | "scale";
 type Values = Record<Mode, Partial<Record<Key, string>>> & {
   fonts?: Partial<Record<FontKey, string>>;
   shape?: Shape;
   surface?: Surface;
+  headings?: HeadingStyle;
+  scale?: TypeScale;
 };
-const SHAPE_CHOICES: { value: Shape; label: string }[] = [
-  { value: "soft", label: "Soft (default)" },
-  { value: "square", label: "Square" },
-  { value: "round", label: "Round" },
-  { value: "pill", label: "Pill" },
+/** The brand's look beyond colour and fonts: presets ThemeProvider applies. */
+const LOOK: {
+  key: LookKey;
+  label: string;
+  fallback: string;
+  choices: { value: string; label: string }[];
+}[] = [
+  {
+    key: "shape",
+    label: "Shape",
+    fallback: "soft",
+    choices: [
+      { value: "soft", label: "Soft (default)" },
+      { value: "square", label: "Square" },
+      { value: "round", label: "Round" },
+      { value: "pill", label: "Pill" },
+    ],
+  },
+  {
+    key: "surface",
+    label: "Surface",
+    fallback: "bordered",
+    choices: [
+      { value: "bordered", label: "Bordered (default)" },
+      { value: "raised", label: "Raised" },
+      { value: "flat", label: "Flat" },
+    ],
+  },
+  {
+    key: "headings",
+    label: "Headings",
+    fallback: "default",
+    choices: [
+      { value: "default", label: "Default" },
+      { value: "light", label: "Light" },
+      { value: "bold", label: "Bold" },
+    ],
+  },
+  {
+    key: "scale",
+    label: "Display size",
+    fallback: "default",
+    choices: [
+      { value: "small", label: "Small" },
+      { value: "default", label: "Default" },
+      { value: "large", label: "Large" },
+    ],
+  },
 ];
-const SURFACE_CHOICES: { value: Surface; label: string }[] = [
-  { value: "bordered", label: "Bordered (default)" },
-  { value: "raised", label: "Raised" },
-  { value: "flat", label: "Flat" },
-];
+/** The URL parameter for a look field. */
+const lookParam = (key: LookKey) => `brand-${key}`;
 
 interface Field {
   key: Key;
@@ -335,19 +380,16 @@ function readUrl(): { name: string; values: Values } {
       any = true;
     }
   }
-  const shape = SHAPE_CHOICES.find(
-    (c) => c.value === params.get("brand-shape"),
-  );
-  const surface = SURFACE_CHOICES.find(
-    (c) => c.value === params.get("brand-surface"),
-  );
-  if (shape && shape.value !== "soft") {
-    values.shape = shape.value;
-    any = true;
-  }
-  if (surface && surface.value !== "bordered") {
-    values.surface = surface.value;
-    any = true;
+  for (const look of LOOK) {
+    const value = params.get(lookParam(look.key));
+    if (
+      value &&
+      value !== look.fallback &&
+      look.choices.some((c) => c.value === value)
+    ) {
+      (values as Record<string, unknown>)[look.key] = value;
+      any = true;
+    }
   }
   const name = params.get("name");
   // A first visit starts from the blue preset; a shared link keeps exactly what it lists.
@@ -369,8 +411,10 @@ function writeUrl(name: string, values: Values) {
     const value = values.fonts?.[font.key];
     if (value) params.set(font.css, value);
   }
-  if (values.shape) params.set("brand-shape", values.shape);
-  if (values.surface) params.set("brand-surface", values.surface);
+  for (const look of LOOK) {
+    const value = values[look.key];
+    if (value) params.set(lookParam(look.key), value);
+  }
   const href = `?${params}`;
   if (href !== location.search) history.replaceState(null, "", href);
 }
@@ -378,9 +422,17 @@ const clone = (values: Values): Values => ({
   light: { ...values.light },
   dark: { ...values.dark },
   fonts: { ...values.fonts },
-  ...(values.shape && { shape: values.shape }),
-  ...(values.surface && { surface: values.surface }),
+  ...pickLook(values),
 });
+/** The look fields a brand sets (the defaults are left out). */
+function pickLook(values: Values): Partial<Pick<Values, LookKey>> {
+  const out: Record<string, string> = {};
+  for (const look of LOOK) {
+    const value = values[look.key];
+    if (value) out[look.key] = value;
+  }
+  return out;
+}
 
 /** Why a value is rejected, or undefined when it is usable. */
 function fieldError(field: Field, value: string | undefined) {
@@ -1058,18 +1110,14 @@ export function BrandBuilder() {
     const value = values.fonts?.[font.key]?.trim();
     if (value && !errors[font.css]) (tokens.fonts ??= {})[font.key] = value;
   }
-  if (values.shape) tokens.shape = values.shape;
-  if (values.surface) tokens.surface = values.surface;
+  Object.assign(tokens, pickLook(values));
   const nameProblem = nameError(name);
   const brandName = nameProblem ? DEFAULT_NAME : name;
   const previewBrand = brandName;
   const css = brandToCss(brandName, tokens);
-  // Brand CSS carries colours and fonts; ThemeProvider takes the shape and surface.
-  const look = [
-    values.shape && ` shape="${values.shape}"`,
-    values.surface && ` surface="${values.surface}"`,
-  ]
-    .filter(Boolean)
+  // Brand CSS carries colours and fonts; ThemeProvider takes the look presets.
+  const look = Object.entries(pickLook(values))
+    .map(([key, value]) => ` ${key}="${value}"`)
     .join("");
   const json = JSON.stringify(tokens, null, 2);
   const preset =
@@ -1108,14 +1156,13 @@ export function BrandBuilder() {
       [mode]: { ...current[mode], [key]: value },
     }));
   // The defaults are left out, so tokens and links stay minimal.
-  const updateShape = (value: string) =>
-    setValues(({ shape: _, ...rest }) =>
-      value === "soft" ? rest : { ...rest, shape: value as Shape },
-    );
-  const updateSurface = (value: string) =>
-    setValues(({ surface: _, ...rest }) =>
-      value === "bordered" ? rest : { ...rest, surface: value as Surface },
-    );
+  const updateLook = (key: LookKey, fallback: string, value: string) =>
+    setValues((current) => {
+      const next: Values = { ...current };
+      if (value === fallback) delete next[key];
+      else (next as Record<string, unknown>)[key] = value;
+      return next;
+    });
   const updateFont = (key: FontKey, value: string) =>
     setValues((current) => ({
       ...current,
@@ -1322,22 +1369,21 @@ export function BrandBuilder() {
           </div>
         </Fieldset>
         <Fieldset
-          legend="Shape and surface"
-          description="The brand's silhouette: corner shape, and how cards stand off the page. Applied by ThemeProvider from brandTokens; brand CSS carries colours and fonts only."
+          legend="Shape, surface and type"
+          description="The brand's look beyond colour: corner shape, how cards stand off the page, title weight and display size. Applied by ThemeProvider from brandTokens; brand CSS carries colours and fonts only."
         >
           <div className="pg-brand-pair">
-            <Select
-              label="Shape"
-              value={values.shape ?? "soft"}
-              options={SHAPE_CHOICES}
-              onChange={(e) => updateShape(e.target.value)}
-            />
-            <Select
-              label="Surface"
-              value={values.surface ?? "bordered"}
-              options={SURFACE_CHOICES}
-              onChange={(e) => updateSurface(e.target.value)}
-            />
+            {LOOK.map((look) => (
+              <Select
+                key={look.key}
+                label={look.label}
+                value={values[look.key] ?? look.fallback}
+                options={look.choices}
+                onChange={(e) =>
+                  updateLook(look.key, look.fallback, e.target.value)
+                }
+              />
+            ))}
           </div>
         </Fieldset>
       </section>
@@ -1412,7 +1458,6 @@ function trimmed(values: Values): Values {
     const value = values.fonts?.[font.key]?.trim();
     if (value) out.fonts![font.key] = value;
   }
-  if (values.shape) out.shape = values.shape;
-  if (values.surface) out.surface = values.surface;
+  Object.assign(out, pickLook(values));
   return out;
 }

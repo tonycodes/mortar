@@ -391,9 +391,9 @@
         > :where(div:first-child)
     )
     > :is(h2, :where(.m-section-title)) {
-    font-size: clamp(30px, 3.5vw, 48px);
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: -0.035em;
+    font-size: calc(clamp(30px, 3.5vw, 48px) * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(-0.035em * var(--m-tracking-scale, 1));
     line-height: var(--m-leading-display);
     text-wrap: balance;
     max-width: 800px;
@@ -607,9 +607,9 @@
     text-align: center;
   }
   .m-hero .m-section-title {
-    font-size: clamp(42px, 6vw, 80px);
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: -0.045em;
+    font-size: calc(clamp(42px, 6vw, 80px) * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(-0.045em * var(--m-tracking-scale, 1));
     line-height: 1.02;
     text-wrap: balance;
     max-width: 960px;
@@ -632,7 +632,7 @@
     align-items: center;
   }
   .m-hero-split .m-section-title {
-    font-size: clamp(40px, 5vw, 64px);
+    font-size: calc(clamp(40px, 5vw, 64px) * var(--m-scale-display, 1));
   }
   /* Beside a preview the copy is start-aligned: no auto margins, which would
      centre the description inside a copy column wider than its max width. */
@@ -737,7 +737,7 @@
     object-fit: cover;
   }
   .m-hero-angled .m-section-title {
-    font-size: clamp(40px, 5vw, 64px);
+    font-size: calc(clamp(40px, 5vw, 64px) * var(--m-scale-display, 1));
   }
   .m-hero-angled .m-hero-preview {
     position: absolute;
@@ -842,9 +842,11 @@
   /* == HeaderSection == */
   .m-header-section > .m-section-title {
     margin: 0;
-    font-size: clamp(36px, 5vw, 60px);
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: var(--m-tracking-display);
+    font-size: calc(clamp(36px, 5vw, 60px) * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(
+      var(--m-tracking-display) * var(--m-tracking-scale, 1)
+    );
     line-height: 1.05;
     text-wrap: balance;
     max-width: 900px;
@@ -962,7 +964,7 @@
   }
   .m-feature-grid :is(h2, h3, h4, h5, h6) {
     font-size: 16px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-feature-grid p,
   .m-feature-section > :where(div:first-child) > p:where(:not([class])) {
@@ -1083,7 +1085,7 @@
   .m-bento :is(h2, h3, h4, h5, h6) {
     margin: 0;
     font-size: 17px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-bento p {
     color: var(--m-secondary);
@@ -1149,7 +1151,7 @@
   .m-process-steps :is(h2, h3, h4, h5, h6) {
     margin: 0;
     font-size: 16px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-process-steps p {
     margin-top: 8px;
@@ -1449,9 +1451,9 @@
     max-width: 140px;
   }
   .m-logo-cloud-copy .m-section-title {
-    font-size: clamp(28px, 3vw, 40px);
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: -0.035em;
+    font-size: calc(clamp(28px, 3vw, 40px) * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(-0.035em * var(--m-tracking-scale, 1));
     line-height: var(--m-leading-display);
     text-wrap: balance;
   }
@@ -1521,7 +1523,7 @@
   }
   .m-pricing-grid :is(h2, h3, h4, h5, h6) {
     font-size: 18px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-pricing-grid p {
     font-size: 14px;
@@ -1534,10 +1536,12 @@
     gap: 4px;
   }
   .m-price strong {
-    font-size: 44px;
+    font-size: calc(44px * var(--m-scale-display, 1));
     line-height: 1;
-    letter-spacing: var(--m-tracking-display);
-    font-weight: var(--m-weight-semibold);
+    letter-spacing: calc(
+      var(--m-tracking-display) * var(--m-tracking-scale, 1)
+    );
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
   }
   .m-price span {
     font-size: 13px;
@@ -1596,7 +1600,7 @@
     margin: 0;
   }
   .m-pricing-extra .m-price strong {
-    font-size: 32px;
+    font-size: calc(32px * var(--m-scale-display, 1));
   }
   /* The featured plan keeps its line under every surface, so a flat grid
      still sets it apart. */
@@ -1827,7 +1831,7 @@
   .m-post-list .m-post-title {
     margin: 10px 0 8px;
     font-size: 19px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
     letter-spacing: -0.015em;
     line-height: 1.25;
   }
@@ -1866,8 +1870,8 @@
   }
   .m-post-list > li[data-featured="true"] .m-post-title {
     grid-row: 3;
-    font-size: clamp(22px, 2.6vw, 32px);
-    letter-spacing: -0.025em;
+    font-size: calc(clamp(22px, 2.6vw, 32px) * var(--m-scale-display, 1));
+    letter-spacing: calc(-0.025em * var(--m-tracking-scale, 1));
   }
   .m-post-list > li[data-featured="true"] article > p:last-child {
     grid-row: 4;
@@ -2061,7 +2065,7 @@
     border-top: 0;
   }
   .m-footer-newsletter .m-newsletter .m-section-title {
-    font-size: 15px;
+    font-size: calc(15px * var(--m-scale-display, 1));
     letter-spacing: 0;
   }
   .m-footer-newsletter + .m-footer-bottom {
@@ -2131,9 +2135,11 @@
     border-top: 1px solid var(--m-line);
   }
   .m-newsletter .m-section-title {
-    font-size: 24px;
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: var(--m-tracking-heading);
+    font-size: calc(24px * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(
+      var(--m-tracking-heading) * var(--m-tracking-scale, 1)
+    );
   }
   .m-newsletter p {
     margin-top: 8px;
@@ -2205,9 +2211,9 @@
     border-top: 1px solid var(--m-line);
   }
   .m-contact .m-section-title {
-    font-size: clamp(30px, 3.5vw, 48px);
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: -0.035em;
+    font-size: calc(clamp(30px, 3.5vw, 48px) * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(-0.035em * var(--m-tracking-scale, 1));
     line-height: var(--m-leading-display);
   }
   .m-contact dl {
@@ -2265,7 +2271,7 @@
   .m-contact-offices :is(h3, h4, h5, h6) {
     margin: 0 0 8px;
     font-size: 15px;
-    font-weight: var(--m-weight-semibold);
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
   .m-contact-offices address {
     color: var(--m-secondary);
@@ -2330,9 +2336,11 @@
     text-align: center;
   }
   .m-not-found .m-section-title {
-    font-size: clamp(36px, 5vw, 56px);
-    font-weight: var(--m-weight-semibold);
-    letter-spacing: var(--m-tracking-display);
+    font-size: calc(clamp(36px, 5vw, 56px) * var(--m-scale-display, 1));
+    font-weight: var(--m-weight-display, var(--m-weight-semibold));
+    letter-spacing: calc(
+      var(--m-tracking-display) * var(--m-tracking-scale, 1)
+    );
     line-height: 1.05;
     text-wrap: balance;
   }

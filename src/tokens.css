@@ -472,6 +472,38 @@
 [data-mortar-shape="pill"] {
   --m-radius-control: var(--m-radius-full);
 }
+/* Headings: the weight of titles and headings, and how tightly display titles
+   are spaced. default keeps each title's own weight and tracking. Titles read
+   var(--m-weight-heading | --m-weight-display, their weight) and multiply
+   their letter-spacing by --m-tracking-scale, so with no preset they render
+   exactly as before. */
+[data-mortar-headings="default"] {
+  --m-weight-heading: initial;
+  --m-weight-display: initial;
+  --m-tracking-scale: initial;
+}
+[data-mortar-headings="light"] {
+  --m-weight-heading: var(--m-weight-medium);
+  --m-weight-display: var(--m-weight-regular);
+  --m-tracking-scale: 0.4;
+}
+[data-mortar-headings="bold"] {
+  --m-weight-heading: var(--m-weight-bold);
+  --m-weight-display: var(--m-weight-bold);
+  --m-tracking-scale: 1.25;
+}
+/* Scale: the size of display titles (heroes, section, page and auth titles,
+   prices), which read calc(<size> * var(--m-scale-display, 1)). Body text and
+   controls keep density's sizes. */
+[data-mortar-scale="default"] {
+  --m-scale-display: initial;
+}
+[data-mortar-scale="small"] {
+  --m-scale-display: 0.85;
+}
+[data-mortar-scale="large"] {
+  --m-scale-display: 1.15;
+}
 /* Surface: how content cards (Card, tables, lists, pricing plans,
    testimonials, metric cards …) stand off the page. bordered is the default:
    a line on the surface colour. raised adds a soft shadow under the line. flat
