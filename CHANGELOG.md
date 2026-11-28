@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **Brand text and line colours.** `ink`, `secondary`, `muted`, `line` and `lineStrong` join the brand contract (`--m-brand-{l,d}-ink`, `-secondary`, `-muted`, `-line`, `-line-strong`), so a brand with a warm or tinted page can set matching text, such as cream ink on a slate dark page. Each is optional and defaults to today's value, in the live tokens and in the inverse band, so existing brands render unchanged. `brandToCss`, `brandToStyle`, `registerBrand` and ThemeProvider `brandTokens` validate them like the other colours, and derived hover and active colours mix towards the brand's ink. The brand builder adds a "text and lines" group and checks text and secondary text on page, surface and sunken as well as muted text. `tests/tone-contrast.test.mjs` adds a warm brand that sets all five. See "Text and lines" in docs/theming.md.
 - **`PlanComparison` long-form comparisons** (Marketing › Pricing), for an "us vs them" table with sentence-length values.
   - `align="start"` start-aligns values and headers and tops each row, instead of centring them (`data-align="start"`).
   - A value can be `{ included, text }`: a ✓ or ✗ mark before the text. The mark is hidden from assistive technology and the cell reads "Included: …" or "Not included: …", as boolean cells read "Included" and "Not included". The new `ComparisonValue` type names the cell union.
