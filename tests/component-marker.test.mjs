@@ -251,6 +251,15 @@ const factories = {
         children: "Body",
       }),
   ],
+  Tooltip: [
+    () =>
+      html(
+        UI.Tooltip,
+        { content: "Archive" },
+        h(UI.Button, { variant: "ghost" }, "Archive"),
+      ),
+  ],
+  Popover: [() => html(UI.Popover, { label: "Filters" }, "Panel")],
   Dropdown: [
     () =>
       html(UI.Dropdown, {

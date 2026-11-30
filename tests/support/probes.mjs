@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { openOverlay } from "./preview.mjs";
+import { accessibility, openOverlay } from "./preview.mjs";
 export const implementations = {
   async composer({ page, root }) {
     const field = root.getByLabel("Add your comment", { exact: true });
@@ -499,6 +499,73 @@ export const implementations = {
     await more.click();
     await menu.getByRole("menuitem", { name: "Documentation" }).click();
     await expect(page).toHaveURL(/#docs$/);
+  },
+  async popover({ page, root }) {
+    const filters = root.getByRole("button", { name: "Filters" });
+    await filters.focus();
+    await page.keyboard.press("Enter");
+    const panel = page.getByRole("group", { name: "Filter orders" });
+    await expect(panel).toBeVisible();
+    await expect(filters).toHaveAttribute("aria-expanded", "true");
+    // Focus moves into the panel; Escape closes it and returns focus.
+    expect(
+      await panel.evaluate((el) => el.contains(document.activeElement)),
+    ).toBe(true);
+    // Headless UI's focus sentinels (aria-hidden buttons that hand Tab on
+    // around the open panel) are library internals that axe reports as
+    // focusable-but-hidden; everything else on the page is checked.
+    await accessibility(page, ".m-popover", {
+      exclude: ['[id^="headlessui-focus-sentinel"]'],
+    });
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(filters).toBeFocused();
+    // The function form's close: Apply closes the panel.
+    await filters.click();
+    await panel.getByLabel("Refunded").check();
+    await panel.getByRole("button", { name: "Apply filters" }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(root.getByLabel("Popover choice")).toHaveText("filtered");
+    // Icon-only: the label names the button and the panel; a click outside closes it.
+    const details = root.getByRole("button", { name: "Plan details" });
+    await details.click();
+    const plan = page.getByRole("group", { name: "Plan details" });
+    await expect(plan).toContainText("Team plan");
+    await page.mouse.click(2, 2);
+    await expect(plan).toHaveCount(0);
+  },
+  async tooltip({ page, root }) {
+    const archive = root.getByRole("button", { name: "Archive project" });
+    const share = root.getByRole("button", { name: "Share" });
+    // Hidden until asked for; the icon-only button is already named by the
+    // same text, so it isn't described twice.
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await expect(archive).not.toHaveAttribute("aria-describedby");
+    await expect(share).toHaveAccessibleDescription(
+      "Sends a copy to every member",
+    );
+    // Keyboard focus shows it at once; Escape dismisses it, focus stays.
+    await page.keyboard.press("Tab");
+    while (!(await archive.evaluate((el) => el === document.activeElement)))
+      await page.keyboard.press("Tab");
+    const tip = page.getByRole("tooltip", { name: "Archive project" });
+    await expect(tip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await expect(archive).toBeFocused();
+    // Hover shows it after the delay, and the pointer can move onto it.
+    await share.hover();
+    const hint = page.getByRole("tooltip", {
+      name: "Sends a copy to every member",
+    });
+    await expect(hint).toBeVisible();
+    const box = await hint.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 4,
+    });
+    await expect(hint).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(hint).toBeHidden();
   },
   async dialog({ page, component, root }) {
     await openOverlay(page, component, root);

@@ -67,7 +67,15 @@
           "id": "feedback",
           "title": "Feedback and overlays",
           "thumbnail": "Notice",
-          "components": ["Notice", "EmptyState", "Toast", "Toaster", "Modal"]
+          "components": [
+            "Notice",
+            "EmptyState",
+            "Toast",
+            "Toaster",
+            "Modal",
+            "Popover",
+            "Tooltip"
+          ]
         },
         {
           "id": "theming",

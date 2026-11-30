@@ -175,6 +175,7 @@ export type {
 export { MockWindow, ChatPreview } from "./showcase.js";
 export type { ChatMessage } from "./showcase.js";
 export { Toast, Toaster, ConfirmDialog, SaveBar, Banner } from "./feedback.js";
+export { Tooltip, Popover } from "./floating.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
 export { Accordion } from "./disclosure.js";
 export type { AccordionItem } from "./disclosure.js";
