@@ -419,6 +419,21 @@
   --m-z-popover: 110;
   --m-z-toast: 130;
   --m-z-skip: 140;
+  /* Motion: controls ease between states in --m-duration-fast; overlays enter
+     in --m-duration (--m-duration-slow for edge panels) and leave in
+     --m-duration-fast. Every duration is 0 under reduced motion (below), and
+     the shared reduced-motion rule in foundation.css removes the transitions. */
+  --m-duration-fast: 120ms;
+  --m-duration: 160ms;
+  --m-duration-slow: 200ms;
+  --m-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-duration-fast: 0ms;
+    --m-duration: 0ms;
+    --m-duration-slow: 0ms;
+  }
 }
 [data-mortar-density="comfortable"] {
   --m-control: 36px;

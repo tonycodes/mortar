@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 import {
   CloseButton,
   Dialog,
+  DialogBackdrop,
   DialogPanel,
   DialogTitle,
   Popover,
@@ -488,7 +489,12 @@ function ContainedDialogFrame({
   );
 }
 
-/** Headless dialog root with the shared backdrop. */
+/**
+ * Headless dialog root with the shared backdrop. It transitions: the backdrop
+ * fades, and every DialogPanel inside passes `transition` so it eases in and
+ * stays mounted until it has eased out (tokens in tokens.css; instant under
+ * reduced motion).
+ */
 export function DialogFrame({
   open,
   onClose,
@@ -522,11 +528,12 @@ export function DialogFrame({
     <Dialog
       open={open}
       onClose={onClose}
+      transition
       className="m-dialog"
       {...componentRoot(component ?? "", component !== undefined)}
     >
       <ThemeScope>
-        <div className="m-backdrop" aria-hidden="true" />
+        <DialogBackdrop transition className="m-backdrop" />
         {children}
       </ThemeScope>
     </Dialog>
@@ -547,7 +554,7 @@ export function MobileNavDialog({
 }) {
   return (
     <DialogFrame open={open} onClose={onClose}>
-      <DialogPanel className="m-mobile-sidebar">
+      <DialogPanel transition className="m-mobile-sidebar">
         <div className="m-dialog-heading">
           <DialogTitle>{title}</DialogTitle>
           <Button variant="ghost" onClick={onClose}>
@@ -879,6 +886,7 @@ export function Flyout({
       {/* Anchored panels render in a portal, so headers inside clipped containers never cut them off. */}
       <PopoverPanel
         anchor="bottom"
+        transition
         className="m-flyout-panel"
         data-layout={dataLayout}
       >

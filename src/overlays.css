@@ -27,6 +27,17 @@
   .m-dialog[data-portal="contained"] .m-slide-over {
     position: absolute;
   }
+  /* A contained dialog unmounts as soon as it closes, so it only eases in. */
+  .m-dialog[data-portal="contained"]
+    :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+    transition: opacity var(--m-duration) var(--m-ease);
+  }
+  @starting-style {
+    .m-dialog[data-portal="contained"]
+      :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+      opacity: 0;
+    }
+  }
 
   /* == Modal == */
   .m-dialog {
@@ -73,6 +84,26 @@
   }
   .m-dialog-panel[data-size="lg"] {
     max-width: 880px;
+  }
+  /* Enter and leave (Headless UI transition: data-closed is the hidden end,
+     data-leave marks the way out). Leaving is quicker than entering. */
+  .m-backdrop {
+    transition: opacity var(--m-duration) var(--m-ease);
+  }
+  .m-dialog-panel {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      scale var(--m-duration) var(--m-ease);
+  }
+  .m-backdrop[data-closed],
+  .m-dialog-panel[data-closed] {
+    opacity: 0;
+  }
+  .m-dialog-panel[data-closed] {
+    scale: 0.96;
+  }
+  :is(.m-backdrop, .m-dialog-panel)[data-leave] {
+    transition-duration: var(--m-duration-fast);
   }
 
   /* == ConfirmDialog == */
@@ -155,6 +186,15 @@
   }
   .m-slide-over[data-size="xl"] {
     width: min(880px, 100vw);
+  }
+  .m-slide-over {
+    transition: translate var(--m-duration-slow) var(--m-ease);
+  }
+  .m-slide-over[data-closed] {
+    translate: 100% 0;
+  }
+  .m-slide-over[data-leave] {
+    transition-duration: var(--m-duration);
   }
 
   /* == CommandPalette == */
@@ -270,6 +310,18 @@
   .m-palette-item[data-focus] {
     background: var(--m-selected);
   }
+  .m-palette {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  .m-palette[data-closed] {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  .m-palette[data-leave] {
+    transition-duration: var(--m-duration-fast);
+  }
 
   /* == Toast and Toaster == */
   .m-toast-icon svg {
@@ -330,6 +382,25 @@
   .m-toast-leading {
     display: inline-flex;
     flex-shrink: 0;
+  }
+  /* A new toast slides up and fades in. A dismissed one stays briefly, inert,
+     with data-closed, and fades towards the edge (Toaster removes it once its
+     transition ends, or at once when there is none). */
+  .m-toaster li {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  @starting-style {
+    .m-toaster li {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  .m-toaster li[data-closed] {
+    opacity: 0;
+    translate: 24px 0;
+    transition-duration: var(--m-duration-fast);
   }
   .m-toast:is(
       [data-tone="success"],

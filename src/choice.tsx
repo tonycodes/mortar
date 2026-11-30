@@ -128,7 +128,11 @@ export function Listbox({
           )}
           <ChevronDown />
         </ListboxButton>
-        <ListboxOptions anchor="bottom start" className="m-choice-options">
+        <ListboxOptions
+          anchor="bottom start"
+          transition
+          className="m-choice-options"
+        >
           {options.map((option) => (
             <ListboxOption
               key={option.value}
@@ -210,6 +214,7 @@ export function Combobox({
         {filtered.length > 0 && (
           <ComboboxOptions
             anchor="bottom start"
+            transition
             className="m-choice-options m-combobox-options"
           >
             {filtered.map((option) => (
