@@ -34,6 +34,10 @@ const BrandBuilder = lazy(() =>
 const EmailPreview = lazy(() =>
   import("./email-preview.js").then((m) => ({ default: m.EmailPreview })),
 );
+// Test fixture, not in the navigation: Lucide icons in every icon slot.
+const LucideIcons = lazy(() =>
+  import("./lucide-icons.js").then((m) => ({ default: m.LucideIcons })),
+);
 // Not in the preview toolbar: an extra row there moves every preview. Try
 // them in the brand builder, or with ?shape=, ?surface=, ?headings= and
 // ?scale= on any page.
@@ -348,7 +352,11 @@ function PlaygroundApp() {
       headings={pick(params.get("headings"), HEADING_OPTIONS, "default")}
       scale={pick(params.get("scale"), SCALE_OPTIONS, "default")}
     >
-      {Template ? (
+      {params.get("fixture") === "lucide-icons" ? (
+        <Suspense fallback={null}>
+          <LucideIcons />
+        </Suspense>
+      ) : Template ? (
         <Suspense
           fallback={
             <p role="status" className="m-sr-only">

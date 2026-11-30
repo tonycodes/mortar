@@ -309,6 +309,43 @@ Not supported, and flagged by `mortar audit` where it can see them:
 - Raw colours on Mortar components (`raw-colour`)
 - Styling by state attributes such as `data-paused`, which are for tests and scripts
 
+## Icons
+
+Every product uses one icon library: [Lucide](https://lucide.dev) (`lucide-react`). It is an optional peer dependency, so Mortar never installs it for you, and the kit's own components don't import it:
+
+```sh
+npm install lucide-react
+```
+
+Icons go in a component's icon slot, never beside it in your own markup: Button and Dropdown `icon`, Input `leadingIcon` and `trailingIcon`, and the `icon` of an item in ButtonGroup, Dropdown, Tabs, TabNav, Sidebar and Navbar links, CommandPalette, MetricGroup, FeatureGrid, AttachmentList, PageHeading `meta`, ProviderButtons, Footer `social` and EmptyState. Pass the icon with no props:
+
+```tsx
+import { Plus, Search } from "lucide-react";
+
+<Button icon={<Plus />}>New project</Button>
+<Input label="Search" leadingIcon={<Search />} />
+```
+
+The slot does the rest:
+
+- **Size.** The slot sets the icon's width and height from `--m-icon` (16px), or from its own size where the design needs a larger mark, such as FeatureGrid and EmptyState. Don't pass `size`, `width`, `height` or a sizing `className`; the slot overrides them.
+- **Colour.** Lucide strokes with `currentColor`, so an icon takes its control's text colour in every tone, state and appearance. Don't pass `color`.
+- **Accessibility.** Icons are decorative. The slot is `aria-hidden`, so the icon adds nothing to the accessible name, and the control's text or `label` names it. An `iconOnly` Button, ButtonGroup item or Dropdown still takes its label, which becomes the accessible name. An icon whose meaning isn't in nearby text needs that text, not an `aria-label` on the svg.
+
+Lucide's default stroke width (2 on its 24px grid) reads slightly heavier than Mortar's internal glyphs at 16px. Keep one weight across the product. If a brand wants a lighter line, set it once at the root with Lucide's `LucideProvider` (lucide-react 1.1 and later), not per icon:
+
+```tsx
+import { LucideProvider } from "lucide-react";
+
+<ThemeProvider brand="harbour">
+  <LucideProvider strokeWidth={1.5}>
+    <App />
+  </LucideProvider>
+</ThemeProvider>;
+```
+
+Don't mix icon sets: two libraries draw at different weights, corners and grids, and the product stops looking like one brand. `mortar audit` warns when an app imports more than one (`icon-libraries`). Mortar keeps a few glyphs of its own (chevrons, close, check and the like) inside its components; they are not exported and need no library.
+
 ## Appearance before JavaScript runs
 
 Until ThemeProvider sets `data-mortar-appearance` (during server rendering, or with JavaScript off), Mortar follows the operating system's colour scheme, so dark-mode users don't see a light flash. To always start light, render `data-mortar-appearance="light"` on `<html>`.
