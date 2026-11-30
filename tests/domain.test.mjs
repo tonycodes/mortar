@@ -100,8 +100,15 @@ test("Pages deployment publishes the checked artifact and runs no repository cod
   assert.match(deploy, /select\(\.name == \\"mortar-pages-\$SHA\\"\)/);
   assert.match(deploy, /"\$\(cat "\$SITE\/commit\.txt"\)" = "\$SHA"/);
   assert.match(deploy, /environment:\n\s+name: github-pages/);
-  assert.match(deploy, /uses: actions\/upload-pages-artifact@v\d+/);
-  assert.match(deploy, /uses: actions\/deploy-pages@v\d+/);
+  // Pinned to a full commit SHA (org policy), with the release as a comment.
+  assert.match(
+    deploy,
+    /uses: actions\/upload-pages-artifact@[0-9a-f]{40} # v\d+(\.\d+){0,2}\n/,
+  );
+  assert.match(
+    deploy,
+    /uses: actions\/deploy-pages@[0-9a-f]{40} # v\d+(\.\d+){0,2}\n/,
+  );
   assert.match(
     deploy,
     /permissions:\n {6}actions: read\n {6}pages: write\n {6}id-token: write/,
