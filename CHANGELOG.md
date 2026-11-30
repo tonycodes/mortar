@@ -6,6 +6,9 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **An icon convention: Lucide.** Products built with Mortar use one icon library, `lucide-react`, so sites built by different agents don't each pick their own. It is an optional peer dependency, like `@react-email/components` and `@tanstack/*`: Mortar never imports or installs it, and it exports no icon set of its own. Pass a Lucide icon with no props to any icon slot (`icon`, `leadingIcon`, `trailingIcon`, an item's `icon`); the slot sizes it from `--m-icon`, colours it with `currentColor` and keeps it `aria-hidden`. Build packets carry the install line and the convention as `icons`, and `mortar packet` prints them. The agent guide, the skill, DESIGN.md and a new "Icons" section in docs/theming.md teach it, including setting one stroke weight with `LucideProvider`. A browser test (`tests/browser/icon-slots.spec.mjs`) renders Lucide icons in every icon slot, in light and dark, and checks their size, colour and alignment.
+- **`mortar audit` warns when an app mixes icon libraries** (`icon-libraries`). An app that uses Mortar and imports more than one icon set (Lucide, Heroicons, Tabler, Phosphor, Radix, Feather, Font Awesome, Material, the `react-icons` sets and others) gets one warning per set, at its first import. Type-only imports, strings and emails are not counted.
+
 - **Section layouts** for structural variety between products. All are optional, and default markup is unchanged.
   - `FeatureGrid` `variant="cards"` sets each item as a content card that follows the brand's `surface` (`data-variant="cards"`).
   - `FeatureSection` `layout="stacked"` centres the copy above a full-width preview (`data-layout="stacked"`); `reverse` and `offset` apply to the default split.
@@ -83,6 +86,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **MetricGroup centres its icons.** The metrics' `span` rule outranked `.m-metric-icon`, so the icon tile was a block and its icon sat in the top corner, 4px down, instead of the centre. Every icon in a MetricGroup moves to the centre of its tile; no visual baseline renders one.
 - **Switch, Checkbox, Input and PasswordInput reject React children** ([#98](https://github.com/tonycodes/mortar/issues/98)). Their types no longer inherit `children` from the native input attributes (the accessible name is `label`), and a leftover child is dropped so it cannot be forwarded onto a void `<input>` and crash React. `mortar audit` reports JSX body children on components with no children slot as `unknown-prop`.
 - **`mortar audit` no longer misreads apostrophes in JSX slot text as props** ([#100](https://github.com/tonycodes/mortar/issues/100)). An expression such as `footer={<>Don't have an account?</>}` was treated as if the apostrophe opened a JavaScript string, so the scanner swallowed the rest of the tag and reported false `unknown-prop` findings (`export`, `default`, `App`). Brace skipping now uses the same quote-start rule as string blanking: an apostrophe in JSX text is not a string delimiter.
 - **Native buttons default to primary**, as the web Button does. `MortarButton`, `MortarButtonStyle` and `.mortar()` in SwiftUI and `MortarButton` in Compose defaulted to secondary, so a button without a variant looked different on each platform. The Native gallery showed it.
