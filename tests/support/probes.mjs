@@ -218,6 +218,105 @@ export const implementations = {
     await field.fill("Changed\nSecond line");
     await expect(field).toHaveValue("Changed\nSecond line");
   },
+  async "file-upload"({ page, root }) {
+    const file = (name, mimeType, size = 2048) => ({
+      name,
+      mimeType,
+      buffer: Buffer.alloc(size, 1),
+    });
+    const input = root.getByLabel("Attachments", { exact: true });
+    const zone = root.locator(".m-file-upload-zone").first();
+    const items = root.getByRole("list", {
+      name: "Chosen files for Attachments",
+    });
+    const count = root.getByLabel("Attached count");
+    const status = root.getByRole("status").first();
+    await expect(input).toHaveAccessibleDescription(
+      "PDF or images, up to 5 MB each",
+    );
+    // Keyboard: the input takes focus, the zone shows it, Space opens the
+    // picker. (Headless Chromium drops Enter on any file input intermittently,
+    // a bare <input type=file> included, so the probe uses Space.)
+    await input.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
+    expect(await zone.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe(
+      "solid",
+    );
+    const [picker] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.keyboard.press("Space"),
+    ]);
+    expect(picker.isMultiple()).toBe(true);
+    await picker.setFiles([
+      file("report.pdf", "application/pdf"),
+      file("photo.png", "image/png", 3 * 1024 * 1024),
+    ]);
+    await expect(items.getByRole("listitem")).toHaveCount(2);
+    await expect(items).toContainText("3.0 MB");
+    await expect(count).toHaveText("2");
+    await expect(status).toHaveText("Added report.pdf and photo.png.");
+    // Pointer: a click anywhere in the zone opens the picker; a new choice is
+    // added, and files of the wrong type or too large are named, not added.
+    const [again] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      zone.getByText("or drag and drop").click(),
+    ]);
+    await again.setFiles([
+      file("setup.exe", "application/octet-stream"),
+      file("scan.pdf", "application/pdf", 6 * 1024 * 1024),
+    ]);
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText(
+      "setup.exe isn't an accepted file type. scan.pdf is larger than 5.0 MB.",
+    );
+    await expect(count).toHaveText("2");
+    // Drag and drop adds files, marking the zone while dragging.
+    const transfer = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      data.items.add(
+        new File(["notes"], "notes.pdf", { type: "application/pdf" }),
+      );
+      return data;
+    });
+    await zone.dispatchEvent("dragenter", { dataTransfer: transfer });
+    await expect(zone).toHaveAttribute("data-dragging", "true");
+    await zone.dispatchEvent("dragover", { dataTransfer: transfer });
+    await zone.dispatchEvent("drop", { dataTransfer: transfer });
+    await expect(zone).not.toHaveAttribute("data-dragging");
+    await expect(count).toHaveText("3");
+    await expect(status).toHaveText("Added notes.pdf.");
+    await expect(status).toHaveClass("m-sr-only");
+    // The input holds the listed files, for required and form submission.
+    expect(
+      await input.evaluate((el) => [...el.files].map((f) => f.name)),
+    ).toEqual(["report.pdf", "photo.png", "notes.pdf"]);
+    // Removing a file moves focus to the next remove button.
+    await root.getByRole("button", { name: "Remove photo.png" }).click();
+    await expect(count).toHaveText("2");
+    await expect(status).toHaveText("Removed photo.png.");
+    await expect(
+      root.getByRole("button", { name: "Remove notes.pdf" }),
+    ).toBeFocused();
+    expect(await input.evaluate((el) => el.files.length)).toBe(2);
+    await page.keyboard.press("Enter");
+    await root.getByRole("button", { name: "Remove report.pdf" }).click();
+    // With the list empty, focus returns to the input.
+    await expect(count).toHaveText("0");
+    await expect(items).toHaveCount(0);
+    await expect(input).toBeFocused();
+    // A single-file field replaces its file and is required.
+    const photo = root.getByLabel(/^Profile photo/);
+    await expect(photo).toHaveAttribute("required", "");
+    await photo.setInputFiles([file("old.png", "image/png")]);
+    await photo.setInputFiles([file("new.jpg", "image/jpeg")]);
+    const single = root.getByRole("list", {
+      name: "Chosen files for Profile photo",
+    });
+    await expect(single.getByRole("listitem")).toHaveCount(1);
+    await expect(single).toContainText("new.jpg");
+  },
   async select({ root }) {
     const select = root.getByLabel("Environment", { exact: true });
     await select.selectOption("second");

@@ -22,6 +22,7 @@ export const probes = Object.freeze({
   ActionLink: "link",
   Input: "input",
   TextArea: "textarea",
+  FileUpload: "file-upload",
   Select: "select",
   Listbox: "listbox",
   Combobox: "combobox",

@@ -705,6 +705,93 @@
     }
   }
 
+  /* == FileUpload == */
+  /* The visually hidden file input inside the zone is the control; the zone
+     shows its focus and forwards pointer clicks to it. */
+  .m-file-upload-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px 16px;
+    border: 1px dashed var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    color: var(--m-muted);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .m-file-upload-zone > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .m-file-upload-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--m-secondary);
+    font-size: 13px;
+  }
+  .m-file-upload-zone:is(:hover, [data-dragging]):not([data-disabled]) {
+    border-color: var(--m-accent);
+    background: var(--m-selected);
+  }
+  .m-file-upload-zone:has(input:focus-visible) {
+    outline: 2px solid var(--m-focus);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-file-upload-zone[data-invalid] {
+    border-color: var(--m-danger);
+  }
+  .m-file-upload-zone[data-disabled] {
+    background: var(--m-sunken);
+    cursor: not-allowed;
+  }
+  .m-file-upload-zone[data-disabled] :is(.m-file-upload-prompt, .m-button) {
+    color: var(--m-muted);
+  }
+  .m-file-upload-zone[data-disabled] .m-button {
+    background: var(--m-sunken);
+    border: 1px dashed var(--m-line-strong);
+  }
+  .m-file-upload-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-file-upload-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    font-size: 13px;
+  }
+  .m-file-upload-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-file-upload-size {
+    flex: none;
+    color: var(--m-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* == Badge == */
   /* Tone: each status value sets --m-tone once; components read it. */
   :where(.m-badge, .m-notice) {

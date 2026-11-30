@@ -123,6 +123,7 @@ const factories = {
   ],
   Callout: [() => html(UI.Callout, null, "Note")],
   Card: [() => html(UI.Card, null, "Body")],
+  FileUpload: [() => html(UI.FileUpload, { label: "Attachments" })],
   ChatPreview: [
     () =>
       html(UI.ChatPreview, {
