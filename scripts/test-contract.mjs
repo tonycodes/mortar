@@ -27,6 +27,7 @@ export const probes = Object.freeze({
   Combobox: "combobox",
   Checkbox: "checkbox",
   Switch: "switch",
+  Slider: "slider",
   RadioGroup: "radio",
   Tabs: "tabs",
   SegmentedControl: "segmented",
