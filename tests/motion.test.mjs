@@ -70,8 +70,9 @@ test("every transition reads the duration tokens and animates paint only", () =>
           /var\(--m-duration(-fast|-slow)?\)/,
           `${file}: ${selector} hard-codes ${property}: ${value}`,
         );
+        // A zero step (such as visibility 0s) is not a motion duration.
         assert.doesNotMatch(
-          value,
+          value.replace(/(?<![\d.])0m?s\b/g, ""),
           /\d+m?s\b/,
           `${file}: ${selector} hard-codes a duration`,
         );
@@ -103,6 +104,7 @@ test("overlays have an entering and leaving state", () => {
     ".m-choice-options",
     ".m-flyout-panel",
     ".m-data-grid-columns-panel",
+    ".m-popover",
     ".m-toaster li",
   ]) {
     const closed = rules(all).filter(
@@ -188,6 +190,7 @@ test("overlay components opt into Headless UI transitions", async () => {
         "src/marketing.tsx",
         "src/choice.tsx",
         "src/grid.tsx",
+        "src/floating.tsx",
       ].map(async (f) => [f, await readSource(f)]),
     ),
   );

@@ -97,6 +97,21 @@ test.describe("with motion", () => {
     await expect(button).toBeFocused();
   });
 
+  test("Popover fades in and is removed after closing", async ({ page }) => {
+    await page.goto("/?component=Popover&theme=light");
+    const transitions = await recordTransitions(page);
+    const filters = page.getByRole("button", { name: "Filters" });
+    await filters.focus();
+    await page.keyboard.press("Enter");
+    const panel = page.getByRole("group", { name: "Filter orders" });
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS("opacity", "1");
+    expect(await transitions.take()).toContain("m-popover:opacity");
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(filters).toBeFocused();
+  });
+
   test("a toast eases in, and a dismissed one eases out, then is removed", async ({
     page,
   }) => {

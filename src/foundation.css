@@ -242,13 +242,14 @@
     border-radius: var(--m-radius-lg);
     background: var(--m-surface);
   }
-  /* Anchored panels (Dropdown, Listbox and Combobox options, flyouts, the
-     data grid's column picker) fade in with a small offset and leave quicker,
+  /* Anchored panels (Dropdown, Listbox and Combobox options, flyouts,
+     Popover, the data grid's column picker) fade in with a small offset and leave quicker,
      through Headless UI's transition attributes. */
   :where(
     .m-menu,
     .m-choice-options,
     .m-flyout-panel,
+    .m-popover,
     .m-data-grid-columns-panel
   ) {
     transition:
@@ -259,6 +260,7 @@
     .m-menu,
     .m-choice-options,
     .m-flyout-panel,
+    .m-popover,
     .m-data-grid-columns-panel
   )[data-closed] {
     opacity: 0;
@@ -268,6 +270,7 @@
     .m-menu,
     .m-choice-options,
     .m-flyout-panel,
+    .m-popover,
     .m-data-grid-columns-panel
   )[data-leave] {
     transition-duration: var(--m-duration-fast);

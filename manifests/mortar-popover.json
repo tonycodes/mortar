@@ -1,0 +1,38 @@
+{
+  "id": "mortar-popover",
+  "logicalId": "popover",
+  "name": "Popover",
+  "description": "A button that opens a small, non-modal panel anchored to it: filters, column options, details or a short form.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Popover",
+  "source": "src/floating.tsx",
+  "capabilities": ["action"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (the button text, and its accessible name when iconOnly)",
+      "title": "string (optional heading at the top of the panel, which names it; otherwise label names it)",
+      "children": "Panel content: a ReactNode, or a function ({ close }) => ReactNode so content such as an Apply button can close the panel",
+      "variant": "\"primary\" | \"secondary\" | \"ghost\" (default \"secondary\")",
+      "icon": "ReactNode (decorative, before the label)",
+      "iconOnly": "boolean (shows only the icon; label stays the accessible name)",
+      "align": "\"start\" | \"center\" | \"end\" (default \"start\"; the edge of the button the panel lines up with)",
+      "className": "string (on the trigger button)"
+    },
+    "usage": "Import { Popover } from @tonycodes-ui/mortar. Use it for a few related controls or details that belong to one button, such as table filters or display options.",
+    "avoid": "Do not use it for a list of actions (use Dropdown) or for a task that needs focus trapping or the whole screen (use Modal or SlideOver).",
+    "accessibility": "The button has aria-expanded and controls the panel. Focus moves into the panel when it opens; Escape or a click outside closes it and returns focus to the button. The panel is a labelled group, named by title or label.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/PopoverPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-button",
+    "states": [],
+    "probe": "popover"
+  }
+}

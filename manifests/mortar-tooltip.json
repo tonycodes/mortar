@@ -1,0 +1,35 @@
+{
+  "id": "mortar-tooltip",
+  "logicalId": "tooltip",
+  "name": "Tooltip",
+  "description": "A short label shown beside a control on hover and keyboard focus, such as the name of an icon-only button.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Tooltip",
+  "source": "src/floating.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "content": "string (the tooltip text; keep it short)",
+      "children": "ReactElement (one focusable element, such as a Button or an icon-only Button)",
+      "placement": "\"top\" | \"bottom\" (default \"top\"; flips when there is no room)",
+      "delay": "number (milliseconds before a hover shows it; default 300; keyboard focus shows it at once)",
+      "className": "string (on the anchor wrapper)"
+    },
+    "usage": "Import { Tooltip } from @tonycodes-ui/mortar. Wrap one focusable control: <Tooltip content=\"Archive\"><Button iconOnly label=\"Archive\" icon={…} /></Tooltip>. Use it to show the name of an icon-only control or a brief hint.",
+    "avoid": "Do not put essential information, links or controls in a tooltip, and do not wrap non-focusable elements: touch and screen-reader users may never see it. Use a Popover for interactive content.",
+    "accessibility": "role=\"tooltip\". It shows on hover after delay and at once on keyboard focus, stays while the pointer is over the trigger or the tooltip, and Escape dismisses it (WCAG 1.4.13). The trigger is described by it (aria-describedby) unless its accessible name is the same text, so screen readers don't hear it twice. Reversed ink and paper keep the strongest contrast in every appearance and inside inverse bands.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/TooltipPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-tooltip-anchor",
+    "states": [],
+    "probe": "tooltip"
+  }
+}
