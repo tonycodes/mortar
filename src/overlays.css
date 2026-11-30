@@ -290,15 +290,21 @@
   }
   .m-toast {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 12px;
     padding: 12px 14px;
     box-shadow: var(--m-float);
     font-size: 13px;
   }
+  /* The body keeps at least 160px to read; when the actions do not fit
+     beside it they wrap under it, at the end. */
   .m-toast > div:nth-child(2) {
-    flex: 1;
+    flex: 1 1 160px;
     min-width: 0;
+  }
+  .m-toast > .m-actions {
+    margin-inline-start: auto;
   }
   .m-toast strong {
     display: block;

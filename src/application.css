@@ -585,6 +585,13 @@
     margin-top: 4px;
     font: 12px var(--m-mono);
   }
+  /* In a group where any metric has an icon, every label takes the icon's
+     row height, so values line up across the row. */
+  .m-metrics:has(.m-metric-icon) dt {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+  }
   .m-metrics dt:has(.m-metric-icon) {
     display: flex;
     flex-wrap: wrap;
@@ -984,6 +991,17 @@
   }
   .m-progress-steps[data-variant="bar"] .m-progress-step-text {
     display: block;
+  }
+  /* Neighbouring labels keep 8px between them; the bar stays joined. */
+  .m-progress-steps[data-variant="bar"]
+    li:not(:first-child)
+    .m-progress-step-text {
+    padding-inline-start: 4px;
+  }
+  .m-progress-steps[data-variant="bar"]
+    li:not(:last-child)
+    .m-progress-step-text {
+    padding-inline-end: 4px;
   }
   .m-progress-steps[data-variant="bar"] .m-progress-step-name {
     color: var(--m-muted);
@@ -1470,9 +1488,11 @@
     font-size: 13px;
     font-weight: var(--m-weight-semibold);
   }
+  .m-composer-main > p:not(.m-error) {
+    color: var(--m-muted);
+  }
   .m-composer-main > p {
     margin: 0;
-    color: var(--m-muted);
     font-size: 12px;
   }
   .m-composer-box {
