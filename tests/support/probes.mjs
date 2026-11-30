@@ -218,6 +218,98 @@ export const implementations = {
     await field.fill("Changed\nSecond line");
     await expect(field).toHaveValue("Changed\nSecond line");
   },
+  async carousel({ page, root }) {
+    // A region named by its label; each slide a group labelled "N of M".
+    const products = root.getByRole("region", { name: "Featured products" });
+    await expect(products).toHaveAttribute("aria-roledescription", "carousel");
+    const slides = products.getByRole("group", { name: /^\d of 5$/ });
+    await expect(slides).toHaveCount(5);
+    await expect(slides.nth(1)).toHaveAttribute(
+      "aria-roledescription",
+      "slide",
+    );
+    await expect(slides.nth(1)).toHaveAccessibleName("2 of 5");
+    const view = products.locator(".m-carousel-viewport");
+    // Distance from the viewport's start edge to slide i.
+    const offset = (i) =>
+      view.evaluate(
+        (el, i) =>
+          el.children[i].getBoundingClientRect().left -
+          el.getBoundingClientRect().left,
+        i,
+      );
+    const shown = await view.evaluate((el) =>
+      Math.round(el.clientWidth / el.children[0].getBoundingClientRect().width),
+    );
+    const height = (await products.boundingBox()).height;
+    // Next by keyboard: the next slide snaps to the start and is announced.
+    const next = products.getByRole("button", { name: "Next slide" });
+    const previous = products.getByRole("button", { name: "Previous slide" });
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(products.getByText("Slide 2 of 5")).toBeAttached();
+    await expect.poll(async () => Math.abs(await offset(1))).toBeLessThan(2);
+    // No layout shift while moving.
+    expect((await products.boundingBox()).height).toBe(height);
+    // Previous wraps from the first slide to the last position.
+    await previous.click();
+    await expect.poll(async () => Math.abs(await offset(0))).toBeLessThan(2);
+    await previous.click();
+    await expect(products.getByText(`Slide ${6 - shown} of 5`)).toBeAttached();
+    await expect
+      .poll(async () => Math.abs(await offset(5 - shown)))
+      .toBeLessThan(2);
+    await next.click();
+    await expect.poll(async () => Math.abs(await offset(0))).toBeLessThan(2);
+    // The slide row is focusable, so arrow keys scroll it.
+    await view.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(async () => await offset(0)).toBeLessThan(-2);
+
+    // Autoplay: a rotation button first, and pickers. The suite runs with
+    // reduced motion, so autoplay starts off and nothing rotates.
+    const stories = root.getByRole("region", { name: "Customer stories" });
+    const rotation = stories.getByRole("button").first();
+    const picker = (n) =>
+      stories.getByRole("button", { name: `Slide ${n}`, exact: true });
+    const status = stories.locator("p[aria-live]");
+    await expect(rotation).toHaveAccessibleName("Play slides");
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await page.waitForTimeout(4500);
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+    // Pickers move to a slide and announce it.
+    await stories.hover();
+    await picker(3).click();
+    await expect(picker(3)).toHaveAttribute("aria-current", "true");
+    await expect(stories.getByText("Slide 3 of 3")).toBeAttached();
+    // Swiping (scrolling the row) updates the current picker.
+    await stories
+      .locator(".m-carousel-viewport")
+      .evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await expect(picker(3)).not.toHaveAttribute("aria-current");
+    // Play by choice: held while the pointer or focus is inside.
+    await rotation.click();
+    await expect(rotation).toHaveAccessibleName("Pause slides");
+    await page.waitForTimeout(4500);
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    // Pointer and focus leave: it rotates, with the status silenced.
+    await page.mouse.move(2, 2);
+    await rotation.blur();
+    await expect(picker(2)).toHaveAttribute("aria-current", "true", {
+      timeout: 7000,
+    });
+    await expect(status).toHaveAttribute("aria-live", "off");
+    // Paused, it stays put.
+    await rotation.click();
+    await expect(rotation).toHaveAccessibleName("Play slides");
+    await page.mouse.move(2, 2);
+    await rotation.blur();
+    await page.waitForTimeout(4500);
+    await expect(picker(2)).toHaveAttribute("aria-current", "true");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+  },
   async slider({ page, root }) {
     // Single: named by its label and described by the hint.
     const seats = root.getByRole("slider", { name: "Seats", exact: true });
@@ -485,6 +577,74 @@ export const implementations = {
     const pills = root.getByRole("tablist", { name: "Account sections" });
     await pills.getByRole("tab", { name: "Billing" }).click();
     await expect(root.getByRole("tabpanel", { name: "Billing" })).toBeVisible();
+  },
+  async accordion({ page, root }) {
+    const settings = root.locator(".m-card .m-accordion");
+    const header = (name) => settings.getByRole("button", { name });
+    const notifications = header("Notifications");
+    const security = header("Security");
+    const webhooks = header("Webhooks");
+    // Headers sit in headings at headingLevel; defaultValue opens one item.
+    await expect(
+      root.getByRole("heading", { level: 3, name: "Notifications" }),
+    ).toBeVisible();
+    await expect(notifications).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      settings.getByRole("region", { name: "Notifications" }),
+    ).toContainText("deploy fails");
+    await expect(security).toHaveAttribute("aria-expanded", "false");
+    const securityPanel = page.locator(
+      `#${await security.getAttribute("aria-controls")}`,
+    );
+    await expect(securityPanel).toBeHidden();
+    // Closed panels stay findable: find-in-page fires beforematch and opens them.
+    await expect(securityPanel).toHaveAttribute("hidden", "until-found");
+    // Arrows, Home and End move between headers and wrap.
+    await notifications.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(security).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(webhooks).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(notifications).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(webhooks).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(notifications).toBeFocused();
+    // Enter opens an item and, by default, closes the others; Space closes it.
+    await security.focus();
+    await page.keyboard.press("Enter");
+    await expect(security).toHaveAttribute("aria-expanded", "true");
+    await expect(securityPanel).toBeVisible();
+    await expect(securityPanel).not.toHaveAttribute("hidden");
+    await expect(notifications).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Space");
+    await expect(security).toHaveAttribute("aria-expanded", "false");
+    await expect(securityPanel).toBeHidden();
+    await expect(security).toBeFocused();
+    const webhooksPanel = page.locator(
+      `#${await webhooks.getAttribute("aria-controls")}`,
+    );
+    await webhooksPanel.evaluate((el) =>
+      el.dispatchEvent(new Event("beforematch")),
+    );
+    await expect(webhooks).toHaveAttribute("aria-expanded", "true");
+    await expect(webhooksPanel).toContainText("build events");
+    // Controlled with multiple: onChange reports every open item.
+    const open = root.getByLabel("Open sections");
+    await expect(open).toHaveText("shipping");
+    const returns = root.getByRole("button", { name: "Returns" });
+    await expect(
+      root.getByRole("heading", { level: 2, name: "Returns" }),
+    ).toBeVisible();
+    await returns.click();
+    await expect(open).toHaveText("shipping, returns");
+    await expect(
+      root.getByRole("region", { name: "Shipping and delivery" }),
+    ).toBeVisible();
+    await expect(root.getByRole("region", { name: "Returns" })).toBeVisible();
+    await root.getByRole("button", { name: "Shipping and delivery" }).click();
+    await expect(open).toHaveText("returns");
   },
   async segmented({ page, root }) {
     const button = root.getByRole("button", { name: "Activity" });

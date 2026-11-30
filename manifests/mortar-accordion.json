@@ -1,0 +1,39 @@
+{
+  "id": "mortar-accordion",
+  "logicalId": "accordion",
+  "name": "Accordion",
+  "description": "A group of collapsible sections, each a heading button that shows or hides its panel: settings groups, filters, details and long help.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Accordion",
+  "source": "src/disclosure.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "items": "AccordionItem[] ({ id, title, content }; id is stable and used in value)",
+      "multiple": "boolean (several items may be open at once; by default opening one closes the others)",
+      "value": "string[] (the open items' ids, controlled)",
+      "defaultValue": "string[] (the ids open on first render, uncontrolled)",
+      "onChange": "(value: string[]) => void (called with the open items' ids after a toggle)",
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 3; the heading that wraps each toggle button)",
+      "variant": "\"plain\" | \"cards\" (default \"plain\": items separated by rules, for use inside a Card or panel; cards: each item is its own card that follows the brand's surface)",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { Accordion } from @tonycodes-ui/mortar. Use it to fold secondary content a reader opens on demand: groups of settings, advanced options, filters or long help. A single item makes a lone collapsible section such as \"Advanced settings\". For marketing questions and answers use FAQ.",
+    "avoid": "Do not hide content most readers need, or required form fields, inside a closed item. Do not use it to switch between peer views (use Tabs) or for navigation (use Sidebar or TabNav).",
+    "accessibility": "Each item is a heading (headingLevel) wrapping a button with aria-expanded and aria-controls. Enter or Space toggles it; Up and Down arrows, Home and End move between headers. Open panels are labelled regions when there are six items or fewer. Closed panels use hidden=\"until-found\", so the browser's find-in-page opens the item that holds a match.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/AccordionPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-accordion",
+    "states": [],
+    "probe": "accordion"
+  }
+}
