@@ -186,6 +186,38 @@ export function PreviewCase({ name }: { name: string }) {
         </UI.Stack>
       );
       break;
+    case "Carousel":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Carousel label="Customer stories" pickers autoplay={4000}>
+            <UI.Testimonial
+              quote="We answered twice as many customers in the first month."
+              name="Lindsay Walton"
+              role="Owner, Wheelhouse Bikes"
+            />
+            <UI.Testimonial
+              quote="Setting up took an afternoon, not a quarter."
+              name="Courtney Henry"
+              role="Operations, Northwind"
+            />
+            <UI.Testimonial
+              quote="Our support queue finally fits on one screen."
+              name="Tom Cook"
+              role="Support lead, Acme"
+            />
+          </UI.Carousel>
+          <UI.Carousel label="Featured products" perView={3}>
+            {["Desk lamp", "Notebook", "Pen set", "Mug", "Tote bag"].map(
+              (title) => (
+                <UI.Card key={title} title={title} headingLevel={3}>
+                  <UI.Text>Ships in two days.</UI.Text>
+                </UI.Card>
+              ),
+            )}
+          </UI.Carousel>
+        </UI.Stack>
+      );
+      break;
     case "Slider":
       example = (
         <UI.Stack gap="xl">

@@ -218,6 +218,98 @@ export const implementations = {
     await field.fill("Changed\nSecond line");
     await expect(field).toHaveValue("Changed\nSecond line");
   },
+  async carousel({ page, root }) {
+    // A region named by its label; each slide a group labelled "N of M".
+    const products = root.getByRole("region", { name: "Featured products" });
+    await expect(products).toHaveAttribute("aria-roledescription", "carousel");
+    const slides = products.getByRole("group", { name: /^\d of 5$/ });
+    await expect(slides).toHaveCount(5);
+    await expect(slides.nth(1)).toHaveAttribute(
+      "aria-roledescription",
+      "slide",
+    );
+    await expect(slides.nth(1)).toHaveAccessibleName("2 of 5");
+    const view = products.locator(".m-carousel-viewport");
+    // Distance from the viewport's start edge to slide i.
+    const offset = (i) =>
+      view.evaluate(
+        (el, i) =>
+          el.children[i].getBoundingClientRect().left -
+          el.getBoundingClientRect().left,
+        i,
+      );
+    const shown = await view.evaluate((el) =>
+      Math.round(el.clientWidth / el.children[0].getBoundingClientRect().width),
+    );
+    const height = (await products.boundingBox()).height;
+    // Next by keyboard: the next slide snaps to the start and is announced.
+    const next = products.getByRole("button", { name: "Next slide" });
+    const previous = products.getByRole("button", { name: "Previous slide" });
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(products.getByText("Slide 2 of 5")).toBeAttached();
+    await expect.poll(async () => Math.abs(await offset(1))).toBeLessThan(2);
+    // No layout shift while moving.
+    expect((await products.boundingBox()).height).toBe(height);
+    // Previous wraps from the first slide to the last position.
+    await previous.click();
+    await expect.poll(async () => Math.abs(await offset(0))).toBeLessThan(2);
+    await previous.click();
+    await expect(products.getByText(`Slide ${6 - shown} of 5`)).toBeAttached();
+    await expect
+      .poll(async () => Math.abs(await offset(5 - shown)))
+      .toBeLessThan(2);
+    await next.click();
+    await expect.poll(async () => Math.abs(await offset(0))).toBeLessThan(2);
+    // The slide row is focusable, so arrow keys scroll it.
+    await view.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(async () => await offset(0)).toBeLessThan(-2);
+
+    // Autoplay: a rotation button first, and pickers. The suite runs with
+    // reduced motion, so autoplay starts off and nothing rotates.
+    const stories = root.getByRole("region", { name: "Customer stories" });
+    const rotation = stories.getByRole("button").first();
+    const picker = (n) =>
+      stories.getByRole("button", { name: `Slide ${n}`, exact: true });
+    const status = stories.locator("p[aria-live]");
+    await expect(rotation).toHaveAccessibleName("Play slides");
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await page.waitForTimeout(4500);
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+    // Pickers move to a slide and announce it.
+    await stories.hover();
+    await picker(3).click();
+    await expect(picker(3)).toHaveAttribute("aria-current", "true");
+    await expect(stories.getByText("Slide 3 of 3")).toBeAttached();
+    // Swiping (scrolling the row) updates the current picker.
+    await stories
+      .locator(".m-carousel-viewport")
+      .evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await expect(picker(3)).not.toHaveAttribute("aria-current");
+    // Play by choice: held while the pointer or focus is inside.
+    await rotation.click();
+    await expect(rotation).toHaveAccessibleName("Pause slides");
+    await page.waitForTimeout(4500);
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    // Pointer and focus leave: it rotates, with the status silenced.
+    await page.mouse.move(2, 2);
+    await rotation.blur();
+    await expect(picker(2)).toHaveAttribute("aria-current", "true", {
+      timeout: 7000,
+    });
+    await expect(status).toHaveAttribute("aria-live", "off");
+    // Paused, it stays put.
+    await rotation.click();
+    await expect(rotation).toHaveAccessibleName("Play slides");
+    await page.mouse.move(2, 2);
+    await rotation.blur();
+    await page.waitForTimeout(4500);
+    await expect(picker(2)).toHaveAttribute("aria-current", "true");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+  },
   async slider({ page, root }) {
     // Single: named by its label and described by the hint.
     const seats = root.getByRole("slider", { name: "Seats", exact: true });
