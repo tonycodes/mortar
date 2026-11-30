@@ -255,6 +255,7 @@
     .m-order,
     .m-calendar-timegrid,
     .m-product-list[data-variant="cards"] > li,
+    .m-accordion[data-variant="cards"] > .m-accordion-item,
     .m-mock-window
   ) {
     border: var(--m-card-border, 1px solid var(--m-line));
@@ -1719,6 +1720,62 @@
   .m-menu :is(button, a)[data-disabled] {
     color: var(--m-muted);
     cursor: not-allowed;
+  }
+
+  /* == Accordion == */
+  .m-accordion {
+    display: grid;
+    min-width: 0;
+  }
+  .m-accordion:not([data-variant]) > .m-accordion-item + .m-accordion-item {
+    border-top: 1px solid var(--m-line);
+  }
+  .m-accordion-heading {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .m-accordion-heading button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: none;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-accordion-heading svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--m-muted);
+    transition: transform 150ms ease;
+  }
+  .m-accordion-heading [aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .m-accordion-panel {
+    min-width: 0;
+    padding: 0 0 16px;
+    color: var(--m-secondary);
+  }
+  .m-accordion[data-variant="cards"] {
+    gap: 12px;
+  }
+  .m-accordion[data-variant="cards"] .m-accordion-heading button {
+    padding: 14px 20px;
+  }
+  .m-accordion[data-variant="cards"] .m-accordion-panel {
+    padding: 0 20px 20px;
+  }
+  /* hidden="until-found" hides with content-visibility, which keeps the box. */
+  .m-accordion .m-accordion-panel[hidden] {
+    padding: 0;
   }
 
   /* == Layout: Stack, Container, Text and Divider == */

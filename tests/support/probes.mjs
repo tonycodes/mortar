@@ -578,6 +578,74 @@ export const implementations = {
     await pills.getByRole("tab", { name: "Billing" }).click();
     await expect(root.getByRole("tabpanel", { name: "Billing" })).toBeVisible();
   },
+  async accordion({ page, root }) {
+    const settings = root.locator(".m-card .m-accordion");
+    const header = (name) => settings.getByRole("button", { name });
+    const notifications = header("Notifications");
+    const security = header("Security");
+    const webhooks = header("Webhooks");
+    // Headers sit in headings at headingLevel; defaultValue opens one item.
+    await expect(
+      root.getByRole("heading", { level: 3, name: "Notifications" }),
+    ).toBeVisible();
+    await expect(notifications).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      settings.getByRole("region", { name: "Notifications" }),
+    ).toContainText("deploy fails");
+    await expect(security).toHaveAttribute("aria-expanded", "false");
+    const securityPanel = page.locator(
+      `#${await security.getAttribute("aria-controls")}`,
+    );
+    await expect(securityPanel).toBeHidden();
+    // Closed panels stay findable: find-in-page fires beforematch and opens them.
+    await expect(securityPanel).toHaveAttribute("hidden", "until-found");
+    // Arrows, Home and End move between headers and wrap.
+    await notifications.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(security).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(webhooks).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(notifications).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(webhooks).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(notifications).toBeFocused();
+    // Enter opens an item and, by default, closes the others; Space closes it.
+    await security.focus();
+    await page.keyboard.press("Enter");
+    await expect(security).toHaveAttribute("aria-expanded", "true");
+    await expect(securityPanel).toBeVisible();
+    await expect(securityPanel).not.toHaveAttribute("hidden");
+    await expect(notifications).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Space");
+    await expect(security).toHaveAttribute("aria-expanded", "false");
+    await expect(securityPanel).toBeHidden();
+    await expect(security).toBeFocused();
+    const webhooksPanel = page.locator(
+      `#${await webhooks.getAttribute("aria-controls")}`,
+    );
+    await webhooksPanel.evaluate((el) =>
+      el.dispatchEvent(new Event("beforematch")),
+    );
+    await expect(webhooks).toHaveAttribute("aria-expanded", "true");
+    await expect(webhooksPanel).toContainText("build events");
+    // Controlled with multiple: onChange reports every open item.
+    const open = root.getByLabel("Open sections");
+    await expect(open).toHaveText("shipping");
+    const returns = root.getByRole("button", { name: "Returns" });
+    await expect(
+      root.getByRole("heading", { level: 2, name: "Returns" }),
+    ).toBeVisible();
+    await returns.click();
+    await expect(open).toHaveText("shipping, returns");
+    await expect(
+      root.getByRole("region", { name: "Shipping and delivery" }),
+    ).toBeVisible();
+    await expect(root.getByRole("region", { name: "Returns" })).toBeVisible();
+    await root.getByRole("button", { name: "Shipping and delivery" }).click();
+    await expect(open).toHaveText("returns");
+  },
   async segmented({ page, root }) {
     const button = root.getByRole("button", { name: "Activity" });
     await button.focus();
