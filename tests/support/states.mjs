@@ -9,6 +9,17 @@ import { overflow, tokenColor } from "./preview.mjs";
 
 /** A disabled control ignores pointer activation: the callback never runs. */
 async function inert({ page, component, fixture, scope }) {
+  // A disabled slider thumb is a div: aria-disabled and out of the tab order.
+  if (component.export === "Slider") {
+    const thumb = scope.getByRole("slider");
+    await expect(thumb).toHaveAttribute("aria-disabled", "true");
+    await expect(thumb).not.toHaveAttribute("tabindex");
+    const box = await scope.locator(".m-slider-control").boundingBox();
+    await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2);
+    await expect(thumb).toHaveAttribute("aria-valuenow", "50");
+    await expect(fixture.getByLabel("Callback count")).toHaveText("0");
+    return;
+  }
   const target =
     component.export === "ConfirmDialog"
       ? scope.getByRole("button", { name: "Confirm", exact: true })
@@ -98,7 +109,9 @@ export const states = Object.freeze({
     await expect(scope.getByText("Check this value")).toBeVisible();
     if (!TABLES.has(component.export) && !CHARTS.has(component.export))
       await expect(
-        scope.locator("input,textarea,select,button[aria-invalid]"),
+        scope.locator(
+          "input,textarea,select,button[aria-invalid],[role=slider]",
+        ),
       ).toHaveAttribute("aria-invalid", "true");
   },
   async empty({ scope }) {
