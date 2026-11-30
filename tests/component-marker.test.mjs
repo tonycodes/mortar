@@ -123,6 +123,8 @@ const factories = {
   ],
   Callout: [() => html(UI.Callout, null, "Note")],
   Card: [() => html(UI.Card, null, "Body")],
+  DatePicker: [() => html(UI.DatePicker, { label: "Date" })],
+  DateRangePicker: [() => html(UI.DateRangePicker, { label: "Dates" })],
   ChatPreview: [
     () =>
       html(UI.ChatPreview, {

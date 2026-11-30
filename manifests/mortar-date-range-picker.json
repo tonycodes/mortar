@@ -1,0 +1,49 @@
+{
+  "id": "mortar-date-range-picker",
+  "logicalId": "date-range-picker",
+  "name": "DateRangePicker",
+  "description": "A form field that opens a month calendar to choose a start and end date, with optional presets: stays, bookings and dashboard date filters.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "DateRangePicker",
+  "source": "src/datepicker.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (the field label, which names the trigger together with the chosen date)",
+      "hint": "string (under the field)",
+      "error": "string (marks the field invalid; announced when it appears)",
+      "required": "boolean (marks the label; validate a missing date yourself and pass error)",
+      "disabled": "boolean",
+      "min": "string (earliest selectable date, YYYY-MM-DD)",
+      "max": "string (latest selectable date, YYYY-MM-DD)",
+      "unavailable": "(date: string) => boolean (true for dates that cannot be chosen, such as fully booked days)",
+      "weekStart": "0 | 1 (first day of the week: 0 Sunday or 1 Monday, default 1)",
+      "locale": "string (BCP 47 locale for month, weekday and date names; defaults to the browser's)",
+      "id": "string (the trigger button's id)",
+      "className": "string (on the field root)",
+      "value": "DateRange ({ start, end } as YYYY-MM-DD; empty strings for none; controlled)",
+      "defaultValue": "DateRange (the range chosen on first render, uncontrolled)",
+      "onChange": "(value: DateRange) => void (called once both ends are chosen, or with empty strings when cleared)",
+      "startName": "string (form field name for the start date; a hidden input, YYYY-MM-DD)",
+      "endName": "string (form field name for the end date; a hidden input, YYYY-MM-DD)",
+      "presets": "{ label: string; value: DateRange }[] (shortcuts above the calendar, such as \"Last 7 days\")",
+      "placeholder": "string (trigger text with no range; default \"Select dates\")"
+    },
+    "usage": "Import { DateRangePicker } from @tonycodes-ui/mortar. Use it for a stay or booking (check-in to check-out) and for dashboard filters, with presets such as Last 7 days. The first chosen day is the start and the second the end (swapped if earlier); onChange runs once both are chosen.",
+    "avoid": "Do not use it for a single date (use DatePicker). For a dashboard filter that only ever needs fixed periods, a SegmentedControl of presets is simpler.",
+    "accessibility": "The trigger is a button named by the label and the chosen date, with aria-expanded, hint or error as its description and aria-invalid with an error. It opens a non-modal dialog, named by the label, holding a month grid (role=\"grid\", labelled by the month heading, which is a polite live region). Focus moves to the chosen date, or today; arrows move by day and week, Home and End to the week's start and end, PageUp and PageDown by month (with Shift, by year), and Enter or Space chooses. Each day is named by its full date, today is aria-current=\"date\", chosen days are aria-selected, and days outside min and max or unavailable are aria-disabled. The Previous month and Next month buttons keep focus. Escape or a click outside closes the dialog and returns focus to the trigger. The start and end days add \", start date\" and \", end date\" to their names, and a status line below the grid says which end to choose next. Presets are a labelled group of buttons. A Clear button appears when a range is chosen and the field is not required.",
+    "dependencies": ["mortar-button"]
+  },
+  "preview": {
+    "source": "previews/DateRangePickerPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-date-picker",
+    "states": ["disabled", "error"],
+    "probe": "date-range-picker"
+  }
+}

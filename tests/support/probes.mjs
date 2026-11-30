@@ -366,6 +366,141 @@ export const implementations = {
     await input.blur();
     await expect(input).toHaveValue("Lindsay Walton");
   },
+  async "date-picker"({ page, root }) {
+    const trigger = root.getByRole("button", { name: /^Check-in/ });
+    const value = root.getByLabel("Check-in value");
+    // The trigger is named by the label and the chosen date.
+    await expect(trigger).toHaveAccessibleName("Check-in 12 Dec 2026");
+    await expect(trigger).toHaveAccessibleDescription(/closed on 24 and 25/);
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Check-in" });
+    await expect(dialog).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    // Full date names; locale data differs on a comma after the weekday.
+    const full = (name) => new RegExp(`^${name.replace(" ", ",? ")}$`);
+    const grid = dialog.getByRole("grid", { name: "December 2026" });
+    const day = (name) => grid.getByRole("gridcell", { name: full(name) });
+    // Focus starts on the chosen date, which is selected.
+    const chosen = day("Saturday 12 December 2026");
+    await expect(chosen).toBeFocused();
+    await expect(chosen).toHaveAttribute("aria-selected", "true");
+    await accessibility(page, ".m-date-picker-panel");
+    // Arrows move by day and week; Home and End to the week's edges (Monday start).
+    await page.keyboard.press("ArrowRight");
+    await expect(day("Sunday 13 December 2026")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(day("Sunday 20 December 2026")).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(day("Monday 14 December 2026")).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(day("Sunday 20 December 2026")).toBeFocused();
+    // An unavailable day is marked and can't be chosen.
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const closed = day("Thursday 24 December 2026");
+    await expect(closed).toBeFocused();
+    await expect(closed).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await expect(value).toHaveText("2026-12-12");
+    // PageDown moves a month; the heading names the new month.
+    await page.keyboard.press("PageDown");
+    await expect(
+      dialog.getByRole("grid", { name: "January 2027" }),
+    ).toBeVisible();
+    await expect(
+      dialog
+        .getByRole("grid")
+        .getByRole("gridcell", { name: full("Sunday 24 January 2027") }),
+    ).toBeFocused();
+    // Enter chooses, closes and returns focus to the trigger.
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(value).toHaveText("2027-01-24");
+    await expect(trigger).toHaveAccessibleName("Check-in 24 Jan 2027");
+    await expect(root.locator('input[name="check_in"]')).toHaveValue(
+      "2027-01-24",
+    );
+    // The month buttons keep focus; min disables earlier months.
+    await trigger.click();
+    const previous = dialog.getByRole("button", { name: "Previous month" });
+    await previous.click();
+    await expect(previous).toBeFocused();
+    await expect(
+      dialog.getByRole("grid", { name: "December 2026" }),
+    ).toBeVisible();
+    await expect(previous).toBeDisabled();
+    await expect(
+      dialog
+        .getByRole("grid")
+        .getByRole("gridcell", { name: full("Monday 30 November 2026") }),
+    ).toHaveCount(0);
+    // Escape closes and returns focus.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    // Clear empties the field.
+    await trigger.click();
+    await dialog.getByRole("button", { name: "Clear" }).click();
+    await expect(value).toHaveText("none");
+    await expect(trigger).toHaveAccessibleName("Check-in Select a date");
+  },
+  async "date-range-picker"({ page, root }) {
+    const trigger = root.getByRole("button", { name: /^Report period/ });
+    const value = root.getByLabel("Period value");
+    await expect(trigger).toHaveAccessibleName("Report period Select dates");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Report period" });
+    await expect(dialog).toBeVisible();
+    const status = dialog.getByRole("status");
+    await expect(status).toHaveText("Choose the start date.");
+    await accessibility(page, ".m-date-picker-panel");
+    // With no range, focus starts on today, kept within max (30 November).
+    const start = "2026-11-30";
+    await expect(dialog.locator(`[data-date="${start}"]`)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(status).toContainText("Choose the end date.");
+    // The lone start is selected and named, and stays rounded until an end.
+    const anchor = dialog.locator(`[data-date="${start}"]`);
+    await expect(anchor).toHaveAttribute("aria-selected", "true");
+    await expect(anchor).toHaveAccessibleName(/, start date$/);
+    await expect(anchor).not.toHaveAttribute("data-range");
+    await expect(dialog).toBeVisible();
+    await expect(value).toHaveText("none");
+    // An end before the start swaps them.
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    const earlier = "2026-11-28";
+    await expect(dialog.locator(`[data-date="${earlier}"]`)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(value).toHaveText(`${earlier} to ${start}`);
+    await expect(root.locator('input[name="from"]')).toHaveValue(earlier);
+    await expect(root.locator('input[name="to"]')).toHaveValue(start);
+    // Reopening shows the range: ends named, days between selected.
+    await trigger.click();
+    await expect(
+      dialog.locator(`[data-date="${earlier}"]`),
+    ).toHaveAccessibleName(/, start date$/);
+    await expect(dialog.locator(`[data-date="${start}"]`)).toHaveAccessibleName(
+      /, end date$/,
+    );
+    await expect(dialog.locator('[data-range="middle"]')).toHaveCount(1);
+    // A preset applies at once and closes.
+    const presets = dialog.getByRole("group", { name: "Presets" });
+    await presets.getByRole("button", { name: "Last 7 days" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(value).toHaveText("2026-11-24 to 2026-11-30");
+    await expect(trigger).toHaveAccessibleName(
+      /^Report period 24\s?–\s?30 Nov 2026$/,
+    );
+  },
   async checkbox({ page, root }) {
     await expect(
       root.getByRole("checkbox", { name: "Comments" }),

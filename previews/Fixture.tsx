@@ -20,7 +20,9 @@ export function PreviewCase({ name }: { name: string }) {
     [selectedRows, setSelectedRows] = useState<string[]>([]),
     [selectedPeople, setSelectedPeople] = useState<string[]>([]),
     [seats, setSeats] = useState(12),
-    [price, setPrice] = useState<[number, number]>([40, 160]);
+    [price, setPrice] = useState<[number, number]>([40, 160]),
+    [checkIn, setCheckIn] = useState("2026-12-12"),
+    [reportPeriod, setReportPeriod] = useState({ start: "", end: "" });
   const controls = (
     <UI.Input
       label="Project name"
@@ -1615,6 +1617,64 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "PreviewFrame":
       example = <UI.PreviewFrame label="Isolated example" src="about:blank" />;
+      break;
+    case "DatePicker":
+      example = (
+        <UI.Stack gap="md">
+          <UI.DatePicker
+            label="Check-in"
+            hint="Arrivals from 1 December; closed on 24 and 25 December"
+            name="check_in"
+            locale="en-GB"
+            min="2026-12-01"
+            max="2027-03-31"
+            unavailable={(date) =>
+              date === "2026-12-24" || date === "2026-12-25"
+            }
+            value={checkIn}
+            onChange={setCheckIn}
+          />
+          <p>
+            Check-in value:{" "}
+            <output aria-label="Check-in value">{checkIn || "none"}</output>
+          </p>
+        </UI.Stack>
+      );
+      break;
+    case "DateRangePicker":
+      example = (
+        <UI.Stack gap="md">
+          <UI.DateRangePicker
+            label="Report period"
+            hint="Data is available up to 30 November 2026"
+            max="2026-11-30"
+            locale="en-GB"
+            weekStart={0}
+            startName="from"
+            endName="to"
+            value={reportPeriod}
+            onChange={setReportPeriod}
+            presets={[
+              {
+                label: "Last 7 days",
+                value: { start: "2026-11-24", end: "2026-11-30" },
+              },
+              {
+                label: "November",
+                value: { start: "2026-11-01", end: "2026-11-30" },
+              },
+            ]}
+          />
+          <p>
+            Period value:{" "}
+            <output aria-label="Period value">
+              {reportPeriod.start
+                ? `${reportPeriod.start} to ${reportPeriod.end}`
+                : "none"}
+            </output>
+          </p>
+        </UI.Stack>
+      );
       break;
     default:
       example = (

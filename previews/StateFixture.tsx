@@ -77,6 +77,26 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "DatePicker":
+      content = (
+        <UI.DatePicker
+          label={label}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
+    case "DateRangePicker":
+      content = (
+        <UI.DateRangePicker
+          label={label}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
     case "TextArea":
       content = (
         <UI.TextArea
