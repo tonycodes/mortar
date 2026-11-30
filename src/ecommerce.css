@@ -801,6 +801,9 @@
   }
   .m-order-hint a {
     color: var(--m-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--m-line-strong);
   }
   @media (max-width: 560px) {
     .m-order-header > a {
