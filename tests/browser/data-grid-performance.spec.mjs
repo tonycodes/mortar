@@ -14,6 +14,8 @@ const BUDGET = {
 };
 
 test("DataGrid stays fast with 100,000 rows", async ({ page }) => {
+  // Four scroll passes take longer than one did.
+  test.setTimeout(60_000);
   const start = Date.now();
   await page.goto("/?component=DataGrid&theme=light");
   const grid = page
@@ -41,21 +43,48 @@ test("DataGrid stays fast with 100,000 rows", async ({ page }) => {
   );
   await grid.getByLabel("Search").fill("");
 
-  // Scroll in steps, one per animation frame, and time each frame.
+  // Scroll from the top in steps, one per animation frame, and time each
+  // frame. The same pass runs once untimed, so the JIT, layout and row
+  // measurement have settled, and then three times timed. Every pass scrolls
+  // the same rows, so each one measures what a single pass always did. The
+  // median frame is the median of the per-pass medians: one pass that loses
+  // the CPU cannot fail the run, while a slower grid slows every pass. The
+  // 95th percentile is taken over the frames of all timed passes together.
   const scroll = await grid.locator(".m-table-scroll").evaluate(async (el) => {
-    const gaps = [];
+    const PASSES = 3;
+    const FRAMES = 120;
+    const frame = () =>
+      new Promise((resolve) => requestAnimationFrame(resolve));
+    const at = (sorted, q) => sorted[Math.floor(sorted.length * q)];
     let maxRows = 0;
-    let last = performance.now();
-    for (let i = 0; i < 120; i++) {
-      el.scrollTop += 400;
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const now = performance.now();
-      gaps.push(now - last);
-      last = now;
-      maxRows = Math.max(maxRows, el.querySelectorAll("tbody tr").length);
+    const pass = async () => {
+      el.scrollTop = 0;
+      await frame();
+      await frame();
+      const gaps = [];
+      let last = performance.now();
+      for (let i = 0; i < FRAMES; i++) {
+        el.scrollTop += 400;
+        await frame();
+        const now = performance.now();
+        gaps.push(now - last);
+        last = now;
+        maxRows = Math.max(maxRows, el.querySelectorAll("tbody tr").length);
+      }
+      return gaps.sort((a, b) => a - b);
+    };
+    await pass();
+    const medians = [];
+    const all = [];
+    for (let i = 0; i < PASSES; i++) {
+      const gaps = await pass();
+      medians.push(at(gaps, 0.5));
+      all.push(...gaps);
     }
-    gaps.sort((a, b) => a - b);
-    return { p50: gaps[60], p95: gaps[114], maxRows };
+    const passP50 = medians.map((ms) => Math.round(ms * 10) / 10);
+    medians.sort((a, b) => a - b);
+    all.sort((a, b) => a - b);
+    return { p50: at(medians, 0.5), p95: at(all, 0.95), passP50, maxRows };
   });
 
   const measured = { firstRows, sort, search, ...scroll };
