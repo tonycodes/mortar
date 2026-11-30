@@ -143,9 +143,11 @@
       opacity var(--m-duration) var(--m-ease),
       translate var(--m-duration) var(--m-ease);
   }
-  .m-marketing-panel[data-closed] {
-    opacity: 0;
-    translate: 0 -8px;
+  @media (prefers-reduced-motion: no-preference) {
+    .m-marketing-panel[data-closed] {
+      opacity: 0;
+      translate: 0 -8px;
+    }
   }
   .m-marketing-panel[data-leave] {
     transition-duration: var(--m-duration-fast);

@@ -95,12 +95,17 @@
       opacity var(--m-duration) var(--m-ease),
       scale var(--m-duration) var(--m-ease);
   }
-  .m-backdrop[data-closed],
-  .m-dialog-panel[data-closed] {
-    opacity: 0;
-  }
-  .m-dialog-panel[data-closed] {
-    scale: 0.96;
+  /* The closed states apply only when motion is allowed. Headless UI sets
+     data-closed for a frame even when nothing transitions, so under reduced
+     motion an overlay must render straight in its final place. */
+  @media (prefers-reduced-motion: no-preference) {
+    .m-backdrop[data-closed],
+    .m-dialog-panel[data-closed] {
+      opacity: 0;
+    }
+    .m-dialog-panel[data-closed] {
+      scale: 0.96;
+    }
   }
   :is(.m-backdrop, .m-dialog-panel)[data-leave] {
     transition-duration: var(--m-duration-fast);
@@ -190,8 +195,10 @@
   .m-slide-over {
     transition: translate var(--m-duration-slow) var(--m-ease);
   }
-  .m-slide-over[data-closed] {
-    translate: 100% 0;
+  @media (prefers-reduced-motion: no-preference) {
+    .m-slide-over[data-closed] {
+      translate: 100% 0;
+    }
   }
   .m-slide-over[data-leave] {
     transition-duration: var(--m-duration);
@@ -315,9 +322,11 @@
       opacity var(--m-duration) var(--m-ease),
       translate var(--m-duration) var(--m-ease);
   }
-  .m-palette[data-closed] {
-    opacity: 0;
-    translate: 0 -8px;
+  @media (prefers-reduced-motion: no-preference) {
+    .m-palette[data-closed] {
+      opacity: 0;
+      translate: 0 -8px;
+    }
   }
   .m-palette[data-leave] {
     transition-duration: var(--m-duration-fast);

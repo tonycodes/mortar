@@ -132,6 +132,29 @@ test("overlays have an entering and leaving state", () => {
   );
 });
 
+test("closed states apply only when motion is allowed", () => {
+  // Headless UI sets data-closed for a frame even when nothing transitions,
+  // so under reduced motion a closed state must not move or hide an overlay.
+  // (A leaving toast is removed before paint instead.)
+  for (const [file, css] of Object.entries(sources)) {
+    const text = stripComments(css);
+    for (const match of text.matchAll(/[^{};]*\[data-closed\][^{]*\{/g)) {
+      if (match[0].includes("m-toaster li")) continue;
+      const before = text.slice(0, match.index);
+      const open = before.lastIndexOf(
+        "@media (prefers-reduced-motion: no-preference)",
+      );
+      assert.ok(open >= 0, `${file}: ${match[0].trim()} is not motion-only`);
+      // Still inside that block: braces opened since then are not all closed.
+      const between = before.slice(open);
+      const depth =
+        (between.match(/\{/g) ?? []).length -
+        (between.match(/\}/g) ?? []).length;
+      assert.ok(depth >= 1, `${file}: ${match[0].trim()} is not motion-only`);
+    }
+  }
+});
+
 test("controls ease colour, background, border and shadow, never the focus ring", () => {
   const css = section(sources["src/foundation.css"], "Motion: control states");
   assert.ok(css, "missing the Motion: control states section");

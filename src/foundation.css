@@ -256,15 +256,17 @@
       opacity var(--m-duration) var(--m-ease),
       translate var(--m-duration) var(--m-ease);
   }
-  :is(
-    .m-menu,
-    .m-choice-options,
-    .m-flyout-panel,
-    .m-popover,
-    .m-data-grid-columns-panel
-  )[data-closed] {
-    opacity: 0;
-    translate: 0 -4px;
+  @media (prefers-reduced-motion: no-preference) {
+    :is(
+      .m-menu,
+      .m-choice-options,
+      .m-flyout-panel,
+      .m-popover,
+      .m-data-grid-columns-panel
+    )[data-closed] {
+      opacity: 0;
+      translate: 0 -4px;
+    }
   }
   :is(
     .m-menu,

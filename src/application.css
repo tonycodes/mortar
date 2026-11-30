@@ -127,8 +127,10 @@
     overflow-y: auto;
     transition: translate var(--m-duration-slow) var(--m-ease);
   }
-  .m-mobile-sidebar[data-closed] {
-    translate: -100% 0;
+  @media (prefers-reduced-motion: no-preference) {
+    .m-mobile-sidebar[data-closed] {
+      translate: -100% 0;
+    }
   }
   .m-mobile-sidebar[data-leave] {
     transition-duration: var(--m-duration);
