@@ -52,3 +52,41 @@ for (const theme of ["light", "dark"]) {
     await expect(select).toHaveValue("second");
   });
 }
+test("Skeleton reads one label per group and stops shimmering under reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?component=Skeleton&theme=light");
+  const root = page.locator('[data-mortar-preview="Skeleton"]');
+  const skeletons = root.locator('[data-m-component="Skeleton"]');
+  await expect(skeletons).toHaveCount(8);
+  // Shapes are hidden; only the labels given are read, once per group.
+  await expect(
+    root.locator(".m-skeleton-shape:not([aria-hidden])"),
+  ).toHaveCount(0);
+  await expect(root.locator(".m-sr-only")).toHaveText([
+    "Loading revenue",
+    "Loading members",
+  ]);
+  // Two text lines: the last is shorter than the first.
+  const [first, last] = await root
+    .locator(".m-skeleton:not([data-variant]) >> nth=1")
+    .locator(".m-skeleton-shape")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  expect(last).toBeLessThan(first);
+  // A circle stays round beside its lines.
+  const circle = await root
+    .locator('.m-skeleton[data-variant="circle"]')
+    .first()
+    .boundingBox();
+  expect(circle.width).toBe(40);
+  expect(circle.height).toBe(40);
+  const animation = () =>
+    root
+      .locator(".m-skeleton-shape")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+  expect(await animation()).toBe("m-skeleton");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await animation()).toBe("none");
+});

@@ -175,11 +175,15 @@ export type {
   ProseProps,
 } from "./layout.js";
 export { MockWindow, ChatPreview } from "./showcase.js";
+export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
 export { Toast, Toaster, ConfirmDialog, SaveBar, Banner } from "./feedback.js";
 export { Tooltip, Popover } from "./floating.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
 export { FileUpload } from "./upload.js";
+export { Skeleton } from "./skeleton.js";
+export { Accordion } from "./disclosure.js";
+export type { AccordionItem } from "./disclosure.js";
 export { SlideOver, CommandPalette, StackedList } from "./workspace.js";
 export type {
   CommandItem,

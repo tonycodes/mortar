@@ -2767,6 +2767,99 @@
       display: none;
     }
   }
+
+  /* == Carousel == */
+  /* Every slide is laid out in one scroll-snapping row, so moving between
+     them never changes the height. Narrow screens show fewer at once. */
+  .m-carousel {
+    --m-carousel-gap: 16px;
+    --m-carousel-shown: var(--m-carousel-per-view, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .m-carousel {
+      --m-carousel-shown: min(var(--m-carousel-per-view, 1), 2);
+    }
+  }
+  @media (max-width: 560px) {
+    .m-carousel {
+      --m-carousel-shown: 1;
+    }
+  }
+  .m-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .m-carousel-rotation {
+    margin-inline-end: auto;
+  }
+  .m-carousel-controls :is(.m-button[data-icon-only]) svg:dir(rtl) {
+    scale: -1 1;
+  }
+  .m-carousel-viewport {
+    display: flex;
+    gap: var(--m-carousel-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--m-radius);
+  }
+  .m-carousel-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .m-carousel-viewport:focus-visible {
+    outline-offset: 2px;
+  }
+  .m-carousel-slide {
+    flex: 0 0
+      calc(
+        (100% - (var(--m-carousel-shown) - 1) * var(--m-carousel-gap)) /
+          var(--m-carousel-shown)
+      );
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .m-carousel-pickers {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .m-carousel-pickers button {
+    display: grid;
+    place-items: center;
+    min-width: max(24px, var(--m-touch-target));
+    min-height: max(24px, var(--m-touch-target));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .m-carousel-pickers button::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-muted);
+    transition: width 0.15s;
+  }
+  .m-carousel-pickers button[aria-current="true"]::before {
+    width: 20px;
+    background: var(--m-primary);
+  }
+  @media (forced-colors: active) {
+    .m-carousel-pickers button::before {
+      background: ButtonText;
+    }
+    .m-carousel-pickers button[aria-current="true"]::before {
+      background: Highlight;
+    }
+  }
 }
 @keyframes m-network-signal {
   from {
