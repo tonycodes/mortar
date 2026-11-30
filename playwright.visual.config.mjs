@@ -3,6 +3,9 @@ import base from "./playwright.config.mjs";
 export default defineConfig({
   ...base,
   testDir: "tests/visual",
+  // The browser suite's projects split out its performance spec; the visual
+  // suite keeps one default project.
+  projects: undefined,
   reporter: [
     ["list"],
     ["html", { open: "never", outputFolder: "visual-report" }],
