@@ -67,8 +67,10 @@
     font-size: 12px;
     font-weight: var(--m-weight-semibold);
   }
+  /* Header cells sit on the card's own fill (opaque for sticky headers), so
+     dark mode shows no paper-coloured band across the top of the card. */
   .m-data-table thead th {
-    background: var(--m-paper);
+    background: var(--m-card-fill, var(--m-surface));
   }
   .m-table thead th,
   .m-prose
@@ -85,6 +87,13 @@
   .m-table-state {
     padding: 32px;
     color: var(--m-muted);
+  }
+  /* The error notice fills the card: the card draws the edge, so the notice
+     drops its own border and takes the loading state's inset. */
+  .m-data-table > .m-notice {
+    border: 0;
+    border-radius: 0;
+    padding: 32px;
   }
   .m-sort-button {
     display: inline-flex;
@@ -284,7 +293,7 @@
     background-color: var(--m-sunken);
   }
   .m-data-table thead th[data-pin] {
-    background-color: var(--m-paper);
+    background-color: var(--m-card-fill, var(--m-surface));
   }
   .m-table-scroll[data-sticky] thead th[data-pin] {
     z-index: 3;

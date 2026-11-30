@@ -10,6 +10,21 @@ export default defineConfig({
     ["./tests/support/contract-reporter.mjs"],
   ],
   timeout: 30000,
+  // The DataGrid performance budgets time scroll frames, so that spec runs on
+  // its own once every other browser test has finished, instead of sharing
+  // the machine's CPU with up to three other workers. `--no-deps` runs it
+  // alone locally: npx playwright test --project performance --no-deps
+  projects: [
+    {
+      name: "browser",
+      testIgnore: /data-grid-performance\.spec\.mjs$/,
+    },
+    {
+      name: "performance",
+      testMatch: /data-grid-performance\.spec\.mjs$/,
+      dependencies: ["browser"],
+    },
+  ],
   use: {
     reducedMotion: "reduce",
     screenshot: "on",
