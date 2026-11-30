@@ -18,7 +18,8 @@ export function PreviewCase({ name }: { name: string }) {
     [section, setSection] = useState("profile"),
     [period, setPeriod] = useState("monthly"),
     [selectedRows, setSelectedRows] = useState<string[]>([]),
-    [selectedPeople, setSelectedPeople] = useState<string[]>([]);
+    [selectedPeople, setSelectedPeople] = useState<string[]>([]),
+    [openSections, setOpenSections] = useState<string[]>(["shipping"]);
   const controls = (
     <UI.Input
       label="Project name"
@@ -1532,6 +1533,63 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "PreviewFrame":
       example = <UI.PreviewFrame label="Isolated example" src="about:blank" />;
+      break;
+    case "Accordion":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Card title="Workspace settings">
+            <UI.Accordion
+              defaultValue={["notifications"]}
+              items={[
+                {
+                  id: "notifications",
+                  title: "Notifications",
+                  content: (
+                    <p>Email me when a deploy fails or a member joins.</p>
+                  ),
+                },
+                {
+                  id: "security",
+                  title: "Security",
+                  content: <p>Two-factor authentication is required.</p>,
+                },
+                {
+                  id: "webhooks",
+                  title: "Webhooks",
+                  content: (
+                    <p>Send build events to https://example.com/hooks.</p>
+                  ),
+                },
+              ]}
+            />
+          </UI.Card>
+          <UI.Accordion
+            variant="cards"
+            multiple
+            headingLevel={2}
+            value={openSections}
+            onChange={setOpenSections}
+            items={[
+              {
+                id: "shipping",
+                title: "Shipping and delivery",
+                content: <p>Orders ship within two working days.</p>,
+              },
+              {
+                id: "returns",
+                title: "Returns",
+                content: <p>Return unused items within 30 days.</p>,
+              },
+            ]}
+          />
+          <p>
+            Open sections:{" "}
+            <output aria-label="Open sections">
+              {openSections.join(", ") || "none"}
+            </output>
+          </p>
+        </UI.Stack>
+      );
       break;
     default:
       example = (

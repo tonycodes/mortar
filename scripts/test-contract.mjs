@@ -29,6 +29,7 @@ export const probes = Object.freeze({
   Switch: "switch",
   RadioGroup: "radio",
   Tabs: "tabs",
+  Accordion: "accordion",
   SegmentedControl: "segmented",
   AppearanceControl: "appearance",
   ThemeProvider: "appearance",

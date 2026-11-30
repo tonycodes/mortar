@@ -43,6 +43,12 @@ const plan = {
 const stats = [{ value: "12", label: "Projects" }];
 
 const factories = {
+  Accordion: [
+    () =>
+      html(UI.Accordion, {
+        items: [{ id: "a", title: "Section", content: "Body" }],
+      }),
+  ],
   ActionLink: [() => html(UI.ActionLink, action)],
   ActionPanel: [() => html(UI.ActionPanel, { title: "Delete" })],
   ActivityFeed: [

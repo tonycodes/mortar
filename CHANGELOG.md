@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`Accordion`** (Foundation › Layout): a group of collapsible sections for settings groups, advanced options, filters and long help; a single item makes a lone collapsible section. Each item is a heading (`headingLevel`, default 3) wrapping a button with `aria-expanded`. Enter or Space toggles it, and Up, Down, Home and End move between headers. By default opening one item closes the others; `multiple` lets several stay open. It takes `value`/`onChange` (controlled) or `defaultValue`. `variant="cards"` sets each item as a content card that follows the brand's `surface`. Closed panels use `hidden="until-found"`, so the browser's find-in-page opens the item that holds a match.
 - **Section layouts** for structural variety between products. All are optional, and default markup is unchanged.
   - `FeatureGrid` `variant="cards"` sets each item as a content card that follows the brand's `surface` (`data-variant="cards"`).
   - `FeatureSection` `layout="stacked"` centres the copy above a full-width preview (`data-layout="stacked"`); `reverse` and `offset` apply to the default split.

@@ -42,6 +42,7 @@
           "thumbnail": "Card",
           "components": [
             "Card",
+            "Accordion",
             "Divider",
             "MediaObject",
             "Stack",
