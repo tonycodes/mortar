@@ -598,8 +598,11 @@
     align-items: center;
     gap: 8px;
   }
-  .m-metric-icon {
+  /* Outranks the .m-metrics span rule, which would block the tile and offset
+     its icon to the top corner. */
+  .m-metrics .m-metric-icon {
     display: inline-grid;
+    margin: 0;
     place-items: center;
     width: 28px;
     height: 28px;
