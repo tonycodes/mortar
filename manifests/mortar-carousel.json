@@ -1,0 +1,37 @@
+{
+  "id": "mortar-carousel",
+  "logicalId": "carousel",
+  "name": "Carousel",
+  "description": "Slides in a scroll-snapping row with previous and next buttons, for testimonials, product images and logo strips.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Carousel",
+  "source": "src/carousel.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "marketing",
+  "contract": {
+    "props": {
+      "label": "string (accessible name of the carousel, such as \"Customer stories\")",
+      "children": "ReactNode (one child per slide)",
+      "perView": "1 | 2 | 3 | 4 (default 1; slides shown at once on wide screens, at most 2 below 900px and 1 below 560px)",
+      "pickers": "boolean (a button for each slide position under the slides)",
+      "autoplay": "number (milliseconds between slides; off by default. Adds a pause button, pauses while the pointer or focus is inside, and stays off under prefers-reduced-motion until the user presses Play)",
+      "id": "string",
+      "className": "string (on the root element)"
+    },
+    "usage": "Import { Carousel } from @tonycodes-ui/mortar. <Carousel label=\"Customer stories\" pickers>{testimonials}</Carousel>, or perView={3} for a product or logo strip. Put it inside a Section for a heading.",
+    "avoid": "Do not hide content people need in later slides, and do not turn on autoplay for content that must be read: show essential items in a grid (TestimonialGrid, LogoCloud, ProductList) instead.",
+    "accessibility": "A region with aria-roledescription=\"carousel\" named by label; each slide is a group with aria-roledescription=\"slide\" labelled \"N of M\". Previous and next buttons (and the optional pickers, with aria-current) control the slides, and a polite status announces the slide they move to. The slide row is focusable, so arrow keys scroll it, and it scroll-snaps for swiping. Autoplay is off by default; when on, it has a pause button first in the tab order, pauses on hover and focus, silences the status while rotating, and is off under prefers-reduced-motion.",
+    "dependencies": ["mortar-button"]
+  },
+  "preview": {
+    "source": "previews/CarouselPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-carousel-viewport",
+    "states": [],
+    "probe": "carousel"
+  }
+}

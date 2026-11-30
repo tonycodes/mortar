@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`Carousel`** (Marketing › Content and showcase): slides in a scroll-snapping row for testimonials, product images and logo strips, following the WAI-ARIA APG carousel pattern. The root is a region with `aria-roledescription="carousel"` named by `label`; each slide is a group with `aria-roledescription="slide"` labelled "N of M". Previous and next buttons wrap around, `pickers` adds a button per slide position, and swiping, trackpad scrolling and the keyboard all work. Every slide is laid out at once, so moving never changes the height. `perView` (1–4) shows several slides on wide screens and fewer on narrow ones. Autoplay is off by default; `autoplay` (milliseconds) adds a pause button, pauses while the pointer or focus is inside, and stays off under `prefers-reduced-motion`.
 - **Section layouts** for structural variety between products. All are optional, and default markup is unchanged.
   - `FeatureGrid` `variant="cards"` sets each item as a content card that follows the brand's `surface` (`data-variant="cards"`).
   - `FeatureSection` `layout="stacked"` centres the copy above a full-width preview (`data-layout="stacked"`); `reverse` and `offset` apply to the default split.

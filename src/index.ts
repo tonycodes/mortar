@@ -173,6 +173,7 @@ export type {
   ProseProps,
 } from "./layout.js";
 export { MockWindow, ChatPreview } from "./showcase.js";
+export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
 export { Toast, Toaster, ConfirmDialog, SaveBar, Banner } from "./feedback.js";
 export type { ToastItem, ToastAction } from "./feedback.js";

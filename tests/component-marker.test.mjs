@@ -557,6 +557,16 @@ const factories = {
       }),
   ],
   Steps: [() => html(UI.Steps, { items: [{ title: "Install" }] })],
+  Carousel: [
+    () => html(UI.Carousel, { label: "Stories" }, h("p", null, "One")),
+    () =>
+      html(
+        UI.Carousel,
+        { label: "Stories", pickers: true, autoplay: 5000 },
+        h("p", null, "One"),
+        h("p", null, "Two"),
+      ),
+  ],
   Switch: [
     () => html(UI.Switch, { label: "On" }),
     () => html(UI.Switch, { label: "On", description: "Details" }),
