@@ -56,6 +56,11 @@ test.describe("with motion", () => {
       await dialog.evaluate((el) => el.contains(document.activeElement)),
     ).toBe(true);
 
+    // Let the entrance finish (Headless UI drops data-enter once every
+    // transition has ended), so the exit below is a full leave, not an
+    // interrupted entrance, even on a loaded machine.
+    for (const el of [panel, page.locator(".m-backdrop")])
+      await expect(el).not.toHaveAttribute("data-enter");
     await page.keyboard.press("Escape");
     // It leaves through the closed state, then is removed.
     await expect(dialog).toHaveCount(0);
