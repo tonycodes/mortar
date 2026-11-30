@@ -323,6 +323,56 @@ export function PreviewCase({ name }: { name: string }) {
         </>
       );
       break;
+    case "Tooltip":
+      example = (
+        <div className="m-actions">
+          <UI.Tooltip content="Archive project">
+            <UI.Button variant="ghost" iconOnly icon={icons.inbox}>
+              Archive project
+            </UI.Button>
+          </UI.Tooltip>
+          <UI.Tooltip content="Sends a copy to every member" placement="bottom">
+            <UI.Button variant="secondary">Share</UI.Button>
+          </UI.Tooltip>
+        </div>
+      );
+      break;
+    case "Popover":
+      example = (
+        <div className="m-actions">
+          <UI.Popover label="Filters" title="Filter orders">
+            {({ close }) => (
+              <UI.Stack gap="md">
+                <UI.Checkbox label="Paid" defaultChecked />
+                <UI.Checkbox label="Refunded" />
+                <UI.Button
+                  variant="primary"
+                  onClick={() => {
+                    setMenuChoice("filtered");
+                    close();
+                  }}
+                >
+                  Apply filters
+                </UI.Button>
+              </UI.Stack>
+            )}
+          </UI.Popover>
+          <UI.Popover
+            label="Plan details"
+            iconOnly
+            variant="ghost"
+            icon={icons.more}
+            align="end"
+          >
+            <p>Team plan, renews on 1 November.</p>
+          </UI.Popover>
+          <p aria-live="polite">
+            Popover choice:{" "}
+            <span aria-label="Popover choice">{menuChoice}</span>
+          </p>
+        </div>
+      );
+      break;
     case "Dropdown":
       example = (
         <div className="m-actions">

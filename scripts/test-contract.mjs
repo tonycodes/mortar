@@ -33,6 +33,8 @@ export const probes = Object.freeze({
   AppearanceControl: "appearance",
   ThemeProvider: "appearance",
   Dropdown: "menu",
+  Popover: "popover",
+  Tooltip: "tooltip",
   Modal: "dialog",
   ConfirmDialog: "dialog",
   SlideOver: "dialog",
