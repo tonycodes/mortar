@@ -29,6 +29,16 @@ import { ThemeProvider } from "@tonycodes-ui/mortar";
 </ThemeProvider>;
 ```
 
+### Icons
+
+Use one icon library in every product: Lucide. It is an optional peer dependency, so install it yourself:
+
+```sh
+npm install lucide-react
+```
+
+Pass each icon with no props to a component's icon slot (`icon`, `leadingIcon`, `trailingIcon`, or an item's `icon`), for example `<Button icon={<Plus />}>New project</Button>`. The slot sizes it from `--m-icon`, colours it with `currentColor` and hides it from assistive technology; the control's text or `label` names it. Don't add another icon set: `mortar audit` warns about mixed libraries (`icon-libraries`). Build packets carry this as `icons`, and [Icons in the theming guide](theming.md#icons) has the details.
+
 ## Connect the MCP server
 
 The server speaks the Model Context Protocol over stdio. Inside an app that has Mortar installed, `npx` runs the installed version, so the tools always describe the components you actually import.
@@ -58,14 +68,14 @@ In a project without Mortar installed, `npx -y @tonycodes-ui/mortar mcp` downloa
 
 ## Tools
 
-| Tool                | Arguments                                    | Returns                                                                                                                                                                                                                                                  |
-| ------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_components` | `query`, optional `kit`, `category`, `limit` | Ranked components: name, kit, category, description, capabilities.                                                                                                                                                                                       |
-| `get_component`     | `name`                                       | The full contract: props with types, required flags and defaults; usage, avoid and accessibility notes; the components it renders; its `data-m-component` marker; tested states; page templates; a JSX example; the import line.                         |
-| `get_build_packet`  | `components` and/or `brief`                  | The chosen components (for a brief, with the reason for each, starting from the purpose shell), their dependency closure, install, CSS and ThemeProvider setup, the import line, the design principles and API conventions, and matching page templates. |
-| `get_guide`         | `topic`                                      | A guide as markdown: `design`, `conventions`, `theming`, `auth-flows`, `email`, `migrating-0.6`, `contributing`, `testing` or `agents`.                                                                                                                  |
-| `list_kits`         | none                                         | Kits → categories → components, and the page templates.                                                                                                                                                                                                  |
-| `audit_app`         | `path`                                       | A read-only audit of an application: findings with file, line, rule, message and a suggested fix.                                                                                                                                                        |
+| Tool                | Arguments                                    | Returns                                                                                                                                                                                                                                                                                 |
+| ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_components` | `query`, optional `kit`, `category`, `limit` | Ranked components: name, kit, category, description, capabilities.                                                                                                                                                                                                                      |
+| `get_component`     | `name`                                       | The full contract: props with types, required flags and defaults; usage, avoid and accessibility notes; the components it renders; its `data-m-component` marker; tested states; page templates; a JSX example; the import line.                                                        |
+| `get_build_packet`  | `components` and/or `brief`                  | The chosen components (for a brief, with the reason for each, starting from the purpose shell), their dependency closure, install, CSS and ThemeProvider setup, the icon convention (`icons`), the import line, the design principles and API conventions, and matching page templates. |
+| `get_guide`         | `topic`                                      | A guide as markdown: `design`, `conventions`, `theming`, `auth-flows`, `email`, `migrating-0.6`, `contributing`, `testing` or `agents`.                                                                                                                                                 |
+| `list_kits`         | none                                         | Kits → categories → components, and the page templates.                                                                                                                                                                                                                                 |
+| `audit_app`         | `path`                                       | A read-only audit of an application: findings with file, line, rule, message and a suggested fix.                                                                                                                                                                                       |
 
 ## Command line
 
@@ -121,6 +131,7 @@ Add `--json` for machine-readable output. `mortar audit` exits with status 1 whe
 | `missing-theme-provider`   | warning  | Mortar components rendered without a `ThemeProvider`                                                                                                                                                                                                                                                                                        |
 | `kit-class`                | warning  | Mortar-internal class names on the app's own markup                                                                                                                                                                                                                                                                                         |
 | `raw-colour`               | warning  | Hex, `rgb()`/`oklch()` colours or Tailwind palette classes in files that render Mortar components, except where they define a brand (`brandTokens`, `brandToCss`/`brandToStyle`/`registerBrand` arguments, `BrandDefinition` objects, `--m-brand-*` values)                                                                                 |
+| `icon-libraries`           | warning  | More than one icon library imported in an app that uses Mortar (for example `lucide-react` and `@heroicons/react`, or two `react-icons` sets), once per library at its first import. Type-only imports and emails are not counted. Use `lucide-react` alone (see [Icons](#icons))                                                           |
 | `chart-library`            | info     | A third-party charting library (Recharts, Chart.js, Nivo, ECharts and others) imported in an app that also uses `@tonycodes-ui/mortar/charts`                                                                                                                                                                                               |
 | `limited-data`             | info     | The installed release has no agent data, so a newer catalogue was used                                                                                                                                                                                                                                                                      |
 

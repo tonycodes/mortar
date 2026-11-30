@@ -134,6 +134,17 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "Slider":
+      content = (
+        <UI.Slider
+          label={label}
+          defaultValue={50}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
     case "Switch":
       content = (
         <UI.Switch label={label} disabled={disabled} onChange={changed} />

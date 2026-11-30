@@ -317,6 +317,103 @@ export const implementations = {
     await expect(single.getByRole("listitem")).toHaveCount(1);
     await expect(single).toContainText("new.jpg");
   },
+  async slider({ page, root }) {
+    // Single: named by its label and described by the hint.
+    const seats = root.getByRole("slider", { name: "Seats", exact: true });
+    await expect(seats).toHaveAttribute("aria-valuenow", "12");
+    await expect(seats).toHaveAccessibleDescription(/£96 a month/);
+    await seats.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(seats).toHaveAttribute("aria-valuenow", "13");
+    await expect(seats).toHaveAccessibleDescription(/£104 a month/);
+    // A visible focus ring on the keyboard-focused thumb.
+    expect(
+      await seats.evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await page.keyboard.press("ArrowUp");
+    await expect(seats).toHaveAttribute("aria-valuenow", "14");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowLeft");
+    await expect(seats).toHaveAttribute("aria-valuenow", "12");
+    // Page Up/Down move a tenth of the range (49 / 10, rounded to a step).
+    await page.keyboard.press("PageUp");
+    await expect(seats).toHaveAttribute("aria-valuenow", "17");
+    await page.keyboard.press("PageDown");
+    await expect(seats).toHaveAttribute("aria-valuenow", "12");
+    await page.keyboard.press("End");
+    await expect(seats).toHaveAttribute("aria-valuenow", "50");
+    await page.keyboard.press("Home");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    // Right to left: the horizontal arrows swap, and the track runs from the right.
+    const field = root.locator(".m-slider").first();
+    await field.evaluate((el) => el.setAttribute("dir", "rtl"));
+    await page.keyboard.press("ArrowLeft");
+    await expect(seats).toHaveAttribute("aria-valuenow", "2");
+    await page.keyboard.press("ArrowRight");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    const seatsControl = await field.locator(".m-slider-control").boundingBox();
+    await page.mouse.click(
+      seatsControl.x + 1,
+      seatsControl.y + seatsControl.height / 2,
+    );
+    await expect(seats).toHaveAttribute("aria-valuenow", "50");
+    await expect(seats).toBeFocused();
+    await field.evaluate((el) => el.removeAttribute("dir"));
+
+    // Range: a group named by the label, each thumb by thumbLabels, with
+    // formatted value text, and each thumb limiting the other.
+    const group = root.getByRole("group", { name: "Price" });
+    const low = group.getByRole("slider", { name: "Minimum price" });
+    const high = group.getByRole("slider", { name: "Maximum price" });
+    await expect(low).toHaveAttribute("aria-valuetext", "£40");
+    await expect(high).toHaveAttribute("aria-valuetext", "£160");
+    await expect(low).toHaveAttribute("aria-valuemax", "160");
+    await expect(high).toHaveAttribute("aria-valuemin", "40");
+    await low.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(low).toHaveAttribute("aria-valuetext", "£45");
+    await page.keyboard.press("End");
+    await expect(low).toHaveAttribute("aria-valuenow", "160");
+    await high.focus();
+    await page.keyboard.press("Home");
+    await expect(high).toHaveAttribute("aria-valuenow", "160");
+    await page.keyboard.press("End");
+    await expect(high).toHaveAttribute("aria-valuenow", "250");
+    await low.focus();
+    await page.keyboard.press("Home");
+    await expect(low).toHaveAttribute("aria-valuenow", "0");
+    await expect(root.getByText("£0 – £250")).toBeVisible();
+    // A press on the track moves the nearest thumb; dragging follows the pointer.
+    const control = await group.boundingBox();
+    const y = control.y + control.height / 2;
+    await page.mouse.click(control.x + control.width * 0.2, y);
+    await expect(low).toHaveAttribute("aria-valuenow", "50");
+    await expect(low).toBeFocused();
+    await page.mouse.move(control.x + control.width * 0.98, y);
+    await page.mouse.down();
+    await page.mouse.move(control.x + control.width * 0.6, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(high).toHaveAttribute("aria-valuenow", "150");
+    await expect(high).toBeFocused();
+    // The value reaches a form through hidden inputs.
+    await expect(root.locator('input[name="price"]')).toHaveCount(2);
+    await expect(root.locator('input[name="price"]').nth(1)).toHaveValue("150");
+    // Disabled: out of the tab order and unchanged by a press.
+    const discount = root.getByRole("slider", { name: "Discount" });
+    await expect(discount).toHaveAttribute("aria-disabled", "true");
+    await expect(discount).toHaveAttribute("aria-valuetext", "25%");
+    await expect(discount).not.toHaveAttribute("tabindex");
+    // The hit area grows to the touch target on coarse pointers.
+    await field.evaluate((el) =>
+      el.style.setProperty("--m-touch-target", "44px"),
+    );
+    const hit = await seats.evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return [parseFloat(s.width), parseFloat(s.height)];
+    });
+    expect(Math.min(...hit)).toBeGreaterThanOrEqual(44);
+    await field.evaluate((el) => el.style.removeProperty("--m-touch-target"));
+  },
   async select({ root }) {
     const select = root.getByLabel("Environment", { exact: true });
     await select.selectOption("second");
