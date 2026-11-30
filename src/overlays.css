@@ -370,4 +370,102 @@
     color: var(--m-ink);
     border-color: var(--m-paper);
   }
+
+  /* == Tooltip == */
+  /* A short label in reversed ink and paper, above or below its trigger. It is
+     in the layout (not portalled), so it can't be hidden by a clipping
+     ancestor's scrollbar; it is shifted back on screen near the edges. */
+  .m-tooltip-anchor {
+    position: relative;
+    display: inline-flex;
+  }
+  .m-tooltip {
+    position: absolute;
+    z-index: var(--m-z-popover);
+    left: 50%;
+    width: max-content;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: var(--m-radius-sm);
+    /* Ink on paper, reversed: the strongest pair in every appearance and
+       inside inverse bands, where the inverse colours are the band's own. */
+    background: var(--m-ink);
+    color: var(--m-paper);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    translate: calc(-50% + var(--m-tooltip-shift, 0px)) 0;
+    transition:
+      opacity 120ms ease,
+      visibility 0s linear 120ms;
+  }
+  .m-tooltip[data-placement="top"] {
+    bottom: calc(100% + 6px);
+  }
+  .m-tooltip[data-placement="bottom"] {
+    top: calc(100% + 6px);
+  }
+  /* Hoverable (WCAG 1.4.13): the pointer can move onto the open tooltip. */
+  .m-tooltip[data-open] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 120ms ease;
+  }
+  /* Bridges the gap so moving onto the tooltip doesn't leave the anchor. */
+  .m-tooltip[data-open]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 8px;
+  }
+  .m-tooltip[data-placement="top"][data-open]::before {
+    top: 100%;
+  }
+  .m-tooltip[data-placement="bottom"][data-open]::before {
+    bottom: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-tooltip,
+    .m-tooltip[data-open] {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .m-tooltip {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* == Popover == */
+  .m-popover-root {
+    display: inline-flex;
+  }
+  .m-popover {
+    z-index: var(--m-z-popover);
+    min-width: 220px;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 14px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    box-shadow: var(--m-float);
+    --anchor-gap: 6px;
+    --anchor-padding: 16px;
+  }
+  .m-popover:focus-visible {
+    outline: 2px solid var(--m-focus);
+    outline-offset: 2px;
+  }
+  .m-popover-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+  }
 }

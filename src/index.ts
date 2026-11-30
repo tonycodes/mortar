@@ -176,6 +176,7 @@ export { MockWindow, ChatPreview } from "./showcase.js";
 export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
 export { Toast, Toaster, ConfirmDialog, SaveBar, Banner } from "./feedback.js";
+export { Tooltip, Popover } from "./floating.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
 export { SlideOver, CommandPalette, StackedList } from "./workspace.js";
 export type {
