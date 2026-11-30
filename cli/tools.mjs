@@ -87,7 +87,7 @@ export const TOOLS = [
     name: "get_build_packet",
     title: "Get a Mortar build packet",
     description:
-      'Everything needed to build a screen with Mortar in one response. Pass `components` (export names), a free-text `brief` ("an admin screen listing invoices with filters"), or both; at least one is required. Returns: the chosen components with full contracts and examples (for a brief, why each was chosen, starting from the purpose shell: AppShell, MarketingHeader, DocsShell or AuthLayout), the dependency closure they render, the import line, install command, Tailwind CSS setup, ThemeProvider setup, the design principles and API conventions, and the playground page templates that compose the same components. Start composing from this packet.',
+      'Everything needed to build a screen with Mortar in one response. Pass `components` (export names), a free-text `brief` ("an admin screen listing invoices with filters"), or both; at least one is required. Returns: the chosen components with full contracts and examples (for a brief, why each was chosen, starting from the purpose shell: AppShell, MarketingHeader, DocsShell or AuthLayout), the dependency closure they render, the import line, install command, Tailwind CSS setup, ThemeProvider setup, the icon convention (lucide-react, sized by each icon slot), the design principles and API conventions, and the playground page templates that compose the same components. Start composing from this packet.',
     inputSchema: {
       type: "object",
       properties: {

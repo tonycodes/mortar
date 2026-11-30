@@ -18,7 +18,9 @@ export function PreviewCase({ name }: { name: string }) {
     [section, setSection] = useState("profile"),
     [period, setPeriod] = useState("monthly"),
     [selectedRows, setSelectedRows] = useState<string[]>([]),
-    [selectedPeople, setSelectedPeople] = useState<string[]>([]);
+    [selectedPeople, setSelectedPeople] = useState<string[]>([]),
+    [seats, setSeats] = useState(12),
+    [price, setPrice] = useState<[number, number]>([40, 160]);
   const controls = (
     <UI.Input
       label="Project name"
@@ -213,6 +215,37 @@ export function PreviewCase({ name }: { name: string }) {
               ),
             )}
           </UI.Carousel>
+        </UI.Stack>
+      );
+      break;
+    case "Slider":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Slider
+            label="Seats"
+            min={1}
+            max={50}
+            value={seats}
+            onChange={setSeats}
+            hint={`£${seats * 8} a month at £8 a seat.`}
+          />
+          <UI.Slider
+            label="Price"
+            min={0}
+            max={250}
+            step={5}
+            value={price}
+            onChange={setPrice}
+            formatValue={(n) => `£${n}`}
+            thumbLabels={["Minimum price", "Maximum price"]}
+            name="price"
+          />
+          <UI.Slider
+            label="Discount"
+            defaultValue={25}
+            formatValue={(n) => `${n}%`}
+            disabled
+          />
         </UI.Stack>
       );
       break;

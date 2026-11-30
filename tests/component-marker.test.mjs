@@ -576,6 +576,10 @@ const factories = {
         h("p", null, "Two"),
       ),
   ],
+  Slider: [
+    () => html(UI.Slider, { label: "Seats" }),
+    () => html(UI.Slider, { label: "Price", defaultValue: [20, 80] }),
+  ],
   Switch: [
     () => html(UI.Switch, { label: "On" }),
     () => html(UI.Switch, { label: "On", description: "Details" }),
