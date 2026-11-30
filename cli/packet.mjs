@@ -37,6 +37,16 @@ const importLine = (data, names) => {
     .join("\n");
 };
 
+/** The icon convention: one library, an optional peer, sized by the slot. */
+export const ICONS = {
+  library: "lucide-react",
+  install: "npm install lucide-react",
+  import: 'import { Plus } from "lucide-react";',
+  example: "<Button icon={<Plus />}>New project</Button>",
+  notes:
+    "Use one icon library across every product: lucide-react, an optional peer of Mortar. Pass an icon with no props to a component's icon slot (icon, leadingIcon, trailingIcon, or an item's icon): the slot sizes it from --m-icon, colours it with currentColor and hides it from assistive technology. Icons are decorative, so the control's text or label names it; an iconOnly control still takes its label. Don't set size, color or className on a slotted icon, and don't mix in another icon set (mortar audit reports icon-libraries).",
+};
+
 /** Optional peer dependencies a subpath entry point needs. */
 const ENTRY_PEERS = {
   "/data-grid": ["@tanstack/react-table", "@tanstack/react-virtual"],
@@ -330,6 +340,7 @@ export function buildPacket(data, { components: names = [], brief } = {}) {
         "Render one ThemeProvider at the app root. brand (neutral | green, or your own via brandTokens) and density (compact | comfortable | spacious) are controlled props; appearance changes through AppearanceControl. Give each product its own look, not only its own colours: choose brand colours and fonts, a shape (square | soft | round | pill), a surface (bordered | raised | flat), headings (default | light | bold) and a display scale (small | default | large) that suit it, in brandTokens or as ThemeProvider props (get_guide theming). Pass navigate={(href) => router.push(href)} to route kit links through your router.",
     },
     import: importLine(data, ["ThemeProvider", ...requested]),
+    icons: ICONS,
     components: selection.map((c) => ({
       ...componentDetail(data, c),
       ...(reasons.has(c.export) ? { why: reasons.get(c.export) } : {}),

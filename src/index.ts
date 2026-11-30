@@ -30,6 +30,8 @@ export {
   EmptyState,
   ErrorSummary,
 } from "./primitives.js";
+export { Slider } from "./slider.js";
+export type { SliderProps, SliderRange } from "./slider.js";
 export type {
   ButtonProps,
   ButtonGroupItem,

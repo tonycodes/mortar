@@ -87,7 +87,8 @@
     "tailwindcss": "^4.0.0",
     "@react-email/components": "^1.0.12",
     "@tanstack/react-table": "^9.3.1",
-    "@tanstack/react-virtual": "^3.14.28"
+    "@tanstack/react-virtual": "^3.14.28",
+    "lucide-react": ">=1.0.0"
   },
   "peerDependenciesMeta": {
     "@react-email/components": {
@@ -97,6 +98,9 @@
       "optional": true
     },
     "@tanstack/react-virtual": {
+      "optional": true
+    },
+    "lucide-react": {
       "optional": true
     }
   },
@@ -120,7 +124,8 @@
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@react-email/components": "^1.0.12",
     "@tanstack/react-table": "^9.3.1",
-    "@tanstack/react-virtual": "^3.14.28"
+    "@tanstack/react-virtual": "^3.14.28",
+    "lucide-react": "^1.84.0"
   },
   "license": "MIT",
   "publishConfig": {

@@ -172,6 +172,9 @@ async function main() {
       );
       out(`\nTheme:\n${indent(packet.themeProvider.code)}`);
       out(`\nImport:\n  ${packet.import}`);
+      out(
+        `\nIcons (${packet.icons.library}, optional):\n  ${packet.icons.install}\n  ${packet.icons.import}\n  ${packet.icons.example}\n  ${packet.icons.notes}`,
+      );
       out("\nComponents:");
       for (const c of packet.components) {
         out(`  ${c.name} — ${c.description}`);
