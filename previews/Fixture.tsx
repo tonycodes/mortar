@@ -1583,6 +1583,26 @@ export function PreviewCase({ name }: { name: string }) {
     case "PreviewFrame":
       example = <UI.PreviewFrame label="Isolated example" src="about:blank" />;
       break;
+    case "Skeleton":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Card title="Revenue">
+            <UI.Stack gap="md">
+              <UI.Skeleton width="40%" label="Loading revenue" />
+              <UI.Skeleton variant="block" height="160px" label="" />
+            </UI.Stack>
+          </UI.Card>
+          <UI.Stack gap="lg">
+            {["Loading members", "", ""].map((label, index) => (
+              <UI.Stack key={index} direction="row" align="center" gap="md">
+                <UI.Skeleton variant="circle" label={label} />
+                <UI.Skeleton lines={2} label="" />
+              </UI.Stack>
+            ))}
+          </UI.Stack>
+        </UI.Stack>
+      );
+      break;
     default:
       example = (
         <UI.Notice title="Unknown fixture">
