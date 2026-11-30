@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`Slider`** (Foundation › Form controls): a number, or a range with two thumbs, for price filters and pricing calculators. Pass a `[low, high]` `value` or `defaultValue` for a range; `onChange` receives the same shape. Also `min`, `max`, `step`, `formatValue` (the text beside the label and each thumb's `aria-valuetext`, such as a price), `thumbLabels` (the range thumbs' accessible names), `disabled`, `hint`, `error` and `name` (hidden inputs for a form). Each thumb follows the APG slider pattern: arrow keys, Page Up and Page Down (a tenth of the range), Home and End, a visible focus ring, and horizontal keys and dragging that follow the writing direction. The track is `--m-sunken` and the fill `--m-primary`; a square brand `shape` squares the thumb and track, and on coarse pointers each thumb's hit area is at least `--m-touch-target`.
 - **Section layouts** for structural variety between products. All are optional, and default markup is unchanged.
   - `FeatureGrid` `variant="cards"` sets each item as a content card that follows the brand's `surface` (`data-variant="cards"`).
   - `FeatureSection` `layout="stacked"` centres the copy above a full-width preview (`data-layout="stacked"`); `reverse` and `offset` apply to the default split.

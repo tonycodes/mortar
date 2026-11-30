@@ -1,0 +1,45 @@
+{
+  "id": "mortar-slider",
+  "logicalId": "slider",
+  "name": "Slider",
+  "description": "A slider for a number, or a range with two thumbs, such as a price filter or a pricing calculator.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Slider",
+  "source": "src/slider.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (visible label; names the slider, or the group of two thumbs)",
+      "value": "V where V extends number | [number, number] (controlled; a [low, high] pair makes it a range with two thumbs)",
+      "defaultValue": "V where V extends number | [number, number] (uncontrolled starting value; a pair makes it a range)",
+      "onChange": "(value: V) => void (receives the same shape as value: a number, or [low, high])",
+      "min": "number (default 0)",
+      "max": "number (default 100)",
+      "step": "number (default 1; arrow keys move one step, Page Up and Page Down a tenth of the range)",
+      "formatValue": "(value: number) => string (text shown beside the label and read as each thumb's aria-valuetext, such as a price)",
+      "thumbLabels": "[string, string] (accessible names of a range's thumbs, such as \"Minimum price\" and \"Maximum price\"; default \"<label> minimum\" and \"<label> maximum\")",
+      "disabled": "boolean",
+      "hint": "string",
+      "error": "string (marks the slider invalid; announced when it appears)",
+      "name": "string (form field name; a hidden input per thumb carries the value)",
+      "id": "string (on the first thumb; defaults to a generated id)",
+      "className": "string (on the root element)"
+    },
+    "usage": "Import { Slider } from @tonycodes-ui/mortar. <Slider label=\"Seats\" min={1} max={50} value={seats} onChange={setSeats} /> for a number, or <Slider label=\"Price\" value={[20, 80]} onChange={setPrice} formatValue={(n) => `£${n}`} thumbLabels={[\"Minimum price\", \"Maximum price\"]} /> for a range.",
+    "avoid": "Do not use it where an exact value matters more than a rough one (use Input type=\"number\"), or for a few named choices (use SegmentedControl or RadioGroup).",
+    "accessibility": "Each thumb is role=\"slider\" with aria-valuenow, aria-valuemin and aria-valuemax (a range's thumbs limit each other), and aria-valuetext when formatValue is set. Arrow keys move a step, Page Up and Page Down a tenth of the range, Home and End to the limits; horizontal arrows follow the writing direction. A single slider is named by label; a range is a group named by label, and each thumb by thumbLabels. Focus shows the shared focus ring, and on coarse pointers each thumb's hit area is at least the touch target.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/SliderPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-slider-control",
+    "states": ["disabled", "error"],
+    "probe": "slider"
+  }
+}
