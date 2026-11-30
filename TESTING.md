@@ -62,6 +62,8 @@ The full browser command validates successful evidence for every expected compon
 
 For focused development use `npx playwright test tests/browser/components.spec.mjs --grep Button`. This intentionally does not claim complete-contract coverage; the full command remains mandatory before merge. CI uses the Playwright-pinned browser. `UI_TEST_CHROME` is a local diagnostic override, not the canonical visual environment.
 
+The DataGrid performance spec times scroll frames, so it runs in its own `performance` project after every other browser test has finished, never beside other workers. A file or `--grep` filter therefore also runs the whole `browser` project first. To run only the performance spec, use `npx playwright test --project performance --no-deps`. Its budgets are fixed; make the measurement steadier rather than raising a number.
+
 ThemeProvider tests check brand, density, light/dark/system changes centrally. The default component sweep covers light/dark, and representative controls/shells exercise green. We do not cross every prop, theme, density and screen size. Global styles and tokens still run the full suite; no dependency graph currently skips required tests.
 
 ## Visual baselines
