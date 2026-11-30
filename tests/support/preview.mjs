@@ -36,9 +36,16 @@ const violations = (results) =>
  * is checked first; the whole-page pass then catches landmark and naming
  * problems outside the component.
  */
-export async function accessibility(page, scope) {
-  const build = () =>
-    new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
+export async function accessibility(page, scope, { exclude = [] } = {}) {
+  const build = () => {
+    const builder = new AxeBuilder({ page }).withTags([
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa",
+    ]);
+    for (const selector of exclude) builder.exclude(selector);
+    return builder;
+  };
   if (scope)
     expect(violations(await build().include(scope).analyze())).toEqual([]);
   expect(violations(await build().analyze())).toEqual([]);
