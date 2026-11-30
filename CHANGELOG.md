@@ -88,6 +88,19 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **Visual polish: inconsistencies found by screenshotting every preview** in light and dark, at 390 and 1280px, with every manifest state. Each fix is central and uses tokens.
+  - A disabled Checkbox, Switch or described choice mutes its label and shows a not-allowed cursor, like a disabled field; a disabled Select shows not-allowed instead of a pointer.
+  - Listbox and Combobox are 16px on phones like the other fields (so iOS does not zoom on focus), mute their chevron when disabled like Select, and the Combobox chevron lines up with the Listbox and Select chevrons.
+  - A disabled ButtonGroup item takes the disabled Button's sunken fill.
+  - A Toast keeps at least 160px for its text and wraps its actions under it when they do not fit, instead of squeezing the text to one word a line on phones.
+  - CommentComposer shows its error in the danger colour, like every other field error.
+  - DataTable and DataGrid: the error notice no longer draws a second border inside the card and takes the loading state's inset; header cells sit on the card's fill, so dark mode no longer shows a black band across the top.
+  - MetricGroup values line up across a row when only some metrics have an icon.
+  - ProgressSteps `variant="bar"` keeps 8px between neighbouring labels (OrderHistory's "Processing" and "Shipped" ran together on phones).
+  - Release and Prose lists show their bullets and numbers again under a host reset such as Tailwind's preflight.
+  - PageFeedback's Yes and No buttons are shaped like the secondary Button (strong border, control radius, semibold, sunken hover).
+  - The OrderSummary hint link is underlined, so it reads as a link in muted text.
+  - Testimonial, LogoCloud, CallToAction and NotFound use the 20px phone gutter the other sections use; the Newsletter title uses heading leading when it wraps; the long-form PlanComparison's empty corner cell no longer takes 14em on phones.
 - **MetricGroup centres its icons.** The metrics' `span` rule outranked `.m-metric-icon`, so the icon tile was a block and its icon sat in the top corner, 4px down, instead of the centre. Every icon in a MetricGroup moves to the centre of its tile; no visual baseline renders one.
 - **Switch, Checkbox, Input and PasswordInput reject React children** ([#98](https://github.com/tonycodes/mortar/issues/98)). Their types no longer inherit `children` from the native input attributes (the accessible name is `label`), and a leftover child is dropped so it cannot be forwarded onto a void `<input>` and crash React. `mortar audit` reports JSX body children on components with no children slot as `unknown-prop`.
 - **`mortar audit` no longer misreads apostrophes in JSX slot text as props** ([#100](https://github.com/tonycodes/mortar/issues/100)). An expression such as `footer={<>Don't have an account?</>}` was treated as if the apostrophe opened a JavaScript string, so the scanner swallowed the rest of the tag and reported false `unknown-prop` findings (`export`, `default`, `App`). Brace skipping now uses the same quote-start rule as string blanking: an apostrophe in JSX text is not a string delimiter.
