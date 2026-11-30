@@ -164,6 +164,26 @@ test("a build packet includes the dependency closure and setup", () => {
       assert.ok(all.has(data.byId(id).export), `${name} → ${id}`);
 });
 
+test("a build packet carries the icon convention", () => {
+  for (const packet of [
+    buildPacket(data, { components: ["Button"] }),
+    buildPacket(data, { brief: "a landing page with pricing" }),
+  ]) {
+    assert.equal(packet.icons.library, "lucide-react");
+    assert.equal(packet.icons.install, "npm install lucide-react");
+    assert.match(packet.icons.import, /from "lucide-react";$/);
+    assert.match(packet.icons.notes, /optional peer/);
+    assert.match(packet.icons.notes, /--m-icon/);
+    assert.match(packet.icons.notes, /icon-libraries/);
+    // Optional: the base install line does not force it.
+    assert.doesNotMatch(packet.install, /lucide/);
+  }
+  // The convention matches package.json: an optional peer, never a dependency.
+  assert.ok(pkg.peerDependencies["lucide-react"]);
+  assert.equal(pkg.peerDependenciesMeta["lucide-react"].optional, true);
+  assert.equal(pkg.dependencies["lucide-react"], undefined);
+});
+
 test("a build packet for a brief starts from the purpose shell and explains choices", () => {
   const app = buildPacket(data, {
     brief: "An admin dashboard listing invoices in a table with filters",
@@ -827,6 +847,91 @@ test("chart audit edge cases: nested spreads, types, strings and dynamic imports
   t.after(() => rmSync(types, { recursive: true, force: true }));
   assert.ok(
     !(await auditApp(types)).findings.some((f) => f.rule === "chart-library"),
+  );
+});
+
+test("the audit warns when an app mixes icon libraries", async (t) => {
+  const files = {
+    "src/Nav.tsx": [
+      'import { Button } from "@tonycodes-ui/mortar";',
+      'import { Plus } from "lucide-react";',
+      'import type { LucideIcon } from "lucide-react";',
+      "export const N = () => <Button icon={<Plus />}>New</Button>;",
+    ].join("\n"),
+    "src/Old.tsx": [
+      'import { HomeIcon } from "@heroicons/react/24/outline";',
+      'import { FaGithub } from "react-icons/fa";',
+      'import { MdHome } from "react-icons/md";',
+      // A second import of a set already seen is not a new set.
+      'import { TrashIcon } from "@heroicons/react/20/solid";',
+      "export { HomeIcon, FaGithub, MdHome, TrashIcon };",
+    ].join("\n"),
+    // A re-export after a type-only import is still an import of the set.
+    "src/Shared.ts": [
+      'import type { ReactNode } from "react";',
+      'export { IconHome } from "@tabler/icons-react";',
+      "export type N = ReactNode;",
+    ].join("\n"),
+  };
+  const dir = fixture("clean-app", { files });
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const found = (await auditApp(dir)).findings
+    .filter((f) => f.rule === "icon-libraries")
+    .map((f) => [f.severity, f.file, f.line]);
+  // One warning per set, at its first import; react-icons subpaths are sets.
+  assert.deepEqual(found, [
+    ["warning", "src/Nav.tsx", 2],
+    ["warning", "src/Old.tsx", 1],
+    ["warning", "src/Old.tsx", 2],
+    ["warning", "src/Old.tsx", 3],
+    ["warning", "src/Shared.ts", 2],
+  ]);
+  assert.ok(RULES["icon-libraries"]);
+
+  // One library, however many entry points, is the convention.
+  const one = fixture("clean-app", {
+    files: {
+      "src/One.tsx": [
+        'import { Plus } from "lucide-react";',
+        'import { Search } from "lucide-react/dynamic";',
+        "export { Plus, Search };",
+      ].join("\n"),
+      "src/Fa.ts": [
+        'import { faHouse } from "@fortawesome/free-solid-svg-icons";',
+        'import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";',
+        "export { faHouse, FontAwesomeIcon };",
+      ].join("\n"),
+    },
+  });
+  t.after(() => rmSync(one, { recursive: true, force: true }));
+  const sets = (await auditApp(one)).findings
+    .filter((f) => f.rule === "icon-libraries")
+    .map((f) => f.message);
+  // Lucide and Font Awesome: two sets, not three.
+  assert.equal(sets.length, 2);
+  assert.match(sets[0], /one of 2 icon libraries/);
+
+  // Strings, type-only imports and emails don't count.
+  const quiet = fixture("clean-app", {
+    files: {
+      "src/Icons.ts": [
+        'import { Plus } from "lucide-react";',
+        "export const note = \"import 'react-feather'\";",
+        'import type { IconType } from "react-icons";',
+        'import type { Icon } from "@tabler/icons-react";',
+        "export { Plus };",
+        "export type T = IconType | Icon;",
+      ].join("\n"),
+      "src/Welcome.tsx": [
+        'import { EmailLayout } from "@tonycodes-ui/mortar/email";',
+        'import { FaGithub } from "react-icons/fa";',
+        "export { EmailLayout, FaGithub };",
+      ].join("\n"),
+    },
+  });
+  t.after(() => rmSync(quiet, { recursive: true, force: true }));
+  assert.ok(
+    !(await auditApp(quiet)).findings.some((f) => f.rule === "icon-libraries"),
   );
 });
 
