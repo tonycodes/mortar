@@ -95,11 +95,9 @@ export function FileUpload({
   const files = controlled ?? internal;
   const [dragging, setDragging] = useState(false);
   // One status region, mounted from the start, so each change is announced.
-  // Rejections are also shown; additions and removals are read only.
-  const [status, setStatus] = useState<{ text: string; shown: boolean }>({
-    text: "",
-    shown: false,
-  });
+  // `read` (additions and removals) is for screen readers only; `shown`
+  // (rejections) is also visible, and the region shows only that part.
+  const [status, setStatus] = useState({ read: "", shown: "" });
 
   // Keep the input's FileList in step with the list, so `required` and a
   // native form submission see the same files the user sees.
@@ -148,10 +146,7 @@ export function FileUpload({
     const added = chosen.length
       ? `Added ${list(chosen.map((file) => file.name))}.`
       : "";
-    setStatus({
-      text: [added, ...problems].filter(Boolean).join(" "),
-      shown: problems.length > 0,
-    });
+    setStatus({ read: added, shown: problems.join(" ") });
     // Nothing added: drop the rejected picks from the input.
     if (next !== files) update(next);
     else sync(files);
@@ -161,7 +156,7 @@ export function FileUpload({
     // With no file left, focus returns to the input rather than the page.
     if (files.length === 1) setTimeout(() => input.current?.focus());
     else focusAfterRemoval(button);
-    setStatus({ text: `Removed ${file.name}.`, shown: false });
+    setStatus({ read: `Removed ${file.name}.`, shown: "" });
     update(files.filter((f) => f !== file));
   };
 
@@ -234,7 +229,16 @@ export function FileUpload({
       </div>
       <FieldFeedback id={messageId} hint={hint} error={error} />
       <p className={status.shown ? "m-error" : "m-sr-only"} role="status">
-        {status.text}
+        {status.shown ? (
+          <>
+            {status.read && (
+              <span className="m-sr-only">{`${status.read} `}</span>
+            )}
+            {status.shown}
+          </>
+        ) : (
+          status.read
+        )}
       </p>
       {files.length > 0 && (
         <ul

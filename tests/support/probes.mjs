@@ -316,6 +316,18 @@ export const implementations = {
     });
     await expect(single.getByRole("listitem")).toHaveCount(1);
     await expect(single).toContainText("new.jpg");
+    // A pick with accepted and rejected files adds the accepted ones; the
+    // whole change is announced, and only the rejection is shown.
+    await input.setInputFiles([
+      file("brief.pdf", "application/pdf"),
+      file("run.exe", "application/octet-stream"),
+    ]);
+    await expect(count).toHaveText("1");
+    await expect(status).toHaveText(
+      "Added brief.pdf. run.exe isn't an accepted file type.",
+    );
+    await expect(status.locator(".m-sr-only")).toHaveText("Added brief.pdf.");
+    await expect(status).toBeVisible();
   },
   async slider({ page, root }) {
     // Single: named by its label and described by the hint.
