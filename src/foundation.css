@@ -713,6 +713,111 @@
     }
   }
 
+  /* == Slider == */
+  /* Shape: any radius rounds the thumb and track fully; a square brand keeps
+     them square. */
+  .m-slider {
+    --m-slider-thumb: 20px;
+    --m-slider-round: calc(var(--m-radius-control, var(--m-radius)) * 100);
+  }
+  .m-slider-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .m-slider-label {
+    font-size: 13px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-slider-value {
+    font-size: 13px;
+    color: var(--m-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Half a thumb of room at each end keeps the thumbs inside the field. */
+  .m-slider-control {
+    position: relative;
+    min-height: max(28px, var(--m-touch-target));
+    margin-inline: calc(var(--m-slider-thumb) / 2);
+    touch-action: pan-y;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .m-slider-track {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    margin-inline: calc(var(--m-slider-thumb) / -2);
+    border-radius: var(--m-slider-round);
+    background: var(--m-sunken);
+    box-shadow: inset 0 0 0 1px var(--m-line);
+  }
+  /* Positioned like the thumbs; a single slider fills from the track's start. */
+  .m-slider-fill {
+    position: absolute;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    inset-inline-start: calc(var(--m-slider-thumb) / -2);
+    border-radius: var(--m-slider-round);
+    background: var(--m-primary);
+    pointer-events: none;
+  }
+  .m-slider-thumb {
+    position: absolute;
+    top: 50%;
+    width: var(--m-slider-thumb);
+    height: var(--m-slider-thumb);
+    margin-top: calc(var(--m-slider-thumb) / -2);
+    margin-inline-start: calc(var(--m-slider-thumb) / -2);
+    box-sizing: border-box;
+    border: 2px solid var(--m-primary);
+    border-radius: var(--m-slider-round);
+    background: var(--m-surface);
+  }
+  /* The hit area grows to the touch target on coarse pointers. */
+  .m-slider-thumb::before {
+    content: "";
+    position: absolute;
+    inset: min(
+      0px,
+      calc((var(--m-slider-thumb) - var(--m-touch-target)) / 2 - 2px)
+    );
+  }
+  .m-slider-control:has(.m-slider-track[data-invalid]) .m-slider-thumb {
+    border-color: var(--m-danger);
+  }
+  .m-slider[data-disabled] .m-slider-control {
+    cursor: not-allowed;
+  }
+  .m-slider[data-disabled] .m-slider-fill {
+    background: var(--m-line-strong);
+  }
+  .m-slider[data-disabled] .m-slider-thumb {
+    border-color: var(--m-line-strong);
+    background: var(--m-sunken);
+  }
+  .m-slider[data-disabled] :is(.m-slider-label, .m-slider-value) {
+    color: var(--m-muted);
+  }
+  @media (forced-colors: active) {
+    .m-slider-track {
+      border: 1px solid CanvasText;
+    }
+    .m-slider-fill {
+      background: Highlight;
+    }
+    .m-slider-thumb {
+      border-color: ButtonText;
+      background: ButtonFace;
+    }
+  }
+
   /* == Badge == */
   /* Tone: each status value sets --m-tone once; components read it. */
   :where(.m-badge, .m-notice) {
