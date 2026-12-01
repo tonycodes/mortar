@@ -554,4 +554,121 @@
     font-size: 14px;
     font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
+
+  /* == DatePicker and DateRangePicker == */
+  .m-date-picker-popover {
+    display: flex;
+  }
+  .m-date-picker-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--m-control);
+    padding: 4px var(--m-pad);
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    font-size: var(--m-font-size);
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-date-picker-trigger [data-placeholder] {
+    color: var(--m-muted);
+  }
+  .m-date-picker-trigger svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--m-muted);
+  }
+  .m-date-picker-panel {
+    min-width: 0;
+    max-width: calc(100vw - 32px);
+  }
+  .m-date-picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .m-date-picker-month {
+    margin: 0;
+    font-size: 14px;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+  }
+  .m-date-picker-grid {
+    border-collapse: separate;
+    border-spacing: 0 2px;
+    margin-inline: auto;
+  }
+  .m-date-picker-grid th {
+    padding: 0 0 4px;
+    color: var(--m-muted);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+  }
+  .m-date-picker-grid td {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    text-align: center;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-date-picker-grid td[data-date] {
+    border-radius: var(--m-radius-control, var(--m-radius));
+    cursor: pointer;
+  }
+  .m-date-picker-grid td[data-date]:hover:not([aria-disabled]) {
+    background: var(--m-selected);
+  }
+  .m-date-picker-grid td[aria-current="date"] {
+    font-weight: var(--m-weight-semibold);
+    box-shadow: inset 0 0 0 1px var(--m-line-strong);
+  }
+  .m-date-picker-grid td[data-range="middle"] {
+    border-radius: 0;
+    background: var(--m-selected);
+  }
+  .m-date-picker-grid td[aria-selected="true"]:not([data-range="middle"]) {
+    background: var(--m-accent);
+    color: var(--m-on-accent);
+  }
+  .m-date-picker-grid td[data-range="start"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .m-date-picker-grid td[data-range="end"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .m-date-picker-grid td[aria-disabled] {
+    color: var(--m-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .m-date-picker-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .m-date-picker-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .m-date-picker-foot p {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-date-picker-foot > :only-child {
+    margin-inline-start: auto;
+  }
 }

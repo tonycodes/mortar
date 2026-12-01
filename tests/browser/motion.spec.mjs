@@ -117,6 +117,26 @@ test.describe("with motion", () => {
     await expect(filters).toBeFocused();
   });
 
+  test("DatePicker fades in, focuses the chosen day and returns focus", async ({
+    page,
+  }) => {
+    await page.goto("/?component=DatePicker&theme=light");
+    const transitions = await recordTransitions(page);
+    const trigger = page.getByRole("button", { name: /^Check-in/ });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Check-in" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveCSS("opacity", "1");
+    expect(await transitions.take()).toContain("m-popover:opacity");
+    await expect(
+      dialog.getByRole("gridcell", { name: /^Saturday,? 12 December 2026$/ }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
   test("a toast eases in, and a dismissed one eases out, then is removed", async ({
     page,
   }) => {

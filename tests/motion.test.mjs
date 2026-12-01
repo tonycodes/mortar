@@ -3,6 +3,7 @@
 // Browser behaviour is in tests/browser/motion.spec.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
 import {
   customProperties,
   declaration,
@@ -206,20 +207,19 @@ test("the shared reduced-motion rule removes every Mortar transition", () => {
 });
 
 test("overlay components opt into Headless UI transitions", async () => {
+  // Every component source, so a new overlay cannot be missed.
+  const names = (await readdir(new URL("../src/", import.meta.url))).filter(
+    (name) => name.endsWith(".tsx"),
+  );
   const tsx = Object.fromEntries(
     await Promise.all(
-      [
-        "src/internal.tsx",
-        "src/primitives.tsx",
-        "src/feedback.tsx",
-        "src/workspace.tsx",
-        "src/marketing.tsx",
-        "src/choice.tsx",
-        "src/grid.tsx",
-        "src/floating.tsx",
-      ].map(async (f) => [f, await readSource(f)]),
+      names.map(async (name) => [
+        `src/${name}`,
+        await readSource(`src/${name}`),
+      ]),
     ),
   );
+  assert.ok(tsx["src/datepicker.tsx"] && tsx["src/floating.tsx"]);
   for (const [file, source] of Object.entries(tsx)) {
     // Every opening tag of a Headless overlay part passes `transition`,
     // except the palette's always-visible static results.
