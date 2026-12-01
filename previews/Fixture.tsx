@@ -30,7 +30,8 @@ export function PreviewCase({ name }: { name: string }) {
     [stay, setStay] = useState(0),
     [support, setSupport] = useState(4),
     [teamSeats, setTeamSeats] = useState(3),
-    [storage, setStorage] = useState(0.5);
+    [storage, setStorage] = useState(0.5),
+    [slot, setSlot] = useState("");
   const controls = (
     <UI.Input
       label="Project name"
@@ -1903,6 +1904,52 @@ export function PreviewCase({ name }: { name: string }) {
             suffix="TB"
             value={storage}
             onChange={setStorage}
+          />
+        </UI.Stack>
+      );
+      break;
+    case "TimeSlots":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.TimeSlots
+            label="Choose a time"
+            hint="Thursday 12 December, 30-minute appointments"
+            locale="en-GB"
+            name="time"
+            required
+            value={slot}
+            onChange={setSlot}
+            slots={[
+              { value: "09:00" },
+              { value: "09:30", disabled: true },
+              { value: "10:00" },
+              { value: "10:30" },
+              { value: "13:00", disabled: true },
+              { value: "13:30" },
+              { value: "14:00" },
+              { value: "16:30" },
+            ]}
+          />
+          <p>
+            Chosen time:{" "}
+            <output aria-label="Chosen time">{slot || "none"}</output>
+          </p>
+          <UI.TimeSlots
+            label="Times on Friday"
+            slots={[]}
+            loading
+            value=""
+            onChange={() => {}}
+          />
+          <UI.TimeSlots
+            label="Times on Saturday"
+            slots={[]}
+            value=""
+            onChange={() => {}}
+            empty={{
+              title: "No times available on this day.",
+              description: "Try another date.",
+            }}
           />
         </UI.Stack>
       );

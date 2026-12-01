@@ -833,6 +833,51 @@ export const implementations = {
       /^Report period 24\s?–\s?30 Nov 2026$/,
     );
   },
+  async "time-slots"({ page, root }) {
+    const group = root.getByRole("group", { name: "Choose a time" });
+    const chosen = root.getByLabel("Chosen time");
+    const time = (hhmm) =>
+      group.getByRole("radio", { name: new RegExp(`^0?${hhmm}`) });
+    await expect(group).toHaveAccessibleDescription(/30-minute appointments/);
+    await expect(group.getByRole("radio")).toHaveCount(8);
+    await expect(time("9:00")).toHaveAttribute("required", "");
+    // Booked slots are shown, disabled and named unavailable.
+    await expect(time("9:30")).toBeDisabled();
+    await expect(time("9:30")).toHaveAccessibleName(/, unavailable$/);
+    // A click chooses; the chosen time is submitted.
+    await group.locator(".m-time-slot").nth(2).click();
+    await expect(chosen).toHaveText("10:00");
+    await expect(time("10:00")).toBeChecked();
+    await expect(root.locator('input[name="time"]:checked')).toHaveValue(
+      "10:00",
+    );
+    // Arrow keys move between times, skipping booked ones, with a focus ring.
+    await page.keyboard.press("ArrowRight");
+    await expect(chosen).toHaveText("10:30");
+    expect(
+      await group
+        .locator(".m-time-slot")
+        .nth(3)
+        .evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await page.keyboard.press("ArrowRight");
+    await expect(chosen).toHaveText("13:30");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(chosen).toHaveText("09:00");
+    // Loading: busy, announced, placeholders and no times to choose.
+    const loading = root.getByRole("group", { name: "Times on Friday" });
+    await expect(loading).toHaveAttribute("aria-busy", "true");
+    await expect(loading.getByRole("status")).toHaveText("Loading times…");
+    await expect(loading.getByRole("radio")).toHaveCount(0);
+    // Empty: the message is shown and announced.
+    const empty = root.getByRole("group", { name: "Times on Saturday" });
+    await expect(empty.getByRole("status")).toHaveText(
+      "No times available on this day. Try another date.",
+    );
+    await expect(empty.getByRole("status")).toBeVisible();
+  },
   async checkbox({ page, root }) {
     await expect(
       root.getByRole("checkbox", { name: "Comments" }),

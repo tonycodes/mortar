@@ -1312,6 +1312,81 @@
     cursor: not-allowed;
   }
 
+  /* == TimeSlots == */
+  /* A group of native radios shown as a grid of times. */
+  .m-time-slots {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .m-time-slots > legend {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-time-slots > p {
+    margin: -4px 0 0;
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-time-slots > p.m-error {
+    color: var(--m-tone);
+  }
+  .m-time-slots > p.m-time-slots-empty {
+    margin: 0;
+    color: var(--m-secondary);
+    font-size: var(--m-font-size);
+  }
+  .m-time-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+  }
+  .m-time-slot {
+    display: grid;
+    place-items: center;
+    min-height: max(var(--m-control), var(--m-touch-target));
+    padding: 0 8px;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    color: var(--m-ink);
+    font-size: var(--m-font-size);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .m-time-slot:hover:not(:has(:disabled)) {
+    background: var(--m-selected);
+  }
+  .m-time-slot:has(:checked) {
+    border-color: var(--m-accent);
+    background: var(--m-accent);
+    color: var(--m-on-accent);
+  }
+  .m-time-slot:has(:focus-visible) {
+    outline: 2px solid var(--m-focus);
+    outline-offset: 2px;
+  }
+  .m-time-slot[data-unavailable] {
+    border-style: dashed;
+    background: var(--m-sunken);
+    color: var(--m-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .m-time-slots[data-invalid]
+    .m-time-slot:not(:has(:checked), [data-unavailable]) {
+    border-color: var(--m-danger);
+  }
+  .m-time-slots:disabled .m-time-slot {
+    background: var(--m-sunken);
+    color: var(--m-muted);
+    cursor: not-allowed;
+  }
+
   /* == Listbox and Combobox == */
   .m-choice-control {
     position: relative;

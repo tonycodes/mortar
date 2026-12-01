@@ -1,0 +1,44 @@
+{
+  "id": "mortar-time-slots",
+  "logicalId": "time-slots",
+  "name": "TimeSlots",
+  "description": "Times to choose from for a booking, such as the free slots on a chosen day, as a grid of times with unavailable ones shown but not choosable.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "TimeSlots",
+  "source": "src/timeslots.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (the question, shown as the group's legend, such as \"Choose a time\")",
+      "slots": "TimeSlot[] ({ value: \"HH:MM\" on a 24-hour clock, label?, disabled? for booked times })",
+      "value": "string (the chosen slot's HH:MM, or \"\" for none)",
+      "onChange": "(value: string) => void",
+      "locale": "string (BCP 47 locale for the times, which sets a 12- or 24-hour clock; defaults to the browser's)",
+      "name": "string (form field name; the chosen HH:MM is submitted)",
+      "loading": "boolean (slots are being fetched: placeholders show and \"Loading times…\" is announced)",
+      "empty": "{ title: string; description?: string; action?: ReactNode } (shown and announced when there are no slots; default \"No times available\")",
+      "hint": "string (help under the legend, announced as the group's description)",
+      "error": "string (marks the group invalid; the message under the legend is announced when it appears and describes the group)",
+      "required": "boolean (marks the times required and adds a decorative marker to the legend)",
+      "disabled": "boolean",
+      "id": "string (on the fieldset, e.g. the target of an ErrorSummary link)",
+      "className": "string"
+    },
+    "usage": "Import { TimeSlots } from @tonycodes-ui/mortar. Pair it with DatePicker in a booking form: when the date changes, set loading while you fetch that day's availability, then pass the slots, marking booked ones disabled. Values are HH:MM on a 24-hour clock; labels follow the locale.",
+    "avoid": "Do not use it for a free-form time of day that isn't limited to slots (use Input with type=\"time\"), or for a long list of times where a Listbox or Select fits better.",
+    "accessibility": "A fieldset with the label as its legend holds one native radio per slot, named by the time; arrow keys move between available times and skip booked ones, which are disabled and add \", unavailable\" to their names. A status region mounted from the start announces \"Loading times…\" and the empty message, so a date change that leaves no times is heard. hint or error sits under the legend and describes the group; each radio is aria-invalid with an error.",
+    "dependencies": ["mortar-skeleton"]
+  },
+  "preview": {
+    "source": "previews/TimeSlotsPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-time-slots",
+    "states": ["disabled", "error"],
+    "probe": "time-slots"
+  }
+}

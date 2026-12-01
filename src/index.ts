@@ -184,6 +184,8 @@ export type { DateRange } from "./datepicker.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
 export { Rating } from "./rating.js";
 export { NumberInput } from "./number.js";
+export { TimeSlots } from "./timeslots.js";
+export type { TimeSlot } from "./timeslots.js";
 export { FileUpload } from "./upload.js";
 export { Skeleton } from "./skeleton.js";
 export { Accordion } from "./disclosure.js";
