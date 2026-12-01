@@ -24,13 +24,17 @@
           "components": [
             "Input",
             "TextArea",
+            "FileUpload",
             "Select",
             "Listbox",
             "Combobox",
+            "DatePicker",
+            "DateRangePicker",
             "Fieldset",
             "Checkbox",
             "RadioGroup",
             "Switch",
+            "Slider",
             "SegmentedControl",
             "FilterChip",
             "ErrorSummary"
@@ -42,6 +46,7 @@
           "thumbnail": "Card",
           "components": [
             "Card",
+            "Accordion",
             "Divider",
             "MediaObject",
             "Stack",
@@ -66,7 +71,16 @@
           "id": "feedback",
           "title": "Feedback and overlays",
           "thumbnail": "Notice",
-          "components": ["Notice", "EmptyState", "Toast", "Toaster", "Modal"]
+          "components": [
+            "Notice",
+            "EmptyState",
+            "Skeleton",
+            "Toast",
+            "Toaster",
+            "Modal",
+            "Popover",
+            "Tooltip"
+          ]
         },
         {
           "id": "theming",
@@ -234,7 +248,8 @@
             "PostList",
             "MockWindow",
             "NetworkIllustration",
-            "ChatPreview"
+            "ChatPreview",
+            "Carousel"
           ]
         }
       ]

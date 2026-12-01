@@ -27,6 +27,17 @@
   .m-dialog[data-portal="contained"] .m-slide-over {
     position: absolute;
   }
+  /* A contained dialog unmounts as soon as it closes, so it only eases in. */
+  .m-dialog[data-portal="contained"]
+    :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+    transition: opacity var(--m-duration) var(--m-ease);
+  }
+  @starting-style {
+    .m-dialog[data-portal="contained"]
+      :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+      opacity: 0;
+    }
+  }
 
   /* == Modal == */
   .m-dialog {
@@ -73,6 +84,31 @@
   }
   .m-dialog-panel[data-size="lg"] {
     max-width: 880px;
+  }
+  /* Enter and leave (Headless UI transition: data-closed is the hidden end,
+     data-leave marks the way out). Leaving is quicker than entering. */
+  .m-backdrop {
+    transition: opacity var(--m-duration) var(--m-ease);
+  }
+  .m-dialog-panel {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      scale var(--m-duration) var(--m-ease);
+  }
+  /* The closed states apply only when motion is allowed. Headless UI sets
+     data-closed for a frame even when nothing transitions, so under reduced
+     motion an overlay must render straight in its final place. */
+  @media (prefers-reduced-motion: no-preference) {
+    .m-backdrop[data-closed],
+    .m-dialog-panel[data-closed] {
+      opacity: 0;
+    }
+    .m-dialog-panel[data-closed] {
+      scale: 0.96;
+    }
+  }
+  :is(.m-backdrop, .m-dialog-panel)[data-leave] {
+    transition-duration: var(--m-duration-fast);
   }
 
   /* == ConfirmDialog == */
@@ -155,6 +191,17 @@
   }
   .m-slide-over[data-size="xl"] {
     width: min(880px, 100vw);
+  }
+  .m-slide-over {
+    transition: translate var(--m-duration-slow) var(--m-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-slide-over[data-closed] {
+      translate: 100% 0;
+    }
+  }
+  .m-slide-over[data-leave] {
+    transition-duration: var(--m-duration);
   }
 
   /* == CommandPalette == */
@@ -270,6 +317,20 @@
   .m-palette-item[data-focus] {
     background: var(--m-selected);
   }
+  .m-palette {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-palette[data-closed] {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+  .m-palette[data-leave] {
+    transition-duration: var(--m-duration-fast);
+  }
 
   /* == Toast and Toaster == */
   .m-toast-icon svg {
@@ -290,15 +351,21 @@
   }
   .m-toast {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 12px;
     padding: 12px 14px;
     box-shadow: var(--m-float);
     font-size: 13px;
   }
+  /* The body keeps at least 160px to read; when the actions do not fit
+     beside it they wrap under it, at the end. */
   .m-toast > div:nth-child(2) {
-    flex: 1;
+    flex: 1 1 160px;
     min-width: 0;
+  }
+  .m-toast > .m-actions {
+    margin-inline-start: auto;
   }
   .m-toast strong {
     display: block;
@@ -330,6 +397,25 @@
   .m-toast-leading {
     display: inline-flex;
     flex-shrink: 0;
+  }
+  /* A new toast slides up and fades in. A dismissed one stays briefly, inert,
+     with data-closed, and fades towards the edge (Toaster removes it once its
+     transition ends, or at once when there is none). */
+  .m-toaster li {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  @starting-style {
+    .m-toaster li {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  .m-toaster li[data-closed] {
+    opacity: 0;
+    translate: 24px 0;
+    transition-duration: var(--m-duration-fast);
   }
   .m-toast:is(
       [data-tone="success"],
@@ -369,5 +455,220 @@
     background: var(--m-paper);
     color: var(--m-ink);
     border-color: var(--m-paper);
+  }
+
+  /* == Tooltip == */
+  /* A short label in reversed ink and paper, above or below its trigger. It is
+     in the layout (not portalled), so it can't be hidden by a clipping
+     ancestor's scrollbar; it is shifted back on screen near the edges. */
+  .m-tooltip-anchor {
+    position: relative;
+    display: inline-flex;
+  }
+  .m-tooltip {
+    position: absolute;
+    z-index: var(--m-z-popover);
+    left: 50%;
+    width: max-content;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: var(--m-radius-sm);
+    /* Ink on paper, reversed: the strongest pair in every appearance and
+       inside inverse bands, where the inverse colours are the band's own. */
+    background: var(--m-ink);
+    color: var(--m-paper);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    translate: calc(-50% + var(--m-tooltip-shift, 0px)) 0;
+    transition:
+      opacity var(--m-duration-fast) var(--m-ease),
+      visibility 0s linear var(--m-duration-fast);
+  }
+  .m-tooltip[data-placement="top"] {
+    bottom: calc(100% + 6px);
+  }
+  .m-tooltip[data-placement="bottom"] {
+    top: calc(100% + 6px);
+  }
+  /* Hoverable (WCAG 1.4.13): the pointer can move onto the open tooltip. */
+  .m-tooltip[data-open] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity var(--m-duration-fast) var(--m-ease);
+  }
+  /* Bridges the gap so moving onto the tooltip doesn't leave the anchor. */
+  .m-tooltip[data-open]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 8px;
+  }
+  .m-tooltip[data-placement="top"][data-open]::before {
+    top: 100%;
+  }
+  .m-tooltip[data-placement="bottom"][data-open]::before {
+    bottom: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-tooltip,
+    .m-tooltip[data-open] {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .m-tooltip {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* == Popover == */
+  .m-popover-root {
+    display: inline-flex;
+  }
+  .m-popover {
+    z-index: var(--m-z-popover);
+    min-width: 220px;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 14px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    box-shadow: var(--m-float);
+    --anchor-gap: 6px;
+    --anchor-padding: 16px;
+  }
+  .m-popover:focus-visible {
+    outline: 2px solid var(--m-focus);
+    outline-offset: 2px;
+  }
+  .m-popover-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+  }
+
+  /* == DatePicker and DateRangePicker == */
+  .m-date-picker-popover {
+    display: flex;
+  }
+  .m-date-picker-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--m-control);
+    padding: 4px var(--m-pad);
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    font-size: var(--m-font-size);
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-date-picker-trigger [data-placeholder] {
+    color: var(--m-muted);
+  }
+  .m-date-picker-trigger svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--m-muted);
+  }
+  .m-date-picker-panel {
+    min-width: 0;
+    max-width: calc(100vw - 32px);
+  }
+  .m-date-picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .m-date-picker-month {
+    margin: 0;
+    font-size: 14px;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+  }
+  .m-date-picker-grid {
+    border-collapse: separate;
+    border-spacing: 0 2px;
+    margin-inline: auto;
+  }
+  .m-date-picker-grid th {
+    padding: 0 0 4px;
+    color: var(--m-muted);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+  }
+  .m-date-picker-grid td {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    text-align: center;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-date-picker-grid td[data-date] {
+    border-radius: var(--m-radius-control, var(--m-radius));
+    cursor: pointer;
+  }
+  .m-date-picker-grid td[data-date]:hover:not([aria-disabled]) {
+    background: var(--m-selected);
+  }
+  .m-date-picker-grid td[aria-current="date"] {
+    font-weight: var(--m-weight-semibold);
+    box-shadow: inset 0 0 0 1px var(--m-line-strong);
+  }
+  .m-date-picker-grid td[data-range="middle"] {
+    border-radius: 0;
+    background: var(--m-selected);
+  }
+  .m-date-picker-grid td[aria-selected="true"]:not([data-range="middle"]) {
+    background: var(--m-accent);
+    color: var(--m-on-accent);
+  }
+  .m-date-picker-grid td[data-range="start"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .m-date-picker-grid td[data-range="end"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .m-date-picker-grid td[aria-disabled] {
+    color: var(--m-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .m-date-picker-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .m-date-picker-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .m-date-picker-foot p {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-date-picker-foot > :only-child {
+    margin-inline-start: auto;
   }
 }

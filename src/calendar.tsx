@@ -13,6 +13,16 @@ import { SegmentedControl } from "./inspection.js";
 import { ChevronLeft, ChevronRight } from "./icons.js";
 import { childLevel, headingTag, type HeadingLevel } from "./heading.js";
 import { componentRoot, cx } from "./internal.js";
+import {
+  DAY,
+  addDays,
+  addMonths,
+  localToday,
+  monthOf,
+  toDate,
+  toTime,
+  weekdayIndex,
+} from "./dates.js";
 
 export interface CalendarEvent {
   id: string;
@@ -30,29 +40,6 @@ export interface CalendarEvent {
 }
 export type CalendarView = "year" | "month" | "week" | "day";
 
-// Dates are YYYY-MM-DD strings handled in UTC, so no local time zone can shift a day.
-const DAY = 86_400_000;
-const toTime = (date: string) => {
-  const [y, m, d] = date.split("-").map(Number);
-  return Date.UTC(y, m - 1, d);
-};
-const toDate = (time: number) => new Date(time).toISOString().slice(0, 10);
-const addDays = (date: string, days: number) =>
-  toDate(toTime(date) + days * DAY);
-function addMonths(date: string, months: number) {
-  const [y, m, d] = date.split("-").map(Number);
-  const first = new Date(Date.UTC(y, m - 1 + months, 1));
-  const last = new Date(
-    Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  return toDate(
-    Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last)),
-  );
-}
-const monthOf = (date: string) => date.slice(0, 7);
-/** Column of a date in a week starting on `weekStartsOn` (0 = Sunday). */
-const weekdayIndex = (date: string, weekStartsOn: number) =>
-  (new Date(toTime(date)).getUTCDay() - weekStartsOn + 7) % 7;
 /** A day button's name: the full date, plus how many events it has. */
 const dayLabel = (name: string, count: number) =>
   count ? `${name}, ${count} ${count === 1 ? "event" : "events"}` : name;
@@ -111,10 +98,6 @@ function layout(events: CalendarEvent[], min: number, max: number) {
   }
   if (cluster.length) flush();
   return out;
-}
-function localToday() {
-  const now = new Date();
-  return toDate(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
 export interface CalendarProps {

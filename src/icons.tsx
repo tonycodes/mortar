@@ -146,6 +146,28 @@ export function Close() {
   );
 }
 
+/** Tray with an arrow out of it: the file upload drop zone. */
+export function Upload() {
+  return (
+    <Icon>
+      <Stroke d="M10 12.5V3.5m0 0-3.5 3.5M10 3.5 13.5 7" width="1.5" />
+      <Stroke d="M3.5 12.5v2a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2" width="1.5" />
+    </Icon>
+  );
+}
+
+/** Page of a calendar: the date picker's trigger. */
+export function CalendarGlyph() {
+  return (
+    <Icon>
+      <Stroke
+        d="M4.5 6.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7ZM4.5 8.5h11M7.5 3v3M12.5 3v3"
+        width="1.5"
+      />
+    </Icon>
+  );
+}
+
 export function ArrowUp() {
   return (
     <Icon>

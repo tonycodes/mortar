@@ -826,7 +826,7 @@ export function Modal({
             {body}
           </div>
         ) : (
-          <DialogPanel className={panelClass} data-size={panelSize}>
+          <DialogPanel transition className={panelClass} data-size={panelSize}>
             {body}
           </DialogPanel>
         )}
@@ -934,7 +934,7 @@ export function Dropdown({
           </span>
         )}
       </MenuButton>
-      <MenuItems anchor={`bottom ${align}`} className="m-menu">
+      <MenuItems anchor={`bottom ${align}`} transition className="m-menu">
         {header && <div className="m-menu-header">{header}</div>}
         {groups.map((group, index) =>
           group.section ? (

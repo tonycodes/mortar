@@ -65,6 +65,10 @@
     "--m-code-line",
     "--m-control",
     "--m-danger",
+    "--m-duration",
+    "--m-duration-fast",
+    "--m-duration-slow",
+    "--m-ease",
     "--m-float",
     "--m-focus",
     "--m-focus-offset",
@@ -160,6 +164,95 @@
   ],
   "components": [
     {
+      "id": "mortar-accordion",
+      "logicalId": "accordion",
+      "name": "Accordion",
+      "description": "A group of collapsible sections, each a heading button that shows or hides its panel: settings groups, filters, details and long help.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Accordion",
+      "source": "src/disclosure.tsx",
+      "capabilities": ["theme", "foundation", "keyboard"],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "items": "AccordionItem[] ({ id, title, content }; id is stable and used in value)",
+          "multiple": "boolean (several items may be open at once; by default opening one closes the others)",
+          "value": "string[] (the open items' ids, controlled)",
+          "defaultValue": "string[] (the ids open on first render, uncontrolled)",
+          "onChange": "(value: string[]) => void (called with the open items' ids after a toggle)",
+          "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 3; the heading that wraps each toggle button)",
+          "variant": "\"plain\" | \"cards\" (default \"plain\": items separated by rules, for use inside a Card or panel; cards: each item is its own card that follows the brand's surface)",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "defaultValue": {
+            "type": "string[]",
+            "required": false
+          },
+          "headingLevel": {
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "required": false,
+            "default": "3"
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "items": {
+            "type": "AccordionItem[]",
+            "required": true
+          },
+          "multiple": {
+            "type": "boolean",
+            "required": false,
+            "default": "false"
+          },
+          "onChange": {
+            "type": "(value: string[]) => void",
+            "required": false
+          },
+          "value": {
+            "type": "string[]",
+            "required": false
+          },
+          "variant": {
+            "type": "\"cards\" | \"plain\"",
+            "required": false,
+            "default": "\"plain\""
+          }
+        },
+        "usage": "Import { Accordion } from @tonycodes-ui/mortar. Use it to fold secondary content a reader opens on demand: groups of settings, advanced options, filters or long help. A single item makes a lone collapsible section such as \"Advanced settings\". For marketing questions and answers use FAQ.",
+        "avoid": "Do not hide content most readers need, or required form fields, inside a closed item. Do not use it to switch between peer views (use Tabs) or for navigation (use Sidebar or TabNav).",
+        "accessibility": "Each item is a heading (headingLevel) wrapping a button with aria-expanded and aria-controls. Enter or Space toggles it; Up and Down arrows, Home and End move between headers. Open panels are labelled regions when there are six items or fewer. Closed panels use hidden=\"until-found\", so the browser's find-in-page opens the item that holds a match.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/AccordionPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-accordion",
+        "states": [],
+        "probe": "accordion"
+      },
+      "integrity": {
+        "source": "c23307c566a7d9660d547ae4ec41f4140a5562a23f83a9e154d820465b5cb8cf",
+        "preview": "49870b29df3faf50ce944a20c4c90c1905ce9e68f48d5edbe464116fd781fb56"
+      }
+    },
+    {
       "id": "mortar-action-link",
       "logicalId": "action-link",
       "name": "ActionLink",
@@ -217,8 +310,8 @@
         "probe": "link"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "fbb5e2ae37da650b9440cbbe77f3f2803a66c590bd7a65f690be1bd46019315f"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "4d3b9649ff774774f7548ab7d16422131b80c563037efe182375c35b8484506b"
       }
     },
     {
@@ -299,8 +392,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "e3efcc514161ee6319c285ecf0ac905150572cfbad3b26d0ff58eafe8c3e2251"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "24b115a229f303d204775831849658b48f196887f3f5b80ffa45b273ba02e4d9"
       }
     },
     {
@@ -354,8 +447,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "f01d644d00389c91e13520a070bc4bd3f047d8cb9712cfbfd54c0eeaa0e30d3d"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "c8fd65e677b1e5f0ee9d91e22bf8122bc89250c20300bfcf83fa5323c6f29f1c"
       }
     },
     {
@@ -446,8 +539,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "05a830c4ca8c565559491acf24706cd88d0882c10464918e237a1b459cf1239a"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "fc3b0a38db37587d94d0802f45c8c3c193f60542f9b39873f7a7f25d4e56dd76"
       }
     },
     {
@@ -554,8 +647,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "bc960db39eef6f0de928e0b9319ebd14309a89229adf391a633e194c427cedf3"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "ddc20b1520b7f7c4fc017370b49b3556102671d61f83586ee094078040167163"
       }
     },
     {
@@ -610,8 +703,8 @@
         "probe": "appearance"
       },
       "integrity": {
-        "source": "887115db16b7a7a339399e0d2951333df15b36a080437414cf52aece5f2c4b1c",
-        "preview": "63897fe5edcc6a24797c87679c93028063407f10556d700d73e8456c0a639631"
+        "source": "86123b6ae91e4f1add4583096a0d547ddc0831815c54e9796d02e805e5164553",
+        "preview": "b694fb8cfb66b5044fcc17ec02fad49d257d7fa976b2d8e84d1127a1f4e4a558"
       }
     },
     {
@@ -742,8 +835,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "491b0e7ea4ec46fd1921486aea3b0e30b1223381047b16e695669ef14b28ff50",
-        "preview": "c19e89bd2808092e8c4014b896e46326acadeafd3371f87d8b59642e0add7269"
+        "source": "db3c735a424e2fa16ad2df34b701f8e61f246d1001c3f25c5e036bd9a1f3dcb1",
+        "preview": "f5127912ab31d3ff31a083989785808d7299f9730ec6918a3efb28b65b2c6572"
       }
     },
     {
@@ -798,8 +891,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "2a002677b9828a47a3a141bb9642f3fe3b0336054126a801b58a7780f20c6943"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "11d5d21969a5b07e9f2ca2e5372d9978414dda94dd82f23f4fee17bebb0086e4"
       }
     },
     {
@@ -891,8 +984,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76104d06b4059a3f0a462e4e78e82cd6ff22a2361c37ebdfefd5463c04c44b95",
-        "preview": "6955640f5c764496983da13cff53d187263831ec9c158399f6d3134bcfabded7"
+        "source": "5208b17118da208b6b1b99ca15ab6e5644c48b439b248c3386967f7caeee31cb",
+        "preview": "46567fc6a1c1e33331e910639fdebff3925e404ce6149d0404da4ac54c65b0c3"
       }
     },
     {
@@ -952,8 +1045,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "8bd3e2dcab19fcf01ac1e1c3982408652fe8acc0b32bb0c41a508df9bf06ed2b"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "40b0dbcc71221233ac71333f14acc2f0c1937d0fbec7622f4ca35d92ef56b15e"
       }
     },
     {
@@ -1042,8 +1135,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "f6897f786dfe8e1214fac50afa98c5f8462501a1980f446cb60ebbf06af653e5"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "97c744e992f90c04b30abcf2e6d895a4d2e912e2a91c4bbd79511e66debe62a4"
       }
     },
     {
@@ -1098,8 +1191,8 @@
         "states": []
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "5b2d37cfa1e47227455383936e76b35527ef83be995c7c529b4ed6921f6db624"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "af7c8a635cbeeb7b2cb5b6a370c11c1451c801dbe29d67e2e770b5a537c5a638"
       }
     },
     {
@@ -1195,8 +1288,8 @@
         "states": []
       },
       "integrity": {
-        "source": "af9637b5dc449e4084ca89b03291d2f1ffc9faaae22397ad5697c78ce08556ce",
-        "preview": "0315ba631c1aeace4d7ad1265ed9b046ac3ead739ae66a9968ae16ae156a6823"
+        "source": "4d4d007fd785c22c5924afaca4270fef3492189db29266c2da4d05d09e54c914",
+        "preview": "1640bdbcd3d7a700668c3e36e9cbe65671a7c82623e09a649eff015e7852e4cb"
       }
     },
     {
@@ -1327,8 +1420,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "491b0e7ea4ec46fd1921486aea3b0e30b1223381047b16e695669ef14b28ff50",
-        "preview": "4dd656cbaa86c7e37c0b81c595e7eddad3f50206bc6860716098d4ec043355d6"
+        "source": "db3c735a424e2fa16ad2df34b701f8e61f246d1001c3f25c5e036bd9a1f3dcb1",
+        "preview": "2a7f8ea0abd3541ef83ba0be62142f54817c5d09c0f6880074b534b0c975c1c0"
       }
     },
     {
@@ -1409,8 +1502,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "c2e049389bd23fbddd69716975438d02b0d9fc877b7d375d85aae7c97fe9227b"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "1f26ed41ecf8b79aeb7043414974c0ddfc5d98a2a1b1540a2adc05aa8185d5d1"
       }
     },
     {
@@ -1471,8 +1564,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "1d375e0c995dbd2452e06e2cd3311cb0b6723f3f494cfae100c8629878f71088"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "d4aca7a2746290fd3057c5c7eba0cdc16721613b3a7c08ac50db5e5bfd5c8901"
       }
     },
     {
@@ -1527,8 +1620,8 @@
         "states": []
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "1593748e8079af41c7db70d8180de715f90185fd4cda7d29c9fb68fc51fe4347"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "51741cb2813b23e33465213462b8917390241e7b1a1b462d2cad38dca779c264"
       }
     },
     {
@@ -1614,8 +1707,8 @@
         "probe": "button"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "61e0c4dd52f55867163dd604d1a29b17d8feeaf6e9a8d130f3d7ae6d886f3c0a"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "129991c8cde99742c662e10971549e918ddf0bbf8230d7ed9dfd569337f4b796"
       }
     },
     {
@@ -1770,8 +1863,8 @@
         "states": []
       },
       "integrity": {
-        "source": "e88f319cc0bce2b13d28c0c22938dadd39abcefd65510d2e8fba5f781d4cae5b",
-        "preview": "4fcc3f78a526fd50b91838a098896338db423233cc2f82aafa30001dff692d81"
+        "source": "28da4c205ea0675dad6bc1632d20ca0e9bad062fc797e6b8fe4485adbefd0386",
+        "preview": "9c313e5207b47d2836adcc240a1f9b86f776c62f44c47116f1d76dd75e013ef6"
       }
     },
     {
@@ -1862,8 +1955,8 @@
         "states": ["surface", "inverse"]
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "ca6d1e4e1a2544a058ceda15f171a6b72658e26a36352b5818bddfa638749b58"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "67d8db0ef4ccf11a3396de1f21765a18f00477798a0888f46a4236338c6360a3"
       }
     },
     {
@@ -1928,8 +2021,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "13cdd2832d800a078abff5b4c8696c32d302a256d85aad307805990bd253bd97"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "52261541912a10488f696e41de268931b0a2fca025feb20b5b4935615649c267"
       }
     },
     {
@@ -2027,8 +2120,92 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "45bb8e3df20319b66e9007d7923eac8e8cb2834cfbe996f5b68be42738dd58d1"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "7bc9152d72e24c7d8e87ae50b337013da3af3d9683500a21734d8946054c4d03"
+      }
+    },
+    {
+      "id": "mortar-carousel",
+      "logicalId": "carousel",
+      "name": "Carousel",
+      "description": "Slides in a scroll-snapping row with previous and next buttons, for testimonials, product images and logo strips.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Carousel",
+      "source": "src/carousel.tsx",
+      "capabilities": [
+        "theme",
+        "marketing",
+        "navigation",
+        "keyboard",
+        "responsive"
+      ],
+      "owner": "Mortar maintainers",
+      "kitId": "marketing",
+      "provenance": {
+        "kitId": "marketing",
+        "exampleId": "mortar-marketing-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (accessible name of the carousel, such as \"Customer stories\")",
+          "children": "ReactNode (one child per slide)",
+          "perView": "1 | 2 | 3 | 4 (default 1; slides shown at once on wide screens, at most 2 below 900px and 1 below 560px)",
+          "pickers": "boolean (a button for each slide position under the slides)",
+          "autoplay": "number (milliseconds between slides; off by default. Adds a pause button, pauses while the pointer or focus is inside, and stays off under prefers-reduced-motion until the user presses Play)",
+          "id": "string",
+          "className": "string (on the root element)"
+        },
+        "propTypes": {
+          "autoplay": {
+            "type": "number",
+            "required": false
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": true
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "perView": {
+            "type": "1 | 2 | 3 | 4",
+            "required": false,
+            "default": "1"
+          },
+          "pickers": {
+            "type": "boolean",
+            "required": false,
+            "default": "false"
+          }
+        },
+        "usage": "Import { Carousel } from @tonycodes-ui/mortar. <Carousel label=\"Customer stories\" pickers>{testimonials}</Carousel>, or perView={3} for a product or logo strip. Put it inside a Section for a heading.",
+        "avoid": "Do not hide content people need in later slides, and do not turn on autoplay for content that must be read: show essential items in a grid (TestimonialGrid, LogoCloud, ProductList) instead.",
+        "accessibility": "A region with aria-roledescription=\"carousel\" named by label; each slide is a group with aria-roledescription=\"slide\" labelled \"N of M\". Previous and next buttons (and the optional pickers, with aria-current) control the slides, and a polite status announces the slide they move to. The slide row is focusable, so arrow keys scroll it, and it scroll-snaps for swiping. Autoplay is off by default; when on, it has a pause button first in the tab order, pauses on hover and focus, silences the status while rotating, and is off under prefers-reduced-motion.",
+        "dependencies": ["mortar-button"]
+      },
+      "preview": {
+        "source": "previews/CarouselPreview.tsx"
+      },
+      "testing": {
+        "profile": "composite",
+        "target": ".m-carousel-viewport",
+        "states": [],
+        "probe": "carousel"
+      },
+      "integrity": {
+        "source": "a4579b4f57459e6819819e67b0d57f8e10cf99cd70bb9f7de130595e8ab97f29",
+        "preview": "dd586a3c508254786d8126b6f95db3893578dbf587767b474b9ada217e1e2307"
       }
     },
     {
@@ -2177,8 +2354,8 @@
         "states": ["loading", "disabled", "error", "long"]
       },
       "integrity": {
-        "source": "515fdedc92f5494a9328f06aea136c680d6fb41a178d3fb45101ad4370ee6955",
-        "preview": "0a5080fcfc786abda22c56df788cdd0dfe5a69b3874904ac48030b0b6f21f33d"
+        "source": "65ddf9ff205bc5a548629e0447a7a6fd6928b17724ea90129606f5ed4704a9de",
+        "preview": "d139037f55e19305db1575271c1952bb620236f949976f68ab97510f9854edd7"
       }
     },
     {
@@ -2266,8 +2443,8 @@
         "states": []
       },
       "integrity": {
-        "source": "328e3d751656ce5e19776d262f70dddb1a1b0e0c5a314755f7fce390e364af42",
-        "preview": "97820fae917fc33bdd9fe9c7d971c93c7db60b7b2c3a5bcf037e2f1740338628"
+        "source": "7d57ca0ff10ec983950083967c26b53c3042adb1d210563f3421c6ce94ba9842",
+        "preview": "45eb35201a283b6233cc500973571636be8b67bf00036bd20a46bebbaf45195a"
       }
     },
     {
@@ -2367,8 +2544,8 @@
         "states": ["empty", "long"]
       },
       "integrity": {
-        "source": "515fdedc92f5494a9328f06aea136c680d6fb41a178d3fb45101ad4370ee6955",
-        "preview": "ab07a47c4b33b572205c86ea28522723289dfe5a886e5d4542f8e272f957a049"
+        "source": "65ddf9ff205bc5a548629e0447a7a6fd6928b17724ea90129606f5ed4704a9de",
+        "preview": "a3a55ade1eec63fe6536d4903268e014a609dacfa01344a18ce32958a9562b53"
       }
     },
     {
@@ -2434,8 +2611,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "5d1c035af644990fbc78340425f53e7cbf2148ce1c0d3082a89831e6aacefd3e"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "56e33494c3a6028e92ece7fd0d012db5d5f16b0e644f08218f0156005a34b2ec"
       }
     },
     {
@@ -2502,8 +2679,8 @@
         "probe": "checkbox"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "6fe4c036be687523736ca94b13e9f9cefc326077be5f2e62591d3a8766f57d69"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "8fa92597abaadf2826719bdf7cec82fc9cc1f2c88cd35c873783ce7d2025d160"
       }
     },
     {
@@ -2558,8 +2735,8 @@
         "states": []
       },
       "integrity": {
-        "source": "eacbd70bfd62fc8e5659dc4821d1845f73369495fb85ff66c125591d5136c294",
-        "preview": "eb5433f9111e75f264be6cbd3136665200d707a1762d85eb61f08d733e546e84"
+        "source": "bb9e1d1e7e3e809aabf9b1f83db905fd2351c20f88cfb20049c8d59060b4c39d",
+        "preview": "0d2c72a855361ddec07a96de626af0aca51ff6c910c57a11c4fcc2c8ea644cb7"
       }
     },
     {
@@ -2683,8 +2860,8 @@
         "probe": "code"
       },
       "integrity": {
-        "source": "76104d06b4059a3f0a462e4e78e82cd6ff22a2361c37ebdfefd5463c04c44b95",
-        "preview": "1fddb5494b50918186d63d4d50325a3de9bba43ca9b688af3cf217bfbfcb8926"
+        "source": "5208b17118da208b6b1b99ca15ab6e5644c48b439b248c3386967f7caeee31cb",
+        "preview": "102313f11cefc4f20c11be86eeff33e98042a56dcd799c96204a712916c708e7"
       }
     },
     {
@@ -2766,8 +2943,8 @@
         "probe": "code-tabs"
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "f3322d37a3a169f40a393a3bd52756540863967390dfdac9af9677715b0a15da"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "62873b700cbc9d38eae16c5fd68b61a37549fb039ca52a9350efe05ac5a5253c"
       }
     },
     {
@@ -2864,8 +3041,8 @@
         "states": ["disabled", "error", "long"]
       },
       "integrity": {
-        "source": "ec0c85bc3fb82446a139507c0f042908353a52965f00fa37a1a733d6b09bdb99",
-        "preview": "86f763b9e9703f12730e08e1470c95cd9e281a3f32e8f8f2768d59a770382ced"
+        "source": "16131fd7d125bdce4778142e236bd6f554f862ef92500a94b64e27acfecd313c",
+        "preview": "3b7c998142512d24de23ece9448696e24002125082c8ab79dd192115ab2fb316"
       }
     },
     {
@@ -2957,8 +3134,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "22f9293f05b4d2ac74bb2679b6e1f603889ee8b0d05a77c8064f580927729464",
-        "preview": "00f09689229130c72b5b50f7ce0a0ebe35da8ef56a55f85a5cf015cd6fa44b77"
+        "source": "01dd82563d7847baf284ec56ade748f4fe6b5cd8d0fa31ccb91954f40f1a1300",
+        "preview": "c645a7b717885b665a4c21ce31e8e21d78ed2112829892224f440f5dd8cd4f8b"
       }
     },
     {
@@ -3084,8 +3261,8 @@
         "states": ["error"]
       },
       "integrity": {
-        "source": "5b1fe5748db1a378afd68ed20fd54077f49c65053893457e11c30e2fc79ae73c",
-        "preview": "8f99988a907d330d5cdfcde9bb248d2bd9deb3ba858bd94320f3b4dc1c3654ec"
+        "source": "b0b5047a484cc8f37579574efd0e60ffcdfd2c1aa38fa63b910b0abd59915a45",
+        "preview": "9caa3037360645a0290b793134bb7e1ac6a46a81bd5f514fde8a58b861adc19b"
       }
     },
     {
@@ -3183,8 +3360,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "af9637b5dc449e4084ca89b03291d2f1ffc9faaae22397ad5697c78ce08556ce",
-        "preview": "9895601e1ba0a60bee4c3cd58a456fc6d860df9662ff80635fcc03f154a0d01e"
+        "source": "4d4d007fd785c22c5924afaca4270fef3492189db29266c2da4d05d09e54c914",
+        "preview": "1d5ed01c644cee1e172ea908f7d0d3ca799bb7943221951f2131a8d6447d7ad2"
       }
     },
     {
@@ -3276,8 +3453,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "ecf13fba7e39d7fb6b4c5bb97f1ac486a5132582870ead03d64a5947409182b6"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "60704b143a2f2463e04f03693cb747f9c9662a8a6fe5d00f162ed359307f7bfc"
       }
     },
     {
@@ -3344,8 +3521,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "79d0853bd3175eb1223d2a09afa002cfa337328c26317427d1c17b6b8f6018df"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "76a4680648a57105fdbd9ac48371048cf6e0ddf8544901a128c759115e2b5301"
       }
     },
     {
@@ -3457,8 +3634,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "6b12d9e6d8f9ead6776e0ed870b66a342548194f834d81f9eb7cd32b10182b5b"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "77472213622b4af2626e2a590088abe836c90dc90ac5261fbe50d7045b30985c"
       }
     },
     {
@@ -3780,8 +3957,8 @@
         "probe": "data-grid"
       },
       "integrity": {
-        "source": "3f663ec79641adb6ef6948f19bc7f99f3cb49b14cee072b091ee3aa7eaba600b",
-        "preview": "cbd4f085deb684ce37783bb393d62f40626ecbc45c9116e498824821d7eb57ac"
+        "source": "16dbdbbc37bc4de9b1061e40aa60017bc2cde9bdfea7afa3bf44a90ed3561975",
+        "preview": "7b9042c7fcfd093b33c487e472945a5f50962eb7e7091046aadb2022ef735423"
       }
     },
     {
@@ -3952,8 +4129,286 @@
         "probe": "table-sort"
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "adfcf64662126255e6d40dc2ae530acfcf8e3e2a5f9c70af180028334bccb866"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "9864112aea394a5abbd3df96a6b0836ad14fadc56e75b24e31c2d075c61e047a"
+      }
+    },
+    {
+      "id": "mortar-date-picker",
+      "logicalId": "date-picker",
+      "name": "DatePicker",
+      "description": "A form field that opens a month calendar to choose one date: a booking date, a due date or a date of birth.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "DatePicker",
+      "source": "src/datepicker.tsx",
+      "capabilities": [
+        "theme",
+        "foundation",
+        "input",
+        "validation",
+        "keyboard"
+      ],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (the field label, which names the trigger together with the chosen date)",
+          "hint": "string (under the field)",
+          "error": "string (marks the field invalid; announced when it appears)",
+          "required": "boolean (marks the label; validate a missing date yourself and pass error)",
+          "disabled": "boolean",
+          "min": "string (earliest selectable date, YYYY-MM-DD)",
+          "max": "string (latest selectable date, YYYY-MM-DD)",
+          "unavailable": "(date: string) => boolean (true for dates that cannot be chosen, such as fully booked days)",
+          "weekStart": "0 | 1 (first day of the week: 0 Sunday or 1 Monday, default 1)",
+          "locale": "string (BCP 47 locale for month, weekday and date names; defaults to the browser's)",
+          "id": "string (the trigger button's id)",
+          "className": "string (on the field root)",
+          "value": "string (the chosen date as YYYY-MM-DD, or \"\" for none; controlled)",
+          "defaultValue": "string (the date chosen on first render, uncontrolled)",
+          "onChange": "(value: string) => void (called with the chosen date, or \"\" when cleared)",
+          "name": "string (form field name; a hidden input submits the date as YYYY-MM-DD)",
+          "placeholder": "string (trigger text with no date; default \"Select a date\")"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "defaultValue": {
+            "type": "string",
+            "required": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "required": false
+          },
+          "error": {
+            "type": "string",
+            "required": false
+          },
+          "hint": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "locale": {
+            "type": "string",
+            "required": false
+          },
+          "max": {
+            "type": "string",
+            "required": false
+          },
+          "min": {
+            "type": "string",
+            "required": false
+          },
+          "name": {
+            "type": "string",
+            "required": false
+          },
+          "onChange": {
+            "type": "(value: string) => void",
+            "required": false
+          },
+          "placeholder": {
+            "type": "string",
+            "required": false,
+            "default": "\"Select a date\""
+          },
+          "required": {
+            "type": "boolean",
+            "required": false
+          },
+          "unavailable": {
+            "type": "(date: string) => boolean",
+            "required": false
+          },
+          "value": {
+            "type": "string",
+            "required": false
+          },
+          "weekStart": {
+            "type": "0 | 1",
+            "required": false,
+            "default": "1"
+          }
+        },
+        "usage": "Import { DatePicker } from @tonycodes-ui/mortar. Use it for one date in a form, such as a booking, due or start date. Values are YYYY-MM-DD strings, free of time zones. Set min, max and unavailable to the dates that can actually be chosen, and say why in hint.",
+        "avoid": "Do not use it for a range (use DateRangePicker), for a time of day, or for dates far in the past such as a date of birth, where three plain fields (day, month and year Inputs) are quicker to type. Mortar's Calendar shows events and is not a picker.",
+        "accessibility": "The trigger is a button named by the label and the chosen date, with aria-expanded, hint or error as its description and aria-invalid with an error. It opens a non-modal dialog, named by the label, holding a month grid (role=\"grid\", labelled by the month heading, which is a polite live region). Focus moves to the chosen date, or today; arrows move by day and week, Home and End to the week's start and end, PageUp and PageDown by month (with Shift, by year), and Enter or Space chooses. Each day is named by its full date, today is aria-current=\"date\", chosen days are aria-selected, and days outside min and max or unavailable are aria-disabled. The Previous month and Next month buttons keep focus. Escape or a click outside closes the dialog and returns focus to the trigger. A Clear button appears when a date is chosen and the field is not required.",
+        "dependencies": ["mortar-button"]
+      },
+      "preview": {
+        "source": "previews/DatePickerPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-date-picker",
+        "states": ["disabled", "error"],
+        "probe": "date-picker"
+      },
+      "integrity": {
+        "source": "d534e12841ebe480078ff09ff9611431b2e19dc467d822a265c60b64b476c827",
+        "preview": "7ba6589eb83134a0bf47098264d2a89083270c24c296c02e0ed4cebdf7bdcb50"
+      }
+    },
+    {
+      "id": "mortar-date-range-picker",
+      "logicalId": "date-range-picker",
+      "name": "DateRangePicker",
+      "description": "A form field that opens a month calendar to choose a start and end date, with optional presets: stays, bookings and dashboard date filters.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "DateRangePicker",
+      "source": "src/datepicker.tsx",
+      "capabilities": [
+        "theme",
+        "foundation",
+        "input",
+        "validation",
+        "keyboard"
+      ],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (the field label, which names the trigger together with the chosen date)",
+          "hint": "string (under the field)",
+          "error": "string (marks the field invalid; announced when it appears)",
+          "required": "boolean (marks the label; validate a missing date yourself and pass error)",
+          "disabled": "boolean",
+          "min": "string (earliest selectable date, YYYY-MM-DD)",
+          "max": "string (latest selectable date, YYYY-MM-DD)",
+          "unavailable": "(date: string) => boolean (true for dates that cannot be chosen, such as fully booked days)",
+          "weekStart": "0 | 1 (first day of the week: 0 Sunday or 1 Monday, default 1)",
+          "locale": "string (BCP 47 locale for month, weekday and date names; defaults to the browser's)",
+          "id": "string (the trigger button's id)",
+          "className": "string (on the field root)",
+          "value": "DateRange ({ start, end } as YYYY-MM-DD; empty strings for none; controlled)",
+          "defaultValue": "DateRange (the range chosen on first render, uncontrolled)",
+          "onChange": "(value: DateRange) => void (called once both ends are chosen, or with empty strings when cleared)",
+          "startName": "string (form field name for the start date; a hidden input, YYYY-MM-DD)",
+          "endName": "string (form field name for the end date; a hidden input, YYYY-MM-DD)",
+          "presets": "{ label: string; value: DateRange }[] (shortcuts above the calendar, such as \"Last 7 days\")",
+          "placeholder": "string (trigger text with no range; default \"Select dates\")"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "defaultValue": {
+            "type": "DateRange",
+            "required": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "required": false
+          },
+          "endName": {
+            "type": "string",
+            "required": false
+          },
+          "error": {
+            "type": "string",
+            "required": false
+          },
+          "hint": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "locale": {
+            "type": "string",
+            "required": false
+          },
+          "max": {
+            "type": "string",
+            "required": false
+          },
+          "min": {
+            "type": "string",
+            "required": false
+          },
+          "onChange": {
+            "type": "(value: DateRange) => void",
+            "required": false
+          },
+          "placeholder": {
+            "type": "string",
+            "required": false,
+            "default": "\"Select dates\""
+          },
+          "presets": {
+            "type": "{ label: string; value: DateRange; }[]",
+            "required": false
+          },
+          "required": {
+            "type": "boolean",
+            "required": false
+          },
+          "startName": {
+            "type": "string",
+            "required": false
+          },
+          "unavailable": {
+            "type": "(date: string) => boolean",
+            "required": false
+          },
+          "value": {
+            "type": "DateRange",
+            "required": false
+          },
+          "weekStart": {
+            "type": "0 | 1",
+            "required": false,
+            "default": "1"
+          }
+        },
+        "usage": "Import { DateRangePicker } from @tonycodes-ui/mortar. Use it for a stay or booking (check-in to check-out) and for dashboard filters, with presets such as Last 7 days. The first chosen day is the start and the second the end (swapped if earlier); onChange runs once both are chosen.",
+        "avoid": "Do not use it for a single date (use DatePicker). For a dashboard filter that only ever needs fixed periods, a SegmentedControl of presets is simpler.",
+        "accessibility": "The trigger is a button named by the label and the chosen date, with aria-expanded, hint or error as its description and aria-invalid with an error. It opens a non-modal dialog, named by the label, holding a month grid (role=\"grid\", labelled by the month heading, which is a polite live region). Focus moves to the chosen date, or today; arrows move by day and week, Home and End to the week's start and end, PageUp and PageDown by month (with Shift, by year), and Enter or Space chooses. Each day is named by its full date, today is aria-current=\"date\", chosen days are aria-selected, and days outside min and max or unavailable are aria-disabled. The Previous month and Next month buttons keep focus. Escape or a click outside closes the dialog and returns focus to the trigger. The start and end days add \", start date\" and \", end date\" to their names, and a status line below the grid says which end to choose next. Presets are a labelled group of buttons. A Clear button appears when a range is chosen and the field is not required.",
+        "dependencies": ["mortar-button"]
+      },
+      "preview": {
+        "source": "previews/DateRangePickerPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-date-picker",
+        "states": ["disabled", "error"],
+        "probe": "date-range-picker"
+      },
+      "integrity": {
+        "source": "d534e12841ebe480078ff09ff9611431b2e19dc467d822a265c60b64b476c827",
+        "preview": "75fac8292c46ddba8afdb788bbaae5d4078f89b10954cb028da42ada48fe686a"
       }
     },
     {
@@ -4035,8 +4490,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "8da1312b644c9d733b4c42b43bfe5884bd84b9a7e6f4c05061e69ae9949b3842"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "b4b43c000c05e2a0d44caed18bd7196902a0cd07a0987809d1f05c47bbc74b9c"
       }
     },
     {
@@ -4097,8 +4552,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "a714a1792e735cb8f017d1dcc1b4cca4de28be59eea48f41c0d150e03d9556ef"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "bb2dc5831959fc99b8171fcd6ffe264a33ec8da46fb4b7f5685b5cd2a52bded8"
       }
     },
     {
@@ -4219,8 +4674,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "f7e8ac9e19fa00c867594871426b8a36bc3007aee47d100942bcb4ebcb20c3a2"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "6e858c891ccd6417c06b17c9919411cd3da19c7075e3b33ed6f48984ac070f88"
       }
     },
     {
@@ -4303,8 +4758,8 @@
         "probe": "menu"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "95793dcb265b28ee1920f6e3321163c0c4ca079ed27f85c179781a2881a7f62a"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "5609ea2033d57c3a643b0e04f4f740e0e8e8ce8d3ef8f9189093f893313c2ea3"
       }
     },
     {
@@ -4395,8 +4850,8 @@
         "states": []
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "1cd8b5e41454c3d537a9aa018a97c54611ec32c6514cd2cc5357201f102342c7"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "7b90dfca1a6d610c1bf7731fddd1480bddc652d9f2810c4f2e392b5f24b193e3"
       }
     },
     {
@@ -4474,8 +4929,8 @@
         "probe": "error-summary"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "f972060a8777c99f593cfbc843004bb6dc6bc3bf31451dea906bab9f8f656623"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "c8e1e6c7bbbe2adff9d5c071b3037769037a5fff73d466f2c096f4dd57527728"
       }
     },
     {
@@ -4552,8 +5007,8 @@
         "probe": "faq"
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "aba517093d0e6aacf7a13fcb59a4b03762d332100628ab61b46f3ed71d0183b3"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "56209f48ab3bcc37d6ff0fb03eb33f965a649b1138e8a4b1cae7c2a9d4b20c0f"
       }
     },
     {
@@ -4651,8 +5106,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "b8f7e9b73899c15a4916ad51ee7cbb9186e8243071c606fe9f7f6deca46395ac"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "cc7d17be7e9a81b45eb34bcedffa530247da338b1eafabca76a1b58e7b737822"
       }
     },
     {
@@ -4767,8 +5222,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "ea340fa09ea363d15c157746f3724dbf099e44255af867a73e0270a49b13ac24"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "e91131b18fc90ad477f68356b1ede0e8ac2ec774a60f6fe282d03fb19a90157b"
       }
     },
     {
@@ -4832,8 +5287,8 @@
         "states": ["disabled"]
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "3717deb6d0e9dcae19f0d82bee8603eb3ed40f70847dd8c74d8891a25b16ad48"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "18957beb216f09975bc59cad211049dbfeaa201e88ac42b1b05982cb8fe1a0b4"
       }
     },
     {
@@ -4892,8 +5347,121 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "a58b9b85752179c6e5461aa8461f1d66c9c984daf15fca75bc813eb7ae1fe6b6"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "dafe453b882adbb8dedc68c9a9d42748624030c2302d26038f94fde6e5ead79c"
+      }
+    },
+    {
+      "id": "mortar-file-upload",
+      "logicalId": "file-upload",
+      "name": "FileUpload",
+      "description": "A file field with a drop zone and a choose button that lists the chosen files with their size and a remove button: attachments, documents and profile photos.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "FileUpload",
+      "source": "src/upload.tsx",
+      "capabilities": [
+        "theme",
+        "foundation",
+        "input",
+        "validation",
+        "keyboard"
+      ],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (the field label, which names the file input)",
+          "hint": "string (under the label, e.g. the accepted types and size limit)",
+          "error": "string (marks the field invalid; announced when it appears)",
+          "name": "string (form field name; the input holds the listed files, so a native form submits them)",
+          "accept": "string (as on a file input: extensions such as \".pdf\", MIME types such as \"image/png\", or \"image/*\"; checked for dropped and chosen files)",
+          "multiple": "boolean (several files; new choices are added to the list instead of replacing it)",
+          "maxSize": "number (largest accepted file in bytes; larger files are not added and are named in a visible message)",
+          "required": "boolean",
+          "disabled": "boolean",
+          "files": "File[] (the chosen files, controlled)",
+          "onChange": "(files: File[]) => void (called with the full list after files are added or removed)",
+          "id": "string (the file input's id)",
+          "className": "string (on the field root)"
+        },
+        "propTypes": {
+          "accept": {
+            "type": "string",
+            "required": false
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "required": false
+          },
+          "error": {
+            "type": "string",
+            "required": false
+          },
+          "files": {
+            "type": "File[]",
+            "required": false
+          },
+          "hint": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "maxSize": {
+            "type": "number",
+            "required": false
+          },
+          "multiple": {
+            "type": "boolean",
+            "required": false,
+            "default": "false"
+          },
+          "name": {
+            "type": "string",
+            "required": false
+          },
+          "onChange": {
+            "type": "(files: File[]) => void",
+            "required": false
+          },
+          "required": {
+            "type": "boolean",
+            "required": false
+          }
+        },
+        "usage": "Import { FileUpload } from @tonycodes-ui/mortar. Use it in forms and settings for attachments, imports and profile photos. Put the accepted types and size limit in hint, and keep files in state with files and onChange to upload them, or give it a name inside a native form.",
+        "avoid": "Do not build a custom drop zone or hide a bare file input behind a button. Do not rely on accept or maxSize alone for security; validate uploads on the server.",
+        "accessibility": "The native file input is the control, visually hidden inside the zone and labelled by label, with hint or error as its description. Tab reaches it and the browser's own activation keys open the picker (Space, and Enter in most browsers); the zone shows its focus ring and pointer clicks anywhere in it open the picker. Each listed file has a remove button named \"Remove <file name>\"; removing one moves focus to the next control, or back to the input when the list empties. A status region mounted from the start announces additions, removals and rejections, and rejections are also shown.",
+        "dependencies": ["mortar-button"]
+      },
+      "preview": {
+        "source": "previews/FileUploadPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-file-upload",
+        "states": ["disabled", "error"],
+        "probe": "file-upload"
+      },
+      "integrity": {
+        "source": "d5be17b4fea0fec0751963cf437a9bfea43504167866de73e1a5c2192c419c48",
+        "preview": "b16db6a8f3ca2b33b69da99c51e11f9f92255886b3ad350a3c28f74f9a13cd35"
       }
     },
     {
@@ -4959,8 +5527,8 @@
         "probe": "chip"
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "15447419f40a0769352ccdaf96ea4fdc0c52da2dcec7bdb3ed27dd30ed3aba93"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "616d64dc380ad5a05da24073eda4035c95b1f6190b53aae49be81bc98121c96a"
       }
     },
     {
@@ -5069,8 +5637,8 @@
         "states": ["heading-3"]
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "2cf0db34f9101ecdfb31f3571b7fef49a7ec1e2122e3217c298eb78e65cfb7d1"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "ab09f18cbc49d1e1c649327abeb4352589ed7308d7e295acd064b028f0adbf70"
       }
     },
     {
@@ -5142,8 +5710,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "8e4552008dd0332bc643e9e3cedc7b1545eaaec64c561370b4f26c327e4d5c10"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "35037191a483c75cd624a97497d35b14cecbd9108e6434aee8f49fad34d78027"
       }
     },
     {
@@ -5242,8 +5810,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "ae0d5908a0badbdc35b7f2b0d712b7df6f4d7f7c973a63c3bf0c60db23c84961"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "8fe9ecc20979ad01ad0bc466c4adc14d38662f61e97eda4b1cbfb39408d661d1"
       }
     },
     {
@@ -5362,8 +5930,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "cb939abbe5cebd9efb682b19f32168d45f17949c1fb9fa8ac1098c863fb410b2"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "63f81bb72403ffa8e69625fb4f2ed7b173d4da6837e1332e48c32350e6a983ff"
       }
     },
     {
@@ -5455,8 +6023,8 @@
         "probe": "input"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "7bbbf4475c1111004b986b0c4db11d79f16d22f2613a3d2c2a5a59025dfe6663"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "dd1b4d947b320770fbf0a465239ca86df3dd2334a6944b6a2925936a6d327322"
       }
     },
     {
@@ -5505,8 +6073,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "d1e1fa3067b936e976f3e8c7353787108285d5258b85eacacb78526b68420ebd"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "a3fac91436225a28475f043327156d56c04b1380e7192842957b3741bd07dda9"
       }
     },
     {
@@ -5637,8 +6205,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "491b0e7ea4ec46fd1921486aea3b0e30b1223381047b16e695669ef14b28ff50",
-        "preview": "a04d6bf64567f4b69ed95596e3c1afe16a2983703520f3b99a40cfcd4877e6b4"
+        "source": "db3c735a424e2fa16ad2df34b701f8e61f246d1001c3f25c5e036bd9a1f3dcb1",
+        "preview": "fe1bfdd97b014fa1bbd3f73e5949b323ac95710ec22fded144a8457d85e43c8b"
       }
     },
     {
@@ -5692,8 +6260,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "574775de3c7ce6b0e6a1098c5fc1ee28d3256b57af69fd547519aff56ff0d722"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "0eb8481abea78e8c1ffdb229e5b1a1fee90f9c68c3c56a1e6214493dfc966147"
       }
     },
     {
@@ -5785,8 +6353,8 @@
         "states": ["disabled", "error", "long"]
       },
       "integrity": {
-        "source": "ec0c85bc3fb82446a139507c0f042908353a52965f00fa37a1a733d6b09bdb99",
-        "preview": "a41b2ee59b6c1a793350f50ce7310cf45a5be69c10901118b1a1b1c025d8f989"
+        "source": "16131fd7d125bdce4778142e236bd6f554f862ef92500a94b64e27acfecd313c",
+        "preview": "71b41fb64237761d4020723c148dd8b901846794a92781d2cee866fd0a325983"
       }
     },
     {
@@ -5873,8 +6441,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "39b8af5b022014d687091bb03eea8df028d2a6dafe764008cc232be5ec8fa127"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "f1cd3c9bef9bb6a1d6fe3ba1f0b871d1cfcf1de0ba55d9b2b3b4e5c6bf2cf9aa"
       }
     },
     {
@@ -5972,8 +6540,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "7399436ed964f8667d126c364ff1dabb0b46a6a8db097c700773b200a7f8c983"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "170a00b5bf19e8001c1f762d157fd772919c1c90bae2eb993990bcb612262f7c"
       }
     },
     {
@@ -6043,8 +6611,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "3864a0bb10a441811ba6b9db6932184c9789dcf853741e43874caf9593a74e9f"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "b91f84aabedb42327f0969e4936a76ff4ae5d15ce8efb0e3732c79a335fe91f3"
       }
     },
     {
@@ -6115,8 +6683,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "41f8feff68c1a1ad5c94a923cc2ab2186cad5aabd834d4e084dd08bbbf5ec1e3"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "f3ed260eb3e5a9b196ecf47164fb6ee3239bf7506c96393771853ff15548fde6"
       }
     },
     {
@@ -6192,8 +6760,8 @@
         "states": []
       },
       "integrity": {
-        "source": "4cce252e4563736bdcd6785d42d86cb51da0cf867c0488ae06a5e94b1dfe2019",
-        "preview": "963049c552daf930e9f53ba6c145dfb607c70ce074371232472ff58df0b8e740"
+        "source": "9405152442472cd47c5bd57699254b2c5f9470b3f56d72cc2203b62728159d4f",
+        "preview": "a27bdd691912c500a0f14df08ecc2c0e74f3e4ff022f1e6b1c4eb407a334800b"
       }
     },
     {
@@ -6253,8 +6821,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "e3c6746bb08fffcd5bf6d8d8d927d31280d80015bf6ab3f058019ff6cc471117"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "bdfbcd1c5153661f9df4aa46d7907270556a44c9dadbb9322db673602a0fe998"
       }
     },
     {
@@ -6324,8 +6892,8 @@
         "states": []
       },
       "integrity": {
-        "source": "328e3d751656ce5e19776d262f70dddb1a1b0e0c5a314755f7fce390e364af42",
-        "preview": "bc3dc26a4cead0c6518b7345f316454f609a7ed12c2961db921285dc35fe959e"
+        "source": "7d57ca0ff10ec983950083967c26b53c3042adb1d210563f3421c6ce94ba9842",
+        "preview": "19871802866bb4cfa3717fca22fe165bcc99bdce59303990e6b55aee161636a5"
       }
     },
     {
@@ -6408,8 +6976,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "35eb0d04dc465975d3716552c18f52988c0cb65e5100bd07e2fe1bccc5cfd17a"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "e66dd1e6b6d9799e54ae490a736975f56009f81fde2d76bded1c9baa50364bb1"
       }
     },
     {
@@ -6497,8 +7065,8 @@
         "states": ["inverse"]
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "b4d18cd5477a0ac46c18cc3ef7cec8cfde3c2c129e0e4c71e503779a8abfd777"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "ecc10938512de80d8afaadf2b839097baf1f8730781a94f04f1228d9d889b36d"
       }
     },
     {
@@ -6602,8 +7170,8 @@
         "states": []
       },
       "integrity": {
-        "source": "636b5529ace4920a5dd9870b24d4f17a286ca256784df217eab86f9c2fdea375",
-        "preview": "77ccef513d680c198bdb0ee1c40fa4b569df5ac8358a7ac868d8d49edb6478d1"
+        "source": "655aa85d347cde17ddbf8bfcc8276d71b45fb1475bce191adde22e0ca2212028",
+        "preview": "8db3fdcf4d22a0c10e69b4e50f2fedbe0ebd6afc18ea4215df76875ff04a7994"
       }
     },
     {
@@ -6703,8 +7271,8 @@
         "probe": "newsletter"
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "49b4418e2d4ae3b1ad4075c412f5740e103dd72b16d99c124c86c805fc721b64"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "3d32b89a0c37ebebce88a6659b204d636b71b3ce7fff4cec971d45b50335c549"
       }
     },
     {
@@ -6790,8 +7358,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "7ef9b9c87f4da695399a3722148b6dc3366adaa99e03797a426f2358313ce737"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "cdbc679598666921475f32194be92a9eeef62fed3841702f573a0edb279c72c6"
       }
     },
     {
@@ -6878,8 +7446,8 @@
         "probe": "notice"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "d6766a26868f36aa9996be78d19fa65e4157a81f114d8005597c2d6813045721"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "bc9f46b5f545b7ee041cbe76de1bbf966c216933895095dc0d25431236466aff"
       }
     },
     {
@@ -6945,8 +7513,8 @@
         "states": ["empty"]
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "e1ebfd87bd6e15438d1e037a061544e5c48c4e417fc8906831a1a814b52f8ae0"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "02ac33ef810c5360310a8fd9e3d147cb46147fcc9571e5537bc60d31f1266b11"
       }
     },
     {
@@ -7027,8 +7595,8 @@
         "states": []
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "eb455cb009193abd8bdb55f8822e6add83f54b62210be993103c6dc79dbd04cc"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "a98393c2f70afcdcf07aff461c2aa9492449aed4f0d10bc0a8a047796515f128"
       }
     },
     {
@@ -7099,8 +7667,8 @@
         "probe": "feedback"
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "cbafde058ccbaf529e83ab4175cdb8a6cf8272793fdad8d5cf05612943c06878"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "c8063c8f96775ba907bd2130d2b387440eb4b1b7f746787176dd8df4bac96726"
       }
     },
     {
@@ -7191,8 +7759,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "34005ff891f96bcceae906fd6002d7769a7e35fcab62f1c7ab7ab505d0838c88"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "b175e6e1a8b8e8da9f2d92d57773759a82eaac72980423cc628376bb3137ceca"
       }
     },
     {
@@ -7257,8 +7825,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "eda964ce1ccae1a0d61505214313a7be78272ba697a7c3edbff8d87fc1f00ee4"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "c993098b5e6fd82de43dea376d8304a717d54728feaef221b691e1294fb55613"
       }
     },
     {
@@ -7335,8 +7903,8 @@
         "probe": "pagination"
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "7bb0a27fa9765c97aadfed20c38df6f96c8039ed261de1f07968dc5d3d75b47d"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "7bd9cfb5fb4c58854a27093ad677b46358ca0d9bd25d2b448af53e35dc0cd619"
       }
     },
     {
@@ -7425,8 +7993,8 @@
         "probe": "password"
       },
       "integrity": {
-        "source": "76104d06b4059a3f0a462e4e78e82cd6ff22a2361c37ebdfefd5463c04c44b95",
-        "preview": "976df3cc4304aa06465c512a8d8cc436e3e00e245dcae01554fcae1c44dbf0f7"
+        "source": "5208b17118da208b6b1b99ca15ab6e5644c48b439b248c3386967f7caeee31cb",
+        "preview": "88ff97bca31a7eedcd82e2f18aa0c226703ee008b0943446af01c66a8c11a6a1"
       }
     },
     {
@@ -7524,8 +8092,92 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "8b0bcea065ef15cdd1f3ee1b8fa199d804fd768e1e42cd9f9d8d1518f116afcc"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "33c1be68ddf33f248f3ea4b4f29eed947de7d64cc797b394f50eb294b52edeaa"
+      }
+    },
+    {
+      "id": "mortar-popover",
+      "logicalId": "popover",
+      "name": "Popover",
+      "description": "A button that opens a small, non-modal panel anchored to it: filters, column options, details or a short form.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Popover",
+      "source": "src/floating.tsx",
+      "capabilities": ["theme", "foundation", "action", "keyboard"],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (the button text, and its accessible name when iconOnly)",
+          "title": "string (optional heading at the top of the panel, which names it; otherwise label names it)",
+          "children": "Panel content: a ReactNode, or a function ({ close }) => ReactNode so content such as an Apply button can close the panel",
+          "variant": "\"primary\" | \"secondary\" | \"ghost\" (default \"secondary\")",
+          "icon": "ReactNode (decorative, before the label)",
+          "iconOnly": "boolean (shows only the icon; label stays the accessible name)",
+          "align": "\"start\" | \"center\" | \"end\" (default \"start\"; the edge of the button the panel lines up with)",
+          "className": "string (on the trigger button)"
+        },
+        "propTypes": {
+          "align": {
+            "type": "\"center\" | \"end\" | \"start\"",
+            "required": false,
+            "default": "\"start\""
+          },
+          "children": {
+            "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (api: { close: () => void; }) => ReactNode | null",
+            "required": true
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "icon": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "iconOnly": {
+            "type": "boolean",
+            "required": false,
+            "default": "false"
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "required": false
+          },
+          "variant": {
+            "type": "\"ghost\" | \"primary\" | \"secondary\"",
+            "required": false,
+            "default": "\"secondary\""
+          }
+        },
+        "usage": "Import { Popover } from @tonycodes-ui/mortar. Use it for a few related controls or details that belong to one button, such as table filters or display options.",
+        "avoid": "Do not use it for a list of actions (use Dropdown) or for a task that needs focus trapping or the whole screen (use Modal or SlideOver).",
+        "accessibility": "The button has aria-expanded and controls the panel. Focus moves into the panel when it opens; Escape or a click outside closes it and returns focus to the button. The panel is a labelled group, named by title or label.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/PopoverPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-button",
+        "states": [],
+        "probe": "popover"
+      },
+      "integrity": {
+        "source": "eda9a0faa0d76016233ac30cc2f6e9ddbc49eee7e9cd9879c91fdf54b2a4d5c3",
+        "preview": "7daf6de1eecdeb276011b21390949bd8ae1d0cc00cbae0ba32ac43aebb11f1de"
       }
     },
     {
@@ -7605,8 +8257,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "51f91f98c2214877d45dbb49aca5284a4c39ddb449a532c0e56460a7fb46671a"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "9dd31d8da535c39204c923dfe1875f79e06d648c6cd6caeab14378ed391c4128"
       }
     },
     {
@@ -7665,8 +8317,8 @@
         "states": []
       },
       "integrity": {
-        "source": "eacbd70bfd62fc8e5659dc4821d1845f73369495fb85ff66c125591d5136c294",
-        "preview": "621b62e608ac72d71db1405d72445e6b39b970769914638b4c0d4bfe55848b80"
+        "source": "bb9e1d1e7e3e809aabf9b1f83db905fd2351c20f88cfb20049c8d59060b4c39d",
+        "preview": "c7a3471bef529aba2eec732c923e926028c54b36ada59b44e121457234b2a6c2"
       }
     },
     {
@@ -7765,8 +8417,8 @@
         "probe": "pricing"
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "45aec8c95da81f4b82c3852e0d1b141eba2b18f7779caec1c492a4b4ac3b4d51"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "a442a8f0e2ff31efbe780fb26c1e03c73c6ff5221886110292fda2b1fc503aac"
       }
     },
     {
@@ -7852,8 +8504,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "898f63f6236ee1c87b7b0fcdc08fed21a9b1765dd018b6396bf910cffd3dc2d6"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "4879b6617038285965f6aab6a9022d7800e8c1c3ea0a02761990ccf1f79e5009"
       }
     },
     {
@@ -7924,8 +8576,8 @@
         "states": []
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "5495bb80e907c7e8f3bb96e2dd18a7f27b496df7f4e0f57151c212e80415870c"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "9ec65a52293efbb3441a3736ce75c7895036d03846805b98a9bdcc27453704d1"
       }
     },
     {
@@ -8002,8 +8654,8 @@
         "states": []
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "8e5867bc4e8a9cc4acb51a329df379a2a182f81b57b106df5f177166cee7d713"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "93613884d98aa6f2f20fdd0e5976fe208fc9a9b12e34f3aa6d9f0bbd7889e908"
       }
     },
     {
@@ -8136,8 +8788,8 @@
         "states": []
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "24f4a4bf910f867e7318a805f284bbc1b8b887c157ca3e69f7c467c5de368923"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "3ccc66200d4639e9fa2caaf464a65856dd9ca7a7d4d59b810a7c086fe186df94"
       }
     },
     {
@@ -8272,8 +8924,8 @@
         "states": []
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "3055310e0f196dd62b24f8f1db123d9788a87bd9a791060e9ae998de4df1b4d5"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "1b7af0ab32aad959ec9377e4e2afd312dd6d0c1219c2869d4c3469105a38afa2"
       }
     },
     {
@@ -8365,8 +9017,8 @@
         "states": []
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "9369cd64feec609e7f4e8173549546affa706b40c40590ec1583c5b959b1b71b"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "f909160631018253cc4bf9bd9038010a734668d699333fefa30181a1a97583c5"
       }
     },
     {
@@ -8437,8 +9089,8 @@
         "states": []
       },
       "integrity": {
-        "source": "818a8c483916ad0bdfd96bc4ad2fd30397dc286bcfb618e95e861bd990a5fad9",
-        "preview": "8f579cadf05638ead25e26e69dc634cbb6c9bc3d1cc7ad0a07b57f16c2ffbf02"
+        "source": "a7ab6ecd576503d99004cc801151e993595597e64c671ac8885cbfef039203e4",
+        "preview": "ef70a31a8ee93381c8949a33eb0997ced7568fc7dc805c4d624a330075bf36e9"
       }
     },
     {
@@ -8505,8 +9157,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "e8acf42ffd733fd35d1d93c9991934250f812ac5d5b4274bd3feb890db94d8a9"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "3817c762d340b109f3105d7bb01ddb1b98a0834cf91c6616126c4d44333ac591"
       }
     },
     {
@@ -8555,8 +9207,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "024d1c9a250ac7bc5d9ea851c84069c8571044262b385d0ece6f1f4b6b4c8185"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "85a66e4e199d52e2e1e5d3d065e02c251ad8c84e7c51221658b934690d209f70"
       }
     },
     {
@@ -8617,8 +9269,8 @@
         "probe": "providers"
       },
       "integrity": {
-        "source": "76104d06b4059a3f0a462e4e78e82cd6ff22a2361c37ebdfefd5463c04c44b95",
-        "preview": "1e0a53833d4b699ce361406c71d86c6d171a67ffca1fcb7b9bd3501956af2274"
+        "source": "5208b17118da208b6b1b99ca15ab6e5644c48b439b248c3386967f7caeee31cb",
+        "preview": "59b587381214e1b7129dcc20b1ff61fbb777b05f0254fafb73e364c775ca7c49"
       }
     },
     {
@@ -8721,8 +9373,8 @@
         "probe": "radio"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "cbbb8b4ce80e4ffd0fe3832c5a807b859b64e0b6537fd8e27f9cda85b6786117"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "90c6b86829e7afab0bc0973f8f9e915d1ed7b17b3b66f73adcb7a09e16f2aa55"
       }
     },
     {
@@ -8797,8 +9449,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "9aceda512e2331ba7e52f9c6dba6d5118637f299838c95f27fb1de8ace4969d6"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "90cdbdcc46e98c222b1af40eac0c7033025f8a3bd103949f68cf66abc1676806"
       }
     },
     {
@@ -8887,8 +9539,8 @@
         "probe": "save"
       },
       "integrity": {
-        "source": "af9637b5dc449e4084ca89b03291d2f1ffc9faaae22397ad5697c78ce08556ce",
-        "preview": "ad477de002b6ae08df4be23590bf8026431b2689c96c02502e75d15de1a12a3f"
+        "source": "4d4d007fd785c22c5924afaca4270fef3492189db29266c2da4d05d09e54c914",
+        "preview": "1cfc90ce675d25acb5ea6b8c1ddca819365fed0020b90b798a931af2841410b6"
       }
     },
     {
@@ -8958,8 +9610,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "3c274bcda2d24ea27e0261c3d94ac16421e7182e1c73395dc8692ad0bcd85a83"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "451ca7436cfdb83da5e0885330248fd50406d76e201ffdc625b0bc9090272ea0"
       }
     },
     {
@@ -9015,8 +9667,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "9a7afec5064005503af5fa84f1c2b2690c1beecc1e40d50633cbc717450a7a66"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "746c17256035df3066d31ac3867e424ca517120040b994072f02881bb0fd47b8"
       }
     },
     {
@@ -9097,8 +9749,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "45e9fb6c1a43b3caf6359c02cd6fcf6faad4d175f419cea681ae4ebccb6e3990"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "de546914705016da497aba22d919ea724c51899ca25536b90412979101d1abfd"
       }
     },
     {
@@ -9190,8 +9842,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "232df351b953f9735a3af11d1759bdd740a72955da81c70e04dac0a3dad24ad4"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "6a3b2da59dd64eeb3d9d922913c375dbbc85e91b7d5921534a24f03525aa3ec3"
       }
     },
     {
@@ -9256,8 +9908,8 @@
         "probe": "segmented"
       },
       "integrity": {
-        "source": "eacbd70bfd62fc8e5659dc4821d1845f73369495fb85ff66c125591d5136c294",
-        "preview": "c8ac3d8138b40592c4b1ae5623b4f05fda2b72c68facebd14be5d59633110140"
+        "source": "bb9e1d1e7e3e809aabf9b1f83db905fd2351c20f88cfb20049c8d59060b4c39d",
+        "preview": "77973bc658d0ca0ebe5b4a4599a76267c6cc857822f863c00a923100d259ea79"
       }
     },
     {
@@ -9329,8 +9981,8 @@
         "probe": "select"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "003fbf52e1b278e4794aed6dcacdb428e6dd3ad466a55ad338c3599bc4643035"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "f49c545f655fb22fcdd8b74ed2e1746259c5378666eaad24411debe3a43bb1a3"
       }
     },
     {
@@ -9400,8 +10052,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "c44edb07e76470255da8f8bf11fbf74245d8e4355586afbb48aec5213a355276"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "7a5179bedaf2fa3f1c3cfea9dad30fcea0c5866f4c29895c6f569d6a55e8e180"
       }
     },
     {
@@ -9496,8 +10148,8 @@
         "states": ["empty"]
       },
       "integrity": {
-        "source": "17277b59b610f233c123e4ad818d4f8117ecca9c9943278d3fa7cb7eca56f0b5",
-        "preview": "952c776a80834bda0ca081dbefbe39e6a00d82ff49f6764c3b28e8c531589f64"
+        "source": "72a08d5dd7290682a65c2619be9294996018647d3db8fb008e2c3dff637616bb",
+        "preview": "ddeb9453f4200c98eb722089a2d52da1180f6cdabc0e7627def971ea0986bb82"
       }
     },
     {
@@ -9582,8 +10234,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "4845a343febc45dcb8fda0e8d602845d1bebba5c82186fe9594c678695eab734"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "112bc2bbed916151f3b8212599f8064ccdce68f9e9036bd468c01cbaed50f292"
       }
     },
     {
@@ -9686,8 +10338,86 @@
         "probe": "sign-in"
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "f52d5d5ce10ae9a2356098b9d8a6a9bf1b8cf18cd38365296ccad1ab00dcfac5"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "50c017ba9ff5e8d07a1521ce0a3efdba6aff87959520be11eedd809866ac897b"
+      }
+    },
+    {
+      "id": "mortar-skeleton",
+      "logicalId": "skeleton",
+      "name": "Skeleton",
+      "description": "Placeholder shapes shown while a dashboard panel, list or card loads, in the rough layout of the content to come.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Skeleton",
+      "source": "src/skeleton.tsx",
+      "capabilities": ["theme", "foundation", "status"],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "variant": "\"text\" | \"block\" | \"circle\" (default \"text\": lines of body text; block: a chart, image or panel; circle: an avatar or icon)",
+          "lines": "number (text lines, default 1; with more than one the last is shorter)",
+          "width": "string (CSS width such as \"12rem\" or \"60%\"; defaults to the full width, or 40px for a circle)",
+          "height": "string (CSS height of a block or circle; defaults to 120px for a block, or the width for a circle)",
+          "label": "string (read by screen readers in place of the shapes, default \"Loading\"; pass \"\" for all but one skeleton in a group)",
+          "id": "string",
+          "className": "string (layout only, such as grid placement)"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "height": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": false,
+            "default": "\"Loading\""
+          },
+          "lines": {
+            "type": "number",
+            "required": false,
+            "default": "1"
+          },
+          "variant": {
+            "type": "\"block\" | \"circle\" | \"text\"",
+            "required": false,
+            "default": "\"text\""
+          },
+          "width": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "usage": "Import { Skeleton } from @tonycodes-ui/mortar. Use it where content takes more than a moment to arrive and its layout is known, such as a dashboard card, a list of rows or a profile header. Compose shapes in the content's layout, for example a circle beside two lines of text for a list row, inside the same Card or list the content will fill.",
+        "avoid": "Do not use it for actions in progress (use Button loading), for components that have their own loading state (DataTable, DataGrid and the charts take loading), or for content that is empty or failed (use EmptyState or Notice).",
+        "accessibility": "The shapes are aria-hidden; label is visually hidden text read in their place. Give one skeleton in a group the label and pass label=\"\" to the rest so it is read once. The shimmer stops under prefers-reduced-motion, and shapes keep an outline in forced-colours mode.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/SkeletonPreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-skeleton",
+        "states": []
+      },
+      "integrity": {
+        "source": "de7e8f223541487f4a860f6ff6ad1a9e350633bc00394ab797e2b7dc5d1e1f60",
+        "preview": "6c9b5f8f9f53351c8ae2ac957bccc5a3f2d58d9123ca824cf7fc9d26a4d00f84"
       }
     },
     {
@@ -9774,8 +10504,133 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "22f9293f05b4d2ac74bb2679b6e1f603889ee8b0d05a77c8064f580927729464",
-        "preview": "7dbc35cdfd71a3d4ad2cb7a755ebf26f8a2e77d7aeb068534d220893a7f417a0"
+        "source": "01dd82563d7847baf284ec56ade748f4fe6b5cd8d0fa31ccb91954f40f1a1300",
+        "preview": "2258df54e0fd7ec8eccf08cc174ac56c89c450242da306a4b3b57b9943071199"
+      }
+    },
+    {
+      "id": "mortar-slider",
+      "logicalId": "slider",
+      "name": "Slider",
+      "description": "A slider for a number, or a range with two thumbs, such as a price filter or a pricing calculator.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Slider",
+      "source": "src/slider.tsx",
+      "capabilities": [
+        "theme",
+        "foundation",
+        "input",
+        "validation",
+        "keyboard"
+      ],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (visible label; names the slider, or the group of two thumbs)",
+          "value": "V where V extends number | [number, number] (controlled; a [low, high] pair makes it a range with two thumbs)",
+          "defaultValue": "V where V extends number | [number, number] (uncontrolled starting value; a pair makes it a range)",
+          "onChange": "(value: V) => void (receives the same shape as value: a number, or [low, high])",
+          "min": "number (default 0)",
+          "max": "number (default 100)",
+          "step": "number (default 1; arrow keys move one step, Page Up and Page Down a tenth of the range)",
+          "formatValue": "(value: number) => string (text shown beside the label and read as each thumb's aria-valuetext, such as a price)",
+          "thumbLabels": "[string, string] (accessible names of a range's thumbs, such as \"Minimum price\" and \"Maximum price\"; default \"<label> minimum\" and \"<label> maximum\")",
+          "disabled": "boolean",
+          "hint": "string",
+          "error": "string (marks the slider invalid; announced when it appears)",
+          "name": "string (form field name; a hidden input per thumb carries the value)",
+          "id": "string (on the first thumb; defaults to a generated id)",
+          "className": "string (on the root element)"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "defaultValue": {
+            "type": "V",
+            "required": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "required": false
+          },
+          "error": {
+            "type": "string",
+            "required": false
+          },
+          "formatValue": {
+            "type": "(value: number) => string",
+            "required": false
+          },
+          "hint": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "max": {
+            "type": "number",
+            "required": false,
+            "default": "100"
+          },
+          "min": {
+            "type": "number",
+            "required": false,
+            "default": "0"
+          },
+          "name": {
+            "type": "string",
+            "required": false
+          },
+          "onChange": {
+            "type": "(value: V) => void",
+            "required": false
+          },
+          "step": {
+            "type": "number",
+            "required": false,
+            "default": "1"
+          },
+          "thumbLabels": {
+            "type": "[string, string]",
+            "required": false
+          },
+          "value": {
+            "type": "V",
+            "required": false
+          }
+        },
+        "usage": "Import { Slider } from @tonycodes-ui/mortar. <Slider label=\"Seats\" min={1} max={50} value={seats} onChange={setSeats} /> for a number, or <Slider label=\"Price\" value={[20, 80]} onChange={setPrice} formatValue={(n) => `£${n}`} thumbLabels={[\"Minimum price\", \"Maximum price\"]} /> for a range.",
+        "avoid": "Do not use it where an exact value matters more than a rough one (use Input type=\"number\"), or for a few named choices (use SegmentedControl or RadioGroup).",
+        "accessibility": "Each thumb is role=\"slider\" with aria-valuenow, aria-valuemin and aria-valuemax (a range's thumbs limit each other), and aria-valuetext when formatValue is set. Arrow keys move a step, Page Up and Page Down a tenth of the range, Home and End to the limits; horizontal arrows follow the writing direction. A single slider is named by label; a range is a group named by label, and each thumb by thumbLabels. Focus shows the shared focus ring, and on coarse pointers each thumb's hit area is at least the touch target.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/SliderPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-slider-control",
+        "states": ["disabled", "error"],
+        "probe": "slider"
+      },
+      "integrity": {
+        "source": "2b06296b4635db4660407f27fdb44601e54658af1cff231f051583a815b1df9a",
+        "preview": "b2c7495db4d8bc70bd4a4900ea6fd688249844fa52566ef592a99fb80a43ac0c"
       }
     },
     {
@@ -9868,8 +10723,8 @@
         "states": []
       },
       "integrity": {
-        "source": "65d5d1795246d2ca497a240bf4bf609316aad407a6fdf2eb930e2f5995953732",
-        "preview": "5f682aab53c954cdf35732f44b71831e593ad05bd44d69d9dce0c155af075454"
+        "source": "e67b10d7a3d33395dfd70680e26e483fe4efd52e994fca465d2b41fd53fb0092",
+        "preview": "4c173c937ff091883caef29ac8c887674ef22b01f9058129a77a626d3bf44b9a"
       }
     },
     {
@@ -9952,8 +10807,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "bff3634253c758db6d091be5631572ad8813251b2198dffc5ccd7389068d3424"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "ce3df6cdb350dc7a9db3804fff77eeebaa3d71f40f2db2255e72a3d202b2a592"
       }
     },
     {
@@ -10041,8 +10896,8 @@
         "states": []
       },
       "integrity": {
-        "source": "22f9293f05b4d2ac74bb2679b6e1f603889ee8b0d05a77c8064f580927729464",
-        "preview": "c49d35abe3bb29cde2bd43f7d927b66d09a8f94769ea9bb96c3426e3f41e16de"
+        "source": "01dd82563d7847baf284ec56ade748f4fe6b5cd8d0fa31ccb91954f40f1a1300",
+        "preview": "7df4548d0326355b74a2c0d8de22890306328a22e10852eeef3a23df24b7921b"
       }
     },
     {
@@ -10144,8 +10999,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "ad191fb4f5f012225fb1daec04a7ac42b875fcfa1812037558bc758a9dc0e18a"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "7b6b2a07b30df346b2bfbbe915e048e1ac438cefb2d634004aba3b6320669804"
       }
     },
     {
@@ -10215,8 +11070,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "b8156781cf20416edd20eb2848fa961f26d0d1f61263789601c22090e88a2ca2"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "a5cd149ab54ddfb1086ea5bf1345a71b489f34498b0f2775ee8a6f7cf5321765"
       }
     },
     {
@@ -10276,8 +11131,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbd3c2dbee0077e1c9d06060e040a66aafa2e56400d098873eb24a99249c7fb6",
-        "preview": "e653d407b6708d454e952d1ced0aeb2cf4b1995c5f312468d462afaa21771f37"
+        "source": "7f6093ebfe03611beebb3392c1e3626881c3a04401d2cc587034343d6209eb96",
+        "preview": "a6cf812d7a28a713709f7787a88de2ab21390dc47e9af4cd4265779ef07ece49"
       }
     },
     {
@@ -10337,8 +11192,8 @@
         "probe": "switch"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "648a2373bc499d44859acb1f8e8295ed3d50f8d586a5cd495e4b897b0f6d64c5"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "a487dc7efa3bc17a9385bbb2a3cf82d7f42ae8bb8c5565341a3f3ef9e0eac0a0"
       }
     },
     {
@@ -10404,8 +11259,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "f6c0268b1ebae86c5285f8c2d6979129e688d62e7bcd39e780c698a50fe7c875"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "77a98b84367fb801e7ab01169635771f5f238444d05bc0ef86afd3533b7f4382"
       }
     },
     {
@@ -10494,8 +11349,8 @@
         "states": []
       },
       "integrity": {
-        "source": "399f8d7911bbd18d52fa313a32583fd62e42b8c321bce0b0f82d8a306eeb485d",
-        "preview": "824ddfdd093f6894a47e68e72c17da0a358143acc175f2238bcd78c518cb2f98"
+        "source": "f8450debde43f8e9e01fdd290d733c71d46abbab56c2b6a352ef50281e94fa29",
+        "preview": "d9ccf8725377fd6d8a2e378679f3cb432889ed0ddf205595a07d207bb51d12bc"
       }
     },
     {
@@ -10572,8 +11427,8 @@
         "probe": "tabs"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "20d93f683a851e1398e1468b9d1db5dcff4d3a073d51d01e7faac59f6d38f885"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "f3e41057b51135bdee8bdd7b572b9688d33e203df55e09b7deb9769cf8f45356"
       }
     },
     {
@@ -10649,8 +11504,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "ceb92b6c8aaac6748fbab2e287c2bf76c6af9a3f498eed75c470b38842890c56"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "477efcc350fce154b00c92e35317b33f30316ceb7d6581dd0ad0c64fbf087aac"
       }
     },
     {
@@ -10721,8 +11576,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1ea4856c03c629b467b75f8ea06975927a0444873cf2e4b7b66123b78e330bfa",
-        "preview": "1b00caf51c8c8387c3277730a9ccbf00c352b8d31b2fc96044b243ff9a36eee2"
+        "source": "23cd95009f7dc3277929d0c02fffe0d3e475fa4d8edc1d86ca3fef44ac25bcb2",
+        "preview": "a02e40b9e7e3dcec00738eeef4fdd584127cb8560c8808352f779c85d3e688cc"
       }
     },
     {
@@ -10802,8 +11657,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ff12d29bcdaa653df2a747877a0dbdb1045c839a38d7be739852f6ff494b5a89",
-        "preview": "8122fc26d89399fd1163558d87f65c180b00cb721c770f8f29e81af50ed78ad9"
+        "source": "b9814e9b803fdbacd0ef8ed5e1f6bba7b22e6cb8e4342dc69a377aa40d0886be",
+        "preview": "db8bdb6ebe5e2660f2e62b4267296c8fc88963a03e792f85da535687cefa6c1d"
       }
     },
     {
@@ -10876,8 +11731,8 @@
         "probe": "textarea"
       },
       "integrity": {
-        "source": "d811b916cbc505bfb95c7ded3906cf6f64a41b8735b0a65da1daa7c32b0a0575",
-        "preview": "bfe5b5a789bfea5ede0a89bd90c9d0348419f27e6a2756118eeba5a18af9038a"
+        "source": "bfb7ea3d04befa0bb6bbec2244915ec085aa6e8c4a63e097d14978778724ca8d",
+        "preview": "12d97ee9a8472a8cb84240f1fbcf6fe9e2c08dcf97ef30e19fce2539ad279d98"
       }
     },
     {
@@ -10950,8 +11805,8 @@
         "states": []
       },
       "integrity": {
-        "source": "3cf68bbc4629ad13b7b0b8a791a9dc1d1c4e063eebc8fda0e24c9421b6cf6d15",
-        "preview": "2409aa1baf867163bbfea3349418baccb9e4bcdc9024db25510dee3ace705fc1"
+        "source": "70f0903d7f9b70a304dbf3a58b644dfbba0d550dfda74a23e1e623929f365148",
+        "preview": "64da58dc27e0a41e77129459771e660975c03a0062a3316d2f2c2e150df9c44f"
       }
     },
     {
@@ -11065,8 +11920,8 @@
         "probe": "appearance"
       },
       "integrity": {
-        "source": "887115db16b7a7a339399e0d2951333df15b36a080437414cf52aece5f2c4b1c",
-        "preview": "7795b471c5229454af6b679554d7a4c445744e03a9adc2708f8ddcde788d7d69"
+        "source": "86123b6ae91e4f1add4583096a0d547ddc0831815c54e9796d02e805e5164553",
+        "preview": "0b8f10bea7eb66961664adb524c4da56c78c927905d0e93ee58ae6aa184ecfd9"
       }
     },
     {
@@ -11147,8 +12002,8 @@
         "probe": "toast"
       },
       "integrity": {
-        "source": "af9637b5dc449e4084ca89b03291d2f1ffc9faaae22397ad5697c78ce08556ce",
-        "preview": "f9b1df0f9b3b79608427aae3c86d8a317ab862cc0bbba6d0c525248815d79316"
+        "source": "4d4d007fd785c22c5924afaca4270fef3492189db29266c2da4d05d09e54c914",
+        "preview": "3c17d7cc129b89ce34a46e6f383de803ed4fc3ec818db1c3e16906c3d0e633f1"
       }
     },
     {
@@ -11214,8 +12069,76 @@
         "probe": "toast"
       },
       "integrity": {
-        "source": "af9637b5dc449e4084ca89b03291d2f1ffc9faaae22397ad5697c78ce08556ce",
-        "preview": "1da6f5a6ec9b74c584623deda9840a2da40cb8db7dc00a9fa9c499a7bd775e24"
+        "source": "4d4d007fd785c22c5924afaca4270fef3492189db29266c2da4d05d09e54c914",
+        "preview": "832f8ca522e23c66cf86ff91d4c836a36a89fa9fdf1c58ced98b9fcc719ff2ea"
+      }
+    },
+    {
+      "id": "mortar-tooltip",
+      "logicalId": "tooltip",
+      "name": "Tooltip",
+      "description": "A short label shown beside a control on hover and keyboard focus, such as the name of an icon-only button.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Tooltip",
+      "source": "src/floating.tsx",
+      "capabilities": ["theme", "foundation", "keyboard"],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "content": "string (the tooltip text; keep it short)",
+          "children": "ReactElement (one focusable element, such as a Button or an icon-only Button)",
+          "placement": "\"top\" | \"bottom\" (default \"top\"; flips when there is no room)",
+          "delay": "number (milliseconds before a hover shows it; default 300; keyboard focus shows it at once)",
+          "className": "string (on the anchor wrapper)"
+        },
+        "propTypes": {
+          "children": {
+            "type": "ReactElement<Record<string, unknown>, string | JSXElementConstructor<any>>",
+            "required": true
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "content": {
+            "type": "string",
+            "required": true
+          },
+          "delay": {
+            "type": "number",
+            "required": false,
+            "default": "300"
+          },
+          "placement": {
+            "type": "\"bottom\" | \"top\"",
+            "required": false,
+            "default": "\"top\""
+          }
+        },
+        "usage": "Import { Tooltip } from @tonycodes-ui/mortar. Wrap one focusable control: <Tooltip content=\"Archive\"><Button iconOnly label=\"Archive\" icon={…} /></Tooltip>. Use it to show the name of an icon-only control or a brief hint.",
+        "avoid": "Do not put essential information, links or controls in a tooltip, and do not wrap non-focusable elements: touch and screen-reader users may never see it. Use a Popover for interactive content.",
+        "accessibility": "role=\"tooltip\". It shows on hover after delay and at once on keyboard focus, stays while the pointer is over the trigger or the tooltip, and Escape dismisses it (WCAG 1.4.13). The trigger is described by it (aria-describedby) unless its accessible name is the same text, so screen readers don't hear it twice. Reversed ink and paper keep the strongest contrast in every appearance and inside inverse bands.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/TooltipPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-tooltip-anchor",
+        "states": [],
+        "probe": "tooltip"
+      },
+      "integrity": {
+        "source": "eda9a0faa0d76016233ac30cc2f6e9ddbc49eee7e9cd9879c91fdf54b2a4d5c3",
+        "preview": "953a903b7cf92beab51aa5ef2480d55086e6dd7c7aaa19e9e1e323337f7e9e5d"
       }
     }
   ]

@@ -242,6 +242,41 @@
     border-radius: var(--m-radius-lg);
     background: var(--m-surface);
   }
+  /* Anchored panels (Dropdown, Listbox and Combobox options, flyouts,
+     Popover, the data grid's column picker) fade in with a small offset and leave quicker,
+     through Headless UI's transition attributes. */
+  :where(
+    .m-menu,
+    .m-choice-options,
+    .m-flyout-panel,
+    .m-popover,
+    .m-data-grid-columns-panel
+  ) {
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(
+      .m-menu,
+      .m-choice-options,
+      .m-flyout-panel,
+      .m-popover,
+      .m-data-grid-columns-panel
+    )[data-closed] {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  :is(
+    .m-menu,
+    .m-choice-options,
+    .m-flyout-panel,
+    .m-popover,
+    .m-data-grid-columns-panel
+  )[data-leave] {
+    transition-duration: var(--m-duration-fast);
+  }
   /* Content cards. The brand's surface style (ThemeProvider surface, see
      tokens.css) sets --m-card-border, --m-card-fill and --m-card-shadow;
      without one they are bordered on the surface colour. */
@@ -255,6 +290,7 @@
     .m-order,
     .m-calendar-timegrid,
     .m-product-list[data-variant="cards"] > li,
+    .m-accordion[data-variant="cards"] > .m-accordion-item,
     .m-mock-window
   ) {
     border: var(--m-card-border, 1px solid var(--m-line));
@@ -662,6 +698,9 @@
     padding-inline-end: calc(var(--m-pad) + 24px);
     cursor: pointer;
   }
+  .m-select-control select:disabled {
+    cursor: not-allowed;
+  }
   .m-select-control select:hover:not(:disabled):not([aria-invalid="true"]) {
     border-color: var(--m-secondary);
   }
@@ -687,6 +726,10 @@
   .m-field[data-disabled] .m-choice-control :is(input, button) {
     cursor: not-allowed;
   }
+  /* Disabled Listbox and Combobox mute their chevron, as Select does. */
+  .m-field[data-disabled] :is(.m-choice-control > svg, .m-combobox-toggle svg) {
+    color: var(--m-muted);
+  }
   .m-input-group[data-leading] > .m-input-icon + input {
     padding-inline-start: 8px;
   }
@@ -700,8 +743,201 @@
     .m-input-group input,
     .m-field select,
     .m-field textarea,
+    .m-field .m-choice-control,
     .m-field textarea[data-mono] {
       font-size: 16px;
+    }
+  }
+
+  /* == FileUpload == */
+  /* The visually hidden file input inside the zone is the control; the zone
+     shows its focus and forwards pointer clicks to it. */
+  .m-file-upload-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px 16px;
+    border: 1px dashed var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    color: var(--m-muted);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color var(--m-duration-fast) var(--m-ease),
+      background-color var(--m-duration-fast) var(--m-ease);
+  }
+  .m-file-upload-zone > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .m-file-upload-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--m-secondary);
+    font-size: 13px;
+  }
+  .m-file-upload-zone:is(:hover, [data-dragging]):not([data-disabled]) {
+    border-color: var(--m-accent);
+    background: var(--m-selected);
+  }
+  .m-file-upload-zone:has(input:focus-visible) {
+    outline: 2px solid var(--m-focus);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-file-upload-zone[data-invalid] {
+    border-color: var(--m-danger);
+  }
+  .m-file-upload-zone[data-disabled] {
+    background: var(--m-sunken);
+    cursor: not-allowed;
+  }
+  .m-file-upload-zone[data-disabled] :is(.m-file-upload-prompt, .m-button) {
+    color: var(--m-muted);
+  }
+  .m-file-upload-zone[data-disabled] .m-button {
+    background: var(--m-sunken);
+    border: 1px dashed var(--m-line-strong);
+  }
+  .m-file-upload-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-file-upload-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    font-size: 13px;
+  }
+  .m-file-upload-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-file-upload-size {
+    flex: none;
+    color: var(--m-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* == Slider == */
+  /* Shape: any radius rounds the thumb and track fully; a square brand keeps
+     them square. */
+  .m-slider {
+    --m-slider-thumb: 20px;
+    --m-slider-round: calc(var(--m-radius-control, var(--m-radius)) * 100);
+  }
+  .m-slider-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .m-slider-label {
+    font-size: 13px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-slider-value {
+    font-size: 13px;
+    color: var(--m-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Half a thumb of room at each end keeps the thumbs inside the field. */
+  .m-slider-control {
+    position: relative;
+    min-height: max(28px, var(--m-touch-target));
+    margin-inline: calc(var(--m-slider-thumb) / 2);
+    touch-action: pan-y;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .m-slider-track {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    margin-inline: calc(var(--m-slider-thumb) / -2);
+    border-radius: var(--m-slider-round);
+    background: var(--m-sunken);
+    box-shadow: inset 0 0 0 1px var(--m-line);
+  }
+  /* Positioned like the thumbs; a single slider fills from the track's start. */
+  .m-slider-fill {
+    position: absolute;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    inset-inline-start: calc(var(--m-slider-thumb) / -2);
+    border-radius: var(--m-slider-round);
+    background: var(--m-primary);
+    pointer-events: none;
+  }
+  .m-slider-thumb {
+    position: absolute;
+    top: 50%;
+    width: var(--m-slider-thumb);
+    height: var(--m-slider-thumb);
+    margin-top: calc(var(--m-slider-thumb) / -2);
+    margin-inline-start: calc(var(--m-slider-thumb) / -2);
+    box-sizing: border-box;
+    border: 2px solid var(--m-primary);
+    border-radius: var(--m-slider-round);
+    background: var(--m-surface);
+  }
+  /* The hit area grows to the touch target on coarse pointers. */
+  .m-slider-thumb::before {
+    content: "";
+    position: absolute;
+    inset: min(
+      0px,
+      calc((var(--m-slider-thumb) - var(--m-touch-target)) / 2 - 2px)
+    );
+  }
+  .m-slider-control:has(.m-slider-track[data-invalid]) .m-slider-thumb {
+    border-color: var(--m-danger);
+  }
+  .m-slider[data-disabled] .m-slider-control {
+    cursor: not-allowed;
+  }
+  .m-slider[data-disabled] .m-slider-fill {
+    background: var(--m-line-strong);
+  }
+  .m-slider[data-disabled] .m-slider-thumb {
+    border-color: var(--m-line-strong);
+    background: var(--m-sunken);
+  }
+  .m-slider[data-disabled] :is(.m-slider-label, .m-slider-value) {
+    color: var(--m-muted);
+  }
+  @media (forced-colors: active) {
+    .m-slider-track {
+      border: 1px solid CanvasText;
+    }
+    .m-slider-fill {
+      background: Highlight;
+    }
+    .m-slider-thumb {
+      border-color: ButtonText;
+      background: ButtonFace;
     }
   }
 
@@ -794,6 +1030,7 @@
     outline-offset: 2px;
   }
   .m-button-group > button:disabled {
+    background: var(--m-sunken);
     color: var(--m-muted);
     cursor: not-allowed;
   }
@@ -862,7 +1099,7 @@
     left: 2px;
     border-radius: 50%;
     background: var(--m-muted);
-    transition: transform 0.15s;
+    transition: transform var(--m-duration-fast) var(--m-ease);
   }
   .m-radio-group {
     border: 0;
@@ -984,6 +1221,16 @@
   .m-radio-group[data-layout="swatches"] input:disabled + .m-swatch {
     opacity: 0.35;
   }
+  /* A disabled choice reads as unavailable, like a disabled field or button:
+     muted text and a not-allowed cursor on the label and the box. */
+  .m-choice:has(> input:disabled),
+  .m-choice:has(> input:disabled) .m-choice-text label {
+    color: var(--m-muted);
+    cursor: not-allowed;
+  }
+  [data-mortar] .m-choice > input:disabled {
+    cursor: not-allowed;
+  }
 
   /* == Listbox and Combobox == */
   .m-choice-control {
@@ -1048,9 +1295,10 @@
   .m-combobox input::placeholder {
     color: var(--m-muted);
   }
+  /* The toggle centres its 16px chevron where Listbox and Select draw theirs. */
   .m-combobox-toggle {
     position: absolute;
-    inset-inline-end: 4px;
+    inset-inline-end: calc(var(--m-pad) - 6px);
     top: 50%;
     transform: translateY(-50%);
     --m-icon-button: 28px;
@@ -1596,6 +1844,62 @@
     cursor: not-allowed;
   }
 
+  /* == Accordion == */
+  .m-accordion {
+    display: grid;
+    min-width: 0;
+  }
+  .m-accordion:not([data-variant]) > .m-accordion-item + .m-accordion-item {
+    border-top: 1px solid var(--m-line);
+  }
+  .m-accordion-heading {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .m-accordion-heading button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: none;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-accordion-heading svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--m-muted);
+    transition: transform var(--m-duration-fast) var(--m-ease);
+  }
+  .m-accordion-heading [aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .m-accordion-panel {
+    min-width: 0;
+    padding: 0 0 16px;
+    color: var(--m-secondary);
+  }
+  .m-accordion[data-variant="cards"] {
+    gap: 12px;
+  }
+  .m-accordion[data-variant="cards"] .m-accordion-heading button {
+    padding: 14px 20px;
+  }
+  .m-accordion[data-variant="cards"] .m-accordion-panel {
+    padding: 0 20px 20px;
+  }
+  /* hidden="until-found" hides with content-visibility, which keeps the box. */
+  .m-accordion .m-accordion-panel[hidden] {
+    padding: 0;
+  }
+
   /* == Layout: Stack, Container, Text and Divider == */
   .m-actions {
     display: flex;
@@ -1865,6 +2169,59 @@
     object-fit: contain;
   }
 
+  /* == Skeleton == */
+  /* Placeholder shapes while content loads. The shimmer stops under reduced
+     motion (the rule at the end of this file); forced colours keep an outline. */
+  .m-skeleton {
+    display: grid;
+    inline-size: 100%;
+    min-width: 0;
+  }
+  .m-skeleton-shape {
+    display: block;
+    height: 0.8em;
+    margin-block: 0.35em;
+    border-radius: calc(var(--m-radius) * 0.75);
+    background: linear-gradient(
+        90deg,
+        transparent 25%,
+        var(--m-line) 50%,
+        transparent 75%
+      )
+      var(--m-sunken);
+    background-size: 200% 100%;
+    /* The highlight starts off the shape, so reduced motion leaves a flat fill. */
+    background-position: 150% 0;
+    animation: m-skeleton 1.6s ease-in-out infinite;
+  }
+  .m-skeleton-shape + .m-skeleton-shape:last-child {
+    width: 60%;
+  }
+  .m-skeleton[data-variant] > .m-skeleton-shape {
+    height: auto;
+    margin: 0;
+  }
+  .m-skeleton[data-variant="block"] {
+    block-size: 120px;
+  }
+  .m-skeleton[data-variant="block"] > .m-skeleton-shape {
+    border-radius: var(--m-radius-lg);
+  }
+  .m-skeleton[data-variant="circle"] {
+    flex: none;
+    inline-size: 40px;
+    aspect-ratio: 1;
+  }
+  .m-skeleton[data-variant="circle"] > .m-skeleton-shape {
+    border-radius: 50%;
+  }
+  @media (forced-colors: active) {
+    .m-skeleton-shape {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+  }
+
   /* == Visually hidden text and skip link == */
   .m-sr-only,
   .m-skip {
@@ -1886,6 +2243,47 @@
     background: var(--m-surface);
   }
 
+  /* == Motion: control states == */
+  /* Hover, press, selection and validation ease instead of snapping. Only
+     paint properties move: layout never animates, and the focus outline stays
+     instant so keyboard focus is never late. Zero specificity, so a component
+     that declares its own transition keeps it. */
+  :where(
+    .m-button,
+    .m-input-group,
+    .m-field select,
+    .m-field textarea,
+    .m-choice-control,
+    .m-choice-option,
+    .m-combobox-toggle,
+    input.m-switch,
+    .m-radio-card,
+    .m-tabs [role="tab"],
+    .m-tab-nav a,
+    .m-segmented button,
+    .m-button-group > :is(button, a),
+    .m-pagination-pages button,
+    .m-chip,
+    .m-chip button,
+    .m-slider-thumb,
+    .m-menu :is(button, a),
+    .m-palette-item,
+    .m-notice-dismiss,
+    .m-banner > button,
+    .m-sidebar nav a,
+    .m-sidebar-panel nav a,
+    .m-mobile-sidebar nav a,
+    .m-nav-group > summary,
+    .m-navbar > nav a,
+    .m-flyout-trigger,
+    .m-docs-nav nav a
+  ) {
+    transition-property:
+      color, background-color, border-color, box-shadow, text-decoration-color;
+    transition-duration: var(--m-duration-fast);
+    transition-timing-function: var(--m-ease);
+  }
+
   /* == Accessibility: reduced motion and forced colours == */
   /* One reduced-motion rule covers every Mortar element, its content and pseudo-elements. */
   @media (prefers-reduced-motion: reduce) {
@@ -1905,6 +2303,14 @@
       outline: 2px solid CanvasText;
       outline-offset: -2px;
     }
+  }
+}
+@keyframes m-skeleton {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
   }
 }
 @keyframes m-spin {

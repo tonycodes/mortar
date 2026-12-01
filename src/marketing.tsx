@@ -163,7 +163,7 @@ export function MarketingHeader({
       <div className="m-actions">{actions}</div>
       {panel && (
         <DialogFrame open={open} onClose={close}>
-          <DialogPanel className="m-marketing-panel">
+          <DialogPanel transition className="m-marketing-panel">
             <div className="m-dialog-heading">
               <DialogTitle className="m-brand">
                 <BrandMark logo={logo} />

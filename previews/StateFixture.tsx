@@ -77,6 +77,36 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "FileUpload":
+      content = (
+        <UI.FileUpload
+          label={label}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
+    case "DatePicker":
+      content = (
+        <UI.DatePicker
+          label={label}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
+    case "DateRangePicker":
+      content = (
+        <UI.DateRangePicker
+          label={label}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
     case "TextArea":
       content = (
         <UI.TextArea
@@ -121,6 +151,17 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
           onChange={changed}
           // One radio: the error assertion reads a single invalid control.
           options={[{ value: "a", label: "First option" }]}
+        />
+      );
+      break;
+    case "Slider":
+      content = (
+        <UI.Slider
+          label={label}
+          defaultValue={50}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
         />
       );
       break;

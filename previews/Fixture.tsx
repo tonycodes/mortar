@@ -18,7 +18,13 @@ export function PreviewCase({ name }: { name: string }) {
     [section, setSection] = useState("profile"),
     [period, setPeriod] = useState("monthly"),
     [selectedRows, setSelectedRows] = useState<string[]>([]),
-    [selectedPeople, setSelectedPeople] = useState<string[]>([]);
+    [selectedPeople, setSelectedPeople] = useState<string[]>([]),
+    [seats, setSeats] = useState(12),
+    [price, setPrice] = useState<[number, number]>([40, 160]),
+    [openSections, setOpenSections] = useState<string[]>(["shipping"]),
+    [attachments, setAttachments] = useState<File[]>([]),
+    [checkIn, setCheckIn] = useState("2026-12-12"),
+    [reportPeriod, setReportPeriod] = useState({ start: "", end: "" });
   const controls = (
     <UI.Input
       label="Project name"
@@ -184,6 +190,69 @@ export function PreviewCase({ name }: { name: string }) {
         </UI.Stack>
       );
       break;
+    case "Carousel":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Carousel label="Customer stories" pickers autoplay={4000}>
+            <UI.Testimonial
+              quote="We answered twice as many customers in the first month."
+              name="Lindsay Walton"
+              role="Owner, Wheelhouse Bikes"
+            />
+            <UI.Testimonial
+              quote="Setting up took an afternoon, not a quarter."
+              name="Courtney Henry"
+              role="Operations, Northwind"
+            />
+            <UI.Testimonial
+              quote="Our support queue finally fits on one screen."
+              name="Tom Cook"
+              role="Support lead, Acme"
+            />
+          </UI.Carousel>
+          <UI.Carousel label="Featured products" perView={3}>
+            {["Desk lamp", "Notebook", "Pen set", "Mug", "Tote bag"].map(
+              (title) => (
+                <UI.Card key={title} title={title} headingLevel={3}>
+                  <UI.Text>Ships in two days.</UI.Text>
+                </UI.Card>
+              ),
+            )}
+          </UI.Carousel>
+        </UI.Stack>
+      );
+      break;
+    case "Slider":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Slider
+            label="Seats"
+            min={1}
+            max={50}
+            value={seats}
+            onChange={setSeats}
+            hint={`£${seats * 8} a month at £8 a seat.`}
+          />
+          <UI.Slider
+            label="Price"
+            min={0}
+            max={250}
+            step={5}
+            value={price}
+            onChange={setPrice}
+            formatValue={(n) => `£${n}`}
+            thumbLabels={["Minimum price", "Maximum price"]}
+            name="price"
+          />
+          <UI.Slider
+            label="Discount"
+            defaultValue={25}
+            formatValue={(n) => `${n}%`}
+            disabled
+          />
+        </UI.Stack>
+      );
+      break;
     case "Switch":
       example = (
         <UI.Stack gap="sm">
@@ -321,6 +390,56 @@ export function PreviewCase({ name }: { name: string }) {
             <UI.Button onClick={() => setOpen(false)}>Create project</UI.Button>
           </UI.Modal>
         </>
+      );
+      break;
+    case "Tooltip":
+      example = (
+        <div className="m-actions">
+          <UI.Tooltip content="Archive project">
+            <UI.Button variant="ghost" iconOnly icon={icons.inbox}>
+              Archive project
+            </UI.Button>
+          </UI.Tooltip>
+          <UI.Tooltip content="Sends a copy to every member" placement="bottom">
+            <UI.Button variant="secondary">Share</UI.Button>
+          </UI.Tooltip>
+        </div>
+      );
+      break;
+    case "Popover":
+      example = (
+        <div className="m-actions">
+          <UI.Popover label="Filters" title="Filter orders">
+            {({ close }) => (
+              <UI.Stack gap="md">
+                <UI.Checkbox label="Paid" defaultChecked />
+                <UI.Checkbox label="Refunded" />
+                <UI.Button
+                  variant="primary"
+                  onClick={() => {
+                    setMenuChoice("filtered");
+                    close();
+                  }}
+                >
+                  Apply filters
+                </UI.Button>
+              </UI.Stack>
+            )}
+          </UI.Popover>
+          <UI.Popover
+            label="Plan details"
+            iconOnly
+            variant="ghost"
+            icon={icons.more}
+            align="end"
+          >
+            <p>Team plan, renews on 1 November.</p>
+          </UI.Popover>
+          <p aria-live="polite">
+            Popover choice:{" "}
+            <span aria-label="Popover choice">{menuChoice}</span>
+          </p>
+        </div>
       );
       break;
     case "Dropdown":
@@ -1532,6 +1651,167 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "PreviewFrame":
       example = <UI.PreviewFrame label="Isolated example" src="about:blank" />;
+      break;
+    case "FileUpload":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.FileUpload
+            label="Attachments"
+            hint="PDF or images, up to 5 MB each"
+            name="attachments"
+            accept=".pdf,image/*"
+            multiple
+            maxSize={5 * 1024 * 1024}
+            files={attachments}
+            onChange={setAttachments}
+          />
+          <p>
+            Attached:{" "}
+            <output aria-label="Attached count">{attachments.length}</output>
+          </p>
+          <UI.FileUpload
+            label="Profile photo"
+            hint="PNG or JPEG"
+            accept="image/png,image/jpeg"
+            required
+          />
+        </UI.Stack>
+      );
+      break;
+    case "Skeleton":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Card title="Revenue">
+            <UI.Stack gap="md">
+              <UI.Skeleton width="40%" label="Loading revenue" />
+              <UI.Skeleton variant="block" height="160px" label="" />
+            </UI.Stack>
+          </UI.Card>
+          <UI.Stack gap="lg">
+            {["Loading members", "", ""].map((label, index) => (
+              <UI.Stack key={index} direction="row" align="center" gap="md">
+                <UI.Skeleton variant="circle" label={label} />
+                <UI.Skeleton lines={2} label="" />
+              </UI.Stack>
+            ))}
+          </UI.Stack>
+        </UI.Stack>
+      );
+      break;
+    case "Accordion":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Card title="Workspace settings">
+            <UI.Accordion
+              defaultValue={["notifications"]}
+              items={[
+                {
+                  id: "notifications",
+                  title: "Notifications",
+                  content: (
+                    <p>Email me when a deploy fails or a member joins.</p>
+                  ),
+                },
+                {
+                  id: "security",
+                  title: "Security",
+                  content: <p>Two-factor authentication is required.</p>,
+                },
+                {
+                  id: "webhooks",
+                  title: "Webhooks",
+                  content: (
+                    <p>Send build events to https://example.com/hooks.</p>
+                  ),
+                },
+              ]}
+            />
+          </UI.Card>
+          <UI.Accordion
+            variant="cards"
+            multiple
+            headingLevel={2}
+            value={openSections}
+            onChange={setOpenSections}
+            items={[
+              {
+                id: "shipping",
+                title: "Shipping and delivery",
+                content: <p>Orders ship within two working days.</p>,
+              },
+              {
+                id: "returns",
+                title: "Returns",
+                content: <p>Return unused items within 30 days.</p>,
+              },
+            ]}
+          />
+          <p>
+            Open sections:{" "}
+            <output aria-label="Open sections">
+              {openSections.join(", ") || "none"}
+            </output>
+          </p>
+        </UI.Stack>
+      );
+      break;
+    case "DatePicker":
+      example = (
+        <UI.Stack gap="md">
+          <UI.DatePicker
+            label="Check-in"
+            hint="Arrivals from 1 December; closed on 24 and 25 December"
+            name="check_in"
+            locale="en-GB"
+            min="2026-12-01"
+            max="2027-03-31"
+            unavailable={(date) =>
+              date === "2026-12-24" || date === "2026-12-25"
+            }
+            value={checkIn}
+            onChange={setCheckIn}
+          />
+          <p>
+            Check-in value:{" "}
+            <output aria-label="Check-in value">{checkIn || "none"}</output>
+          </p>
+        </UI.Stack>
+      );
+      break;
+    case "DateRangePicker":
+      example = (
+        <UI.Stack gap="md">
+          <UI.DateRangePicker
+            label="Report period"
+            hint="Data is available up to 30 November 2026"
+            max="2026-11-30"
+            locale="en-GB"
+            weekStart={0}
+            startName="from"
+            endName="to"
+            value={reportPeriod}
+            onChange={setReportPeriod}
+            presets={[
+              {
+                label: "Last 7 days",
+                value: { start: "2026-11-24", end: "2026-11-30" },
+              },
+              {
+                label: "November",
+                value: { start: "2026-11-01", end: "2026-11-30" },
+              },
+            ]}
+          />
+          <p>
+            Period value:{" "}
+            <output aria-label="Period value">
+              {reportPeriod.start
+                ? `${reportPeriod.start} to ${reportPeriod.end}`
+                : "none"}
+            </output>
+          </p>
+        </UI.Stack>
+      );
       break;
     default:
       example = (

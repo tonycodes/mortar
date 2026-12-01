@@ -65,7 +65,7 @@
     --m-icon-size: 14px;
   }
   .m-flyout-trigger svg {
-    transition: transform 120ms;
+    transition: transform var(--m-duration-fast) var(--m-ease);
   }
   .m-flyout-panel {
     z-index: var(--m-z-popover);
@@ -139,6 +139,18 @@
     overflow-y: auto;
     background: var(--m-paper);
     color: var(--m-ink);
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-marketing-panel[data-closed] {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+  .m-marketing-panel[data-leave] {
+    transition-duration: var(--m-duration-fast);
   }
   .m-marketing-panel .m-dialog-heading {
     margin: 0;
@@ -174,7 +186,7 @@
   .m-marketing-panel-nav summary svg {
     width: 18px;
     height: 18px;
-    transition: transform 120ms;
+    transition: transform var(--m-duration-fast) var(--m-ease);
   }
   .m-marketing-panel-nav details > a {
     display: flex;
@@ -1322,6 +1334,12 @@
     max-width: 960px;
     margin: auto;
   }
+  /* Phones: the 20px gutter every section uses. */
+  @media (max-width: 560px) {
+    .m-testimonial {
+      padding-inline: 20px;
+    }
+  }
   .m-testimonial blockquote {
     font-size: clamp(24px, 3vw, 36px);
     line-height: var(--m-leading-heading);
@@ -1469,6 +1487,12 @@
     padding: 40px 32px;
     text-align: center;
     color: var(--m-muted);
+  }
+  /* Phones: the 20px gutter every section uses. */
+  @media (max-width: 560px) {
+    .m-logo-cloud {
+      padding-inline: 20px;
+    }
   }
   .m-logo-cloud > p {
     font-size: 13px;
@@ -1768,7 +1792,7 @@
     text-align: start;
     vertical-align: top;
   }
-  .m-comparison[data-align="start"] :is(thead th, td) {
+  .m-comparison[data-align="start"] :is(thead th, tbody td) {
     min-width: 14em;
   }
   /* Flush: no section padding, rule or width cap, so the table lines up with
@@ -1794,6 +1818,12 @@
     background: var(--m-surface);
     color: var(--m-ink);
     padding: 96px 32px;
+  }
+  /* Phones: the 20px gutter every section uses. */
+  @media (max-width: 560px) {
+    .m-cta {
+      padding-inline: 20px;
+    }
   }
   :is(.m-cta, .m-cta-copy) > :is(h2, :where(.m-section-title)) {
     margin: auto;
@@ -2197,6 +2227,7 @@
     border-top: 1px solid var(--m-line);
   }
   .m-newsletter .m-section-title {
+    line-height: var(--m-leading-heading);
     font-size: calc(24px * var(--m-scale-display, 1));
     font-weight: var(--m-weight-display, var(--m-weight-semibold));
     letter-spacing: calc(
@@ -2396,6 +2427,12 @@
     margin: auto;
     padding: 120px 32px;
     text-align: center;
+  }
+  /* Phones: the 20px gutter every section uses. */
+  @media (max-width: 560px) {
+    .m-not-found {
+      padding-inline: 20px;
+    }
   }
   .m-not-found .m-section-title {
     font-size: calc(clamp(36px, 5vw, 56px) * var(--m-scale-display, 1));
@@ -2740,6 +2777,101 @@
     }
     .m-network-toggle {
       display: none;
+    }
+  }
+
+  /* == Carousel == */
+  /* Every slide is laid out in one scroll-snapping row, so moving between
+     them never changes the height. Narrow screens show fewer at once. */
+  .m-carousel {
+    --m-carousel-gap: 16px;
+    --m-carousel-shown: var(--m-carousel-per-view, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .m-carousel {
+      --m-carousel-shown: min(var(--m-carousel-per-view, 1), 2);
+    }
+  }
+  @media (max-width: 560px) {
+    .m-carousel {
+      --m-carousel-shown: 1;
+    }
+  }
+  .m-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .m-carousel-rotation {
+    margin-inline-end: auto;
+  }
+  .m-carousel-controls :is(.m-button[data-icon-only]) svg:dir(rtl) {
+    scale: -1 1;
+  }
+  .m-carousel-viewport {
+    display: flex;
+    gap: var(--m-carousel-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--m-radius);
+  }
+  .m-carousel-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .m-carousel-viewport:focus-visible {
+    outline-offset: 2px;
+  }
+  .m-carousel-slide {
+    flex: 0 0
+      calc(
+        (100% - (var(--m-carousel-shown) - 1) * var(--m-carousel-gap)) /
+          var(--m-carousel-shown)
+      );
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .m-carousel-pickers {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .m-carousel-pickers button {
+    display: grid;
+    place-items: center;
+    min-width: max(24px, var(--m-touch-target));
+    min-height: max(24px, var(--m-touch-target));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .m-carousel-pickers button::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-muted);
+    transition:
+      width var(--m-duration-fast) var(--m-ease),
+      background-color var(--m-duration-fast) var(--m-ease);
+  }
+  .m-carousel-pickers button[aria-current="true"]::before {
+    width: 20px;
+    background: var(--m-primary);
+  }
+  @media (forced-colors: active) {
+    .m-carousel-pickers button::before {
+      background: ButtonText;
+    }
+    .m-carousel-pickers button[aria-current="true"]::before {
+      background: Highlight;
     }
   }
 }

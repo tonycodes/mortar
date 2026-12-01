@@ -446,6 +446,7 @@
   .m-release ul {
     margin: 0;
     padding-left: 18px;
+    list-style: disc;
     font-size: 14px;
     color: var(--m-secondary);
   }
@@ -575,15 +576,20 @@
     gap: 10px;
     font-size: 14px;
   }
+  /* Shaped like the secondary Button: strong border, control radius,
+     semibold label and a sunken hover. */
   .m-page-feedback button {
     min-height: max(28px, var(--m-touch-target));
     padding: 0 12px;
-    border: 1px solid var(--m-line);
-    border-radius: calc(var(--m-radius) * 0.875);
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
     background: transparent;
     font-size: 13px;
-    font-weight: var(--m-weight-medium);
+    font-weight: var(--m-weight-semibold);
     cursor: pointer;
+  }
+  .m-page-feedback button:hover:not([aria-pressed="true"]) {
+    background: var(--m-sunken);
   }
   .m-page-feedback [aria-pressed="true"] {
     background: var(--m-primary);
@@ -672,6 +678,15 @@
       :not([data-m-component], .m-prose [data-m-component] *)
     ) {
     margin: 0.75em 0;
+  }
+  /* Markers survive a host reset (Tailwind preflight removes them). */
+  .m-prose ul:where(:not([data-m-component], .m-prose [data-m-component] *)) {
+    padding-inline-start: 1.4em;
+    list-style: disc;
+  }
+  .m-prose ol:where(:not([data-m-component], .m-prose [data-m-component] *)) {
+    padding-inline-start: 1.4em;
+    list-style: decimal;
   }
   .m-prose
     li:where(:not([data-m-component], .m-prose [data-m-component] *))

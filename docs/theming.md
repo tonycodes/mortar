@@ -309,6 +309,43 @@ Not supported, and flagged by `mortar audit` where it can see them:
 - Raw colours on Mortar components (`raw-colour`)
 - Styling by state attributes such as `data-paused`, which are for tests and scripts
 
+## Icons
+
+Every product uses one icon library: [Lucide](https://lucide.dev) (`lucide-react`). It is an optional peer dependency, so Mortar never installs it for you, and the kit's own components don't import it:
+
+```sh
+npm install lucide-react
+```
+
+Icons go in a component's icon slot, never beside it in your own markup: Button and Dropdown `icon`, Input `leadingIcon` and `trailingIcon`, and the `icon` of an item in ButtonGroup, Dropdown, Tabs, TabNav, Sidebar and Navbar links, CommandPalette, MetricGroup, FeatureGrid, AttachmentList, PageHeading `meta`, ProviderButtons, Footer `social` and EmptyState. Pass the icon with no props:
+
+```tsx
+import { Plus, Search } from "lucide-react";
+
+<Button icon={<Plus />}>New project</Button>
+<Input label="Search" leadingIcon={<Search />} />
+```
+
+The slot does the rest:
+
+- **Size.** The slot sets the icon's width and height from `--m-icon` (16px), or from its own size where the design needs a larger mark, such as FeatureGrid and EmptyState. Don't pass `size`, `width`, `height` or a sizing `className`; the slot overrides them.
+- **Colour.** Lucide strokes with `currentColor`, so an icon takes its control's text colour in every tone, state and appearance. Don't pass `color`.
+- **Accessibility.** Icons are decorative. The slot is `aria-hidden`, so the icon adds nothing to the accessible name, and the control's text or `label` names it. An `iconOnly` Button, ButtonGroup item or Dropdown still takes its label, which becomes the accessible name. An icon whose meaning isn't in nearby text needs that text, not an `aria-label` on the svg.
+
+Lucide's default stroke width (2 on its 24px grid) reads slightly heavier than Mortar's internal glyphs at 16px. Keep one weight across the product. If a brand wants a lighter line, set it once at the root with Lucide's `LucideProvider` (lucide-react 1.1 and later), not per icon:
+
+```tsx
+import { LucideProvider } from "lucide-react";
+
+<ThemeProvider brand="harbour">
+  <LucideProvider strokeWidth={1.5}>
+    <App />
+  </LucideProvider>
+</ThemeProvider>;
+```
+
+Don't mix icon sets: two libraries draw at different weights, corners and grids, and the product stops looking like one brand. `mortar audit` warns when an app imports more than one (`icon-libraries`). Mortar keeps a few glyphs of its own (chevrons, close, check and the like) inside its components; they are not exported and need no library.
+
 ## Appearance before JavaScript runs
 
 Until ThemeProvider sets `data-mortar-appearance` (during server rendering, or with JavaScript off), Mortar follows the operating system's colour scheme, so dark-mode users don't see a light flash. To always start light, render `data-mortar-appearance="light"` on `<html>`.
@@ -322,6 +359,7 @@ Override these on `:root` or on any container to retheme shape and rhythm:
 - **Radius:** `--m-radius-xs|sm`, `--m-radius`, `--m-radius-lg|xl|full`.
 - **Sizing and density:** `--m-control`, `--m-pad`, `--m-font-size`, `--m-row-pad`, `--m-icon`. `data-mortar-density="compact" | "spacious"` adjusts these.
 - **Stacking:** `--m-z-sticky|overlay|popover|toast|skip`.
+- **Motion:** `--m-duration-fast` (120ms: control states and overlays leaving), `--m-duration` (160ms: overlays entering), `--m-duration-slow` (200ms: panels sliding from an edge) and `--m-ease`. All three durations are `0ms` under `prefers-reduced-motion: reduce`, and one shared rule also removes every Mortar transition and animation there.
 
 What follows the scales, and what does not:
 
@@ -330,6 +368,7 @@ What follows the scales, and what does not:
 - **Tracking:** display titles and big numbers read `--m-tracking-display`, headings `--m-tracking-heading`, uppercase labels `--m-tracking-caps`, and text that resets to normal reads `--m-tracking-body`. Titles tuned to other values, such as the hero's `-0.045em` or section titles' `-0.035em`, stay fixed.
 - **Leading:** display titles read `--m-leading-display`, testimonial quotes `--m-leading-heading`, and long-form text `--m-leading-body`. Other line heights stay fixed, including compact table and calendar text at 1.3, which does not follow `--m-leading-heading`.
 - **Space:** component padding, gaps and margins do not read `--m-space-*` yet. Use the space scale in your own layouts.
+- **Motion:** every transition reads the duration tokens. Controls (buttons, fields, select, Checkbox, Switch, tabs, SegmentedControl, pagination, chips and navigation links) ease colour, background, border and shadow; the focus ring stays instant. Overlays use Headless UI's `transition` states: Modal and ConfirmDialog fade the backdrop and fade and scale the panel, SlideOver and the mobile navigation slide from their edge, and Dropdown, Listbox and Combobox options, flyouts, Popover and CommandPalette fade with a small offset, and Tooltip fades. A toast slides up and fades in, and a dismissed one fades out before it is removed. Contained dialogs (`portal="contained"`) fade in and close at once. Set the three durations to `0ms` on `:root` to turn motion off everywhere (portalled overlays read them from `:root`, not from the container that opened them).
 
 ## Tailwind utilities
 

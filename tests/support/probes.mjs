@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { openOverlay } from "./preview.mjs";
+import { accessibility, openOverlay } from "./preview.mjs";
 export const implementations = {
   async composer({ page, root }) {
     const field = root.getByLabel("Add your comment", { exact: true });
@@ -218,6 +218,306 @@ export const implementations = {
     await field.fill("Changed\nSecond line");
     await expect(field).toHaveValue("Changed\nSecond line");
   },
+  async "file-upload"({ page, root }) {
+    const file = (name, mimeType, size = 2048) => ({
+      name,
+      mimeType,
+      buffer: Buffer.alloc(size, 1),
+    });
+    const input = root.getByLabel("Attachments", { exact: true });
+    const zone = root.locator(".m-file-upload-zone").first();
+    const items = root.getByRole("list", {
+      name: "Chosen files for Attachments",
+    });
+    const count = root.getByLabel("Attached count");
+    const status = root.getByRole("status").first();
+    await expect(input).toHaveAccessibleDescription(
+      "PDF or images, up to 5 MB each",
+    );
+    // Keyboard: the input takes focus, the zone shows it, Space opens the
+    // picker. (Headless Chromium drops Enter on any file input intermittently,
+    // a bare <input type=file> included, so the probe uses Space.)
+    await input.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
+    expect(await zone.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe(
+      "solid",
+    );
+    const [picker] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.keyboard.press("Space"),
+    ]);
+    expect(picker.isMultiple()).toBe(true);
+    await picker.setFiles([
+      file("report.pdf", "application/pdf"),
+      file("photo.png", "image/png", 3 * 1024 * 1024),
+    ]);
+    await expect(items.getByRole("listitem")).toHaveCount(2);
+    await expect(items).toContainText("3.0 MB");
+    await expect(count).toHaveText("2");
+    await expect(status).toHaveText("Added report.pdf and photo.png.");
+    // Pointer: a click anywhere in the zone opens the picker; a new choice is
+    // added, and files of the wrong type or too large are named, not added.
+    const [again] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      zone.getByText("or drag and drop").click(),
+    ]);
+    await again.setFiles([
+      file("setup.exe", "application/octet-stream"),
+      file("scan.pdf", "application/pdf", 6 * 1024 * 1024),
+    ]);
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText(
+      "setup.exe isn't an accepted file type. scan.pdf is larger than 5.0 MB.",
+    );
+    await expect(count).toHaveText("2");
+    // Drag and drop adds files, marking the zone while dragging.
+    const transfer = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      data.items.add(
+        new File(["notes"], "notes.pdf", { type: "application/pdf" }),
+      );
+      return data;
+    });
+    await zone.dispatchEvent("dragenter", { dataTransfer: transfer });
+    await expect(zone).toHaveAttribute("data-dragging", "true");
+    await zone.dispatchEvent("dragover", { dataTransfer: transfer });
+    await zone.dispatchEvent("drop", { dataTransfer: transfer });
+    await expect(zone).not.toHaveAttribute("data-dragging");
+    await expect(count).toHaveText("3");
+    await expect(status).toHaveText("Added notes.pdf.");
+    await expect(status).toHaveClass("m-sr-only");
+    // The input holds the listed files, for required and form submission.
+    expect(
+      await input.evaluate((el) => [...el.files].map((f) => f.name)),
+    ).toEqual(["report.pdf", "photo.png", "notes.pdf"]);
+    // Removing a file moves focus to the next remove button.
+    await root.getByRole("button", { name: "Remove photo.png" }).click();
+    await expect(count).toHaveText("2");
+    await expect(status).toHaveText("Removed photo.png.");
+    await expect(
+      root.getByRole("button", { name: "Remove notes.pdf" }),
+    ).toBeFocused();
+    expect(await input.evaluate((el) => el.files.length)).toBe(2);
+    await page.keyboard.press("Enter");
+    await root.getByRole("button", { name: "Remove report.pdf" }).click();
+    // With the list empty, focus returns to the input.
+    await expect(count).toHaveText("0");
+    await expect(items).toHaveCount(0);
+    await expect(input).toBeFocused();
+    // A single-file field replaces its file and is required.
+    const photo = root.getByLabel(/^Profile photo/);
+    await expect(photo).toHaveAttribute("required", "");
+    await photo.setInputFiles([file("old.png", "image/png")]);
+    await photo.setInputFiles([file("new.jpg", "image/jpeg")]);
+    const single = root.getByRole("list", {
+      name: "Chosen files for Profile photo",
+    });
+    await expect(single.getByRole("listitem")).toHaveCount(1);
+    await expect(single).toContainText("new.jpg");
+    // A pick with accepted and rejected files adds the accepted ones; the
+    // whole change is announced, and only the rejection is shown.
+    await input.setInputFiles([
+      file("brief.pdf", "application/pdf"),
+      file("run.exe", "application/octet-stream"),
+    ]);
+    await expect(count).toHaveText("1");
+    await expect(status).toHaveText(
+      "Added brief.pdf. run.exe isn't an accepted file type.",
+    );
+    await expect(status.locator(".m-sr-only")).toHaveText("Added brief.pdf.");
+    await expect(status).toBeVisible();
+  },
+  async carousel({ page, root }) {
+    // A region named by its label; each slide a group labelled "N of M".
+    const products = root.getByRole("region", { name: "Featured products" });
+    await expect(products).toHaveAttribute("aria-roledescription", "carousel");
+    const slides = products.getByRole("group", { name: /^\d of 5$/ });
+    await expect(slides).toHaveCount(5);
+    await expect(slides.nth(1)).toHaveAttribute(
+      "aria-roledescription",
+      "slide",
+    );
+    await expect(slides.nth(1)).toHaveAccessibleName("2 of 5");
+    const view = products.locator(".m-carousel-viewport");
+    // Distance from the viewport's start edge to slide i.
+    const offset = (i) =>
+      view.evaluate(
+        (el, i) =>
+          el.children[i].getBoundingClientRect().left -
+          el.getBoundingClientRect().left,
+        i,
+      );
+    const shown = await view.evaluate((el) =>
+      Math.round(el.clientWidth / el.children[0].getBoundingClientRect().width),
+    );
+    const height = (await products.boundingBox()).height;
+    // Next by keyboard: the next slide snaps to the start and is announced.
+    const next = products.getByRole("button", { name: "Next slide" });
+    const previous = products.getByRole("button", { name: "Previous slide" });
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(products.getByText("Slide 2 of 5")).toBeAttached();
+    await expect.poll(async () => Math.abs(await offset(1))).toBeLessThan(2);
+    // No layout shift while moving.
+    expect((await products.boundingBox()).height).toBe(height);
+    // Previous wraps from the first slide to the last position.
+    await previous.click();
+    await expect.poll(async () => Math.abs(await offset(0))).toBeLessThan(2);
+    await previous.click();
+    await expect(products.getByText(`Slide ${6 - shown} of 5`)).toBeAttached();
+    await expect
+      .poll(async () => Math.abs(await offset(5 - shown)))
+      .toBeLessThan(2);
+    await next.click();
+    await expect.poll(async () => Math.abs(await offset(0))).toBeLessThan(2);
+    // The slide row is focusable, so arrow keys scroll it.
+    await view.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(async () => await offset(0)).toBeLessThan(-2);
+
+    // Autoplay: a rotation button first, and pickers. The suite runs with
+    // reduced motion, so autoplay starts off and nothing rotates.
+    const stories = root.getByRole("region", { name: "Customer stories" });
+    const rotation = stories.getByRole("button").first();
+    const picker = (n) =>
+      stories.getByRole("button", { name: `Slide ${n}`, exact: true });
+    const status = stories.locator("p[aria-live]");
+    await expect(rotation).toHaveAccessibleName("Play slides");
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await page.waitForTimeout(4500);
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+    // Pickers move to a slide and announce it.
+    await stories.hover();
+    await picker(3).click();
+    await expect(picker(3)).toHaveAttribute("aria-current", "true");
+    await expect(stories.getByText("Slide 3 of 3")).toBeAttached();
+    // Swiping (scrolling the row) updates the current picker.
+    await stories
+      .locator(".m-carousel-viewport")
+      .evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    await expect(picker(3)).not.toHaveAttribute("aria-current");
+    // Play by choice: held while the pointer or focus is inside.
+    await rotation.click();
+    await expect(rotation).toHaveAccessibleName("Pause slides");
+    await page.waitForTimeout(4500);
+    await expect(picker(1)).toHaveAttribute("aria-current", "true");
+    // Pointer and focus leave: it rotates, with the status silenced.
+    await page.mouse.move(2, 2);
+    await rotation.blur();
+    await expect(picker(2)).toHaveAttribute("aria-current", "true", {
+      timeout: 7000,
+    });
+    await expect(status).toHaveAttribute("aria-live", "off");
+    // Paused, it stays put.
+    await rotation.click();
+    await expect(rotation).toHaveAccessibleName("Play slides");
+    await page.mouse.move(2, 2);
+    await rotation.blur();
+    await page.waitForTimeout(4500);
+    await expect(picker(2)).toHaveAttribute("aria-current", "true");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+  },
+  async slider({ page, root }) {
+    // Single: named by its label and described by the hint.
+    const seats = root.getByRole("slider", { name: "Seats", exact: true });
+    await expect(seats).toHaveAttribute("aria-valuenow", "12");
+    await expect(seats).toHaveAccessibleDescription(/£96 a month/);
+    await seats.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(seats).toHaveAttribute("aria-valuenow", "13");
+    await expect(seats).toHaveAccessibleDescription(/£104 a month/);
+    // A visible focus ring on the keyboard-focused thumb.
+    expect(
+      await seats.evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await page.keyboard.press("ArrowUp");
+    await expect(seats).toHaveAttribute("aria-valuenow", "14");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowLeft");
+    await expect(seats).toHaveAttribute("aria-valuenow", "12");
+    // Page Up/Down move a tenth of the range (49 / 10, rounded to a step).
+    await page.keyboard.press("PageUp");
+    await expect(seats).toHaveAttribute("aria-valuenow", "17");
+    await page.keyboard.press("PageDown");
+    await expect(seats).toHaveAttribute("aria-valuenow", "12");
+    await page.keyboard.press("End");
+    await expect(seats).toHaveAttribute("aria-valuenow", "50");
+    await page.keyboard.press("Home");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    // Right to left: the horizontal arrows swap, and the track runs from the right.
+    const field = root.locator(".m-slider").first();
+    await field.evaluate((el) => el.setAttribute("dir", "rtl"));
+    await page.keyboard.press("ArrowLeft");
+    await expect(seats).toHaveAttribute("aria-valuenow", "2");
+    await page.keyboard.press("ArrowRight");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    const seatsControl = await field.locator(".m-slider-control").boundingBox();
+    await page.mouse.click(
+      seatsControl.x + 1,
+      seatsControl.y + seatsControl.height / 2,
+    );
+    await expect(seats).toHaveAttribute("aria-valuenow", "50");
+    await expect(seats).toBeFocused();
+    await field.evaluate((el) => el.removeAttribute("dir"));
+
+    // Range: a group named by the label, each thumb by thumbLabels, with
+    // formatted value text, and each thumb limiting the other.
+    const group = root.getByRole("group", { name: "Price" });
+    const low = group.getByRole("slider", { name: "Minimum price" });
+    const high = group.getByRole("slider", { name: "Maximum price" });
+    await expect(low).toHaveAttribute("aria-valuetext", "£40");
+    await expect(high).toHaveAttribute("aria-valuetext", "£160");
+    await expect(low).toHaveAttribute("aria-valuemax", "160");
+    await expect(high).toHaveAttribute("aria-valuemin", "40");
+    await low.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(low).toHaveAttribute("aria-valuetext", "£45");
+    await page.keyboard.press("End");
+    await expect(low).toHaveAttribute("aria-valuenow", "160");
+    await high.focus();
+    await page.keyboard.press("Home");
+    await expect(high).toHaveAttribute("aria-valuenow", "160");
+    await page.keyboard.press("End");
+    await expect(high).toHaveAttribute("aria-valuenow", "250");
+    await low.focus();
+    await page.keyboard.press("Home");
+    await expect(low).toHaveAttribute("aria-valuenow", "0");
+    await expect(root.getByText("£0 – £250")).toBeVisible();
+    // A press on the track moves the nearest thumb; dragging follows the pointer.
+    const control = await group.boundingBox();
+    const y = control.y + control.height / 2;
+    await page.mouse.click(control.x + control.width * 0.2, y);
+    await expect(low).toHaveAttribute("aria-valuenow", "50");
+    await expect(low).toBeFocused();
+    await page.mouse.move(control.x + control.width * 0.98, y);
+    await page.mouse.down();
+    await page.mouse.move(control.x + control.width * 0.6, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(high).toHaveAttribute("aria-valuenow", "150");
+    await expect(high).toBeFocused();
+    // The value reaches a form through hidden inputs.
+    await expect(root.locator('input[name="price"]')).toHaveCount(2);
+    await expect(root.locator('input[name="price"]').nth(1)).toHaveValue("150");
+    // Disabled: out of the tab order and unchanged by a press.
+    const discount = root.getByRole("slider", { name: "Discount" });
+    await expect(discount).toHaveAttribute("aria-disabled", "true");
+    await expect(discount).toHaveAttribute("aria-valuetext", "25%");
+    await expect(discount).not.toHaveAttribute("tabindex");
+    // The hit area grows to the touch target on coarse pointers.
+    await field.evaluate((el) =>
+      el.style.setProperty("--m-touch-target", "44px"),
+    );
+    const hit = await seats.evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return [parseFloat(s.width), parseFloat(s.height)];
+    });
+    expect(Math.min(...hit)).toBeGreaterThanOrEqual(44);
+    await field.evaluate((el) => el.style.removeProperty("--m-touch-target"));
+  },
   async select({ root }) {
     const select = root.getByLabel("Environment", { exact: true });
     await select.selectOption("second");
@@ -268,6 +568,141 @@ export const implementations = {
     await page.keyboard.press("Escape");
     await input.blur();
     await expect(input).toHaveValue("Lindsay Walton");
+  },
+  async "date-picker"({ page, root }) {
+    const trigger = root.getByRole("button", { name: /^Check-in/ });
+    const value = root.getByLabel("Check-in value");
+    // The trigger is named by the label and the chosen date.
+    await expect(trigger).toHaveAccessibleName("Check-in 12 Dec 2026");
+    await expect(trigger).toHaveAccessibleDescription(/closed on 24 and 25/);
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Check-in" });
+    await expect(dialog).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    // Full date names; locale data differs on a comma after the weekday.
+    const full = (name) => new RegExp(`^${name.replace(" ", ",? ")}$`);
+    const grid = dialog.getByRole("grid", { name: "December 2026" });
+    const day = (name) => grid.getByRole("gridcell", { name: full(name) });
+    // Focus starts on the chosen date, which is selected.
+    const chosen = day("Saturday 12 December 2026");
+    await expect(chosen).toBeFocused();
+    await expect(chosen).toHaveAttribute("aria-selected", "true");
+    await accessibility(page, ".m-date-picker-panel");
+    // Arrows move by day and week; Home and End to the week's edges (Monday start).
+    await page.keyboard.press("ArrowRight");
+    await expect(day("Sunday 13 December 2026")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(day("Sunday 20 December 2026")).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(day("Monday 14 December 2026")).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(day("Sunday 20 December 2026")).toBeFocused();
+    // An unavailable day is marked and can't be chosen.
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const closed = day("Thursday 24 December 2026");
+    await expect(closed).toBeFocused();
+    await expect(closed).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await expect(value).toHaveText("2026-12-12");
+    // PageDown moves a month; the heading names the new month.
+    await page.keyboard.press("PageDown");
+    await expect(
+      dialog.getByRole("grid", { name: "January 2027" }),
+    ).toBeVisible();
+    await expect(
+      dialog
+        .getByRole("grid")
+        .getByRole("gridcell", { name: full("Sunday 24 January 2027") }),
+    ).toBeFocused();
+    // Enter chooses, closes and returns focus to the trigger.
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(value).toHaveText("2027-01-24");
+    await expect(trigger).toHaveAccessibleName("Check-in 24 Jan 2027");
+    await expect(root.locator('input[name="check_in"]')).toHaveValue(
+      "2027-01-24",
+    );
+    // The month buttons keep focus; min disables earlier months.
+    await trigger.click();
+    const previous = dialog.getByRole("button", { name: "Previous month" });
+    await previous.click();
+    await expect(previous).toBeFocused();
+    await expect(
+      dialog.getByRole("grid", { name: "December 2026" }),
+    ).toBeVisible();
+    await expect(previous).toBeDisabled();
+    await expect(
+      dialog
+        .getByRole("grid")
+        .getByRole("gridcell", { name: full("Monday 30 November 2026") }),
+    ).toHaveCount(0);
+    // Escape closes and returns focus.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    // Clear empties the field.
+    await trigger.click();
+    await dialog.getByRole("button", { name: "Clear" }).click();
+    await expect(value).toHaveText("none");
+    await expect(trigger).toHaveAccessibleName("Check-in Select a date");
+  },
+  async "date-range-picker"({ page, root }) {
+    const trigger = root.getByRole("button", { name: /^Report period/ });
+    const value = root.getByLabel("Period value");
+    await expect(trigger).toHaveAccessibleName("Report period Select dates");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Report period" });
+    await expect(dialog).toBeVisible();
+    const status = dialog.getByRole("status");
+    await expect(status).toHaveText("Choose the start date.");
+    await accessibility(page, ".m-date-picker-panel");
+    // With no range, focus starts on today, kept within max (30 November).
+    const start = "2026-11-30";
+    await expect(dialog.locator(`[data-date="${start}"]`)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(status).toContainText("Choose the end date.");
+    // The lone start is selected and named, and stays rounded until an end.
+    const anchor = dialog.locator(`[data-date="${start}"]`);
+    await expect(anchor).toHaveAttribute("aria-selected", "true");
+    await expect(anchor).toHaveAccessibleName(/, start date$/);
+    await expect(anchor).not.toHaveAttribute("data-range");
+    await expect(dialog).toBeVisible();
+    await expect(value).toHaveText("none");
+    // An end before the start swaps them.
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    const earlier = "2026-11-28";
+    await expect(dialog.locator(`[data-date="${earlier}"]`)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(value).toHaveText(`${earlier} to ${start}`);
+    await expect(root.locator('input[name="from"]')).toHaveValue(earlier);
+    await expect(root.locator('input[name="to"]')).toHaveValue(start);
+    // Reopening shows the range: ends named, days between selected.
+    await trigger.click();
+    await expect(
+      dialog.locator(`[data-date="${earlier}"]`),
+    ).toHaveAccessibleName(/, start date$/);
+    await expect(dialog.locator(`[data-date="${start}"]`)).toHaveAccessibleName(
+      /, end date$/,
+    );
+    await expect(dialog.locator('[data-range="middle"]')).toHaveCount(1);
+    // A preset applies at once and closes.
+    const presets = dialog.getByRole("group", { name: "Presets" });
+    await presets.getByRole("button", { name: "Last 7 days" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(value).toHaveText("2026-11-24 to 2026-11-30");
+    await expect(trigger).toHaveAccessibleName(
+      /^Report period 24\s?–\s?30 Nov 2026$/,
+    );
   },
   async checkbox({ page, root }) {
     await expect(
@@ -389,6 +824,74 @@ export const implementations = {
     await pills.getByRole("tab", { name: "Billing" }).click();
     await expect(root.getByRole("tabpanel", { name: "Billing" })).toBeVisible();
   },
+  async accordion({ page, root }) {
+    const settings = root.locator(".m-card .m-accordion");
+    const header = (name) => settings.getByRole("button", { name });
+    const notifications = header("Notifications");
+    const security = header("Security");
+    const webhooks = header("Webhooks");
+    // Headers sit in headings at headingLevel; defaultValue opens one item.
+    await expect(
+      root.getByRole("heading", { level: 3, name: "Notifications" }),
+    ).toBeVisible();
+    await expect(notifications).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      settings.getByRole("region", { name: "Notifications" }),
+    ).toContainText("deploy fails");
+    await expect(security).toHaveAttribute("aria-expanded", "false");
+    const securityPanel = page.locator(
+      `#${await security.getAttribute("aria-controls")}`,
+    );
+    await expect(securityPanel).toBeHidden();
+    // Closed panels stay findable: find-in-page fires beforematch and opens them.
+    await expect(securityPanel).toHaveAttribute("hidden", "until-found");
+    // Arrows, Home and End move between headers and wrap.
+    await notifications.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(security).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(webhooks).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(notifications).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(webhooks).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(notifications).toBeFocused();
+    // Enter opens an item and, by default, closes the others; Space closes it.
+    await security.focus();
+    await page.keyboard.press("Enter");
+    await expect(security).toHaveAttribute("aria-expanded", "true");
+    await expect(securityPanel).toBeVisible();
+    await expect(securityPanel).not.toHaveAttribute("hidden");
+    await expect(notifications).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Space");
+    await expect(security).toHaveAttribute("aria-expanded", "false");
+    await expect(securityPanel).toBeHidden();
+    await expect(security).toBeFocused();
+    const webhooksPanel = page.locator(
+      `#${await webhooks.getAttribute("aria-controls")}`,
+    );
+    await webhooksPanel.evaluate((el) =>
+      el.dispatchEvent(new Event("beforematch")),
+    );
+    await expect(webhooks).toHaveAttribute("aria-expanded", "true");
+    await expect(webhooksPanel).toContainText("build events");
+    // Controlled with multiple: onChange reports every open item.
+    const open = root.getByLabel("Open sections");
+    await expect(open).toHaveText("shipping");
+    const returns = root.getByRole("button", { name: "Returns" });
+    await expect(
+      root.getByRole("heading", { level: 2, name: "Returns" }),
+    ).toBeVisible();
+    await returns.click();
+    await expect(open).toHaveText("shipping, returns");
+    await expect(
+      root.getByRole("region", { name: "Shipping and delivery" }),
+    ).toBeVisible();
+    await expect(root.getByRole("region", { name: "Returns" })).toBeVisible();
+    await root.getByRole("button", { name: "Shipping and delivery" }).click();
+    await expect(open).toHaveText("returns");
+  },
   async segmented({ page, root }) {
     const button = root.getByRole("button", { name: "Activity" });
     await button.focus();
@@ -431,6 +934,73 @@ export const implementations = {
     await more.click();
     await menu.getByRole("menuitem", { name: "Documentation" }).click();
     await expect(page).toHaveURL(/#docs$/);
+  },
+  async popover({ page, root }) {
+    const filters = root.getByRole("button", { name: "Filters" });
+    await filters.focus();
+    await page.keyboard.press("Enter");
+    const panel = page.getByRole("group", { name: "Filter orders" });
+    await expect(panel).toBeVisible();
+    await expect(filters).toHaveAttribute("aria-expanded", "true");
+    // Focus moves into the panel; Escape closes it and returns focus.
+    expect(
+      await panel.evaluate((el) => el.contains(document.activeElement)),
+    ).toBe(true);
+    // Headless UI's focus sentinels (aria-hidden buttons that hand Tab on
+    // around the open panel) are library internals that axe reports as
+    // focusable-but-hidden; everything else on the page is checked.
+    await accessibility(page, ".m-popover", {
+      exclude: ['[id^="headlessui-focus-sentinel"]'],
+    });
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(filters).toBeFocused();
+    // The function form's close: Apply closes the panel.
+    await filters.click();
+    await panel.getByLabel("Refunded").check();
+    await panel.getByRole("button", { name: "Apply filters" }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(root.getByLabel("Popover choice")).toHaveText("filtered");
+    // Icon-only: the label names the button and the panel; a click outside closes it.
+    const details = root.getByRole("button", { name: "Plan details" });
+    await details.click();
+    const plan = page.getByRole("group", { name: "Plan details" });
+    await expect(plan).toContainText("Team plan");
+    await page.mouse.click(2, 2);
+    await expect(plan).toHaveCount(0);
+  },
+  async tooltip({ page, root }) {
+    const archive = root.getByRole("button", { name: "Archive project" });
+    const share = root.getByRole("button", { name: "Share" });
+    // Hidden until asked for; the icon-only button is already named by the
+    // same text, so it isn't described twice.
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await expect(archive).not.toHaveAttribute("aria-describedby");
+    await expect(share).toHaveAccessibleDescription(
+      "Sends a copy to every member",
+    );
+    // Keyboard focus shows it at once; Escape dismisses it, focus stays.
+    await page.keyboard.press("Tab");
+    while (!(await archive.evaluate((el) => el === document.activeElement)))
+      await page.keyboard.press("Tab");
+    const tip = page.getByRole("tooltip", { name: "Archive project" });
+    await expect(tip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await expect(archive).toBeFocused();
+    // Hover shows it after the delay, and the pointer can move onto it.
+    await share.hover();
+    const hint = page.getByRole("tooltip", {
+      name: "Sends a copy to every member",
+    });
+    await expect(hint).toBeVisible();
+    const box = await hint.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 4,
+    });
+    await expect(hint).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(hint).toBeHidden();
   },
   async dialog({ page, component, root }) {
     await openOverlay(page, component, root);

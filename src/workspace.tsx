@@ -95,7 +95,7 @@ export function SlideOver({
           {body}
         </div>
       ) : (
-        <DialogPanel className={panelClass} data-size={panelSize}>
+        <DialogPanel transition className={panelClass} data-size={panelSize}>
           {body}
         </DialogPanel>
       )}
@@ -166,7 +166,7 @@ export function CommandPalette({
   return (
     <DialogFrame open={open} onClose={onClose} component={component}>
       <div className="m-dialog-position m-palette-position">
-        <DialogPanel className={cx("m-palette", className)}>
+        <DialogPanel transition className={cx("m-palette", className)}>
           <DialogTitle className="m-sr-only">{label}</DialogTitle>
           <Combobox<CommandItem | null>
             value={null}

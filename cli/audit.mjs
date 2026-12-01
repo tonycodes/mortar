@@ -65,6 +65,8 @@ export const RULES = {
     "A Mortar chart with no accessible name: a chart without title, or a Sparkline or Meter without label.",
   "chart-library":
     "A third-party charting library imported in an app that also uses Mortar's charts.",
+  "icon-libraries":
+    "More than one icon library imported in an app that uses Mortar; the convention is one, lucide-react.",
   "limited-data": "The audit could not use the installed version's own data.",
 };
 
@@ -1139,6 +1141,20 @@ const CHART_NAME = {
 // Charting libraries an app might keep beside Mortar's charts.
 const CHART_LIBRARY =
   /(?:\bimport\s*\(\s*|\bimport\s*|\bfrom\s*)(["'])(recharts|chart\.js|react-chartjs-2|@nivo\/[\w-]+|victory(?:-[\w-]+)?|apexcharts|react-apexcharts|echarts|echarts-for-react|highcharts|highcharts-react-official|@visx\/[\w-]+|@tremor\/react|plotly\.js(?:-[\w-]+)?|react-plotly\.js|@mui\/x-charts|@ant-design\/charts)(?:\/[^"']*)?\1/g;
+// Icon libraries, imported by package. Each match is one icon set: the
+// react-icons subpaths (fa, md, hi…) are separate sets, so mixing two of them
+// is mixing styles; the subpaths of every other package are one set.
+const ICON_LIBRARY =
+  /(?:\bimport\s*\(\s*|\bimport\s*|\bfrom\s*)(["'])(lucide-react|lucide|react-icons\/\w+|@heroicons\/react|@tabler\/icons-react|@phosphor-icons\/react|phosphor-react|@radix-ui\/react-icons|react-feather|@fortawesome\/[\w-]+|@mui\/icons-material|@ant-design\/icons|@iconify\/react|@remixicon\/react|react-bootstrap-icons|@primer\/octicons-react|iconoir-react|@hugeicons\/react|@carbon\/icons-react|@iconoir\/react)(?:\/[^"']*)?\1/g;
+/** One name per icon set: Font Awesome's packages are one set, and so on. */
+const iconSet = (name) =>
+  name.startsWith("@fortawesome/")
+    ? "Font Awesome"
+    : name === "lucide"
+      ? "lucide-react"
+      : name === "phosphor-react"
+        ? "@phosphor-icons/react"
+        : name;
 // A value import of Mortar's charts entry; a type-only import draws nothing.
 const CHARTS_USE =
   /\bimport\s+(?!type\s)[^;]*?\bfrom\s*(["'])@tonycodes-ui\/mortar\/charts\1|\bimport\s*\(\s*(["'])@tonycodes-ui\/mortar\/charts\2/;
@@ -1256,6 +1272,7 @@ export async function auditApp(path = ".", { data: bundled } = {}) {
   let usesEmail = false;
   let usesCharts = false;
   const chartLibraries = [];
+  const iconLibraries = [];
   let stylesImported = false;
   let themeProvider = false;
   let firstMortarFile;
@@ -1354,6 +1371,16 @@ export async function auditApp(path = ".", { data: bundled } = {}) {
     for (const m of src.matchAll(CHART_LIBRARY))
       if (unquoted.startsWith(m[0].slice(0, 4), m.index))
         chartLibraries.push({ file, line: line(m.index), name: m[2] });
+    // Emails don't take icon libraries, and a type-only import draws nothing.
+    if (!EMAIL_FILE.test(src))
+      for (const m of src.matchAll(ICON_LIBRARY)) {
+        if (!unquoted.startsWith(m[0].slice(0, 4), m.index)) continue;
+        // The statement this match ends: from its import keyword, with no
+        // earlier statement's from in between.
+        const head = src.slice(src.lastIndexOf("import", m.index), m.index);
+        if (/^import\s+type\s/.test(head) && !/\bfrom\b/.test(head)) continue;
+        iconLibraries.push({ file, line: line(m.index), set: iconSet(m[2]) });
+      }
     for (const m of src.matchAll(LEGACY_IMPORT))
       add(
         "legacy-package",
@@ -1816,6 +1843,22 @@ export async function auditApp(path = ".", { data: bundled } = {}) {
         `"${hit.name}" is imported in an app that also uses Mortar's charts.`,
         `Draw the chart with LineChart, AreaChart, BarChart, Sparkline or Meter from "${PKG}/charts", so it follows the kit's palette, tokens and accessibility (mortar guide charts).`,
       );
+
+  // Several icon sets on one site draw at different weights and styles. Report
+  // the first import of each set, so the fix lists every one to replace.
+  const iconSets = [...new Set(iconLibraries.map((hit) => hit.set))];
+  if (usesMortar && iconSets.length > 1)
+    for (const set of iconSets) {
+      const hit = iconLibraries.find((h) => h.set === set);
+      add(
+        "icon-libraries",
+        "warning",
+        hit.file,
+        hit.line,
+        `"${set}" is one of ${iconSets.length} icon libraries in this app (${iconSets.map((s) => `"${s}"`).join(", ")}).`,
+        `Use one icon library across the app. Mortar's convention is lucide-react: pass <Icon /> with no props to a component's icon slot, which sizes and colours it (mortar guide theming).`,
+      );
+    }
 
   if (usesMortar)
     for (const hit of rawHits) {
