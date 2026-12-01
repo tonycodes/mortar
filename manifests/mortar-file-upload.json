@@ -1,0 +1,43 @@
+{
+  "id": "mortar-file-upload",
+  "logicalId": "file-upload",
+  "name": "FileUpload",
+  "description": "A file field with a drop zone and a choose button that lists the chosen files with their size and a remove button: attachments, documents and profile photos.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "FileUpload",
+  "source": "src/upload.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (the field label, which names the file input)",
+      "hint": "string (under the label, e.g. the accepted types and size limit)",
+      "error": "string (marks the field invalid; announced when it appears)",
+      "name": "string (form field name; the input holds the listed files, so a native form submits them)",
+      "accept": "string (as on a file input: extensions such as \".pdf\", MIME types such as \"image/png\", or \"image/*\"; checked for dropped and chosen files)",
+      "multiple": "boolean (several files; new choices are added to the list instead of replacing it)",
+      "maxSize": "number (largest accepted file in bytes; larger files are not added and are named in a visible message)",
+      "required": "boolean",
+      "disabled": "boolean",
+      "files": "File[] (the chosen files, controlled)",
+      "onChange": "(files: File[]) => void (called with the full list after files are added or removed)",
+      "id": "string (the file input's id)",
+      "className": "string (on the field root)"
+    },
+    "usage": "Import { FileUpload } from @tonycodes-ui/mortar. Use it in forms and settings for attachments, imports and profile photos. Put the accepted types and size limit in hint, and keep files in state with files and onChange to upload them, or give it a name inside a native form.",
+    "avoid": "Do not build a custom drop zone or hide a bare file input behind a button. Do not rely on accept or maxSize alone for security; validate uploads on the server.",
+    "accessibility": "The native file input is the control, visually hidden inside the zone and labelled by label, with hint or error as its description. Tab reaches it and the browser's own activation keys open the picker (Space, and Enter in most browsers); the zone shows its focus ring and pointer clicks anywhere in it open the picker. Each listed file has a remove button named \"Remove <file name>\"; removing one moves focus to the next control, or back to the input when the list empties. A status region mounted from the start announces additions, removals and rejections, and rejections are also shown.",
+    "dependencies": ["mortar-button"]
+  },
+  "preview": {
+    "source": "previews/FileUploadPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-file-upload",
+    "states": ["disabled", "error"],
+    "probe": "file-upload"
+  }
+}
