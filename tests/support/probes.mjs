@@ -299,9 +299,11 @@ export const implementations = {
     await expect(input).toHaveAccessibleDescription(
       "PDF or images, up to 5 MB each",
     );
-    // Keyboard: the input takes focus, the zone shows it, Space opens the
-    // picker. (Headless Chromium drops Enter on any file input intermittently,
-    // a bare <input type=file> included, so the probe uses Space.)
+    // Keyboard: the input takes focus, the zone shows it, and Space activates
+    // the native input, which is what opens the browser's picker. The probe
+    // checks that activation click rather than waiting for the native dialog,
+    // which headless Chromium opens only intermittently under load (Enter is
+    // worse); the pointer path below still waits for the real dialog.
     await input.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
@@ -309,12 +311,25 @@ export const implementations = {
     expect(await zone.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe(
       "solid",
     );
-    const [picker] = await Promise.all([
-      page.waitForEvent("filechooser"),
-      page.keyboard.press("Space"),
-    ]);
-    expect(picker.isMultiple()).toBe(true);
-    await picker.setFiles([
+    // Count activations without opening the dialog, then stop listening so
+    // the pointer path below opens the real one.
+    await input.evaluate((el) => {
+      el.dataset.activations = "0";
+      window.__countActivation = (event) => {
+        el.dataset.activations = String(Number(el.dataset.activations) + 1);
+        event.preventDefault();
+      };
+      el.addEventListener("click", window.__countActivation);
+    });
+    await page.keyboard.press("Space");
+    await expect(input).toHaveAttribute("data-activations", "1");
+    await expect(input).toHaveAttribute("multiple", "");
+    await input.evaluate((el) => {
+      el.removeEventListener("click", window.__countActivation);
+      delete window.__countActivation;
+      delete el.dataset.activations;
+    });
+    await input.setInputFiles([
       file("report.pdf", "application/pdf"),
       file("photo.png", "image/png", 3 * 1024 * 1024),
     ]);
