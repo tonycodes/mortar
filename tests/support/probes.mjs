@@ -213,6 +213,71 @@ export const implementations = {
     await page.keyboard.press("Space");
     await expect(sort).toHaveAttribute("aria-pressed", "true");
   },
+  async "number-input"({ page, root }) {
+    const seats = root.getByRole("spinbutton", { name: "Seats" });
+    const count = root.getByLabel("Seat count");
+    const decrease = root.getByRole("button", { name: "Decrease Seats" });
+    const increase = root.getByRole("button", { name: "Increase Seats" });
+    await expect(seats).toHaveValue("3");
+    await expect(seats).toHaveAttribute("aria-valuemin", "1");
+    await expect(seats).toHaveAttribute("aria-valuemax", "20");
+    await expect(seats).toHaveAttribute("aria-valuetext", "3 seats");
+    await expect(seats).toHaveAccessibleDescription(/1 to 20 seats/);
+    // The buttons stay out of the tab order and keep focus on the input.
+    await expect(increase).toHaveAttribute("tabindex", "-1");
+    await seats.focus();
+    await increase.click();
+    await expect(count).toHaveText("4");
+    await expect(seats).toBeFocused();
+    // Keys: Up and Down by a step, Page Up and Down by ten, Home and End.
+    await page.keyboard.press("ArrowUp");
+    await expect(count).toHaveText("5");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(count).toHaveText("3");
+    await page.keyboard.press("PageUp");
+    await expect(count).toHaveText("13");
+    await page.keyboard.press("PageUp");
+    await expect(count).toHaveText("20");
+    await expect(increase).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Home");
+    await expect(count).toHaveText("1");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    // At min the − button is aria-disabled but keeps focus where it was.
+    await expect(decrease).toHaveAttribute("aria-disabled", "true");
+    // Playwright treats aria-disabled as disabled, so press it anyway.
+    await decrease.click({ force: true });
+    await expect(count).toHaveText("1");
+    await expect(seats).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(count).toHaveText("20");
+    // Typed text is clamped when committed; unreadable text goes back.
+    await seats.fill("99");
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText("20");
+    await expect(seats).toHaveValue("20");
+    await seats.fill("seven");
+    await seats.blur();
+    await expect(seats).toHaveValue("20");
+    await seats.fill("7");
+    await seats.blur();
+    await expect(count).toHaveText("7");
+    await expect(root.locator('input[name="seats"]')).toHaveValue("7");
+    // A decimal step snaps, and 0 is a number like any other.
+    const storage = root.getByRole("spinbutton", { name: "Storage" });
+    await storage.focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(storage).toHaveValue("0.75");
+    await expect(storage).toHaveAttribute("aria-valuetext", "0.75 TB");
+    await storage.fill("0.6");
+    await page.keyboard.press("Enter");
+    await expect(storage).toHaveValue("0.5");
+    await storage.fill("0");
+    await page.keyboard.press("Enter");
+    await expect(storage).toHaveValue("0");
+    await root.getByRole("button", { name: "Increase Storage" }).click();
+    await expect(storage).toHaveValue("0.25");
+  },
   async textarea({ root }) {
     const field = root.getByLabel("Description");
     await field.fill("Changed\nSecond line");
@@ -782,6 +847,51 @@ export const implementations = {
     await expect(trigger).toHaveAccessibleName(
       /^Report period 24\s?–\s?30 Nov 2026$/,
     );
+  },
+  async "time-slots"({ page, root }) {
+    const group = root.getByRole("group", { name: "Choose a time" });
+    const chosen = root.getByLabel("Chosen time");
+    const time = (hhmm) =>
+      group.getByRole("radio", { name: new RegExp(`^0?${hhmm}`) });
+    await expect(group).toHaveAccessibleDescription(/30-minute appointments/);
+    await expect(group.getByRole("radio")).toHaveCount(8);
+    await expect(time("9:00")).toHaveAttribute("required", "");
+    // Booked slots are shown, disabled and named unavailable.
+    await expect(time("9:30")).toBeDisabled();
+    await expect(time("9:30")).toHaveAccessibleName(/, unavailable$/);
+    // A click chooses; the chosen time is submitted.
+    await group.locator(".m-time-slot").nth(2).click();
+    await expect(chosen).toHaveText("10:00");
+    await expect(time("10:00")).toBeChecked();
+    await expect(root.locator('input[name="time"]:checked')).toHaveValue(
+      "10:00",
+    );
+    // Arrow keys move between times, skipping booked ones, with a focus ring.
+    await page.keyboard.press("ArrowRight");
+    await expect(chosen).toHaveText("10:30");
+    expect(
+      await group
+        .locator(".m-time-slot")
+        .nth(3)
+        .evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await page.keyboard.press("ArrowRight");
+    await expect(chosen).toHaveText("13:30");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(chosen).toHaveText("09:00");
+    // Loading: busy, announced, placeholders and no times to choose.
+    const loading = root.getByRole("group", { name: "Times on Friday" });
+    await expect(loading).toHaveAttribute("aria-busy", "true");
+    await expect(loading.getByRole("status")).toHaveText("Loading times…");
+    await expect(loading.getByRole("radio")).toHaveCount(0);
+    // Empty: the message is shown and announced.
+    const empty = root.getByRole("group", { name: "Times on Saturday" });
+    await expect(empty.getByRole("status")).toHaveText(
+      "No times available on this day. Try another date.",
+    );
+    await expect(empty.getByRole("status")).toBeVisible();
   },
   async checkbox({ page, root }) {
     await expect(

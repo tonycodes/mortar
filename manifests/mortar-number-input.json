@@ -1,0 +1,45 @@
+{
+  "id": "mortar-number-input",
+  "logicalId": "number-input",
+  "name": "NumberInput",
+  "description": "A number field with − and + buttons for quantities, seats and limits, clamped to min and max and snapped to a step.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "NumberInput",
+  "source": "src/number.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string",
+      "value": "number",
+      "onChange": "(value: number) => void (called with the new number, already clamped to min and max and snapped to a step)",
+      "min": "number",
+      "max": "number",
+      "step": "number (amount each button press or arrow key changes the value by; default 1)",
+      "prefix": "string (static text before the number, such as a currency symbol)",
+      "suffix": "string (static text after the number, such as a unit; also read with the value)",
+      "name": "string (form field name; the number is submitted)",
+      "hint": "string",
+      "error": "string (marks the field invalid; announced when it appears)",
+      "required": "boolean",
+      "disabled": "boolean",
+      "id": "string (the input's id)",
+      "className": "string (on the field root)"
+    },
+    "usage": "Import { NumberInput } from @tonycodes-ui/mortar. Use it for a small whole or stepped number that people usually nudge, such as seats, a quantity or a limit. Put the unit in suffix and the allowed range in hint.",
+    "avoid": "Do not use it for numbers people type rather than nudge, such as a phone number, card number or postcode (use Input), or for a wide range where position matters more than the exact figure (use Slider).",
+    "accessibility": "The input is a spin button (WAI-ARIA) labelled by label, with aria-valuenow, aria-valuemin, aria-valuemax and, with a suffix, aria-valuetext such as \"3 seats\". Up and Down change it by step, Page Up and Page Down by ten steps, and Home and End go to min and max; typed text is clamped and snapped when the field is left or Enter is pressed, and unreadable text goes back to the value. The − and + buttons are named \"Decrease <label>\" and \"Increase <label>\", stay out of the tab order as the pattern recommends, keep focus on the input, and are aria-disabled at a limit so focus is never lost.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/NumberInputPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-number-input",
+    "states": ["disabled", "error"],
+    "probe": "number-input"
+  }
+}

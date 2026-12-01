@@ -234,6 +234,30 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "NumberInput":
+      content = (
+        <UI.NumberInput
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={1}
+          onChange={changed}
+        />
+      );
+      break;
+    case "TimeSlots":
+      content = (
+        <UI.TimeSlots
+          label={label}
+          disabled={disabled}
+          error={error}
+          value=""
+          onChange={changed}
+          // One slot: the error assertion reads a single invalid control.
+          slots={[{ value: "09:00" }]}
+        />
+      );
+      break;
     case "CommentComposer":
       content = (
         <UI.CommentComposer label={label} error={error} onSubmit={changed} />
