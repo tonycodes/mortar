@@ -24,7 +24,9 @@ export function PreviewCase({ name }: { name: string }) {
     [openSections, setOpenSections] = useState<string[]>(["shipping"]),
     [attachments, setAttachments] = useState<File[]>([]),
     [checkIn, setCheckIn] = useState("2026-12-12"),
-    [reportPeriod, setReportPeriod] = useState({ start: "", end: "" });
+    [reportPeriod, setReportPeriod] = useState({ start: "", end: "" }),
+    [labels, setLabels] = useState<string[]>(["design"]),
+    [invites, setInvites] = useState<string[]>([]);
   const controls = (
     <UI.Input
       label="Project name"
@@ -1809,6 +1811,43 @@ export function PreviewCase({ name }: { name: string }) {
                 ? `${reportPeriod.start} to ${reportPeriod.end}`
                 : "none"}
             </output>
+          </p>
+        </UI.Stack>
+      );
+      break;
+    case "MultiSelect":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.MultiSelect
+            label="Labels"
+            hint="Choose any that apply"
+            placeholder="Add labels"
+            name="labels"
+            value={labels}
+            onChange={setLabels}
+            options={[
+              { value: "bug", label: "Bug" },
+              { value: "design", label: "Design" },
+              { value: "docs", label: "Docs" },
+              { value: "performance", label: "Performance" },
+              { value: "security", label: "Security", disabled: true },
+            ]}
+          />
+          <p>
+            Chosen labels:{" "}
+            <output aria-label="Chosen labels">{labels.join(", ")}</output>
+          </p>
+          <UI.MultiSelect
+            label="Invite by email"
+            hint="Type an address and choose Add"
+            placeholder="name@example.com"
+            creatable
+            value={invites}
+            onChange={setInvites}
+            options={[{ value: "ana@example.com", label: "ana@example.com" }]}
+          />
+          <p>
+            Invites: <output aria-label="Invites">{invites.join(", ")}</output>
           </p>
         </UI.Stack>
       );

@@ -569,6 +569,70 @@ export const implementations = {
     await input.blur();
     await expect(input).toHaveValue("Lindsay Walton");
   },
+  async "multi-select"({ page, root }) {
+    const input = root.getByRole("combobox", { name: "Labels" });
+    const chosen = root.getByLabel("Chosen labels");
+    const selected = root.getByRole("list", { name: "Selected Labels" });
+    const status = root.getByRole("status").first();
+    await expect(input).toHaveAccessibleDescription("Choose any that apply");
+    await expect(selected.getByRole("listitem")).toHaveText(["Design"]);
+    // Keyboard: typing filters, Enter adds, and the text clears for the next.
+    await input.fill("perf");
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(chosen).toHaveText("design, performance");
+    await expect(status).toHaveText("Added Performance.");
+    await expect(input).toHaveValue("");
+    // The list stays open for more, showing every option again; chosen
+    // options are selected, and a disabled one can't be chosen.
+    const listbox = page.getByRole("listbox");
+    await expect(listbox.getByRole("option")).toHaveCount(5);
+    await expect(
+      listbox.getByRole("option", { name: "Design" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(
+      listbox.getByRole("option", { name: "Security" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await accessibility(page, ".m-multi-select");
+    await listbox.getByRole("option", { name: "Bug" }).click();
+    await expect(chosen).toHaveText("design, performance, bug");
+    await expect(listbox).toBeVisible();
+    await page.keyboard.press("Escape");
+    // Hidden inputs submit each value.
+    await expect(
+      root.locator('input[type="hidden"][name^="labels"]'),
+    ).toHaveCount(3);
+    // A chip's Remove button removes it and focus moves to the next control.
+    await root.getByRole("button", { name: "Remove Performance" }).click();
+    await expect(chosen).toHaveText("design, bug");
+    await expect(status).toHaveText("Removed Performance.");
+    await expect(
+      root.getByRole("button", { name: "Remove Bug" }),
+    ).toBeFocused();
+    // Backspace in an empty input removes the last value.
+    await input.focus();
+    await page.keyboard.press("Backspace");
+    await expect(chosen).toHaveText("design");
+    await expect(status).toHaveText("Removed Bug.");
+    // Nothing matching is shown and announced.
+    await input.fill("zzz");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(status).toHaveText("No matches");
+    await page.keyboard.press("Escape");
+    // creatable: typed text that matches no option is offered as Add "text".
+    const invite = root.getByRole("combobox", { name: "Invite by email" });
+    await invite.fill("bo@example.com");
+    const add = page.getByRole("option", { name: 'Add "bo@example.com"' });
+    await expect(add).toBeVisible();
+    await add.click();
+    await expect(root.getByLabel("Invites")).toHaveText("bo@example.com");
+    await expect(
+      root
+        .getByRole("list", { name: "Selected Invite by email" })
+        .getByRole("listitem"),
+    ).toHaveText(["bo@example.com"]);
+  },
   async "date-picker"({ page, root }) {
     const trigger = root.getByRole("button", { name: /^Check-in/ });
     const value = root.getByLabel("Check-in value");
