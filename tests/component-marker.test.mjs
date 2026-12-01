@@ -129,6 +129,15 @@ const factories = {
   ],
   Callout: [() => html(UI.Callout, null, "Note")],
   Card: [() => html(UI.Card, null, "Body")],
+  TimeSlots: [
+    () =>
+      html(UI.TimeSlots, {
+        label: "Time",
+        slots: [{ value: "09:00" }],
+        value: "",
+        onChange() {},
+      }),
+  ],
   DatePicker: [() => html(UI.DatePicker, { label: "Date" })],
   DateRangePicker: [() => html(UI.DateRangePicker, { label: "Dates" })],
   FileUpload: [() => html(UI.FileUpload, { label: "Attachments" })],

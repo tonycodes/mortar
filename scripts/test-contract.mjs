@@ -28,6 +28,7 @@ export const probes = Object.freeze({
   Combobox: "combobox",
   DatePicker: "date-picker",
   DateRangePicker: "date-range-picker",
+  TimeSlots: "time-slots",
   Checkbox: "checkbox",
   Switch: "switch",
   Carousel: "carousel",
