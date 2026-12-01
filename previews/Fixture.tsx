@@ -24,7 +24,9 @@ export function PreviewCase({ name }: { name: string }) {
     [openSections, setOpenSections] = useState<string[]>(["shipping"]),
     [attachments, setAttachments] = useState<File[]>([]),
     [checkIn, setCheckIn] = useState("2026-12-12"),
-    [reportPeriod, setReportPeriod] = useState({ start: "", end: "" });
+    [reportPeriod, setReportPeriod] = useState({ start: "", end: "" }),
+    [teamSeats, setTeamSeats] = useState(3),
+    [storage, setStorage] = useState(0.5);
   const controls = (
     <UI.Input
       label="Project name"
@@ -1810,6 +1812,34 @@ export function PreviewCase({ name }: { name: string }) {
                 : "none"}
             </output>
           </p>
+        </UI.Stack>
+      );
+      break;
+    case "NumberInput":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.NumberInput
+            label="Seats"
+            hint="1 to 20 seats on the Team plan"
+            name="seats"
+            min={1}
+            max={20}
+            suffix="seats"
+            value={teamSeats}
+            onChange={setTeamSeats}
+          />
+          <p>
+            Seat count: <output aria-label="Seat count">{teamSeats}</output>
+          </p>
+          <UI.NumberInput
+            label="Storage"
+            min={0}
+            max={2}
+            step={0.25}
+            suffix="TB"
+            value={storage}
+            onChange={setStorage}
+          />
         </UI.Stack>
       );
       break;

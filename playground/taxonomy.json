@@ -23,6 +23,7 @@
           "thumbnail": "Input",
           "components": [
             "Input",
+            "NumberInput",
             "TextArea",
             "FileUpload",
             "Select",

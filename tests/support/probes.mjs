@@ -213,6 +213,70 @@ export const implementations = {
     await page.keyboard.press("Space");
     await expect(sort).toHaveAttribute("aria-pressed", "true");
   },
+  async "number-input"({ page, root }) {
+    const seats = root.getByRole("spinbutton", { name: "Seats" });
+    const count = root.getByLabel("Seat count");
+    const decrease = root.getByRole("button", { name: "Decrease Seats" });
+    const increase = root.getByRole("button", { name: "Increase Seats" });
+    await expect(seats).toHaveValue("3");
+    await expect(seats).toHaveAttribute("aria-valuemin", "1");
+    await expect(seats).toHaveAttribute("aria-valuemax", "20");
+    await expect(seats).toHaveAttribute("aria-valuetext", "3 seats");
+    await expect(seats).toHaveAccessibleDescription(/1 to 20 seats/);
+    // The buttons stay out of the tab order and keep focus on the input.
+    await expect(increase).toHaveAttribute("tabindex", "-1");
+    await seats.focus();
+    await increase.click();
+    await expect(count).toHaveText("4");
+    await expect(seats).toBeFocused();
+    // Keys: Up and Down by a step, Page Up and Down by ten, Home and End.
+    await page.keyboard.press("ArrowUp");
+    await expect(count).toHaveText("5");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(count).toHaveText("3");
+    await page.keyboard.press("PageUp");
+    await expect(count).toHaveText("13");
+    await page.keyboard.press("PageUp");
+    await expect(count).toHaveText("20");
+    await expect(increase).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Home");
+    await expect(count).toHaveText("1");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    // At min the − button is aria-disabled but keeps focus where it was.
+    await expect(decrease).toHaveAttribute("aria-disabled", "true");
+    await decrease.click();
+    await expect(count).toHaveText("1");
+    await expect(seats).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(count).toHaveText("20");
+    // Typed text is clamped when committed; unreadable text goes back.
+    await seats.fill("99");
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText("20");
+    await expect(seats).toHaveValue("20");
+    await seats.fill("seven");
+    await seats.blur();
+    await expect(seats).toHaveValue("20");
+    await seats.fill("7");
+    await seats.blur();
+    await expect(count).toHaveText("7");
+    await expect(root.locator('input[name="seats"]')).toHaveValue("7");
+    // A decimal step snaps, and 0 is a number like any other.
+    const storage = root.getByRole("spinbutton", { name: "Storage" });
+    await storage.focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(storage).toHaveValue("0.75");
+    await expect(storage).toHaveAttribute("aria-valuetext", "0.75 TB");
+    await storage.fill("0.6");
+    await page.keyboard.press("Enter");
+    await expect(storage).toHaveValue("0.5");
+    await storage.fill("0");
+    await page.keyboard.press("Enter");
+    await expect(storage).toHaveValue("0");
+    await root.getByRole("button", { name: "Increase Storage" }).click();
+    await expect(storage).toHaveValue("0.25");
+  },
   async textarea({ root }) {
     const field = root.getByLabel("Description");
     await field.fill("Changed\nSecond line");

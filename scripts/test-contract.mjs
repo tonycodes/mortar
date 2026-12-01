@@ -21,6 +21,7 @@ export const probes = Object.freeze({
   ButtonGroup: "button-group",
   ActionLink: "link",
   Input: "input",
+  NumberInput: "number-input",
   TextArea: "textarea",
   FileUpload: "file-upload",
   Select: "select",

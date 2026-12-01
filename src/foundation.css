@@ -941,6 +941,39 @@
     }
   }
 
+  /* == NumberInput == */
+  /* − and + sit at the ends of the input group, sunken like its prefix and suffix. */
+  .m-number-step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: max(var(--m-control), var(--m-touch-target));
+    padding: 0;
+    border: 0;
+    background: var(--m-sunken);
+    color: var(--m-ink);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .m-number-step:first-child {
+    border-inline-end: 1px solid var(--m-line-strong);
+  }
+  .m-number-step:last-child {
+    border-inline-start: 1px solid var(--m-line-strong);
+  }
+  .m-number-step:hover:not([aria-disabled], :disabled) {
+    background: var(--m-selected);
+  }
+  .m-number-step:is([aria-disabled], :disabled) {
+    color: var(--m-muted);
+    cursor: not-allowed;
+  }
+  .m-number-input .m-input-group input {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* == Badge == */
   /* Tone: each status value sets --m-tone once; components read it. */
   :where(.m-badge, .m-notice) {
