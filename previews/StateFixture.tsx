@@ -206,6 +206,21 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
       );
       break;
     }
+    case "MultiSelect":
+      content = (
+        <UI.MultiSelect
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={state === "long" ? ["a", "b"] : []}
+          onChange={changed}
+          options={[
+            { value: "a", label: "First" },
+            { value: "b", label: "Second" },
+          ]}
+        />
+      );
+      break;
     case "CommentComposer":
       content = (
         <UI.CommentComposer label={label} error={error} onSubmit={changed} />
