@@ -511,7 +511,19 @@ export function EcommerceCase({ name }: { name: string }) {
       example = (
         <div className="max-w-xs">
           <UI.ProductFilters
-            facets={facets}
+            facets={[
+              ...facets,
+              {
+                id: "price",
+                label: "Price",
+                range: {
+                  min: 0,
+                  max: 250,
+                  step: 5,
+                  formatValue: (n) => `£${n}`,
+                },
+              },
+            ]}
             selected={filters}
             onChange={(next) => setFilters(next)}
           />

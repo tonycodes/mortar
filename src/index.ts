@@ -241,6 +241,7 @@ export type {
   ProductOption,
   CartItem,
   FilterFacet,
+  FilterRange,
   Review,
   Order,
   ProductListProps,
