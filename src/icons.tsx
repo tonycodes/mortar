@@ -156,6 +156,18 @@ export function Upload() {
   );
 }
 
+/** Page of a calendar: the date picker's trigger. */
+export function CalendarGlyph() {
+  return (
+    <Icon>
+      <Stroke
+        d="M4.5 6.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7ZM4.5 8.5h11M7.5 3v3M12.5 3v3"
+        width="1.5"
+      />
+    </Icon>
+  );
+}
+
 export function ArrowUp() {
   return (
     <Icon>

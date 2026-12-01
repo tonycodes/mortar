@@ -179,6 +179,8 @@ export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
 export { Toast, Toaster, ConfirmDialog, SaveBar, Banner } from "./feedback.js";
 export { Tooltip, Popover } from "./floating.js";
+export { DatePicker, DateRangePicker } from "./datepicker.js";
+export type { DateRange } from "./datepicker.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
 export { FileUpload } from "./upload.js";
 export { Skeleton } from "./skeleton.js";

@@ -1,0 +1,47 @@
+{
+  "id": "mortar-date-picker",
+  "logicalId": "date-picker",
+  "name": "DatePicker",
+  "description": "A form field that opens a month calendar to choose one date: a booking date, a due date or a date of birth.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "DatePicker",
+  "source": "src/datepicker.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (the field label, which names the trigger together with the chosen date)",
+      "hint": "string (under the field)",
+      "error": "string (marks the field invalid; announced when it appears)",
+      "required": "boolean (marks the label; validate a missing date yourself and pass error)",
+      "disabled": "boolean",
+      "min": "string (earliest selectable date, YYYY-MM-DD)",
+      "max": "string (latest selectable date, YYYY-MM-DD)",
+      "unavailable": "(date: string) => boolean (true for dates that cannot be chosen, such as fully booked days)",
+      "weekStart": "0 | 1 (first day of the week: 0 Sunday or 1 Monday, default 1)",
+      "locale": "string (BCP 47 locale for month, weekday and date names; defaults to the browser's)",
+      "id": "string (the trigger button's id)",
+      "className": "string (on the field root)",
+      "value": "string (the chosen date as YYYY-MM-DD, or \"\" for none; controlled)",
+      "defaultValue": "string (the date chosen on first render, uncontrolled)",
+      "onChange": "(value: string) => void (called with the chosen date, or \"\" when cleared)",
+      "name": "string (form field name; a hidden input submits the date as YYYY-MM-DD)",
+      "placeholder": "string (trigger text with no date; default \"Select a date\")"
+    },
+    "usage": "Import { DatePicker } from @tonycodes-ui/mortar. Use it for one date in a form, such as a booking, due or start date. Values are YYYY-MM-DD strings, free of time zones. Set min, max and unavailable to the dates that can actually be chosen, and say why in hint.",
+    "avoid": "Do not use it for a range (use DateRangePicker), for a time of day, or for dates far in the past such as a date of birth, where three plain fields (day, month and year Inputs) are quicker to type. Mortar's Calendar shows events and is not a picker.",
+    "accessibility": "The trigger is a button named by the label and the chosen date, with aria-expanded, hint or error as its description and aria-invalid with an error. It opens a non-modal dialog, named by the label, holding a month grid (role=\"grid\", labelled by the month heading, which is a polite live region). Focus moves to the chosen date, or today; arrows move by day and week, Home and End to the week's start and end, PageUp and PageDown by month (with Shift, by year), and Enter or Space chooses. Each day is named by its full date, today is aria-current=\"date\", chosen days are aria-selected, and days outside min and max or unavailable are aria-disabled. The Previous month and Next month buttons keep focus. Escape or a click outside closes the dialog and returns focus to the trigger. A Clear button appears when a date is chosen and the field is not required.",
+    "dependencies": ["mortar-button"]
+  },
+  "preview": {
+    "source": "previews/DatePickerPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-date-picker",
+    "states": ["disabled", "error"],
+    "probe": "date-picker"
+  }
+}
