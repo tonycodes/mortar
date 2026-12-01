@@ -183,6 +183,7 @@ export { DatePicker, DateRangePicker } from "./datepicker.js";
 export type { DateRange } from "./datepicker.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
 export { Rating } from "./rating.js";
+export { NumberInput } from "./number.js";
 export { FileUpload } from "./upload.js";
 export { Skeleton } from "./skeleton.js";
 export { Accordion } from "./disclosure.js";

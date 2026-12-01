@@ -129,6 +129,9 @@ const factories = {
   ],
   Callout: [() => html(UI.Callout, null, "Note")],
   Card: [() => html(UI.Card, null, "Body")],
+  NumberInput: [
+    () => html(UI.NumberInput, { label: "Seats", value: 1, onChange() {} }),
+  ],
   Rating: [() => html(UI.Rating, { label: "Rating", value: 0, onChange() {} })],
   MultiSelect: [
     () =>
