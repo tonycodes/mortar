@@ -182,6 +182,7 @@ export { Tooltip, Popover } from "./floating.js";
 export { DatePicker, DateRangePicker } from "./datepicker.js";
 export type { DateRange } from "./datepicker.js";
 export type { ToastItem, ToastAction } from "./feedback.js";
+export { Rating } from "./rating.js";
 export { NumberInput } from "./number.js";
 export { FileUpload } from "./upload.js";
 export { Skeleton } from "./skeleton.js";
@@ -222,7 +223,7 @@ export {
   LinkCards,
 } from "./docs.js";
 export type { DocsShellProps, FileNode } from "./docs.js";
-export { Listbox, Combobox } from "./choice.js";
+export { Listbox, Combobox, MultiSelect } from "./choice.js";
 export type { ChoiceOption } from "./choice.js";
 export { Calendar } from "./calendar.js";
 export type { CalendarEvent, CalendarView, CalendarProps } from "./calendar.js";
