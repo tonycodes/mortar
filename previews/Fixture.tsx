@@ -21,7 +21,8 @@ export function PreviewCase({ name }: { name: string }) {
     [selectedPeople, setSelectedPeople] = useState<string[]>([]),
     [seats, setSeats] = useState(12),
     [price, setPrice] = useState<[number, number]>([40, 160]),
-    [openSections, setOpenSections] = useState<string[]>(["shipping"]);
+    [openSections, setOpenSections] = useState<string[]>(["shipping"]),
+    [attachments, setAttachments] = useState<File[]>([]);
   const controls = (
     <UI.Input
       label="Project name"
@@ -1648,6 +1649,32 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "PreviewFrame":
       example = <UI.PreviewFrame label="Isolated example" src="about:blank" />;
+      break;
+    case "FileUpload":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.FileUpload
+            label="Attachments"
+            hint="PDF or images, up to 5 MB each"
+            name="attachments"
+            accept=".pdf,image/*"
+            multiple
+            maxSize={5 * 1024 * 1024}
+            files={attachments}
+            onChange={setAttachments}
+          />
+          <p>
+            Attached:{" "}
+            <output aria-label="Attached count">{attachments.length}</output>
+          </p>
+          <UI.FileUpload
+            label="Profile photo"
+            hint="PNG or JPEG"
+            accept="image/png,image/jpeg"
+            required
+          />
+        </UI.Stack>
+      );
       break;
     case "Skeleton":
       example = (
