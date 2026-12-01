@@ -1440,6 +1440,17 @@
     visibility: visible;
   }
 
+  /* MultiSelect: a Combobox-style input, with the chosen values as chips below. */
+  .m-multi-select-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   /* == SegmentedControl == */
   /* Never wider than its container: long or many options scroll inside the
      control, which keeps the selected option in view (inspection.tsx). */
