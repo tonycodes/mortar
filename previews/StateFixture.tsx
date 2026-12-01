@@ -206,6 +206,17 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
       );
       break;
     }
+    case "Rating":
+      content = (
+        <UI.Rating
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={0}
+          onChange={changed}
+        />
+      );
+      break;
     case "CommentComposer":
       content = (
         <UI.CommentComposer label={label} error={error} onSubmit={changed} />

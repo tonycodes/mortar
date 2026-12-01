@@ -810,6 +810,53 @@ export const implementations = {
     await radios.first().click();
     await expect(radios.first()).toBeChecked();
   },
+  async rating({ page, root }) {
+    const stay = root.getByRole("group", { name: "How was your stay?" });
+    const value = root.getByLabel("Stay rating");
+    const stars = stay.locator(".m-rating-star");
+    const filled = stay.locator(".m-rating-star[data-filled]");
+    await expect(stay).toHaveAccessibleDescription("Choose 1 to 5 stars");
+    await expect(stay.getByRole("radio")).toHaveCount(5);
+    await expect(stay.getByRole("radio", { name: "1 star" })).toHaveAttribute(
+      "required",
+      "",
+    );
+    await expect(filled).toHaveCount(0);
+    // Pointing previews; leaving shows the value again.
+    await stars.nth(2).hover();
+    await expect(filled).toHaveCount(3);
+    await page.mouse.move(2, 2);
+    await expect(filled).toHaveCount(0);
+    // A click chooses; the chosen radio is checked and submitted.
+    await stars.nth(3).click();
+    await expect(value).toHaveText("4");
+    await expect(stay.getByRole("radio", { name: "4 stars" })).toBeChecked();
+    await expect(filled).toHaveCount(4);
+    await expect(root.locator('input[name="stay"]:checked')).toHaveValue("4");
+    // Arrow keys change it, as in any radio group, with a visible focus ring.
+    await page.mouse.move(2, 2);
+    await page.keyboard.press("ArrowRight");
+    await expect(value).toHaveText("5");
+    await expect(stay.getByRole("radio", { name: "5 stars" })).toBeFocused();
+    expect(
+      await stars.nth(4).evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(value).toHaveText("3");
+    await expect(filled).toHaveCount(3);
+    // Named levels: each star takes its label as its name.
+    const support = root.getByRole("group", {
+      name: "How helpful was support?",
+    });
+    await expect(
+      support.getByRole("radio", { name: "Very good" }),
+    ).toBeChecked();
+    await support.locator(".m-rating-star").nth(4).click();
+    await expect(
+      support.getByRole("radio", { name: "Excellent" }),
+    ).toBeChecked();
+  },
   async tabs({ page, root }) {
     await expect(root.getByRole("tab", { name: "Activity 12" })).toBeVisible();
     const tabs = root.getByRole("tab");

@@ -33,6 +33,7 @@ export const probes = Object.freeze({
   Carousel: "carousel",
   Slider: "slider",
   RadioGroup: "radio",
+  Rating: "rating",
   Tabs: "tabs",
   Accordion: "accordion",
   SegmentedControl: "segmented",
