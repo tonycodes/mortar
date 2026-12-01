@@ -77,6 +77,16 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "FileUpload":
+      content = (
+        <UI.FileUpload
+          label={label}
+          disabled={disabled}
+          error={error}
+          onChange={changed}
+        />
+      );
+      break;
     case "DatePicker":
       content = (
         <UI.DatePicker

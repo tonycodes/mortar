@@ -21,6 +21,8 @@ export function PreviewCase({ name }: { name: string }) {
     [selectedPeople, setSelectedPeople] = useState<string[]>([]),
     [seats, setSeats] = useState(12),
     [price, setPrice] = useState<[number, number]>([40, 160]),
+    [openSections, setOpenSections] = useState<string[]>(["shipping"]),
+    [attachments, setAttachments] = useState<File[]>([]),
     [checkIn, setCheckIn] = useState("2026-12-12"),
     [reportPeriod, setReportPeriod] = useState({ start: "", end: "" });
   const controls = (
@@ -185,6 +187,38 @@ export function PreviewCase({ name }: { name: string }) {
             error={agreed ? undefined : "Agree to the terms to continue"}
             onChange={(e) => setAgreed(e.target.checked)}
           />
+        </UI.Stack>
+      );
+      break;
+    case "Carousel":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Carousel label="Customer stories" pickers autoplay={4000}>
+            <UI.Testimonial
+              quote="We answered twice as many customers in the first month."
+              name="Lindsay Walton"
+              role="Owner, Wheelhouse Bikes"
+            />
+            <UI.Testimonial
+              quote="Setting up took an afternoon, not a quarter."
+              name="Courtney Henry"
+              role="Operations, Northwind"
+            />
+            <UI.Testimonial
+              quote="Our support queue finally fits on one screen."
+              name="Tom Cook"
+              role="Support lead, Acme"
+            />
+          </UI.Carousel>
+          <UI.Carousel label="Featured products" perView={3}>
+            {["Desk lamp", "Notebook", "Pen set", "Mug", "Tote bag"].map(
+              (title) => (
+                <UI.Card key={title} title={title} headingLevel={3}>
+                  <UI.Text>Ships in two days.</UI.Text>
+                </UI.Card>
+              ),
+            )}
+          </UI.Carousel>
         </UI.Stack>
       );
       break;
@@ -1617,6 +1651,109 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "PreviewFrame":
       example = <UI.PreviewFrame label="Isolated example" src="about:blank" />;
+      break;
+    case "FileUpload":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.FileUpload
+            label="Attachments"
+            hint="PDF or images, up to 5 MB each"
+            name="attachments"
+            accept=".pdf,image/*"
+            multiple
+            maxSize={5 * 1024 * 1024}
+            files={attachments}
+            onChange={setAttachments}
+          />
+          <p>
+            Attached:{" "}
+            <output aria-label="Attached count">{attachments.length}</output>
+          </p>
+          <UI.FileUpload
+            label="Profile photo"
+            hint="PNG or JPEG"
+            accept="image/png,image/jpeg"
+            required
+          />
+        </UI.Stack>
+      );
+      break;
+    case "Skeleton":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Card title="Revenue">
+            <UI.Stack gap="md">
+              <UI.Skeleton width="40%" label="Loading revenue" />
+              <UI.Skeleton variant="block" height="160px" label="" />
+            </UI.Stack>
+          </UI.Card>
+          <UI.Stack gap="lg">
+            {["Loading members", "", ""].map((label, index) => (
+              <UI.Stack key={index} direction="row" align="center" gap="md">
+                <UI.Skeleton variant="circle" label={label} />
+                <UI.Skeleton lines={2} label="" />
+              </UI.Stack>
+            ))}
+          </UI.Stack>
+        </UI.Stack>
+      );
+      break;
+    case "Accordion":
+      example = (
+        <UI.Stack gap="xl">
+          <UI.Card title="Workspace settings">
+            <UI.Accordion
+              defaultValue={["notifications"]}
+              items={[
+                {
+                  id: "notifications",
+                  title: "Notifications",
+                  content: (
+                    <p>Email me when a deploy fails or a member joins.</p>
+                  ),
+                },
+                {
+                  id: "security",
+                  title: "Security",
+                  content: <p>Two-factor authentication is required.</p>,
+                },
+                {
+                  id: "webhooks",
+                  title: "Webhooks",
+                  content: (
+                    <p>Send build events to https://example.com/hooks.</p>
+                  ),
+                },
+              ]}
+            />
+          </UI.Card>
+          <UI.Accordion
+            variant="cards"
+            multiple
+            headingLevel={2}
+            value={openSections}
+            onChange={setOpenSections}
+            items={[
+              {
+                id: "shipping",
+                title: "Shipping and delivery",
+                content: <p>Orders ship within two working days.</p>,
+              },
+              {
+                id: "returns",
+                title: "Returns",
+                content: <p>Return unused items within 30 days.</p>,
+              },
+            ]}
+          />
+          <p>
+            Open sections:{" "}
+            <output aria-label="Open sections">
+              {openSections.join(", ") || "none"}
+            </output>
+          </p>
+        </UI.Stack>
+      );
       break;
     case "DatePicker":
       example = (

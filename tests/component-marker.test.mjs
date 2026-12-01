@@ -43,6 +43,12 @@ const plan = {
 const stats = [{ value: "12", label: "Projects" }];
 
 const factories = {
+  Accordion: [
+    () =>
+      html(UI.Accordion, {
+        items: [{ id: "a", title: "Section", content: "Body" }],
+      }),
+  ],
   ActionLink: [() => html(UI.ActionLink, action)],
   ActionPanel: [() => html(UI.ActionPanel, { title: "Delete" })],
   ActivityFeed: [
@@ -125,6 +131,11 @@ const factories = {
   Card: [() => html(UI.Card, null, "Body")],
   DatePicker: [() => html(UI.DatePicker, { label: "Date" })],
   DateRangePicker: [() => html(UI.DateRangePicker, { label: "Dates" })],
+  FileUpload: [() => html(UI.FileUpload, { label: "Attachments" })],
+  Skeleton: [
+    () => html(UI.Skeleton),
+    () => html(UI.Skeleton, { variant: "circle", label: "" }),
+  ],
   ChatPreview: [
     () =>
       html(UI.ChatPreview, {
@@ -568,6 +579,16 @@ const factories = {
       }),
   ],
   Steps: [() => html(UI.Steps, { items: [{ title: "Install" }] })],
+  Carousel: [
+    () => html(UI.Carousel, { label: "Stories" }, h("p", null, "One")),
+    () =>
+      html(
+        UI.Carousel,
+        { label: "Stories", pickers: true, autoplay: 5000 },
+        h("p", null, "One"),
+        h("p", null, "Two"),
+      ),
+  ],
   Slider: [
     () => html(UI.Slider, { label: "Seats" }),
     () => html(UI.Slider, { label: "Price", defaultValue: [20, 80] }),

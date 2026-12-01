@@ -24,6 +24,7 @@
           "components": [
             "Input",
             "TextArea",
+            "FileUpload",
             "Select",
             "Listbox",
             "Combobox",
@@ -45,6 +46,7 @@
           "thumbnail": "Card",
           "components": [
             "Card",
+            "Accordion",
             "Divider",
             "MediaObject",
             "Stack",
@@ -72,6 +74,7 @@
           "components": [
             "Notice",
             "EmptyState",
+            "Skeleton",
             "Toast",
             "Toaster",
             "Modal",
@@ -245,7 +248,8 @@
             "PostList",
             "MockWindow",
             "NetworkIllustration",
-            "ChatPreview"
+            "ChatPreview",
+            "Carousel"
           ]
         }
       ]

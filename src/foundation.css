@@ -255,6 +255,7 @@
     .m-order,
     .m-calendar-timegrid,
     .m-product-list[data-variant="cards"] > li,
+    .m-accordion[data-variant="cards"] > .m-accordion-item,
     .m-mock-window
   ) {
     border: var(--m-card-border, 1px solid var(--m-line));
@@ -711,6 +712,93 @@
     .m-field textarea[data-mono] {
       font-size: 16px;
     }
+  }
+
+  /* == FileUpload == */
+  /* The visually hidden file input inside the zone is the control; the zone
+     shows its focus and forwards pointer clicks to it. */
+  .m-file-upload-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px 16px;
+    border: 1px dashed var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    color: var(--m-muted);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .m-file-upload-zone > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .m-file-upload-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--m-secondary);
+    font-size: 13px;
+  }
+  .m-file-upload-zone:is(:hover, [data-dragging]):not([data-disabled]) {
+    border-color: var(--m-accent);
+    background: var(--m-selected);
+  }
+  .m-file-upload-zone:has(input:focus-visible) {
+    outline: 2px solid var(--m-focus);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-file-upload-zone[data-invalid] {
+    border-color: var(--m-danger);
+  }
+  .m-file-upload-zone[data-disabled] {
+    background: var(--m-sunken);
+    cursor: not-allowed;
+  }
+  .m-file-upload-zone[data-disabled] :is(.m-file-upload-prompt, .m-button) {
+    color: var(--m-muted);
+  }
+  .m-file-upload-zone[data-disabled] .m-button {
+    background: var(--m-sunken);
+    border: 1px dashed var(--m-line-strong);
+  }
+  .m-file-upload-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-file-upload-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-surface);
+    font-size: 13px;
+  }
+  .m-file-upload-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-file-upload-size {
+    flex: none;
+    color: var(--m-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   /* == Slider == */
@@ -1721,6 +1809,62 @@
     cursor: not-allowed;
   }
 
+  /* == Accordion == */
+  .m-accordion {
+    display: grid;
+    min-width: 0;
+  }
+  .m-accordion:not([data-variant]) > .m-accordion-item + .m-accordion-item {
+    border-top: 1px solid var(--m-line);
+  }
+  .m-accordion-heading {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .m-accordion-heading button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: none;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-accordion-heading svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--m-muted);
+    transition: transform 150ms ease;
+  }
+  .m-accordion-heading [aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .m-accordion-panel {
+    min-width: 0;
+    padding: 0 0 16px;
+    color: var(--m-secondary);
+  }
+  .m-accordion[data-variant="cards"] {
+    gap: 12px;
+  }
+  .m-accordion[data-variant="cards"] .m-accordion-heading button {
+    padding: 14px 20px;
+  }
+  .m-accordion[data-variant="cards"] .m-accordion-panel {
+    padding: 0 20px 20px;
+  }
+  /* hidden="until-found" hides with content-visibility, which keeps the box. */
+  .m-accordion .m-accordion-panel[hidden] {
+    padding: 0;
+  }
+
   /* == Layout: Stack, Container, Text and Divider == */
   .m-actions {
     display: flex;
@@ -1990,6 +2134,59 @@
     object-fit: contain;
   }
 
+  /* == Skeleton == */
+  /* Placeholder shapes while content loads. The shimmer stops under reduced
+     motion (the rule at the end of this file); forced colours keep an outline. */
+  .m-skeleton {
+    display: grid;
+    inline-size: 100%;
+    min-width: 0;
+  }
+  .m-skeleton-shape {
+    display: block;
+    height: 0.8em;
+    margin-block: 0.35em;
+    border-radius: calc(var(--m-radius) * 0.75);
+    background: linear-gradient(
+        90deg,
+        transparent 25%,
+        var(--m-line) 50%,
+        transparent 75%
+      )
+      var(--m-sunken);
+    background-size: 200% 100%;
+    /* The highlight starts off the shape, so reduced motion leaves a flat fill. */
+    background-position: 150% 0;
+    animation: m-skeleton 1.6s ease-in-out infinite;
+  }
+  .m-skeleton-shape + .m-skeleton-shape:last-child {
+    width: 60%;
+  }
+  .m-skeleton[data-variant] > .m-skeleton-shape {
+    height: auto;
+    margin: 0;
+  }
+  .m-skeleton[data-variant="block"] {
+    block-size: 120px;
+  }
+  .m-skeleton[data-variant="block"] > .m-skeleton-shape {
+    border-radius: var(--m-radius-lg);
+  }
+  .m-skeleton[data-variant="circle"] {
+    flex: none;
+    inline-size: 40px;
+    aspect-ratio: 1;
+  }
+  .m-skeleton[data-variant="circle"] > .m-skeleton-shape {
+    border-radius: 50%;
+  }
+  @media (forced-colors: active) {
+    .m-skeleton-shape {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+  }
+
   /* == Visually hidden text and skip link == */
   .m-sr-only,
   .m-skip {
@@ -2030,6 +2227,14 @@
       outline: 2px solid CanvasText;
       outline-offset: -2px;
     }
+  }
+}
+@keyframes m-skeleton {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
   }
 }
 @keyframes m-spin {

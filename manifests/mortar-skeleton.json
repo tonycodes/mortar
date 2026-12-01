@@ -1,0 +1,36 @@
+{
+  "id": "mortar-skeleton",
+  "logicalId": "skeleton",
+  "name": "Skeleton",
+  "description": "Placeholder shapes shown while a dashboard panel, list or card loads, in the rough layout of the content to come.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Skeleton",
+  "source": "src/skeleton.tsx",
+  "capabilities": ["status"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "variant": "\"text\" | \"block\" | \"circle\" (default \"text\": lines of body text; block: a chart, image or panel; circle: an avatar or icon)",
+      "lines": "number (text lines, default 1; with more than one the last is shorter)",
+      "width": "string (CSS width such as \"12rem\" or \"60%\"; defaults to the full width, or 40px for a circle)",
+      "height": "string (CSS height of a block or circle; defaults to 120px for a block, or the width for a circle)",
+      "label": "string (read by screen readers in place of the shapes, default \"Loading\"; pass \"\" for all but one skeleton in a group)",
+      "id": "string",
+      "className": "string (layout only, such as grid placement)"
+    },
+    "usage": "Import { Skeleton } from @tonycodes-ui/mortar. Use it where content takes more than a moment to arrive and its layout is known, such as a dashboard card, a list of rows or a profile header. Compose shapes in the content's layout, for example a circle beside two lines of text for a list row, inside the same Card or list the content will fill.",
+    "avoid": "Do not use it for actions in progress (use Button loading), for components that have their own loading state (DataTable, DataGrid and the charts take loading), or for content that is empty or failed (use EmptyState or Notice).",
+    "accessibility": "The shapes are aria-hidden; label is visually hidden text read in their place. Give one skeleton in a group the label and pass label=\"\" to the rest so it is read once. The shimmer stops under prefers-reduced-motion, and shapes keep an outline in forced-colours mode.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/SkeletonPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-skeleton",
+    "states": []
+  }
+}
