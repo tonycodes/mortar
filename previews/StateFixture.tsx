@@ -206,6 +206,45 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
       );
       break;
     }
+    case "MultiSelect":
+      content = (
+        <UI.MultiSelect
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={state === "long" ? ["a", "b"] : []}
+          onChange={changed}
+          options={[
+            { value: "a", label: "First" },
+            { value: "b", label: "Second" },
+          ]}
+        />
+      );
+      break;
+    case "Rating":
+      content = (
+        <UI.Rating
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={0}
+          onChange={changed}
+          // One star: the error assertion reads a single invalid control.
+          max={1}
+        />
+      );
+      break;
+    case "NumberInput":
+      content = (
+        <UI.NumberInput
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={1}
+          onChange={changed}
+        />
+      );
+      break;
     case "TimeSlots":
       content = (
         <UI.TimeSlots

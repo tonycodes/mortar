@@ -25,6 +25,12 @@ export function PreviewCase({ name }: { name: string }) {
     [attachments, setAttachments] = useState<File[]>([]),
     [checkIn, setCheckIn] = useState("2026-12-12"),
     [reportPeriod, setReportPeriod] = useState({ start: "", end: "" }),
+    [labels, setLabels] = useState<string[]>(["design"]),
+    [invites, setInvites] = useState<string[]>([]),
+    [stay, setStay] = useState(0),
+    [support, setSupport] = useState(4),
+    [teamSeats, setTeamSeats] = useState(3),
+    [storage, setStorage] = useState(0.5),
     [slot, setSlot] = useState("");
   const controls = (
     <UI.Input
@@ -1811,6 +1817,94 @@ export function PreviewCase({ name }: { name: string }) {
                 : "none"}
             </output>
           </p>
+        </UI.Stack>
+      );
+      break;
+    case "MultiSelect":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.MultiSelect
+            label="Labels"
+            hint="Choose any that apply"
+            placeholder="Add labels"
+            name="labels"
+            value={labels}
+            onChange={setLabels}
+            options={[
+              { value: "bug", label: "Bug" },
+              { value: "design", label: "Design" },
+              { value: "docs", label: "Docs" },
+              { value: "performance", label: "Performance" },
+              { value: "security", label: "Security", disabled: true },
+            ]}
+          />
+          <p>
+            Chosen labels:{" "}
+            <output aria-label="Chosen labels">{labels.join(", ")}</output>
+          </p>
+          <UI.MultiSelect
+            label="Invite by email"
+            hint="Type an address and choose Add"
+            placeholder="name@example.com"
+            creatable
+            value={invites}
+            onChange={setInvites}
+            options={[{ value: "ana@example.com", label: "ana@example.com" }]}
+          />
+          <p>
+            Invites: <output aria-label="Invites">{invites.join(", ")}</output>
+          </p>
+        </UI.Stack>
+      );
+      break;
+    case "Rating":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.Rating
+            label="How was your stay?"
+            hint="Choose 1 to 5 stars"
+            name="stay"
+            required
+            value={stay}
+            onChange={setStay}
+          />
+          <p>
+            Stay rating: <output aria-label="Stay rating">{stay}</output>
+          </p>
+          <UI.Rating
+            label="How helpful was support?"
+            labels={["Poor", "Fair", "Good", "Very good", "Excellent"]}
+            value={support}
+            onChange={setSupport}
+          />
+        </UI.Stack>
+      );
+      break;
+    case "NumberInput":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.NumberInput
+            label="Seats"
+            hint="1 to 20 seats on the Team plan"
+            name="seats"
+            min={1}
+            max={20}
+            suffix="seats"
+            value={teamSeats}
+            onChange={setTeamSeats}
+          />
+          <p>
+            Seat count: <output aria-label="Seat count">{teamSeats}</output>
+          </p>
+          <UI.NumberInput
+            label="Storage"
+            min={0}
+            max={2}
+            step={0.25}
+            suffix="TB"
+            value={storage}
+            onChange={setStorage}
+          />
         </UI.Stack>
       );
       break;

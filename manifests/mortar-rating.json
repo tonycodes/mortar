@@ -1,0 +1,42 @@
+{
+  "id": "mortar-rating",
+  "logicalId": "rating",
+  "name": "Rating",
+  "description": "A star rating someone sets in a review or feedback form, built as a group of native radios.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Rating",
+  "source": "src/rating.tsx",
+  "capabilities": ["input", "validation"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (the question, shown as the group's legend)",
+      "value": "number (the chosen number of stars; 0 for none)",
+      "onChange": "(value: number) => void",
+      "max": "number (number of stars, default 5)",
+      "labels": "string[] (a name for each star, lowest first, such as \"Poor\" to \"Excellent\"; defaults to \"1 star\", \"2 stars\" and so on)",
+      "name": "string (form field name; the chosen number is submitted)",
+      "hint": "string (help under the legend, announced as the group's description)",
+      "error": "string (marks the group invalid; the message under the legend is announced when it appears and describes the group)",
+      "required": "boolean (marks the stars required and adds a decorative marker to the legend)",
+      "disabled": "boolean",
+      "id": "string (on the fieldset, e.g. the target of an ErrorSummary link)",
+      "className": "string"
+    },
+    "usage": "Import { Rating } from @tonycodes-ui/mortar. Use it in review, feedback and survey forms where people give a score out of a few stars. Pass labels when each level has a meaning, such as Poor to Excellent.",
+    "avoid": "Do not use it to display an average or someone else's rating (ProductReviews shows ratings), or for scales longer than about ten steps (use Slider).",
+    "accessibility": "A fieldset with the label as its legend holds one native radio per star, each named by its star count or by labels. Tab reaches the group and arrow keys change the rating, as for any radio group; Space chooses. The focused star shows a focus ring. Empty stars are outlined in muted ink and chosen stars are solid, so the state keeps 3:1 contrast. Pointing at a star previews it. hint or error sits under the legend and describes the group; each radio is aria-invalid with an error.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/RatingPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-rating-input",
+    "states": ["disabled", "error"],
+    "probe": "rating"
+  }
+}

@@ -213,6 +213,71 @@ export const implementations = {
     await page.keyboard.press("Space");
     await expect(sort).toHaveAttribute("aria-pressed", "true");
   },
+  async "number-input"({ page, root }) {
+    const seats = root.getByRole("spinbutton", { name: "Seats" });
+    const count = root.getByLabel("Seat count");
+    const decrease = root.getByRole("button", { name: "Decrease Seats" });
+    const increase = root.getByRole("button", { name: "Increase Seats" });
+    await expect(seats).toHaveValue("3");
+    await expect(seats).toHaveAttribute("aria-valuemin", "1");
+    await expect(seats).toHaveAttribute("aria-valuemax", "20");
+    await expect(seats).toHaveAttribute("aria-valuetext", "3 seats");
+    await expect(seats).toHaveAccessibleDescription(/1 to 20 seats/);
+    // The buttons stay out of the tab order and keep focus on the input.
+    await expect(increase).toHaveAttribute("tabindex", "-1");
+    await seats.focus();
+    await increase.click();
+    await expect(count).toHaveText("4");
+    await expect(seats).toBeFocused();
+    // Keys: Up and Down by a step, Page Up and Down by ten, Home and End.
+    await page.keyboard.press("ArrowUp");
+    await expect(count).toHaveText("5");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(count).toHaveText("3");
+    await page.keyboard.press("PageUp");
+    await expect(count).toHaveText("13");
+    await page.keyboard.press("PageUp");
+    await expect(count).toHaveText("20");
+    await expect(increase).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Home");
+    await expect(count).toHaveText("1");
+    await expect(seats).toHaveAttribute("aria-valuenow", "1");
+    // At min the − button is aria-disabled but keeps focus where it was.
+    await expect(decrease).toHaveAttribute("aria-disabled", "true");
+    // Playwright treats aria-disabled as disabled, so press it anyway.
+    await decrease.click({ force: true });
+    await expect(count).toHaveText("1");
+    await expect(seats).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(count).toHaveText("20");
+    // Typed text is clamped when committed; unreadable text goes back.
+    await seats.fill("99");
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText("20");
+    await expect(seats).toHaveValue("20");
+    await seats.fill("seven");
+    await seats.blur();
+    await expect(seats).toHaveValue("20");
+    await seats.fill("7");
+    await seats.blur();
+    await expect(count).toHaveText("7");
+    await expect(root.locator('input[name="seats"]')).toHaveValue("7");
+    // A decimal step snaps, and 0 is a number like any other.
+    const storage = root.getByRole("spinbutton", { name: "Storage" });
+    await storage.focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(storage).toHaveValue("0.75");
+    await expect(storage).toHaveAttribute("aria-valuetext", "0.75 TB");
+    await storage.fill("0.6");
+    await page.keyboard.press("Enter");
+    await expect(storage).toHaveValue("0.5");
+    await storage.fill("0");
+    await page.keyboard.press("Enter");
+    await expect(storage).toHaveValue("0");
+    await root.getByRole("button", { name: "Increase Storage" }).click();
+    await expect(storage).toHaveValue("0.25");
+  },
   async textarea({ root }) {
     const field = root.getByLabel("Description");
     await field.fill("Changed\nSecond line");
@@ -569,6 +634,70 @@ export const implementations = {
     await input.blur();
     await expect(input).toHaveValue("Lindsay Walton");
   },
+  async "multi-select"({ page, root }) {
+    const input = root.getByRole("combobox", { name: "Labels" });
+    const chosen = root.getByLabel("Chosen labels");
+    const selected = root.getByRole("list", { name: "Selected Labels" });
+    const status = root.getByRole("status").first();
+    await expect(input).toHaveAccessibleDescription("Choose any that apply");
+    await expect(selected.getByRole("listitem")).toHaveText(["Design"]);
+    // Keyboard: typing filters, Enter adds, and the text clears for the next.
+    await input.fill("perf");
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(chosen).toHaveText("design, performance");
+    await expect(status).toHaveText("Added Performance.");
+    await expect(input).toHaveValue("");
+    // The list stays open for more, showing every option again; chosen
+    // options are selected, and a disabled one can't be chosen.
+    const listbox = page.getByRole("listbox");
+    await expect(listbox.getByRole("option")).toHaveCount(5);
+    await expect(
+      listbox.getByRole("option", { name: "Design" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(
+      listbox.getByRole("option", { name: "Security" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await accessibility(page, ".m-multi-select");
+    await listbox.getByRole("option", { name: "Bug" }).click();
+    await expect(chosen).toHaveText("design, performance, bug");
+    await expect(listbox).toBeVisible();
+    await page.keyboard.press("Escape");
+    // Hidden inputs submit each value.
+    await expect(
+      root.locator('input[type="hidden"][name^="labels"]'),
+    ).toHaveCount(3);
+    // A chip's Remove button removes it and focus moves to the next control.
+    await root.getByRole("button", { name: "Remove Performance" }).click();
+    await expect(chosen).toHaveText("design, bug");
+    await expect(status).toHaveText("Removed Performance.");
+    await expect(
+      root.getByRole("button", { name: "Remove Bug" }),
+    ).toBeFocused();
+    // Backspace in an empty input removes the last value.
+    await input.focus();
+    await page.keyboard.press("Backspace");
+    await expect(chosen).toHaveText("design");
+    await expect(status).toHaveText("Removed Bug.");
+    // Nothing matching is shown and announced.
+    await input.fill("zzz");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(status).toHaveText("No matches");
+    await page.keyboard.press("Escape");
+    // creatable: typed text that matches no option is offered as Add "text".
+    const invite = root.getByRole("combobox", { name: "Invite by email" });
+    await invite.fill("bo@example.com");
+    const add = page.getByRole("option", { name: 'Add "bo@example.com"' });
+    await expect(add).toBeVisible();
+    await add.click();
+    await expect(root.getByLabel("Invites")).toHaveText("bo@example.com");
+    await expect(
+      root
+        .getByRole("list", { name: "Selected Invite by email" })
+        .getByRole("listitem"),
+    ).toHaveText(["bo@example.com"]);
+  },
   async "date-picker"({ page, root }) {
     const trigger = root.getByRole("button", { name: /^Check-in/ });
     const value = root.getByLabel("Check-in value");
@@ -854,6 +983,53 @@ export const implementations = {
     await expect(radios.nth(1)).toBeChecked();
     await radios.first().click();
     await expect(radios.first()).toBeChecked();
+  },
+  async rating({ page, root }) {
+    const stay = root.getByRole("group", { name: "How was your stay?" });
+    const value = root.getByLabel("Stay rating");
+    const stars = stay.locator(".m-rating-star");
+    const filled = stay.locator(".m-rating-star[data-filled]");
+    await expect(stay).toHaveAccessibleDescription("Choose 1 to 5 stars");
+    await expect(stay.getByRole("radio")).toHaveCount(5);
+    await expect(stay.getByRole("radio", { name: "1 star" })).toHaveAttribute(
+      "required",
+      "",
+    );
+    await expect(filled).toHaveCount(0);
+    // Pointing previews; leaving shows the value again.
+    await stars.nth(2).hover();
+    await expect(filled).toHaveCount(3);
+    await page.mouse.move(2, 2);
+    await expect(filled).toHaveCount(0);
+    // A click chooses; the chosen radio is checked and submitted.
+    await stars.nth(3).click();
+    await expect(value).toHaveText("4");
+    await expect(stay.getByRole("radio", { name: "4 stars" })).toBeChecked();
+    await expect(filled).toHaveCount(4);
+    await expect(root.locator('input[name="stay"]:checked')).toHaveValue("4");
+    // Arrow keys change it, as in any radio group, with a visible focus ring.
+    await page.mouse.move(2, 2);
+    await page.keyboard.press("ArrowRight");
+    await expect(value).toHaveText("5");
+    await expect(stay.getByRole("radio", { name: "5 stars" })).toBeFocused();
+    expect(
+      await stars.nth(4).evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(value).toHaveText("3");
+    await expect(filled).toHaveCount(3);
+    // Named levels: each star takes its label as its name.
+    const support = root.getByRole("group", {
+      name: "How helpful was support?",
+    });
+    await expect(
+      support.getByRole("radio", { name: "Very good" }),
+    ).toBeChecked();
+    await support.locator(".m-rating-star").nth(4).click();
+    await expect(
+      support.getByRole("radio", { name: "Excellent" }),
+    ).toBeChecked();
   },
   async tabs({ page, root }) {
     await expect(root.getByRole("tab", { name: "Activity 12" })).toBeVisible();

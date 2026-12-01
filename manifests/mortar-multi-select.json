@@ -1,0 +1,43 @@
+{
+  "id": "mortar-multi-select",
+  "logicalId": "multi-select",
+  "name": "MultiSelect",
+  "description": "A searchable select for several values, shown as removable chips: labels, assignees, filters, and with creatable, tags or email addresses.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "MultiSelect",
+  "source": "src/choice.tsx",
+  "capabilities": ["form"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string",
+      "options": "ChoiceOption[] ({ value, label, description?, leading?, disabled? })",
+      "value": "string[] (the chosen values, in the order they were added)",
+      "onChange": "(value: string[]) => void (called with the full list after a value is added or removed)",
+      "placeholder": "string (shown while nothing is chosen)",
+      "hint": "string",
+      "error": "string (marks the field invalid; announced when it appears)",
+      "disabled": "boolean",
+      "required": "boolean (marks the field required and adds a decorative marker to the label)",
+      "className": "string (on the field root)",
+      "name": "string (form field name; each value is submitted as a hidden input)",
+      "creatable": "boolean (typed text that matches no option is offered as Add \"text\" and becomes a value of its own)",
+      "empty": "{ title: string; description?: string; action?: ReactNode } (shown and announced when the typed text matches no option)"
+    },
+    "usage": "Import { MultiSelect } from @tonycodes-ui/mortar. Use it when people choose several values from a list too long for checkboxes, such as labels, assignees or dashboard filters. Add creatable for free entries such as tags or email addresses, and validate them yourself with error.",
+    "avoid": "Do not use it for one value (use Combobox, Listbox or Select) or for a handful of options that fit on screen (use Checkbox or FilterChip).",
+    "accessibility": "The text input is a combobox labelled by label, with hint or error as its description. Typing filters the options; arrows move through them and Enter chooses, and the list stays open so several can be chosen. Chosen values are chips below the input, each with a Remove button named by its label, in a list named \"Selected <label>\"; removing one moves focus to the next control. Backspace in an empty input removes the last value. A status region mounted from the start announces additions and removals, and says when nothing matches.",
+    "dependencies": ["mortar-filter-chip"]
+  },
+  "preview": {
+    "source": "previews/MultiSelectPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-multi-select",
+    "states": ["disabled", "error", "long"],
+    "probe": "multi-select"
+  }
+}
