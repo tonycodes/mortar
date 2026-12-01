@@ -26,7 +26,9 @@ export function PreviewCase({ name }: { name: string }) {
     [checkIn, setCheckIn] = useState("2026-12-12"),
     [reportPeriod, setReportPeriod] = useState({ start: "", end: "" }),
     [labels, setLabels] = useState<string[]>(["design"]),
-    [invites, setInvites] = useState<string[]>([]);
+    [invites, setInvites] = useState<string[]>([]),
+    [stay, setStay] = useState(0),
+    [support, setSupport] = useState(4);
   const controls = (
     <UI.Input
       label="Project name"
@@ -1849,6 +1851,29 @@ export function PreviewCase({ name }: { name: string }) {
           <p>
             Invites: <output aria-label="Invites">{invites.join(", ")}</output>
           </p>
+        </UI.Stack>
+      );
+      break;
+    case "Rating":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.Rating
+            label="How was your stay?"
+            hint="Choose 1 to 5 stars"
+            name="stay"
+            required
+            value={stay}
+            onChange={setStay}
+          />
+          <p>
+            Stay rating: <output aria-label="Stay rating">{stay}</output>
+          </p>
+          <UI.Rating
+            label="How helpful was support?"
+            labels={["Poor", "Fair", "Good", "Very good", "Excellent"]}
+            value={support}
+            onChange={setSupport}
+          />
         </UI.Stack>
       );
       break;

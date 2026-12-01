@@ -221,6 +221,19 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "Rating":
+      content = (
+        <UI.Rating
+          label={label}
+          disabled={disabled}
+          error={error}
+          value={0}
+          onChange={changed}
+          // One star: the error assertion reads a single invalid control.
+          max={1}
+        />
+      );
+      break;
     case "CommentComposer":
       content = (
         <UI.CommentComposer label={label} error={error} onSubmit={changed} />
