@@ -129,6 +129,10 @@ const factories = {
   ],
   Callout: [() => html(UI.Callout, null, "Note")],
   Card: [() => html(UI.Card, null, "Body")],
+  Skeleton: [
+    () => html(UI.Skeleton),
+    () => html(UI.Skeleton, { variant: "circle", label: "" }),
+  ],
   ChatPreview: [
     () =>
       html(UI.ChatPreview, {

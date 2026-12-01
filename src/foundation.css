@@ -2082,6 +2082,59 @@
     object-fit: contain;
   }
 
+  /* == Skeleton == */
+  /* Placeholder shapes while content loads. The shimmer stops under reduced
+     motion (the rule at the end of this file); forced colours keep an outline. */
+  .m-skeleton {
+    display: grid;
+    inline-size: 100%;
+    min-width: 0;
+  }
+  .m-skeleton-shape {
+    display: block;
+    height: 0.8em;
+    margin-block: 0.35em;
+    border-radius: calc(var(--m-radius) * 0.75);
+    background: linear-gradient(
+        90deg,
+        transparent 25%,
+        var(--m-line) 50%,
+        transparent 75%
+      )
+      var(--m-sunken);
+    background-size: 200% 100%;
+    /* The highlight starts off the shape, so reduced motion leaves a flat fill. */
+    background-position: 150% 0;
+    animation: m-skeleton 1.6s ease-in-out infinite;
+  }
+  .m-skeleton-shape + .m-skeleton-shape:last-child {
+    width: 60%;
+  }
+  .m-skeleton[data-variant] > .m-skeleton-shape {
+    height: auto;
+    margin: 0;
+  }
+  .m-skeleton[data-variant="block"] {
+    block-size: 120px;
+  }
+  .m-skeleton[data-variant="block"] > .m-skeleton-shape {
+    border-radius: var(--m-radius-lg);
+  }
+  .m-skeleton[data-variant="circle"] {
+    flex: none;
+    inline-size: 40px;
+    aspect-ratio: 1;
+  }
+  .m-skeleton[data-variant="circle"] > .m-skeleton-shape {
+    border-radius: 50%;
+  }
+  @media (forced-colors: active) {
+    .m-skeleton-shape {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+  }
+
   /* == Visually hidden text and skip link == */
   .m-sr-only,
   .m-skip {
@@ -2163,6 +2216,14 @@
       outline: 2px solid CanvasText;
       outline-offset: -2px;
     }
+  }
+}
+@keyframes m-skeleton {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
   }
 }
 @keyframes m-spin {
