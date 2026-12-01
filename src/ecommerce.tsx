@@ -16,6 +16,7 @@ import {
   Modal,
 } from "./primitives.js";
 import { Avatar, FilterChip } from "./display.js";
+import { Slider, type SliderRange } from "./slider.js";
 import { ProgressSteps, type ProgressStep } from "./application.js";
 import { ChevronDown, Star } from "./icons.js";
 import { childLevel, headingTag, type HeadingLevel } from "./heading.js";
@@ -630,7 +631,74 @@ export function ProductQuickView({
 export interface FilterFacet {
   id: string;
   label: string;
-  options: { value: string; label: string; count?: number }[];
+  /** Checkbox options. A range facet leaves them out. */
+  options?: { value: string; label: string; count?: number }[];
+  /**
+   * A numeric range, such as price, chosen with a two-thumb Slider instead of
+   * checkboxes. Its selection is `[low, high]` as strings; an empty selection
+   * means the whole range.
+   */
+  range?: FilterRange;
+}
+
+/** The bounds and value text of a range facet. */
+export interface FilterRange {
+  min: number;
+  max: number;
+  step?: number;
+  /** Text for a value, such as a price: beside the slider, in its chip and read as aria-valuetext. */
+  formatValue?: (value: number) => string;
+  /** Accessible names of the two thumbs; default "Minimum <label>" and "Maximum <label>". */
+  thumbLabels?: [string, string];
+}
+
+/** A range facet's selection as numbers, or undefined for the whole range. */
+function rangeValue(range: FilterRange, values: string[] = []) {
+  if (values.length < 2) return undefined;
+  const [low, high] = values.map(Number);
+  if (!Number.isFinite(low) || !Number.isFinite(high)) return undefined;
+  return [Math.min(low, high), Math.max(low, high)] as SliderRange;
+}
+
+/**
+ * A range facet: a two-thumb Slider that reports once a change is finished,
+ * so a drag doesn't refilter (or move the chips in above it) on every step.
+ */
+function RangeFacet({
+  facet,
+  range,
+  values,
+  onChange,
+}: {
+  facet: FilterFacet;
+  range: FilterRange;
+  values?: string[];
+  onChange: (values: string[]) => void;
+}) {
+  const [draft, setDraft] = useState<SliderRange | null>(null);
+  const value = draft ?? rangeValue(range, values) ?? [range.min, range.max];
+  const name = facet.label.toLowerCase();
+  return (
+    <Slider
+      className="m-filter-range"
+      label={facet.label}
+      min={range.min}
+      max={range.max}
+      step={range.step}
+      formatValue={range.formatValue}
+      thumbLabels={range.thumbLabels ?? [`Minimum ${name}`, `Maximum ${name}`]}
+      value={value}
+      onChange={setDraft}
+      onChangeEnd={([low, high]) => {
+        setDraft(null);
+        onChange(
+          low <= range.min && high >= range.max
+            ? []
+            : [String(low), String(high)],
+        );
+      }}
+    />
+  );
 }
 
 /**
@@ -656,14 +724,28 @@ export function ProductFilters({
   className?: string;
 }) {
   const root = useRef<HTMLElement>(null);
-  const active = facets.flatMap((facet) =>
-    (selected[facet.id] || []).map((value) => ({
+  const active = facets.flatMap((facet) => {
+    if (facet.range) {
+      const value = rangeValue(facet.range, selected[facet.id]);
+      if (!value) return [];
+      const text = (n: number) => facet.range?.formatValue?.(n) ?? String(n);
+      return [
+        {
+          facet,
+          value: "range",
+          label: `${facet.label}: ${text(value[0])} – ${text(value[1])}`,
+        },
+      ];
+    }
+    return (selected[facet.id] || []).map((value) => ({
       facet,
       value,
       label:
-        facet.options.find((option) => option.value === value)?.label ?? value,
-    })),
-  );
+        facet.options?.find((option) => option.value === value)?.label ?? value,
+    }));
+  });
+  const setFacet = (facet: string, values: string[]) =>
+    onChange({ ...selected, [facet]: values });
   const toggle = (facet: string, value: string, on: boolean) => {
     const current = selected[facet] || [];
     onChange({
@@ -718,7 +800,8 @@ export function ProductFilters({
               label={item.label}
               onRemove={() => {
                 removedChip.current = index;
-                toggle(item.facet.id, item.value, false);
+                if (item.facet.range) setFacet(item.facet.id, []);
+                else toggle(item.facet.id, item.value, false);
               }}
             />
           ))}
@@ -728,7 +811,26 @@ export function ProductFilters({
         </div>
       )}
       {facets.map((facet) => {
-        const count = (selected[facet.id] || []).length;
+        const count = facet.range
+          ? rangeValue(facet.range, selected[facet.id])
+            ? 1
+            : 0
+          : (selected[facet.id] || []).length;
+        if (facet.range)
+          return (
+            <details key={facet.id} open>
+              <summary>
+                {facet.label}
+                {count > 0 && <span className="m-filter-active">{count}</span>}
+              </summary>
+              <RangeFacet
+                facet={facet}
+                range={facet.range}
+                values={selected[facet.id]}
+                onChange={(values) => setFacet(facet.id, values)}
+              />
+            </details>
+          );
         return (
           <details key={facet.id} open>
             <summary>
@@ -737,7 +839,7 @@ export function ProductFilters({
             </summary>
             <fieldset>
               <legend className="m-sr-only">{facet.label}</legend>
-              {facet.options.map((option) => (
+              {(facet.options ?? []).map((option) => (
                 <Checkbox
                   key={option.value}
                   checked={(selected[facet.id] || []).includes(option.value)}

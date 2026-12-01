@@ -571,6 +571,22 @@
     padding: 0 0 16px;
     border: 0;
   }
+  /* A range facet: the summary already shows its name, so the slider's label
+     is read but not shown, and its value text sits at the start. */
+  .m-filter-range {
+    padding: 0 0 16px;
+  }
+  .m-filter-range .m-slider-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .m-filter-range .m-slider-header {
+    justify-content: flex-start;
+  }
   .m-filter-count {
     margin-left: 6px;
     color: var(--m-muted);

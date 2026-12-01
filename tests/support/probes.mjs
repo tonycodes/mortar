@@ -1769,6 +1769,49 @@ export const implementations = {
     // Facets are native disclosures.
     await root.locator("summary", { hasText: "Category" }).click();
     await expect(root.getByRole("checkbox", { name: /Kitchen/ })).toBeHidden();
+    // A range facet: a two-thumb slider named by the facet, with no chip
+    // while it covers the whole range.
+    const price = root.getByRole("group", { name: "Price" });
+    const low = price.getByRole("slider", { name: "Minimum price" });
+    const high = price.getByRole("slider", { name: "Maximum price" });
+    await expect(low).toHaveAttribute("aria-valuetext", "£0");
+    await expect(high).toHaveAttribute("aria-valuetext", "£250");
+    // Each key press is one finished change: a chip and the selection follow.
+    await low.focus();
+    await page.keyboard.press("PageUp");
+    await expect(applied).toHaveText("price: 25, 250");
+    await expect(
+      chips.getByRole("button", { name: "Remove Price: £25 – £250" }),
+    ).toBeVisible();
+    await expect(root.locator("summary", { hasText: "Price" })).toContainText(
+      "1",
+    );
+    // A drag reports once, when it ends, not on every step.
+    const control = await price.boundingBox();
+    const y = control.y + control.height / 2;
+    await page.mouse.move(control.x + control.width - 1, y);
+    await page.mouse.down();
+    await page.mouse.move(control.x + control.width * 0.6, y, { steps: 5 });
+    await expect(high).toHaveAttribute("aria-valuenow", "150");
+    await expect(applied).toHaveText("price: 25, 250");
+    await page.mouse.up();
+    await expect(applied).toHaveText("price: 25, 150");
+    // Removing the chip restores the whole range.
+    await chips
+      .getByRole("button", { name: "Remove Price: £25 – £150" })
+      .click();
+    await expect(applied).toHaveText("none");
+    await expect(low).toHaveAttribute("aria-valuenow", "0");
+    await expect(high).toHaveAttribute("aria-valuenow", "250");
+    // Back to the whole range by keyboard: no chip, an empty selection.
+    await low.focus();
+    await page.keyboard.press("End");
+    await expect(applied).toHaveText("price: 250, 250");
+    await page.keyboard.press("Home");
+    await expect(applied).toHaveText("none");
+    await expect(
+      root.getByRole("group", { name: "Active filters" }),
+    ).toHaveCount(0);
   },
   async cart({ root }) {
     const count = root.getByLabel("Bag count");

@@ -19,6 +19,12 @@ export interface SliderProps<V extends number | SliderRange = number> {
   defaultValue?: V;
   /** Called with the next value (the same shape as `value`). */
   onChange?: (value: V) => void;
+  /**
+   * Called once a change is finished, with the final value: when a drag or a
+   * press on the track ends, and after each key press. Use it to fetch or
+   * filter once instead of on every step of a drag.
+   */
+  onChangeEnd?: (value: V) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -55,6 +61,7 @@ export function Slider<V extends number | SliderRange = number>({
   value,
   defaultValue,
   onChange,
+  onChangeEnd,
   min = 0,
   max = 100,
   step = 1,
@@ -95,6 +102,13 @@ export function Slider<V extends number | SliderRange = number>({
   // Thumb centres span the control, so pointer positions are measured on it.
   const control = useRef<HTMLDivElement>(null);
   const dragging = useRef<number | null>(null);
+  // The value when a drag started, so its end reports only a real change.
+  const dragFrom = useRef<number[]>([]);
+  const finish = (from: number[]) => {
+    const now = latest.current;
+    if (now.every((n, i) => n === from[i])) return;
+    onChangeEnd?.((range ? [now[0], now[1]] : now[0]) as V);
+  };
 
   const commit = (next: number[]) => {
     if (next.every((n, i) => n === latest.current[i])) return;
@@ -140,7 +154,9 @@ export function Slider<V extends number | SliderRange = number>({
                   : undefined;
     if (next === undefined) return;
     event.preventDefault();
+    const from = latest.current;
     move(index, next);
+    finish(from);
   };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled || event.button !== 0) return;
@@ -159,6 +175,7 @@ export function Slider<V extends number | SliderRange = number>({
             ? 0
             : 1;
     dragging.current = index;
+    dragFrom.current = latest.current;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     move(index, raw);
     thumbs.current[index]?.focus();
@@ -168,7 +185,9 @@ export function Slider<V extends number | SliderRange = number>({
     move(dragging.current, at(event.clientX));
   };
   const endDrag = () => {
+    if (dragging.current === null) return;
     dragging.current = null;
+    finish(dragFrom.current);
   };
 
   const text = (n: number) => (formatValue ? formatValue(n) : String(n));

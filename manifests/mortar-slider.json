@@ -16,6 +16,7 @@
       "value": "V where V extends number | [number, number] (controlled; a [low, high] pair makes it a range with two thumbs)",
       "defaultValue": "V where V extends number | [number, number] (uncontrolled starting value; a pair makes it a range)",
       "onChange": "(value: V) => void (receives the same shape as value: a number, or [low, high])",
+      "onChangeEnd": "(value: V) => void (called once a change is finished, with the final value: when a drag or a press on the track ends, and after each key press; for fetching or filtering once per change)",
       "min": "number (default 0)",
       "max": "number (default 100)",
       "step": "number (default 1; arrow keys move one step, Page Up and Page Down a tenth of the range)",
