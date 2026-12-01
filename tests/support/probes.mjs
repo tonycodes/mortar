@@ -245,7 +245,8 @@ export const implementations = {
     await expect(seats).toHaveAttribute("aria-valuenow", "1");
     // At min the − button is aria-disabled but keeps focus where it was.
     await expect(decrease).toHaveAttribute("aria-disabled", "true");
-    await decrease.click();
+    // Playwright treats aria-disabled as disabled, so press it anyway.
+    await decrease.click({ force: true });
     await expect(count).toHaveText("1");
     await expect(seats).toBeFocused();
     await page.keyboard.press("End");
