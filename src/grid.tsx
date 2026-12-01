@@ -858,6 +858,7 @@ export function DataGrid<T extends { id: string }>({
                   </PopoverButton>
                   <PopoverPanel
                     anchor="bottom end"
+                    transition
                     className="m-data-grid-columns-panel"
                   >
                     <fieldset>

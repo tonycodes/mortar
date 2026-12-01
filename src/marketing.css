@@ -65,7 +65,7 @@
     --m-icon-size: 14px;
   }
   .m-flyout-trigger svg {
-    transition: transform 120ms;
+    transition: transform var(--m-duration-fast) var(--m-ease);
   }
   .m-flyout-panel {
     z-index: var(--m-z-popover);
@@ -139,6 +139,18 @@
     overflow-y: auto;
     background: var(--m-paper);
     color: var(--m-ink);
+    transition:
+      opacity var(--m-duration) var(--m-ease),
+      translate var(--m-duration) var(--m-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-marketing-panel[data-closed] {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+  .m-marketing-panel[data-leave] {
+    transition-duration: var(--m-duration-fast);
   }
   .m-marketing-panel .m-dialog-heading {
     margin: 0;
@@ -174,7 +186,7 @@
   .m-marketing-panel-nav summary svg {
     width: 18px;
     height: 18px;
-    transition: transform 120ms;
+    transition: transform var(--m-duration-fast) var(--m-ease);
   }
   .m-marketing-panel-nav details > a {
     display: flex;
@@ -2846,7 +2858,9 @@
     height: 8px;
     border-radius: var(--m-radius-full);
     background: var(--m-muted);
-    transition: width 0.15s;
+    transition:
+      width var(--m-duration-fast) var(--m-ease),
+      background-color var(--m-duration-fast) var(--m-ease);
   }
   .m-carousel-pickers button[aria-current="true"]::before {
     width: 20px;

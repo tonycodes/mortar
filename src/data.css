@@ -451,7 +451,7 @@
   .m-data-grid-expand svg {
     width: 16px;
     height: 16px;
-    transition: rotate 0.15s ease;
+    transition: rotate var(--m-duration-fast) var(--m-ease);
   }
   .m-data-grid-expand[aria-expanded="true"] svg {
     rotate: 90deg;

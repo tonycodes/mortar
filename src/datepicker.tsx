@@ -317,6 +317,7 @@ function PickerField({
             </PopoverButton>
             <PopoverPanel
               anchor="bottom start"
+              transition
               className="m-popover m-date-picker-panel"
               role="dialog"
               aria-label={label}

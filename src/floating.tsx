@@ -200,6 +200,7 @@ export function Popover({
           <PopoverPanel
             anchor={align === "center" ? "bottom" : `bottom ${align}`}
             focus
+            transition
             className="m-popover"
             role="group"
             aria-labelledby={title ? titleId : undefined}

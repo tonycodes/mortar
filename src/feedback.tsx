@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { DialogPanel, DialogTitle, Description } from "@headlessui/react";
 import { Button, Input, type LinkAction, type Tone } from "./primitives.js";
 import { KitLink } from "./navigation.js";
@@ -92,6 +99,46 @@ export function Toast({
   );
 }
 
+/** A toast as rendered: current, or leaving after the consumer removed it. */
+type ShownToast = { item: ToastItem; leaving: boolean };
+
+/**
+ * The toasts to render: the consumer's items, plus toasts they removed that
+ * are still easing out, each kept where it was.
+ */
+function withLeaving(
+  items: ToastItem[],
+  previous: ShownToast[],
+  gone: ReadonlySet<string>,
+): ShownToast[] {
+  const current = new Set(items.map((item) => item.id));
+  const shown: ShownToast[] = items.map((item) => ({ item, leaving: false }));
+  previous.forEach((entry, index) => {
+    const { id } = entry.item;
+    if (current.has(id) || gone.has(id)) return;
+    // After the nearest earlier toast that is still shown, else first.
+    let at = 0;
+    for (let i = index - 1; i >= 0; i--) {
+      const before = shown.findIndex((s) => s.item.id === previous[i].item.id);
+      if (before !== -1) {
+        at = before + 1;
+        break;
+      }
+    }
+    shown.splice(at, 0, { item: entry.item, leaving: true });
+  });
+  return shown;
+}
+
+/** True once the element has no CSS transition still running. */
+const settled = (el: Element) =>
+  !(el.getAnimations?.() ?? []).some(
+    (a) =>
+      typeof CSSTransition !== "undefined" &&
+      a instanceof CSSTransition &&
+      a.playState !== "finished",
+  );
+
 const spoken = (items: ToastItem[]) =>
   items
     .map((item) => [item.title, item.description].filter(Boolean).join(". "))
@@ -117,6 +164,41 @@ export function Toaster({
 }) {
   const region = useRef<HTMLElement>(null);
   const seen = useRef<Set<string> | null>(null);
+  // Removed toasts ease out before they unmount. `gone` holds the ids whose
+  // exit has finished; `shown` is what the last render drew.
+  const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
+  const shown = useRef<ShownToast[]>([]);
+  const rendered = withLeaving(items, shown.current, gone);
+  const finish = (id: string) =>
+    setGone((previous) => new Set(previous).add(id));
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useLayoutEffect(() => {
+    shown.current = rendered;
+    // A finished exit is no longer drawn, so it can be forgotten: a toast
+    // that comes back with the same id then shows and leaves again.
+    if (gone.size) setGone(new Set());
+    const list = region.current?.querySelector(":scope > ol");
+    rendered.forEach((entry, index) => {
+      const { id } = entry.item;
+      if (!entry.leaving) return;
+      // With no transition (reduced motion, or no CSS) it goes before the
+      // browser paints it; otherwise on transitionend, or after a fallback.
+      const li = list?.children[index];
+      if (!li || settled(li)) finish(id);
+      else if (!timers.current.has(id))
+        timers.current.set(
+          id,
+          setTimeout(() => {
+            timers.current.delete(id);
+            finish(id);
+          }, 1000),
+        );
+    });
+  });
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((timer) => clearTimeout(timer));
+  }, []);
   const [announcement, setAnnouncement] = useState({
     polite: "",
     assertive: "",
@@ -147,8 +229,20 @@ export function Toaster({
       tabIndex={-1}
     >
       <ol>
-        {items.map(({ id, ...item }) => (
-          <li key={id}>
+        {rendered.map(({ item: { id, ...item }, leaving }) => (
+          <li
+            key={id}
+            data-closed={leaving || undefined}
+            inert={leaving || undefined}
+            aria-hidden={leaving || undefined}
+            onTransitionEnd={(event) => {
+              if (leaving && event.target === event.currentTarget) {
+                clearTimeout(timers.current.get(id));
+                timers.current.delete(id);
+                finish(id);
+              }
+            }}
+          >
             <Toast
               {...item}
               onDismiss={() => {
@@ -217,7 +311,10 @@ export function ConfirmDialog({
   return (
     <DialogFrame open={open} onClose={onClose} component="ConfirmDialog">
       <div className="m-dialog-position">
-        <DialogPanel className={cx("m-dialog-panel", "m-confirm", className)}>
+        <DialogPanel
+          transition
+          className={cx("m-dialog-panel", "m-confirm", className)}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();

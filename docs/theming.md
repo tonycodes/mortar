@@ -359,6 +359,7 @@ Override these on `:root` or on any container to retheme shape and rhythm:
 - **Radius:** `--m-radius-xs|sm`, `--m-radius`, `--m-radius-lg|xl|full`.
 - **Sizing and density:** `--m-control`, `--m-pad`, `--m-font-size`, `--m-row-pad`, `--m-icon`. `data-mortar-density="compact" | "spacious"` adjusts these.
 - **Stacking:** `--m-z-sticky|overlay|popover|toast|skip`.
+- **Motion:** `--m-duration-fast` (120ms: control states and overlays leaving), `--m-duration` (160ms: overlays entering), `--m-duration-slow` (200ms: panels sliding from an edge) and `--m-ease`. All three durations are `0ms` under `prefers-reduced-motion: reduce`, and one shared rule also removes every Mortar transition and animation there.
 
 What follows the scales, and what does not:
 
@@ -367,6 +368,7 @@ What follows the scales, and what does not:
 - **Tracking:** display titles and big numbers read `--m-tracking-display`, headings `--m-tracking-heading`, uppercase labels `--m-tracking-caps`, and text that resets to normal reads `--m-tracking-body`. Titles tuned to other values, such as the hero's `-0.045em` or section titles' `-0.035em`, stay fixed.
 - **Leading:** display titles read `--m-leading-display`, testimonial quotes `--m-leading-heading`, and long-form text `--m-leading-body`. Other line heights stay fixed, including compact table and calendar text at 1.3, which does not follow `--m-leading-heading`.
 - **Space:** component padding, gaps and margins do not read `--m-space-*` yet. Use the space scale in your own layouts.
+- **Motion:** every transition reads the duration tokens. Controls (buttons, fields, select, Checkbox, Switch, tabs, SegmentedControl, pagination, chips and navigation links) ease colour, background, border and shadow; the focus ring stays instant. Overlays use Headless UI's `transition` states: Modal and ConfirmDialog fade the backdrop and fade and scale the panel, SlideOver and the mobile navigation slide from their edge, and Dropdown, Listbox and Combobox options, flyouts, Popover and CommandPalette fade with a small offset, and Tooltip fades. A toast slides up and fades in, and a dismissed one fades out before it is removed. Contained dialogs (`portal="contained"`) fade in and close at once. Set the three durations to `0ms` on `:root` to turn motion off everywhere (portalled overlays read them from `:root`, not from the container that opened them).
 
 ## Tailwind utilities
 
