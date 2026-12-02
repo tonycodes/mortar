@@ -2,9 +2,11 @@
 
 ## PR
 
-- Branch: `cursor/safe-area-utilities-d4ac` into `main`.
+- URL: https://github.com/tonywritescode/mortar/pull/265
+- Branch: `cursor/safe-area-utilities-d4ac` into `main`
 - Implementation SHA: `eee21a1a9d84822da1b6de4916fa4137806362a6`
-- Pull request URL: filled in the agent report after the PR is opened. A follow-up commit on this branch only records that URL if the report and this file would otherwise disagree.
+- Head SHA when the PR was opened: `3b6e9a4e1e3a1bb1fc9ba25c24e0724170efe8b8`
+- The commit that records this URL is the branch tip after it is pushed. Its SHA is the head SHA in the agent report.
 
 Closes #259. Tracking issue: https://github.com/tonywritescode/mortar/issues/261
 
