@@ -514,6 +514,7 @@ const factories = {
         steps: [{ id: "a", name: "A", status: "current" }],
       }),
   ],
+  PrintRoot: [() => html(UI.PrintRoot, null, "Receipt")],
   Prose: [() => html(UI.Prose, null, h("p", null, "Body"))],
   RadioGroup: [
     () =>
