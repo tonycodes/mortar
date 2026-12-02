@@ -6,7 +6,7 @@
 - Branch: `cursor/safe-area-utilities-d4ac` into `main`
 - Implementation SHA: `eee21a1a9d84822da1b6de4916fa4137806362a6`
 - Head SHA when the PR was opened: `3b6e9a4e1e3a1bb1fc9ba25c24e0724170efe8b8`
-- The commit that records this URL is the branch tip after it is pushed. Its SHA is the head SHA in the agent report.
+- Head SHA that records this URL: `722b19fcf7d1dcb7a0124a471e2c23dc63abf07a`
 
 Closes #259. Tracking issue: https://github.com/tonywritescode/mortar/issues/261
 
@@ -42,6 +42,7 @@ Before the PR:
 
 - `get_minimal_context`: same graph, risk low (0.00). Flows named were email templates (graph neighbours, not callers of the new utility).
 - `get_impact_radius` on the eight source files: 26 nodes directly changed, 82 nodes within one hop, 36 additional files, risk high. Named entities were CheckEmailTemplate, ResendButton, SignInForm, SignUpTemplate, and Sample — neighbours of shared layout, not a safe-area call graph (there was none).
+- `get_pull_request_assessment` for PR 265, called immediately after it was opened, returned `no_pull_request`. Hive had not indexed the new pull request yet.
 
 ## Caveats
 
