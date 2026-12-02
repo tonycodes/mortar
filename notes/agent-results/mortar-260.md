@@ -2,8 +2,9 @@
 
 ## PR
 
-- URL: filled in after the pull request is opened
+- URL: https://github.com/tonywritescode/mortar/pull/264
 - Implementation commit: `771bf56e6a25b7de3310dd1a91fc8315f5425f3a`
+- Results note commit: `233a023a5381cbd5519d8ff372d15e6860466c3c`
 - Branch: `cursor/print-root-6e93`
 - Base: `main`
 - Closes #260. Tracking issue: #261. Not merged.
@@ -43,6 +44,7 @@ Before opening the PR:
 
 - `detect_changes` on the 12 changed paths: risk 0.30, 0 affected flows. The only functions it scored are pre-existing helpers in `tests/component-marker.test.mjs` (`noop`, `onChange`, `opening`). It reported those two helpers as test gaps. It did not see `PrintRoot` because that file is not in the index.
 - `get_impact_radius` (depth 1) on `src/print.tsx`, `src/foundation.css`, `src/index.ts`: 1 changed node (`src/index.ts`), 25 impacted files, all importers of the package entry (playground, previews, browser fixtures).
+- `get_pull_request_assessment` for PR 264: `no_pull_request`. Hive said it tracks pull requests on GitHub App repositories only, and no open pull request matched. There were no `must` actions to apply.
 
 ## Caveats
 
