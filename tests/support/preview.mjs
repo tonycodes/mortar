@@ -120,6 +120,11 @@ export async function openOverlay(page, component, root) {
   await opener.click();
   await expect(dialog).toBeVisible();
   if (component.export === "ConfirmDialog") {
+    // Description is already a slot here (Headless UI Description), separate
+    // from Modal's. It must keep naming the dialog's accessible description.
+    await expect(dialog).toHaveAccessibleDescription(
+      "This removes the project, its deployments and environment variables.",
+    );
     const confirm = dialog.getByRole("button", {
       name: "Delete project",
       exact: true,
