@@ -2,9 +2,9 @@
 
 ## PR
 
-- Pull request: opened from `cursor/safe-area-utilities-d4ac` into `main`. URL is in the agent report (created after this file).
-- Implementation commit: `fa6ed8d1e428449c19776a5b13b52facafb919aa`
-- Head SHA: the commit that adds this notes file, parent `fa6ed8d1e428449c19776a5b13b52facafb919aa`. The agent report states that SHA after the commit.
+- Branch: `cursor/safe-area-utilities-d4ac` into `main`.
+- Implementation SHA: `eee21a1a9d84822da1b6de4916fa4137806362a6`
+- Pull request URL: filled in the agent report after the PR is opened. A follow-up commit on this branch only records that URL if the report and this file would otherwise disagree.
 
 Closes #259. Tracking issue: https://github.com/tonywritescode/mortar/issues/261
 
