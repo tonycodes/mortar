@@ -7,9 +7,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   html,
+  Input,
   LauncherBar,
   MenuList,
   QuantityStepper,
+  SegmentedControl,
   ShoppingCart,
   Tabs,
 } from "./support/render.mjs";
@@ -464,4 +466,120 @@ test("MenuList columns={2} is marked on the root, and the default is not", () =>
     html(MenuList, { label: "Menu", groups, onAdd: noop, columns: 1 }),
     /data-columns/,
   );
+});
+
+test('MenuList density="compact" gives every row a tile and one summary line', () => {
+  const markup = html(MenuList, {
+    label: "Menu",
+    groups: tagged,
+    onAdd: noop,
+    density: "compact",
+  });
+  assert.match(markup, /class="m-menu-list" data-density="compact"/);
+  // A tile on both rows; with no image it shows the first letter.
+  assert.equal(count(markup, /class="m-menu-list-image"/g), 2);
+  assert.equal(
+    count(
+      markup,
+      /<span class="m-menu-list-image"><span class="m-menu-list-initial" aria-hidden="true">[MP]<\/span><\/span>/g,
+    ),
+    2,
+  );
+  // Tags first, as plain text, then the description: no chips.
+  assert.match(
+    markup,
+    /<span class="m-menu-list-summary">Vegetarian, Contains gluten, Wood-fired, House · Tomato and basil\.<\/span>/,
+  );
+  assert.doesNotMatch(markup, /m-menu-list-tag"|m-menu-list-description/);
+  // The price is at the end of the row with the note under it.
+  assert.match(
+    markup,
+    /<span class="m-menu-list-end"><span class="m-product-price">£9\.50<\/span><span class="m-menu-list-note">820 kcal<\/span><\/span>/,
+  );
+  // A row with neither tags nor description has no summary line.
+  assert.equal(count(markup, /class="m-menu-list-summary"/g), 1);
+  // The default density is unmarked and keeps its chips.
+  const plain = html(MenuList, { label: "Menu", groups: tagged, onAdd: noop });
+  assert.doesNotMatch(
+    plain,
+    /data-density|m-menu-list-summary|m-menu-list-end/,
+  );
+});
+
+test('ShoppingCart stepper="start" leads each compact line with a plain stepper', () => {
+  const items = [
+    { id: "a", name: "Pizza", meta: "Extra basil", price: "£9", quantity: 2 },
+  ];
+  const props = { items, onQuantityChange: noop, onRemove: noop };
+  const start = html(ShoppingCart, {
+    ...props,
+    layout: "compact",
+    stepper: "start",
+  });
+  assert.match(
+    start,
+    /class="m-cart" data-layout="compact" data-stepper="start"[^>]*><li><div data-m-component="QuantityStepper" class="m-quantity-stepper" role="group" aria-label="Quantity, Pizza" data-size="sm" data-variant="plain">/,
+  );
+  assert.match(start, /<p class="m-product-price">£9<\/p><\/li>/);
+  const end = html(ShoppingCart, { ...props, layout: "compact" });
+  assert.doesNotMatch(end, /data-stepper|data-variant/);
+  assert.match(end, /<\/div><\/li>/);
+  // The list layout ignores it.
+  assert.doesNotMatch(
+    html(ShoppingCart, { ...props, stepper: "start" }),
+    /data-stepper/,
+  );
+});
+
+test('QuantityStepper variant="plain" is marked on the root', () => {
+  const props = { label: "Tickets", value: 1, onChange: noop };
+  assert.match(
+    html(QuantityStepper, { ...props, variant: "plain" }),
+    /data-variant="plain"/,
+  );
+  assert.doesNotMatch(html(QuantityStepper, props), /data-variant/);
+});
+
+test('Tabs countTone="accent" is marked on the tablist', () => {
+  const props = {
+    label: "Sections",
+    value: "a",
+    onChange: noop,
+    items: [{ id: "a", label: "All", count: 3, content: "x" }],
+  };
+  assert.match(
+    html(Tabs, { ...props, countTone: "accent" }),
+    /role="tablist" aria-label="Sections" data-count-tone="accent"/,
+  );
+  assert.doesNotMatch(html(Tabs, props), /data-count-tone/);
+});
+
+test("Input labelHidden keeps the label for assistive technology only", () => {
+  const hidden = html(Input, { label: "Search the menu", labelHidden: true });
+  assert.match(
+    hidden,
+    /<label for="([^"]+)" class="m-sr-only">Search the menu<\/label>/,
+  );
+  assert.doesNotMatch(hidden, /labelhidden/i);
+  assert.match(
+    html(Input, { label: "Email" }),
+    /<label for="[^"]+">Email<\/label>/,
+  );
+});
+
+test('SegmentedControl layout="fill" is marked on the root', () => {
+  const props = {
+    label: "How you get it",
+    value: "a",
+    onChange: noop,
+    options: [
+      { value: "a", label: "Collection" },
+      { value: "b", label: "Delivery" },
+    ],
+  };
+  assert.match(
+    html(SegmentedControl, { ...props, layout: "fill" }),
+    /class="m-segmented" data-layout="fill" role="group"/,
+  );
+  assert.doesNotMatch(html(SegmentedControl, props), /data-layout/);
 });

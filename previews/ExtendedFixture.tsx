@@ -237,6 +237,8 @@ export function ExtendedCase({ name }: { name: string }) {
             side="bottom"
             size="xl"
             headerActions={<UI.Badge>2 items</UI.Badge>}
+            closeLabel="Close"
+            closeVariant="labelled"
             header={
               <UI.SegmentedControl
                 label="How you get it"

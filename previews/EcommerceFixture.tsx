@@ -350,6 +350,16 @@ export function EcommerceCase({ name }: { name: string }) {
   const [basket, setBasket] = useState(basketLines);
   const [menu, setMenu] = useState<Record<string, number>>({ margherita: 1 });
   const [menuDetails, setMenuDetails] = useState("");
+  const [orderLines, setOrderLines] = useState([
+    {
+      id: "margherita",
+      name: "Margherita",
+      meta: "Extra basil, no olives",
+      price: "£19.00",
+      quantity: 2,
+    },
+    { id: "soda", name: "Blood orange soda", price: "£3.00", quantity: 1 },
+  ]);
   const menuStep = (id: string, by: number) =>
     setMenu((current) => ({ ...current, [id]: (current[id] ?? 0) + by }));
   const [filters, setFilters] = useState<Record<string, string[]>>({
@@ -546,14 +556,37 @@ export function EcommerceCase({ name }: { name: string }) {
               empty={{ title: "Your basket is empty" }}
             />
           </div>
+          <UI.Divider />
+          <div className="max-w-xs">
+            <UI.ShoppingCart
+              label="Items in your order"
+              layout="compact"
+              stepper="start"
+              items={orderLines}
+              onQuantityChange={(id, quantity) =>
+                setOrderLines((current) =>
+                  current.map((item) =>
+                    item.id === id ? { ...item, quantity } : item,
+                  ),
+                )
+              }
+              onRemove={(id) =>
+                setOrderLines((current) =>
+                  current.filter((item) => item.id !== id),
+                )
+              }
+              empty={{ title: "Your order is empty" }}
+            />
+          </div>
         </>
       );
       break;
     case "MenuList":
       example = (
-        <div className="max-w-md">
+        <div>
           <UI.MenuList
             label="Menu"
+            className="max-w-md"
             groups={menuGroups.map((group) => ({
               ...group,
               items: group.items.map((item) => ({
@@ -569,6 +602,23 @@ export function EcommerceCase({ name }: { name: string }) {
             {Object.values(menu).reduce((n, quantity) => n + quantity, 0)}
           </output>
           <output aria-label="Details opened for">{menuDetails}</output>
+          <UI.Divider />
+          <UI.MenuList
+            label="Compact rows"
+            className="max-w-md"
+            density="compact"
+            groups={menuGroups.map((group) => ({
+              ...group,
+              id: undefined,
+              items: group.items.map((item) => ({
+                ...item,
+                quantity: menu[item.id],
+              })),
+            }))}
+            onAdd={(id) => menuStep(id, 1)}
+            onRemove={(id) => menuStep(id, -1)}
+            onDetails={setMenuDetails}
+          />
           <UI.Divider />
           <UI.MenuList
             label="Two columns when wide"

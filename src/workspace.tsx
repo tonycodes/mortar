@@ -56,6 +56,11 @@ export interface SlideOverProps {
   size?: "md" | "lg" | "xl" | "full";
   /** Name of the close button, e.g. translated (default "Close panel"). */
   closeLabel?: string;
+  /**
+   * `icon` (default) is an icon-only button. `labelled` is an outlined button
+   * 44px high that shows `closeLabel` as text before the icon.
+   */
+  closeVariant?: "icon" | "labelled";
   /** Class on the sliding panel. */
   className?: string;
   /**
@@ -77,6 +82,7 @@ export function SlideOver({
   side = "end",
   size = "md",
   closeLabel = "Close panel",
+  closeVariant = "icon",
   className,
   portal = "document",
 }: SlideOverProps) {
@@ -102,9 +108,16 @@ export function SlideOver({
       {headerActions && (
         <div className="m-slide-over-header-actions">{headerActions}</div>
       )}
-      <Button variant="ghost" icon={<Close />} iconOnly onClick={onClose}>
-        {closeLabel}
-      </Button>
+      {closeVariant === "labelled" ? (
+        <button type="button" className="m-slide-over-close" onClick={onClose}>
+          {closeLabel}
+          <Close />
+        </button>
+      ) : (
+        <Button variant="ghost" icon={<Close />} iconOnly onClick={onClose}>
+          {closeLabel}
+        </Button>
+      )}
       {headerContent && (
         <div className="m-slide-over-header">{headerContent}</div>
       )}

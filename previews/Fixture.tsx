@@ -134,6 +134,12 @@ export function PreviewCase({ name }: { name: string }) {
             }
           />
           <UI.Input label="Website" prefix="https://" suffix=".com" />
+          <UI.Input
+            label="Search the menu"
+            labelHidden
+            type="search"
+            placeholder="Search the menu"
+          />
         </>
       );
       break;
@@ -389,6 +395,7 @@ export function PreviewCase({ name }: { name: string }) {
               label="Menu sections"
               variant="pills"
               controls="menu-results"
+              countTone="accent"
               value={course}
               onChange={setCourse}
               items={[
@@ -1666,15 +1673,29 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "SegmentedControl":
       example = (
-        <UI.SegmentedControl
-          label="View"
-          value={value}
-          onChange={setValue}
-          options={[
-            { value: "first", label: "Overview" },
-            { value: "second", label: "Activity" },
-          ]}
-        />
+        <UI.Stack gap="xl">
+          <UI.SegmentedControl
+            label="View"
+            value={value}
+            onChange={setValue}
+            options={[
+              { value: "first", label: "Overview" },
+              { value: "second", label: "Activity" },
+            ]}
+          />
+          <div className="max-w-xs">
+            <UI.SegmentedControl
+              label="How you get it"
+              layout="fill"
+              value={value}
+              onChange={setValue}
+              options={[
+                { value: "first", label: "Collection" },
+                { value: "second", label: "Delivery" },
+              ]}
+            />
+          </div>
+        </UI.Stack>
       );
       break;
     case "CodeBlock":

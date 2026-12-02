@@ -195,6 +195,28 @@
       order: 2;
     }
   }
+  /* closeVariant="labelled": an outlined button with the label and icon. */
+  .m-slide-over > header > .m-slide-over-close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px 0 16px;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    color: var(--m-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-slide-over > header > .m-slide-over-close:hover {
+    background: var(--m-sunken);
+  }
+  .m-slide-over-close svg {
+    width: var(--m-icon, 20px);
+    height: var(--m-icon, 20px);
+  }
   .m-slide-over-title > h2 {
     font-size: 17px;
     font-weight: var(--m-weight-heading, var(--m-weight-semibold));

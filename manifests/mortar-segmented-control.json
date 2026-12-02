@@ -16,9 +16,10 @@
       "value": "string",
       "options": "{ value: string; label: string }[]",
       "onChange": "(value: string) => void",
+      "layout": "\"inline\" | \"fill\" (fill spans its container with equal-width, 40px-high options, for two to four choices; default inline)",
       "className": "string (on the root element)"
     },
-    "usage": "Import { SegmentedControl } from @tonycodes-ui/mortar. Compose with the public typed props.",
+    "usage": "Import { SegmentedControl } from @tonycodes-ui/mortar. Compose with the public typed props. Use layout=\"fill\" for two to four exclusive choices in a form or order panel, such as Collection or Delivery. It is a group of toggle buttons (aria-pressed), not a radio group.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
     "dependencies": []

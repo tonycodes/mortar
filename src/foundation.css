@@ -202,6 +202,7 @@
     .m-flyout-trigger,
     .m-cart-remove,
     .m-menu-list button,
+    .m-slide-over-close,
     .m-filter-clear,
     .m-menu :is(button, a),
     .m-notice-dismiss,
@@ -365,6 +366,16 @@
   .m-tab-count {
     background: var(--m-sunken);
     color: var(--m-secondary);
+  }
+  /* countTone="accent": a badge on the brand's accent fill. */
+  .m-tabs[data-count-tone="accent"] .m-tab-count {
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: var(--m-accent);
+    background-image: var(--m-accent-fill);
+    color: var(--m-on-accent);
+    font-weight: var(--m-weight-bold);
   }
   :is(.m-tabs [role="tab"], .m-tab-nav a):hover:not(
       [aria-selected="true"],
@@ -1028,6 +1039,24 @@
   .m-quantity-stepper[data-size="sm"] .m-quantity-value {
     font-size: 13px;
   }
+  /* variant="plain": no border; text buttons 32px wide and 44px high. */
+  .m-quantity-stepper[data-variant="plain"] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .m-quantity-stepper[data-variant="plain"] .m-quantity-step {
+    width: 32px;
+    height: 44px;
+    border-radius: var(--m-radius-control, var(--m-radius));
+    font-size: 18px;
+  }
+  .m-quantity-stepper[data-variant="plain"] .m-quantity-value {
+    min-width: 18px;
+    padding-inline: 0;
+    font-size: var(--m-font-size);
+    font-weight: var(--m-weight-bold);
+  }
   .m-quantity-stepper[data-disabled] {
     background: var(--m-sunken);
     color: var(--m-muted);
@@ -1654,6 +1683,27 @@
     background: var(--m-surface);
     color: var(--m-ink);
     border-color: var(--m-line);
+  }
+  /* layout="fill": equal-width, 40px-high options across the container. */
+  .m-segmented[data-layout="fill"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    width: 100%;
+    gap: 3px;
+    background: var(--m-line);
+  }
+  .m-segmented[data-layout="fill"] button {
+    min-height: max(40px, var(--m-touch-target));
+    overflow: hidden;
+    color: var(--m-secondary);
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+    text-overflow: ellipsis;
+  }
+  .m-segmented[data-layout="fill"] [aria-pressed="true"] {
+    border-color: transparent;
+    color: var(--m-ink);
   }
 
   /* == FilterChip == */

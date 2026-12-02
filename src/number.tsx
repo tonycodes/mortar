@@ -188,6 +188,7 @@ export function QuantityStepper({
   max,
   step = 1,
   size = "md",
+  variant = "outlined",
   decreaseLabel,
   increaseLabel,
   name,
@@ -211,6 +212,11 @@ export function QuantityStepper({
   step?: number;
   /** md (default) uses the control height; sm is for dense rows and keeps the touch target. */
   size?: "sm" | "md";
+  /**
+   * `outlined` (default) is a bordered pill. `plain` has no border: two text
+   * buttons 32px wide and 44px high around the value, for a dense order line.
+   */
+  variant?: "outlined" | "plain";
   /** Form field name; the number is submitted from a hidden input. */
   name?: string;
   disabled?: boolean;
@@ -257,6 +263,7 @@ export function QuantityStepper({
       role="group"
       aria-label={label}
       data-size={size === "md" ? undefined : size}
+      data-variant={variant === "outlined" ? undefined : variant}
       data-disabled={disabled || undefined}
     >
       {button(-1)}

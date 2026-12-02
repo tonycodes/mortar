@@ -14,6 +14,7 @@ import {
   Notice,
   SaveBar,
   SegmentedControl,
+  ShoppingCart,
   SlideOver,
   Switch,
   Tabs,
@@ -224,6 +225,8 @@ function PanesSheetCase() {
         side="bottom"
         size="full"
         padding="none"
+        closeVariant="labelled"
+        closeLabel="Close"
         portal="contained"
         headerActions={
           <input
@@ -570,6 +573,81 @@ switch (scenario) {
         </div>
         <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
       </div>
+    );
+    break;
+  }
+  case "ordering-variants": {
+    content = (
+      <ThemeProvider appearance="light">
+        <div data-testid="widget" style={{ width: 420, padding: 16 }}>
+          <Tabs
+            label="Categories"
+            variant="pills"
+            countTone="accent"
+            controls="variant-menu"
+            value="pizza"
+            onChange={() => {}}
+            items={[{ id: "pizza", label: "Pizza", count: 2 }]}
+          />
+          <div id="variant-menu" role="tabpanel" aria-label="Dishes">
+            <MenuList
+              label="Menu"
+              density="compact"
+              images="wide"
+              groups={[
+                {
+                  label: "Pizza",
+                  items: [
+                    {
+                      id: "margherita",
+                      name: "Margherita",
+                      price: "£9.50",
+                      description:
+                        "Tomato, fior di latte and basil on a slow-proved base.",
+                      tags: [
+                        { label: "Contains gluten", tone: "warning" },
+                        { label: "Contains milk", tone: "warning" },
+                      ],
+                      note: "820 kcal",
+                      quantity: 2,
+                    },
+                  ],
+                },
+              ]}
+              onAdd={() => {}}
+              onRemove={() => {}}
+              onDetails={() => {}}
+            />
+          </div>
+          <ShoppingCart
+            label="Order"
+            layout="compact"
+            stepper="start"
+            items={[
+              {
+                id: "margherita",
+                name: "Margherita with a very long name that cannot fit",
+                meta: "Extra basil, no olives, well done, cut in eight",
+                price: "£19.00",
+                quantity: 2,
+              },
+            ]}
+            onQuantityChange={() => {}}
+            onRemove={() => {}}
+          />
+          <SegmentedControl
+            label="How you get it"
+            layout="fill"
+            value="collection"
+            onChange={() => {}}
+            options={[
+              { value: "collection", label: "Collection" },
+              { value: "delivery", label: "Delivery" },
+            ]}
+          />
+          <Input label="Search the menu" labelHidden type="search" />
+        </div>
+      </ThemeProvider>
     );
     break;
   }

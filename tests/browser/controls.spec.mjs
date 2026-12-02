@@ -235,7 +235,16 @@ test('a sheet with padding="none" leaves layout and scrolling to its content', a
   // the header slot on its own row below.
   const title = panel.getByRole("heading", { name: "Bella Napoli" });
   const search = panel.getByRole("searchbox", { name: "Search the menu" });
-  const close = panel.getByRole("button", { name: "Close panel" });
+  // closeVariant="labelled": an outlined 44px button with its label shown.
+  const close = panel.getByRole("button", { name: "Close", exact: true });
+  await expect(close).toHaveText("Close");
+  expect(
+    await close.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [el.offsetHeight, style.borderTopWidth, style.borderTopStyle];
+    }),
+  ).toEqual([44, "1px", "solid"]);
+  await expect(close.locator("svg")).toBeVisible();
   const slot = panel.getByTestId("sheet-header");
   const centre = (box) => box.y + box.height / 2;
   let [t, s, c, h] = await Promise.all(
@@ -263,6 +272,141 @@ test('a sheet with padding="none" leaves layout and scrolling to its content', a
   expect(s.y).toBeGreaterThan(c.y + c.height - 1);
   expect(h.y).toBeGreaterThan(s.y + s.height - 1);
   expect(Math.abs(c.y - t.y)).toBeLessThan(c.height);
+});
+
+test("the ordering variants match their measurements", async ({ page }) => {
+  await open(page, "ordering-variants");
+  const css = (locator, ...props) =>
+    locator.evaluate(
+      (el, names) => names.map((name) => getComputedStyle(el)[name]),
+      props,
+    );
+  const accent = await page.getByTestId("widget").evaluate((el) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--m-accent)";
+    el.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+
+  // Tabs countTone="accent".
+  const tabCount = page
+    .getByRole("tab", { name: /Pizza/ })
+    .locator(".m-tab-count");
+  expect(
+    await css(
+      tabCount,
+      "backgroundColor",
+      "height",
+      "borderTopLeftRadius",
+      "fontWeight",
+    ),
+  ).toEqual([accent, "22px", "6px", "700"]);
+
+  // MenuList density="compact".
+  const menu = page.getByRole("group", { name: "Menu" });
+  const add = menu.getByRole("button", { name: /^Add Margherita/ });
+  // Tags come first on the one summary line, so they are read and seen.
+  await expect(add).toHaveAccessibleName(
+    /Contains gluten, Contains milk · Tomato.*£9\.50.*820 kcal.*2 in basket/,
+  );
+  const summary = add.locator(".m-menu-list-summary");
+  expect(await css(summary, "whiteSpace", "textOverflow", "fontSize")).toEqual([
+    "nowrap",
+    "ellipsis",
+    "12px",
+  ]);
+  expect(await summary.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  expect((await add.boundingBox()).height).toBeGreaterThanOrEqual(64);
+  // The 420px menu is under 480px, so images="wide" drops the tile.
+  const tile = add.locator(".m-menu-list-image");
+  await expect(tile).toBeHidden();
+  await page.getByTestId("widget").evaluate((el) => (el.style.width = "560px"));
+  await expect(tile).toBeVisible();
+  await expect(tile).toHaveText("M");
+  const tileBox = await tile.boundingBox();
+  expect([tileBox.width, tileBox.height]).toEqual([56, 56]);
+  // The price is at the end, after the text.
+  const [textBox, endBox, badgeBox] = await Promise.all([
+    add.locator(".m-menu-list-text").boundingBox(),
+    add.locator(".m-menu-list-end").boundingBox(),
+    add.locator(".m-menu-list-quantity").boundingBox(),
+  ]);
+  expect(endBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width);
+  expect(badgeBox.x).toBeGreaterThanOrEqual(endBox.x + endBox.width);
+  expect(
+    await css(
+      add.locator(".m-menu-list-quantity"),
+      "backgroundColor",
+      "borderTopLeftRadius",
+      "fontSize",
+    ),
+  ).toEqual([accent, "6px", "13px"]);
+  // Details, then remove: outlined 44px squares as tall as the row.
+  const details = menu.getByRole("button", { name: "Details, Margherita" });
+  const remove = menu.getByRole("button", { name: "Remove one Margherita" });
+  const [addBox, detailsBox, removeBox] = await Promise.all([
+    add.boundingBox(),
+    details.boundingBox(),
+    remove.boundingBox(),
+  ]);
+  for (const box of [detailsBox, removeBox]) {
+    expect(box.width).toBe(44);
+    expect(box.height).toBe(addBox.height);
+  }
+  expect(detailsBox.x).toBeLessThan(removeBox.x);
+  expect(await css(remove, "borderTopWidth")).toEqual(["1px"]);
+  expect(
+    await css(
+      menu.getByRole("heading", { name: "Pizza" }),
+      "textTransform",
+      "fontSize",
+      "position",
+    ),
+  ).toEqual(["uppercase", "12px", "sticky"]);
+
+  // ShoppingCart stepper="start".
+  const line = page.getByRole("list", { name: "Order" }).getByRole("listitem");
+  const stepper = line.getByRole("group", { name: /^Quantity, / });
+  const minus = stepper.getByRole("button", { name: /^Decrease/ });
+  const [lineBox, stepBox, minusBox, nameBox, priceBox] = await Promise.all([
+    line.boundingBox(),
+    stepper.boundingBox(),
+    minus.boundingBox(),
+    line.locator(".m-cart-item-title").boundingBox(),
+    line.locator(".m-product-price").boundingBox(),
+  ]);
+  expect([minusBox.width, minusBox.height]).toEqual([32, 44]);
+  expect(await css(stepper, "borderTopWidth")).toEqual(["0px"]);
+  expect(stepBox.x).toBeLessThan(nameBox.x);
+  expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(priceBox.x);
+  expect(lineBox.height).toBeGreaterThanOrEqual(52);
+  // Long name and meta stay on one line each.
+  expect(nameBox.height).toBeLessThan(30);
+  expect(
+    await css(line.locator(".m-product-meta"), "whiteSpace", "fontSize"),
+  ).toEqual(["nowrap", "12px"]);
+
+  // SegmentedControl layout="fill".
+  const segmented = page.getByRole("group", { name: "How you get it" });
+  const [first, second, track, widget] = await Promise.all([
+    segmented.getByRole("button", { name: "Collection" }).boundingBox(),
+    segmented.getByRole("button", { name: "Delivery" }).boundingBox(),
+    segmented.boundingBox(),
+    page.getByTestId("widget").boundingBox(),
+  ]);
+  expect(first.height).toBe(40);
+  expect(Math.abs(first.width - second.width)).toBeLessThanOrEqual(1);
+  expect(track.width).toBe(widget.width - 32);
+
+  // Input labelHidden: named, but the label takes no room.
+  const search = page.getByRole("searchbox", { name: "Search the menu" });
+  await expect(search).toBeVisible();
+  const label = page.locator("label", { hasText: "Search the menu" });
+  expect((await label.boundingBox()).width).toBeLessThanOrEqual(1);
 });
 
 test("MenuList columns={2} is two columns only in a wide menu", async ({

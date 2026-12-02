@@ -436,6 +436,37 @@
   .m-cart[data-layout="compact"] .m-cart-stock {
     margin-top: 2px;
   }
+  /* stepper="start": an order line. A borderless stepper, then the name with
+     meta under it on one line each, then the price. */
+  .m-cart[data-stepper="start"] > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 8px;
+    min-height: 52px;
+    padding: 0;
+  }
+  .m-cart[data-stepper="start"] > li:has(> .m-product-image) {
+    grid-template-columns: auto 44px minmax(0, 1fr) auto;
+  }
+  .m-cart[data-stepper="start"] .m-quantity-stepper {
+    margin-inline-start: -8px;
+  }
+  .m-cart[data-stepper="start"] :is(.m-cart-item-title, .m-product-meta) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-cart[data-stepper="start"] .m-cart-item-title {
+    font-weight: var(--m-weight-regular, 400);
+  }
+  .m-cart[data-stepper="start"] .m-product-meta {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-cart[data-stepper="start"] .m-product-price {
+    font-weight: var(--m-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
   /* ShoppingCart with a summary column and related products. */
   .m-cart-layout {
     container: m-cart-layout / inline-size;
@@ -650,6 +681,97 @@
   }
   .m-menu-list-remove:hover {
     background: var(--m-selected);
+  }
+  /* density="compact": a dense ordering row. Every row has a 56px tile, one
+     line of tags and description, and the price at the end. */
+  .m-menu-list[data-density="compact"] .m-menu-list-heading {
+    padding: 16px 0 8px;
+    border-bottom: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+    font-weight: var(--m-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .m-menu-list[data-density="compact"]
+    > section:not(:first-child)
+    > .m-menu-list-heading {
+    margin-top: 0;
+  }
+  .m-menu-list[data-density="compact"] li {
+    align-items: stretch;
+    gap: 4px;
+    padding: 4px 0;
+    border-top: 1px solid var(--m-line);
+    border-bottom: 0;
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-add {
+    min-height: 64px;
+    padding: 4px 8px 4px 4px;
+    margin-inline: 0;
+  }
+  .m-menu-list[data-density="compact"]
+    li[data-selected]
+    .m-menu-list-add:not([aria-disabled]) {
+    background: var(--m-sunken);
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-image {
+    display: grid;
+    place-items: center;
+    width: 56px;
+  }
+  .m-menu-list-initial {
+    color: var(--m-muted);
+    font-size: 18px;
+    font-weight: var(--m-weight-bold);
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-name {
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-menu-list-summary {
+    overflow: hidden;
+    color: var(--m-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-menu-list-end {
+    display: grid;
+    flex: none;
+    gap: 2px;
+    justify-items: end;
+    text-align: end;
+  }
+  .m-menu-list-end .m-product-price {
+    font-weight: var(--m-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-menu-list-end .m-menu-list-note {
+    font-size: 11px;
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-quantity {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background-color: var(--m-accent);
+    background-image: var(--m-accent-fill);
+    color: var(--m-on-accent);
+    font-size: 13px;
+    font-weight: var(--m-weight-bold);
+  }
+  .m-menu-list[data-density="compact"]
+    :is(.m-menu-list-remove, .m-menu-list-details) {
+    width: 44px;
+    height: auto;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: transparent;
+    color: var(--m-ink);
+  }
+  .m-menu-list[data-density="compact"]
+    :is(.m-menu-list-remove, .m-menu-list-details):hover {
+    background: var(--m-sunken);
   }
   /* columns={2}: two columns of rows in a wide menu; headings span both. */
   @container m-menu-list (min-width: 720px) {

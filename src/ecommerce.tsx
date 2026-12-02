@@ -356,6 +356,12 @@ export interface ShoppingCartProps {
    * the line.
    */
   layout?: "list" | "compact";
+  /**
+   * `compact` only. `end` (default) puts an outlined stepper after the price.
+   * `start` is an order line: a borderless stepper first, then the name with
+   * `meta` under it (one line each), then the price.
+   */
+  stepper?: "end" | "start";
   /** Accessible name of a line's quantity control (default "Quantity, <name>"). */
   quantityLabel?: (name: string) => string;
   /** `compact` only: name of the minus button (default "Decrease Quantity, <name>"). */
@@ -442,6 +448,7 @@ function CartLines({
   onRemove,
   label = "Items in your bag",
   layout = "list",
+  stepper = "end",
   quantityLabel = (name) => `Quantity, ${name}`,
   decreaseLabel,
   increaseLabel,
@@ -498,6 +505,9 @@ function CartLines({
       {...componentRoot("ShoppingCart", isRoot)}
       className={cx("m-cart", className)}
       data-layout={layout === "list" ? undefined : layout}
+      data-stepper={
+        layout === "compact" && stepper === "start" ? stepper : undefined
+      }
       aria-label={label}
       ref={root as RefObject<HTMLUListElement>}
     >
@@ -525,9 +535,24 @@ function CartLines({
             )}
           </Heading>
         );
-        if (layout === "compact")
+        if (layout === "compact") {
+          const control = (
+            <QuantityStepper
+              label={quantityLabel(item.name)}
+              decreaseLabel={decreaseLabel?.(item.name)}
+              increaseLabel={increaseLabel?.(item.name)}
+              size="sm"
+              variant={stepper === "start" ? "plain" : undefined}
+              value={item.quantity}
+              max={Math.max(maxQuantity, item.quantity)}
+              onChange={(quantity) =>
+                quantity < 1 ? remove() : onQuantityChange(item.id, quantity)
+              }
+            />
+          );
           return (
             <li key={item.id}>
+              {stepper === "start" && control}
               {image}
               <div className="m-cart-info">
                 {title}
@@ -535,19 +560,10 @@ function CartLines({
                 {item.stock && <p className="m-cart-stock">{item.stock}</p>}
               </div>
               <p className="m-product-price">{item.price}</p>
-              <QuantityStepper
-                label={quantityLabel(item.name)}
-                decreaseLabel={decreaseLabel?.(item.name)}
-                increaseLabel={increaseLabel?.(item.name)}
-                size="sm"
-                value={item.quantity}
-                max={Math.max(maxQuantity, item.quantity)}
-                onChange={(quantity) =>
-                  quantity < 1 ? remove() : onQuantityChange(item.id, quantity)
-                }
-              />
+              {stepper !== "start" && control}
             </li>
           );
+        }
         return (
           <li key={item.id}>
             {image}
@@ -656,12 +672,99 @@ export interface MenuListProps {
    * 720px wide, and in one column below that. Headings stay full width.
    */
   columns?: 1 | 2;
+  /**
+   * `compact` is a dense ordering row: every row has a 56px tile (the photo,
+   * or the name's first letter), the tags and description share one line
+   * with the tags first, and the price sits at the end with `note` under it.
+   */
+  density?: "default" | "compact";
   /** Level of the section headings (default 3). */
   headingLevel?: HeadingLevel;
   /** Shown when no group has items, e.g. after a filter. */
   empty?: EmptyContent;
   id?: string;
   className?: string;
+}
+
+/** The inside of a row's add button; `name` already carries the add label. */
+function DefaultRow({ item, name }: { item: MenuListItem; name: ReactNode }) {
+  return (
+    <>
+      {item.image && (
+        <span className="m-menu-list-image">
+          <KitImage {...item.image} loading="lazy" />
+        </span>
+      )}
+      <span className="m-menu-list-text">
+        <span className="m-menu-list-name">
+          {name}
+          {item.badge && (
+            <span className="m-menu-list-badge">{item.badge}</span>
+          )}
+        </span>
+        {item.description && (
+          <span className="m-menu-list-description">{item.description}</span>
+        )}
+        {item.tags && item.tags.length > 0 && (
+          <span className="m-menu-list-tags">
+            {item.tags.map((tag) => (
+              <Fragment key={tag.label}>
+                <span
+                  className="m-menu-list-tag"
+                  data-tone={
+                    tag.tone && tag.tone !== "neutral" ? tag.tone : undefined
+                  }
+                >
+                  {tag.label}
+                </span>{" "}
+              </Fragment>
+            ))}
+          </span>
+        )}
+        {item.note && <span className="m-menu-list-note">{item.note}</span>}
+        <span className="m-product-price">{item.price}</span>
+      </span>
+    </>
+  );
+}
+
+/**
+ * density="compact": a tile on every row, tags and description on one line
+ * with the tags first so allergens survive the ellipsis, price at the end.
+ */
+function CompactRow({ item, name }: { item: MenuListItem; name: ReactNode }) {
+  const summary = [
+    item.tags?.map((tag) => tag.label).join(", "),
+    item.description,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <>
+      <span className="m-menu-list-image">
+        {item.image ? (
+          <KitImage {...item.image} loading="lazy" />
+        ) : (
+          <span className="m-menu-list-initial" aria-hidden="true">
+            {Array.from(item.name.trim())[0]?.toUpperCase()}
+          </span>
+        )}
+      </span>
+      <span className="m-menu-list-text">
+        <span className="m-menu-list-name">
+          {name}
+          {item.badge && (
+            <span className="m-menu-list-badge">{item.badge}</span>
+          )}
+        </span>
+        {summary && <span className="m-menu-list-summary">{summary}</span>}
+      </span>
+      <span className="m-menu-list-end">
+        <span className="m-product-price">{item.price}</span>
+        {item.note && <span className="m-menu-list-note">{item.note}</span>}
+      </span>
+    </>
+  );
 }
 
 /**
@@ -682,6 +785,7 @@ export function MenuList({
   quantityLabel = (quantity) => `${quantity} in basket`,
   images = "always",
   columns = 1,
+  density = "default",
   headingLevel = 3,
   empty = { title: "Nothing to show" },
   id,
@@ -710,6 +814,7 @@ export function MenuList({
       className={cx("m-menu-list", className)}
       data-images={images === "always" ? undefined : images}
       data-columns={columns === 1 ? undefined : columns}
+      data-density={density === "default" ? undefined : density}
       role="group"
       aria-label={label}
       ref={root}
@@ -732,6 +837,14 @@ export function MenuList({
             <ul aria-labelledby={headingId}>
               {group.items.map((item) => {
                 const quantity = item.quantity ?? 0;
+                const name = item.disabled ? (
+                  item.name
+                ) : (
+                  <>
+                    <span className="m-sr-only">{addLabel(item.name)}</span>
+                    <span aria-hidden="true">{item.name}</span>
+                  </>
+                );
                 return (
                   <li
                     key={item.id}
@@ -746,57 +859,11 @@ export function MenuList({
                         if (!item.disabled) onAdd(item.id);
                       }}
                     >
-                      {item.image && (
-                        <span className="m-menu-list-image">
-                          <KitImage {...item.image} loading="lazy" />
-                        </span>
+                      {density === "compact" ? (
+                        <CompactRow item={item} name={name} />
+                      ) : (
+                        <DefaultRow item={item} name={name} />
                       )}
-                      <span className="m-menu-list-text">
-                        <span className="m-menu-list-name">
-                          {item.disabled ? (
-                            item.name
-                          ) : (
-                            <>
-                              <span className="m-sr-only">
-                                {addLabel(item.name)}
-                              </span>
-                              <span aria-hidden="true">{item.name}</span>
-                            </>
-                          )}
-                          {item.badge && (
-                            <span className="m-menu-list-badge">
-                              {item.badge}
-                            </span>
-                          )}
-                        </span>
-                        {item.description && (
-                          <span className="m-menu-list-description">
-                            {item.description}
-                          </span>
-                        )}
-                        {item.tags && item.tags.length > 0 && (
-                          <span className="m-menu-list-tags">
-                            {item.tags.map((tag) => (
-                              <Fragment key={tag.label}>
-                                <span
-                                  className="m-menu-list-tag"
-                                  data-tone={
-                                    tag.tone && tag.tone !== "neutral"
-                                      ? tag.tone
-                                      : undefined
-                                  }
-                                >
-                                  {tag.label}
-                                </span>{" "}
-                              </Fragment>
-                            ))}
-                          </span>
-                        )}
-                        {item.note && (
-                          <span className="m-menu-list-note">{item.note}</span>
-                        )}
-                        <span className="m-product-price">{item.price}</span>
-                      </span>
                       {quantity > 0 && (
                         <span className="m-menu-list-quantity">
                           <span aria-hidden="true">{quantity}</span>

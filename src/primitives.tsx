@@ -221,13 +221,16 @@ export function FieldLabel({
   htmlFor,
   label,
   required,
+  hidden,
 }: {
   htmlFor: string;
   label: string;
   required?: boolean;
+  /** Keep the label for assistive technology only. */
+  hidden?: boolean;
 }) {
   return (
-    <label htmlFor={htmlFor}>
+    <label htmlFor={htmlFor} className={hidden ? "m-sr-only" : undefined}>
       {label}
       {required && <RequiredMark />}
     </label>
@@ -245,6 +248,11 @@ export interface InputProps
   trailingIcon?: ReactNode;
   /** Button or menu attached to the end of the field, e.g. "Sort" or "Copy". */
   action?: ReactNode;
+  /**
+   * Hides the label visually and keeps it as the field's accessible name, for
+   * a field whose purpose is clear from a placeholder or icon, such as search.
+   */
+  labelHidden?: boolean;
   /** Not accepted: use label, prefix, suffix or the icon slots. */
   children?: never;
 }
@@ -259,6 +267,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     leadingIcon,
     trailingIcon,
     action,
+    labelHidden,
     className,
     children: _children,
     ...props
@@ -274,7 +283,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   });
   return (
     <div {...componentRoot("Input")} className={cx("m-field", className)}>
-      <FieldLabel htmlFor={fieldId} label={label} required={props.required} />
+      <FieldLabel
+        htmlFor={fieldId}
+        label={label}
+        required={props.required}
+        hidden={labelHidden}
+      />
       <div
         className="m-input-group"
         data-invalid={!!error || undefined}
@@ -674,6 +688,7 @@ export function Tabs({
   items,
   variant = "underline",
   fullWidth = false,
+  countTone = "neutral",
   controls,
   className,
 }: {
@@ -691,6 +706,11 @@ export function Tabs({
   variant?: "underline" | "pills";
   /** Stretch the tabs to share the full width. */
   fullWidth?: boolean;
+  /**
+   * How counts are drawn: `neutral` (default) is a quiet pill, `accent` a
+   * badge on the brand's accent fill, e.g. items in the basket per category.
+   */
+  countTone?: "neutral" | "accent";
   items: {
     id: string;
     label: string;
@@ -716,6 +736,7 @@ export function Tabs({
         aria-label={label}
         data-variant={variant === "underline" ? undefined : variant}
         data-full-width={fullWidth || undefined}
+        data-count-tone={countTone === "neutral" ? undefined : countTone}
         onKeyDown={(e) => {
           const focused = items.findIndex(
             (item) => tabId(item.id) === (e.target as Element).id,

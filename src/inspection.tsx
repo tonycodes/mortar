@@ -6,12 +6,19 @@ export function SegmentedControl({
   value,
   options,
   onChange,
+  layout = "inline",
   className,
 }: {
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  /**
+   * `inline` (default) is as wide as its options. `fill` spans its container
+   * with equal-width, 40px-high options, for two to four choices in a form
+   * or order panel, such as Collection or Delivery.
+   */
+  layout?: "inline" | "fill";
   className?: string;
 }) {
   const name = useComponentName("SegmentedControl");
@@ -33,6 +40,7 @@ export function SegmentedControl({
       ref={group}
       {...componentRoot(name)}
       className={cx("m-segmented", className)}
+      data-layout={layout === "inline" ? undefined : layout}
       role="group"
       aria-label={label}
     >
