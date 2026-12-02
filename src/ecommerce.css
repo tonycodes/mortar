@@ -494,6 +494,7 @@
 
   /* == MenuList == */
   .m-menu-list {
+    container: m-menu-list / inline-size;
     display: grid;
   }
   .m-menu-list-heading {
@@ -607,6 +608,19 @@
   }
   .m-menu-list-remove:hover {
     background: var(--m-selected);
+  }
+  /* images="wide": in a narrow menu (a phone, a slim column) rows drop the
+     image box, so no column is reserved for it, and keep one line of
+     description. */
+  @container m-menu-list (max-width: 479.98px) {
+    .m-menu-list[data-images="wide"] .m-menu-list-image {
+      display: none;
+    }
+    .m-menu-list[data-images="wide"] .m-menu-list-description {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   /* == OrderSummary == */

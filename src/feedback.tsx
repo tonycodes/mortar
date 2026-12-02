@@ -455,7 +455,7 @@ export interface LauncherBarProps {
   label: string;
   /** Status line, e.g. "Open until 10pm" or "2 items · £18.50". Announced when it changes. */
   title: ReactNode;
-  /** Second line under the title. */
+  /** Second line under the title, e.g. the venue's name. Hidden while the bar is narrower than 480px. */
   description?: ReactNode;
   /** Decorative icon or logo before the text. */
   icon?: ReactNode;

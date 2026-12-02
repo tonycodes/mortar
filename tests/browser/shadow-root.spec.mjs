@@ -203,6 +203,24 @@ test("the closed launcher leaves the page usable", async ({ page }) => {
   expect(Math.round(bar.width)).toBe(420);
 });
 
+test("on a phone the menu drops its images and the bar its second line", async ({
+  page,
+}) => {
+  const second = page.locator(".m-launcher-bar-text > span");
+  await expect(second).toBeHidden();
+  await expect(page.locator(".m-launcher-bar-text > strong")).toBeVisible();
+  await page.getByRole("button", { name: "Order now" }).click();
+  const image = page.locator(".m-menu-list-image").first();
+  await expect(image).toBeHidden();
+  await page.keyboard.press("Escape");
+
+  // Wide enough, both come back.
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(second).toBeVisible();
+  await page.getByRole("button", { name: "Order now" }).click();
+  await expect(image).toBeVisible();
+});
+
 test("known limit: a Headless UI menu portals to the page, outside the shadow root", async ({
   page,
 }) => {

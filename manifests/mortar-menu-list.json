@@ -16,12 +16,13 @@
       "groups": "MenuListGroup[] ({ label: string; id?: string; items: { id: string; name: string; price: string; description?: string; image?: { src: string; alt: string; fallbackSrc?: string; fallback?: ReactNode }; badge?: string; quantity?: number; disabled?: boolean }[] })",
       "onAdd": "(id: string) => void (tapping a row adds one)",
       "onRemove": "(id: string) => void (with it, a row whose quantity is above 0 shows a \"Remove one\" button)",
+      "images": "\"always\" | \"wide\" (wide drops the row images, and keeps one line of description, while the menu is narrower than 480px)",
       "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (section headings; default 3)",
       "empty": "{ title: string; description?: string; action?: ReactNode } (shown when no group has items; default \"Nothing to show\")",
       "id": "string",
       "className": "string"
     },
-    "usage": "Import { MenuList } from @tonycodes-ui/mortar. Keep the quantities in your basket state and pass each item's quantity back. Give a group an id so category tabs can scroll to it or filter by it, and set --m-sticky-top to the height of a fixed header so the section headings stop below it. Use badge to say why a disabled item cannot be added, such as \"Sold out\".",
+    "usage": "Import { MenuList } from @tonycodes-ui/mortar. Keep the quantities in your basket state and pass each item's quantity back. Give a group an id so category tabs can scroll to it or filter by it, and set --m-sticky-top to the height of a fixed header so the section headings stop below it. Use badge to say why a disabled item cannot be added, such as \"Sold out\". Use images=\"wide\" where the menu is also shown on phones: narrow menus then drop the image and its column.",
     "avoid": "Do not use it for products that need their own page, options or a gallery before adding (use ProductList and ProductOverview). Do not put links or buttons in a row: the whole row is the add button.",
     "accessibility": "The root is a group named by label; each section is a list labelled by its heading. A row is one button named \"Add <name>\" with the description, price and \"<n> in basket\". The remove button is a separate control named \"Remove one <name>\"; when it goes because the quantity is back to 0, focus moves to the row's add button. A disabled row is aria-disabled, stays focusable and ignores activation. An image is decorative when its alt is empty; a failed or missing src shows a placeholder in the same box.",
     "dependencies": ["mortar-empty-state"]

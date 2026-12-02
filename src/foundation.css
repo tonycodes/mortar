@@ -990,7 +990,6 @@
     color: var(--m-ink);
   }
   .m-quantity-step {
-    position: relative;
     display: grid;
     flex: none;
     place-items: center;
@@ -1004,15 +1003,6 @@
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
-  }
-  /* The hit area reaches the touch target's height even when the button is shorter. */
-  .m-quantity-step::after {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 100%;
-    height: max(100%, var(--m-touch-target));
-    translate: -50% -50%;
   }
   .m-quantity-step:hover:not([aria-disabled], :disabled) {
     background: var(--m-selected);
@@ -1029,9 +1019,10 @@
     font-weight: var(--m-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
+  /* sm is 28px with a mouse and the touch target on touch screens. */
   .m-quantity-stepper[data-size="sm"] .m-quantity-step {
-    width: 28px;
-    height: 28px;
+    width: max(28px, var(--m-touch-target));
+    height: max(28px, var(--m-touch-target));
     font-size: 16px;
   }
   .m-quantity-stepper[data-size="sm"] .m-quantity-value {

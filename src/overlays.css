@@ -219,6 +219,13 @@
     border-radius: var(--m-radius-xl) var(--m-radius-xl) 0 0;
     overflow: hidden;
   }
+  /* The last row of a bottom sheet clears the device's home indicator. */
+  .m-slide-over[data-side="bottom"] > footer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .m-slide-over[data-side="bottom"] > .m-slide-over-body:last-child {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
   .m-slide-over[data-side="bottom"][data-size="lg"] {
     height: 80%;
   }
@@ -514,6 +521,7 @@
     color: var(--m-ink);
     box-shadow: var(--m-float);
     font-size: var(--m-font-size);
+    container: m-launcher-bar / inline-size;
   }
   .m-launcher-bar-icon {
     display: grid;
@@ -548,6 +556,12 @@
     border: 1px solid var(--m-line);
     border-radius: var(--m-radius-lg);
     box-shadow: none;
+  }
+  /* A narrow bar keeps the status line and the actions. */
+  @container m-launcher-bar (max-width: 479.98px) {
+    .m-launcher-bar-text > span {
+      display: none;
+    }
   }
 
   /* == Tooltip == */

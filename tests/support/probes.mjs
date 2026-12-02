@@ -2191,6 +2191,23 @@ export const implementations = {
       boxes.nth(1).boundingBox(),
     ]);
     expect([second.width, second.height]).toEqual([first.width, first.height]);
+    // images="wide" in a narrow menu: no image, no column kept for it, and
+    // one line of description.
+    const phone = root.getByRole("group", { name: "Phone layout" });
+    await expect(phone).toHaveAttribute("data-images", "wide");
+    await expect(phone.locator(".m-menu-list-image")).toHaveCount(2);
+    await expect(phone.locator(".m-menu-list-image").first()).toBeHidden();
+    const row = phone.getByRole("button", { name: /^Add Margherita/ });
+    const [rowBox, textBox] = await Promise.all([
+      row.boundingBox(),
+      row.locator(".m-menu-list-text").boundingBox(),
+    ]);
+    expect(textBox.x - rowBox.x).toBeLessThanOrEqual(8);
+    expect(
+      await row
+        .locator(".m-menu-list-description")
+        .evaluate((el) => getComputedStyle(el).whiteSpace),
+    ).toBe("nowrap");
   },
   async sidebar({ page, root }) {
     const reports = root.locator("summary", { hasText: "Reports" });

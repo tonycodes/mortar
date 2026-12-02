@@ -607,6 +607,12 @@ export interface MenuListProps {
    * "Remove one" button beside its badge.
    */
   onRemove?: (id: string) => void;
+  /**
+   * When rows show their image: `always` (default), or `wide` to drop it,
+   * and keep one line of description, while the menu is narrower than 480px
+   * (a phone, or a slim column).
+   */
+  images?: "always" | "wide";
   /** Level of the section headings (default 3). */
   headingLevel?: HeadingLevel;
   /** Shown when no group has items, e.g. after a filter. */
@@ -626,6 +632,7 @@ export function MenuList({
   groups,
   onAdd,
   onRemove,
+  images = "always",
   headingLevel = 3,
   empty = { title: "Nothing to show" },
   id,
@@ -652,6 +659,7 @@ export function MenuList({
       id={id}
       {...componentRoot("MenuList")}
       className={cx("m-menu-list", className)}
+      data-images={images === "always" ? undefined : images}
       role="group"
       aria-label={label}
       ref={root}

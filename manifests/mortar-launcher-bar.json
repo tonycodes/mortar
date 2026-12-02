@@ -14,7 +14,7 @@
     "props": {
       "label": "string (accessible name of the bar's region)",
       "title": "ReactNode (status line; announced when it changes)",
-      "description": "ReactNode (second line under the title)",
+      "description": "ReactNode (second line under the title, e.g. the venue's name; hidden while the bar is narrower than 480px)",
       "icon": "ReactNode (decorative icon or logo before the text)",
       "actions": "ReactNode (buttons at the end, e.g. the one that opens a SlideOver)",
       "tone": "\"default\" | \"inverse\"",

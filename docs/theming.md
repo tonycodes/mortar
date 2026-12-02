@@ -369,7 +369,7 @@ What does not work:
 
 Not yet checked: Accordion and CodeTabs arrow-key navigation and Toaster's focus hand-off look elements up from `document`, so expect them to need the same fix Tabs had. A closed (`mode: "closed"`) shadow root is untested.
 
-A widget that is a bar when closed and a full-height sheet when open sizes the container itself: give the ThemeProvider a class that is `position: fixed; inset: auto 0 0` when closed and `inset: 0` when open, put a `LauncherBar position="static"` inside it, and open a `SlideOver side="bottom" size="full" portal="contained"`. The fixture does exactly this.
+A widget that is a bar when closed and a full-height sheet when open sizes the container itself: give the ThemeProvider a class that is `position: fixed; inset: auto 0 0` when closed and `inset: 0` when open, pad its bottom by `env(safe-area-inset-bottom)` while closed, put a `LauncherBar position="static"` inside it, and open a `SlideOver side="bottom" size="full" portal="contained"`. The fixture does exactly this.
 
 ## Scales
 

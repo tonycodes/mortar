@@ -560,6 +560,15 @@ export function EcommerceCase({ name }: { name: string }) {
           <output aria-label="Basket count">
             {Object.values(menu).reduce((n, quantity) => n + quantity, 0)}
           </output>
+          <UI.Divider />
+          <div className="max-w-xs">
+            <UI.MenuList
+              label="Phone layout"
+              images="wide"
+              groups={[menuGroups[0]]}
+              onAdd={(id) => menuStep(id, 1)}
+            />
+          </div>
         </div>
       );
       break;

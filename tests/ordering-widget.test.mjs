@@ -219,6 +219,17 @@ test("MenuList takes headingLevel, skips empty groups and shows an empty state",
   assert.doesNotMatch(empty, /<section/);
 });
 
+test('MenuList images="wide" is marked on the root, and the default is not', () => {
+  assert.match(
+    html(MenuList, { label: "Menu", groups, onAdd: noop, images: "wide" }),
+    /class="m-menu-list" data-images="wide"/,
+  );
+  assert.doesNotMatch(
+    html(MenuList, { label: "Menu", groups, onAdd: noop }),
+    /data-images/,
+  );
+});
+
 const lines = [
   { id: "a", name: "Margherita", price: "£19.00", quantity: 2, image },
   { id: "b", name: "Garlic bread", price: "£4.50", quantity: 1 },

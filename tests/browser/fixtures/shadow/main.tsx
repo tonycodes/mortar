@@ -23,6 +23,7 @@ const style = document.createElement("style");
 // The widget frame: a bar along the bottom when closed, the viewport when open.
 style.textContent = `${css}
 .widget{position:fixed;inset:auto 0 0;z-index:1000}
+.widget:not(.widget-open){padding-bottom:env(safe-area-inset-bottom,0px)}
 .widget-open{inset:0}`;
 const mount = document.createElement("div");
 shadow.append(style, mount);
@@ -52,6 +53,7 @@ function Widget() {
           label="Order online"
           position="static"
           title={count ? `${count} in basket` : "Open until 10pm"}
+          description="Northwind Kitchen"
           actions={<Button onClick={() => setOpen(true)}>Order now</Button>}
         />
         <SlideOver
@@ -84,12 +86,17 @@ function Widget() {
           <div id="shadow-menu" role="tabpanel" aria-label="Dishes">
             <MenuList
               label="Menu"
+              images="wide"
               groups={[
                 {
                   label: "Dishes",
                   items: dishes
                     .filter((d) => course === "all" || d.course === course)
-                    .map((d) => ({ ...d, quantity: basket[d.id] })),
+                    .map((d) => ({
+                      ...d,
+                      image: { src: "", alt: "" },
+                      quantity: basket[d.id],
+                    })),
                 },
               ]}
               onAdd={(id) => step(id, 1)}
