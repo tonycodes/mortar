@@ -454,3 +454,14 @@ test("ShoppingCart quantity labels can be translated in both layouts", () => {
   });
   assert.match(plain, /aria-label="Decrease Quantity, Pizza"/);
 });
+
+test("MenuList columns={2} is marked on the root, and the default is not", () => {
+  assert.match(
+    html(MenuList, { label: "Menu", groups, onAdd: noop, columns: 2 }),
+    /class="m-menu-list" data-columns="2"/,
+  );
+  assert.doesNotMatch(
+    html(MenuList, { label: "Menu", groups, onAdd: noop, columns: 1 }),
+    /data-columns/,
+  );
+});

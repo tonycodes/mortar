@@ -10,6 +10,7 @@ import {
   Listbox,
   MetricGroup,
   Modal,
+  MenuList,
   Notice,
   SaveBar,
   SegmentedControl,
@@ -196,6 +197,65 @@ function ContainedSheetCase({ size }: { size: "lg" | "full" }) {
     </>
   );
 }
+
+// padding="none": the app's own two panes, each scrolling on its own, with a
+// search field on the title row.
+function PanesSheetCase() {
+  const [open, setOpen] = useState(false);
+  const pane = (name: string) => (
+    <div
+      data-testid={name}
+      style={{ flex: 1, minWidth: 0, overflowY: "auto", padding: 12 }}
+    >
+      {Array.from({ length: 40 }, (_, i) => (
+        <p key={i}>
+          {name} row {i + 1}
+        </p>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open menu</Button>
+      <SlideOver
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Bella Napoli"
+        side="bottom"
+        size="full"
+        padding="none"
+        portal="contained"
+        headerActions={
+          <input
+            type="search"
+            aria-label="Search the menu"
+            style={{ width: 160 }}
+          />
+        }
+        header={<p data-testid="sheet-header">Collection in 20 minutes</p>}
+      >
+        <div
+          data-testid="panes"
+          style={{ display: "flex", flex: 1, minHeight: 0 }}
+        >
+          {pane("menu")}
+          {pane("order")}
+        </div>
+      </SlideOver>
+    </>
+  );
+}
+
+const columnGroups = [
+  {
+    label: "Pizza",
+    items: ["Margherita", "Marinara", "Diavola", "Capricciosa"].map((name) => ({
+      id: name,
+      name,
+      price: "£10.00",
+    })),
+  },
+];
 
 function Loading() {
   const [loading, setLoading] = useState(false);
@@ -483,6 +543,48 @@ switch (scenario) {
         </div>
         <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
       </div>
+    );
+    break;
+  }
+  case "sheet-panes": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <div
+          data-testid="widget"
+          style={{
+            width: 800,
+            height: 480,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <PanesSheetCase />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
+  case "menu-columns": {
+    content = (
+      <ThemeProvider appearance="light">
+        <div data-testid="widget" style={{ width: 800, padding: 16 }}>
+          <MenuList
+            label="Menu"
+            columns={2}
+            groups={columnGroups}
+            onAdd={() => {}}
+          />
+        </div>
+      </ThemeProvider>
     );
     break;
   }

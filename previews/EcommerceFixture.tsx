@@ -570,6 +570,13 @@ export function EcommerceCase({ name }: { name: string }) {
           </output>
           <output aria-label="Details opened for">{menuDetails}</output>
           <UI.Divider />
+          <UI.MenuList
+            label="Two columns when wide"
+            columns={2}
+            groups={menuGroups}
+            onAdd={(id) => menuStep(id, 1)}
+          />
+          <UI.Divider />
           <div className="max-w-xs">
             <UI.MenuList
               label="Phone layout"

@@ -651,6 +651,11 @@ export interface MenuListProps {
    * (a phone, or a slim column).
    */
   images?: "always" | "wide";
+  /**
+   * 2 lays each section's rows out in two columns while the menu is at least
+   * 720px wide, and in one column below that. Headings stay full width.
+   */
+  columns?: 1 | 2;
   /** Level of the section headings (default 3). */
   headingLevel?: HeadingLevel;
   /** Shown when no group has items, e.g. after a filter. */
@@ -676,6 +681,7 @@ export function MenuList({
   detailsLabel = (name) => `Details, ${name}`,
   quantityLabel = (quantity) => `${quantity} in basket`,
   images = "always",
+  columns = 1,
   headingLevel = 3,
   empty = { title: "Nothing to show" },
   id,
@@ -703,6 +709,7 @@ export function MenuList({
       {...componentRoot("MenuList")}
       className={cx("m-menu-list", className)}
       data-images={images === "always" ? undefined : images}
+      data-columns={columns === 1 ? undefined : columns}
       role="group"
       aria-label={label}
       ref={root}

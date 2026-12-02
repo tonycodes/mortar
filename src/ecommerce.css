@@ -651,6 +651,14 @@
   .m-menu-list-remove:hover {
     background: var(--m-selected);
   }
+  /* columns={2}: two columns of rows in a wide menu; headings span both. */
+  @container m-menu-list (min-width: 720px) {
+    .m-menu-list[data-columns="2"] ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+  }
   /* images="wide": in a narrow menu (a phone, a slim column) rows drop the
      image box, so no column is reserved for it, and keep one line of
      description. */

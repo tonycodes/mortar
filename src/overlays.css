@@ -165,6 +165,7 @@
   }
   .m-slide-over > header {
     flex-wrap: wrap;
+    container: m-slide-over-header / inline-size;
   }
   .m-slide-over-title {
     flex: 1;
@@ -174,6 +175,25 @@
   .m-slide-over-header {
     flex: 1 1 100%;
     min-width: 0;
+  }
+  /* headerActions: on the title row, before the close button. */
+  .m-slide-over-header-actions {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  /* In a narrow header they take their own row under the title and close
+     button, above the header slot. */
+  @container m-slide-over-header (max-width: 479.98px) {
+    .m-slide-over-header-actions {
+      order: 1;
+      flex: 1 1 100%;
+    }
+    .m-slide-over-header {
+      order: 2;
+    }
   }
   .m-slide-over-title > h2 {
     font-size: 17px;
@@ -221,11 +241,8 @@
   }
   /* A narrow bottom sheet (a phone) keeps its title and drops the subtitle.
      The description still describes the dialog for assistive technology. */
-  .m-slide-over[data-side="bottom"] > header {
-    container: m-sheet-header / inline-size;
-  }
-  @container m-sheet-header (max-width: 479.98px) {
-    .m-slide-over-title > p {
+  @container m-slide-over-header (max-width: 479.98px) {
+    .m-slide-over[data-side="bottom"] .m-slide-over-title > p {
       display: none;
     }
   }
@@ -235,6 +252,16 @@
   }
   .m-slide-over[data-side="bottom"] > .m-slide-over-body:last-child {
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  /* padding="none": the content is its own layout. It fills the body and
+     owns its padding, scrolling and bottom safe area. */
+  .m-slide-over[data-padding="none"] > .m-slide-over-body,
+  .m-slide-over[data-side="bottom"][data-padding="none"]
+    > .m-slide-over-body:last-child {
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
   }
   .m-slide-over[data-side="bottom"][data-size="lg"] {
     height: 80%;

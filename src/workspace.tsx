@@ -33,6 +33,18 @@ export interface SlideOverProps {
    */
   header?: ReactNode;
   /**
+   * Content on the title row, between the title and the close button, such
+   * as a search field or icon buttons. In a header narrower than 480px it
+   * takes its own row under the title.
+   */
+  headerActions?: ReactNode;
+  /**
+   * `none` removes the body's padding and its scrolling, so the content can
+   * be its own layout, such as two columns that scroll separately. The
+   * content then owns its padding, scrolling and bottom safe area.
+   */
+  padding?: "default" | "none";
+  /**
    * Edge the panel is anchored to: `end` (default) is a side panel, `bottom`
    * is a sheet that rises from the bottom edge across the full width.
    */
@@ -60,6 +72,8 @@ export function SlideOver({
   children,
   actions,
   header: headerContent,
+  headerActions,
+  padding = "default",
   side = "end",
   size = "md",
   closeLabel = "Close panel",
@@ -85,6 +99,9 @@ export function SlideOver({
             <Description>{description}</Description>
           ))}
       </div>
+      {headerActions && (
+        <div className="m-slide-over-header-actions">{headerActions}</div>
+      )}
       <Button variant="ghost" icon={<Close />} iconOnly onClick={onClose}>
         {closeLabel}
       </Button>
@@ -113,6 +130,7 @@ export function SlideOver({
           className={panelClass}
           data-side={panelSide}
           data-size={panelSize}
+          data-padding={padding === "default" ? undefined : padding}
           onClick={(event) => event.stopPropagation()}
         >
           {body}
@@ -123,6 +141,7 @@ export function SlideOver({
           className={panelClass}
           data-side={panelSide}
           data-size={panelSize}
+          data-padding={padding === "default" ? undefined : padding}
         >
           {body}
         </DialogPanel>

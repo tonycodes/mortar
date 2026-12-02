@@ -203,6 +203,104 @@ test("a contained bottom sheet fills the widget's width and a confirmation opens
   await expect(opener).toBeFocused();
 });
 
+test('a sheet with padding="none" leaves layout and scrolling to its content', async ({
+  page,
+}) => {
+  await open(page, "sheet-panes");
+  const widget = page.getByTestId("widget");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const panel = page.getByRole("dialog").locator(".m-slide-over");
+  await expect(panel).toHaveAttribute("data-padding", "none");
+  const body = panel.locator(".m-slide-over-body");
+  expect(
+    await body.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.paddingTop, style.paddingBottom, style.overflowY];
+    }),
+  ).toEqual(["0px", "0px", "hidden"]);
+  // The panes fill the body and each scrolls on its own.
+  const [bodyBox, panesBox] = await Promise.all([
+    body.boundingBox(),
+    page.getByTestId("panes").boundingBox(),
+  ]);
+  expect(panesBox).toEqual(bodyBox);
+  const menu = page.getByTestId("menu");
+  const order = page.getByTestId("order");
+  await menu.evaluate((el) => (el.scrollTop = 200));
+  expect(await menu.evaluate((el) => el.scrollTop)).toBe(200);
+  expect(await order.evaluate((el) => el.scrollTop)).toBe(0);
+  expect(await body.evaluate((el) => el.scrollTop)).toBe(0);
+
+  // headerActions sits on the title row, between the title and Close, with
+  // the header slot on its own row below.
+  const title = panel.getByRole("heading", { name: "Bella Napoli" });
+  const search = panel.getByRole("searchbox", { name: "Search the menu" });
+  const close = panel.getByRole("button", { name: "Close panel" });
+  const slot = panel.getByTestId("sheet-header");
+  const centre = (box) => box.y + box.height / 2;
+  let [t, s, c, h] = await Promise.all(
+    [title, search, close, slot].map((l) => l.boundingBox()),
+  );
+  expect(s.x).toBeGreaterThan(t.x + t.width - 1);
+  expect(c.x).toBeGreaterThan(s.x + s.width - 1);
+  expect(centre(s)).toBeLessThan(c.y + c.height);
+  expect(centre(s)).toBeGreaterThan(c.y);
+  expect(h.y).toBeGreaterThan(s.y + s.height - 1);
+  // The keyboard reaches the search field first, then Close.
+  await expect(search).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+
+  // In a narrow header the actions take their own row under the title and
+  // close button, above the header slot.
+  await widget.evaluate((el) => (el.style.width = "360px"));
+  await expect
+    .poll(async () => (await search.boundingBox()).y)
+    .toBeGreaterThan(t.y + t.height - 1);
+  [t, s, c, h] = await Promise.all(
+    [title, search, close, slot].map((l) => l.boundingBox()),
+  );
+  expect(s.y).toBeGreaterThan(c.y + c.height - 1);
+  expect(h.y).toBeGreaterThan(s.y + s.height - 1);
+  expect(Math.abs(c.y - t.y)).toBeLessThan(c.height);
+});
+
+test("MenuList columns={2} is two columns only in a wide menu", async ({
+  page,
+}) => {
+  await open(page, "menu-columns");
+  const menu = page.getByRole("group", { name: "Menu" });
+  await expect(menu).toHaveAttribute("data-columns", "2");
+  const rows = menu.getByRole("listitem");
+  const heading = menu.getByRole("heading", { name: "Pizza" });
+  let [first, second, third, head, box] = await Promise.all([
+    rows.nth(0).boundingBox(),
+    rows.nth(1).boundingBox(),
+    rows.nth(2).boundingBox(),
+    heading.boundingBox(),
+    menu.boundingBox(),
+  ]);
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+  expect(third.x).toBe(first.x);
+  expect(third.y).toBeGreaterThan(first.y);
+  // The heading spans both columns and stays sticky.
+  expect(head.width).toBe(box.width);
+  expect(await heading.evaluate((el) => getComputedStyle(el).position)).toBe(
+    "sticky",
+  );
+  // Below 720px of its own width it is one column.
+  await page.getByTestId("widget").evaluate((el) => (el.style.width = "600px"));
+  await expect
+    .poll(async () => (await rows.nth(1).boundingBox()).x)
+    .toBe(first.x);
+  [first, second] = await Promise.all([
+    rows.nth(0).boundingBox(),
+    rows.nth(1).boundingBox(),
+  ]);
+  expect(second.y).toBeGreaterThan(first.y);
+});
+
 test('a contained sheet with size="full" covers the whole widget', async ({
   page,
 }) => {

@@ -236,6 +236,7 @@ export function ExtendedCase({ name }: { name: string }) {
             description="Northwind Kitchen"
             side="bottom"
             size="xl"
+            headerActions={<UI.Badge>2 items</UI.Badge>}
             header={
               <UI.SegmentedControl
                 label="How you get it"
