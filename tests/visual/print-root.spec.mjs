@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 const { components } = JSON.parse(
@@ -18,6 +19,14 @@ const pages = [
 for (const theme of ["light", "dark"])
   for (const size of pages)
     test(`PrintRoot print ${theme} ${size.name}`, async ({ page }) => {
+      const name = `print-root-${theme}-${size.name}.png`;
+      // Accepted baselines are Linux images from CI. A local capture will not
+      // match that rasteriser, so skip until the visual-candidates artifact
+      // has been reviewed and committed.
+      test.skip(
+        !existsSync(new URL(`./baselines/linux/${name}`, import.meta.url)),
+        "No accepted PrintRoot baseline yet. Propose one from the CI visual-candidates artifact.",
+      );
       const component = components.find(
         (entry) => entry.export === "PrintRoot",
       );
@@ -36,7 +45,5 @@ for (const theme of ["light", "dark"])
       );
       await expect(root).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(root).toHaveScreenshot(
-        `print-root-${theme}-${size.name}.png`,
-      );
+      await expect(root).toHaveScreenshot(name);
     });

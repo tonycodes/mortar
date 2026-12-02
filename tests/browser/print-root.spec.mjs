@@ -87,10 +87,9 @@ for (const theme of ["light", "dark"])
           ink: style.getPropertyValue("--m-ink").trim(),
         };
       });
-      const paper = colors.background.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      expect(paper, colors.background).toBeTruthy();
-      for (const channel of paper.slice(1))
-        expect(Number(channel)).toBeGreaterThan(240);
+      // Default brand sets no light paper, so the sheet is pure white in both
+      // appearances, not the dark page's inverse-paper fallback.
+      expect(colors.background).toBe("rgb(255, 255, 255)");
       expect(contrast(colors.color, colors.background)).toBeGreaterThanOrEqual(
         4.5,
       );

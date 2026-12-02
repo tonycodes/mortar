@@ -80,15 +80,19 @@ test("print CSS is scoped to an active root and screen rules do not hide or repo
     print,
     /(?:^|[{}])\s*(?:html|body)\s*\*\s*\{[^}]*visibility\s*:\s*hidden/,
   );
-  // Printed ink is the light paper and ink, including on a dark page, where
-  // the inverse pair is that light appearance. No raw colours.
-  assert.match(print, /background:\s*var\(--m-paper\)/);
-  assert.match(print, /color:\s*var\(--m-ink\)/);
-  assert.match(print, /\[data-mortar-appearance="dark"\]/);
-  assert.match(print, /background:\s*var\(--m-inv-paper\)/);
-  assert.match(print, /color:\s*var\(--m-inv-ink\)/);
-  assert.match(print, /--m-paper:\s*var\(--m-inv-paper\)/);
-  assert.match(print, /--m-ink:\s*var\(--m-inv-ink\)/);
+  // The sheet is the brand's light paper, or pure white when the brand
+  // does not set one. Dark mode must not use the inverse paper fallback.
+  const tokens = await readSource("src/tokens.css");
+  assert.match(
+    tokens,
+    /--m-print-paper:\s*var\(--m-brand-l-paper,\s*#ffffff\)/,
+  );
+  assert.match(tokens, /--m-print-ink:\s*var\(--m-brand-l-ink,\s*#000000\)/);
+  assert.match(print, /background:\s*var\(--m-print-paper\)/);
+  assert.match(print, /color:\s*var\(--m-print-ink\)/);
+  assert.match(print, /--m-paper:\s*var\(--m-print-paper\)/);
+  assert.match(print, /--m-ink:\s*var\(--m-print-ink\)/);
+  assert.doesNotMatch(print, /var\(--m-inv-paper\)/);
   // Tables and prose inside the root are not clipped to a scroll box.
   assert.match(print, /overflow:\s*visible/);
   assert.match(print, /\.m-prose\s*\{[^}]*max-width:\s*none/);
