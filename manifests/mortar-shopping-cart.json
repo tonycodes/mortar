@@ -2,7 +2,7 @@
   "id": "mortar-shopping-cart",
   "logicalId": "shopping-cart",
   "name": "ShoppingCart",
-  "description": "Mortar shopping cart: bag lines with image, options, price, stock, a quantity select and a remove button labelled with the product name; focus moves to the next line after a removal. Shows an empty state when there are no items. Optional summary column (e.g. an OrderSummary with estimates) and related products shown as a ProductList.",
+  "description": "Mortar shopping cart: bag lines with optional image, options, price, stock, a quantity select and a remove button labelled with the product name; focus moves to the next line after a removal. The compact layout fits a narrow order column, with a quantity stepper on each line. Shows an empty state when there are no items. Optional summary column (e.g. an OrderSummary with estimates) and related products shown as a ProductList.",
   "stack": "react-tailwind",
   "package": "@tonycodes-ui/mortar",
   "export": "ShoppingCart",
@@ -12,11 +12,12 @@
   "kitId": "ecommerce",
   "contract": {
     "props": {
-      "items": "CartItem[] ({ id: string; name: string; href: string; price: string; quantity: number; image: { src: string; alt: string; fallbackSrc?: string; fallback?: ReactNode }; meta?: string; stock?: string })",
+      "items": "CartItem[] ({ id: string; name: string; href?: string; price: string; quantity: number; image?: { src: string; alt: string; fallbackSrc?: string; fallback?: ReactNode }; meta?: string; stock?: string })",
       "onQuantityChange": "(id: string, quantity: number) => void",
       "onRemove": "(id: string) => void",
       "label": "string",
-      "maxQuantity": "number",
+      "layout": "\"list\" | \"compact\" (list is a full bag page with a quantity select and Remove; compact is one tight row per line with a QuantityStepper, where stepping below 1 removes the line)",
+      "maxQuantity": "number (highest quantity offered on a line; default 8)",
       "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 3; each line's product name and the empty state's title)",
       "empty": "{ title: string; description?: string; action?: ReactNode } (default \"Your bag is empty\")",
       "summary": "ReactNode (beside the lines when wide, below them when narrow; e.g. an OrderSummary)",
@@ -27,7 +28,11 @@
     "usage": "Import { ShoppingCart } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
-    "dependencies": ["mortar-empty-state", "mortar-product-list"]
+    "dependencies": [
+      "mortar-empty-state",
+      "mortar-product-list",
+      "mortar-quantity-stepper"
+    ]
   },
   "preview": {
     "source": "previews/ShoppingCartPreview.tsx"

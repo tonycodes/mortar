@@ -4,6 +4,7 @@ import {
   ActionLink,
   Button,
   Checkbox,
+  ConfirmDialog,
   Dropdown,
   Input,
   Listbox,
@@ -12,6 +13,7 @@ import {
   Notice,
   SaveBar,
   SegmentedControl,
+  SlideOver,
   Switch,
   Tabs,
   ThemeProvider,
@@ -150,6 +152,45 @@ function ContainedModalCase() {
         <p>Widget-local options</p>
         <Button onClick={() => setOpen(false)}>Save</Button>
       </Modal>
+    </>
+  );
+}
+
+// A bottom sheet with a confirmation over it, both kept inside the widget.
+function ContainedSheetCase({ size }: { size: "lg" | "full" }) {
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>View basket</Button>
+      <output aria-label="Basket state">{cleared ? "cleared" : "full"}</output>
+      <SlideOver
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Your order"
+        side="bottom"
+        size={size}
+        portal="contained"
+        header={<p data-testid="sheet-header">Collection in 20 minutes</p>}
+        actions={<Button onClick={() => setOpen(false)}>Checkout</Button>}
+      >
+        <Button variant="secondary" onClick={() => setConfirming(true)}>
+          Clear basket
+        </Button>
+      </SlideOver>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => {
+          setCleared(true);
+          setConfirming(false);
+        }}
+        title="Clear your basket?"
+        description="This removes every item."
+        confirmLabel="Clear"
+        portal="contained"
+      />
     </>
   );
 }
@@ -435,6 +476,40 @@ switch (scenario) {
           >
             <div style={{ padding: 16 }}>
               <ContainedModalCase />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
+  case "contained-sheet":
+  case "contained-sheet-full": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <button type="button" id="host-action">
+          Host page action
+        </button>
+        <div
+          data-testid="widget"
+          style={{
+            marginTop: 16,
+            width: 360,
+            height: 480,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <ContainedSheetCase
+                size={scenario === "contained-sheet" ? "lg" : "full"}
+              />
             </div>
           </ThemeProvider>
         </div>

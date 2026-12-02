@@ -370,8 +370,11 @@
 }
 
 /* 3. Scales. Appearance-independent; override on :root or any container to
-   retheme shape and rhythm. Density adjusts the sizing scale below. */
-:root {
+   retheme shape and rhythm. Density adjusts the sizing scale below. :host
+   declares them when this stylesheet is loaded inside a shadow root, which
+   has no :root of its own. */
+:root,
+:host {
   --m-font:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
     sans-serif;
@@ -429,7 +432,8 @@
   --m-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  :host {
     --m-duration-fast: 0ms;
     --m-duration: 0ms;
     --m-duration-slow: 0ms;

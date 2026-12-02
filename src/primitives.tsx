@@ -674,12 +674,19 @@ export function Tabs({
   items,
   variant = "underline",
   fullWidth = false,
+  controls,
   className,
 }: {
   label: string;
   /** The selected tab's id. A value matching no tab leaves the first tab in the tab order. */
   value: string;
   onChange: (value: string) => void;
+  /**
+   * Filter mode: the id of the one element every tab controls, such as a list
+   * the tabs filter. Items then carry no `content`, no panels are rendered and
+   * that element should be `role="tabpanel"` labelled for the list it shows.
+   */
+  controls?: string;
   /** Underlined tabs (default) or filled pills. */
   variant?: "underline" | "pills";
   /** Stretch the tabs to share the full width. */
@@ -687,7 +694,8 @@ export function Tabs({
   items: {
     id: string;
     label: string;
-    content: ReactNode;
+    /** The tab's panel. Omit it on every item when `controls` names a shared element. */
+    content?: ReactNode;
     /** Shown after the label whenever it is defined, including 0. */
     count?: number | string;
     icon?: ReactNode;
@@ -722,7 +730,10 @@ export function Tabs({
           if (next === null) return;
           e.preventDefault();
           onChange(items[next].id);
-          document.getElementById(tabId(items[next].id))?.focus();
+          // The tablist's own root, so it also works inside a shadow root.
+          (e.currentTarget.getRootNode() as Document | ShadowRoot)
+            .getElementById(tabId(items[next].id))
+            ?.focus();
         }}
       >
         {items.map((item) => (
@@ -732,7 +743,7 @@ export function Tabs({
             type="button"
             role="tab"
             aria-selected={item.id === value}
-            aria-controls={`${base}-${item.id}-panel`}
+            aria-controls={controls ?? `${base}-${item.id}-panel`}
             tabIndex={item.id === focusable ? 0 : -1}
             onClick={() => onChange(item.id)}
           >
@@ -745,7 +756,7 @@ export function Tabs({
           </button>
         ))}
       </div>
-      {items.map((item) => (
+      {(controls ? [] : items).map((item) => (
         <div
           key={item.id}
           hidden={item.id !== value}

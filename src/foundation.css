@@ -86,6 +86,7 @@
     .m-avatar-group,
     .m-toaster ol,
     .m-stacked-list ul,
+    .m-menu-list ul,
     .m-bento,
     .m-post-list,
     .m-team-grid,
@@ -125,6 +126,7 @@
     .m-combobox-toggle,
     .m-choice-leading,
     .m-nav-icon,
+    .m-launcher-bar-icon,
     .m-banner > button,
     .m-input-group > .m-input-icon,
     .m-calendar-nav,
@@ -158,6 +160,7 @@
       .m-combobox-toggle,
       .m-choice-leading,
       .m-nav-icon,
+      .m-launcher-bar-icon,
       .m-banner > button,
       .m-input-group > .m-input-icon,
       .m-calendar-nav,
@@ -198,6 +201,7 @@
     .m-calendar td > button,
     .m-flyout-trigger,
     .m-cart-remove,
+    .m-menu-list button,
     .m-filter-clear,
     .m-menu :is(button, a),
     .m-notice-dismiss,
@@ -973,6 +977,69 @@
   .m-number-input .m-input-group input {
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* == QuantityStepper == */
+  /* A pill of two buttons around the value; no text box. */
+  .m-quantity-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-full);
+    background: var(--m-surface);
+    color: var(--m-ink);
+  }
+  .m-quantity-step {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--m-control);
+    height: var(--m-control);
+    padding: 0;
+    border: 0;
+    border-radius: var(--m-radius-full);
+    background: transparent;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  /* The hit area reaches the touch target's height even when the button is shorter. */
+  .m-quantity-step::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 100%;
+    height: max(100%, var(--m-touch-target));
+    translate: -50% -50%;
+  }
+  .m-quantity-step:hover:not([aria-disabled], :disabled) {
+    background: var(--m-selected);
+  }
+  .m-quantity-step:is([aria-disabled], :disabled) {
+    color: var(--m-muted);
+    cursor: not-allowed;
+  }
+  .m-quantity-value {
+    min-width: 2ch;
+    padding-inline: 2px;
+    text-align: center;
+    font-size: var(--m-font-size);
+    font-weight: var(--m-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-quantity-stepper[data-size="sm"] .m-quantity-step {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  .m-quantity-stepper[data-size="sm"] .m-quantity-value {
+    font-size: 13px;
+  }
+  .m-quantity-stepper[data-disabled] {
+    background: var(--m-sunken);
+    color: var(--m-muted);
   }
 
   /* == Badge == */

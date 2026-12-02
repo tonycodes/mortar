@@ -1,0 +1,298 @@
+// Static markup of the ordering-widget components: QuantityStepper, MenuList,
+// LauncherBar, the compact ShoppingCart layout and Tabs in filter mode.
+// Behaviour (focus, contained overlays, shadow roots) is covered in
+// tests/support/probes.mjs, tests/browser/controls.spec.mjs and
+// tests/browser/shadow-root.spec.mjs.
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  html,
+  LauncherBar,
+  MenuList,
+  QuantityStepper,
+  ShoppingCart,
+  Tabs,
+} from "./support/render.mjs";
+
+const noop = () => {};
+const count = (markup, pattern) => markup.match(pattern)?.length ?? 0;
+
+test("QuantityStepper is a named group of two buttons around an announced value", () => {
+  const markup = html(QuantityStepper, {
+    label: "Tickets",
+    value: 2,
+    onChange: noop,
+  });
+  assert.match(
+    markup,
+    /^<div data-m-component="QuantityStepper" class="m-quantity-stepper" role="group" aria-label="Tickets">/,
+  );
+  assert.match(markup, /aria-label="Decrease Tickets"/);
+  assert.match(markup, /aria-label="Increase Tickets"/);
+  assert.match(
+    markup,
+    /<span class="m-quantity-value" role="status" aria-atomic="true">2<\/span>/,
+  );
+  // Both buttons are in the tab order and neither is at a limit.
+  assert.doesNotMatch(markup, /tabindex|aria-disabled|data-size|type="hidden"/);
+});
+
+test("QuantityStepper marks a button at its limit aria-disabled, not disabled", () => {
+  const atMin = html(QuantityStepper, {
+    label: "Guests",
+    value: 1,
+    min: 1,
+    max: 4,
+    onChange: noop,
+  });
+  assert.match(atMin, /aria-label="Decrease Guests" aria-disabled="true"/);
+  assert.doesNotMatch(atMin, /aria-label="Increase Guests" aria-disabled/);
+  assert.doesNotMatch(atMin, / disabled=""/);
+  const atMax = html(QuantityStepper, {
+    label: "Guests",
+    value: 4,
+    min: 1,
+    max: 4,
+    onChange: noop,
+  });
+  assert.match(atMax, /aria-label="Increase Guests" aria-disabled="true"/);
+  // The default minimum is 0.
+  assert.match(
+    html(QuantityStepper, { label: "Guests", value: 0, onChange: noop }),
+    /aria-label="Decrease Guests" aria-disabled="true"/,
+  );
+});
+
+test("QuantityStepper takes size, name, disabled, id and className", () => {
+  const markup = html(QuantityStepper, {
+    label: "Tickets",
+    value: 3,
+    onChange: noop,
+    size: "sm",
+    name: "tickets",
+    disabled: true,
+    id: "tickets",
+    className: "mt-4",
+  });
+  assert.match(markup, /^<div id="tickets" data-m-component="QuantityStepper"/);
+  assert.match(markup, /class="m-quantity-stepper mt-4"/);
+  assert.match(markup, /data-size="sm"/);
+  assert.match(markup, /data-disabled="true"/);
+  assert.equal(count(markup, /<button[^>]* disabled=""/g), 2);
+  assert.match(markup, /<input type="hidden" name="tickets" value="3"\/>/);
+});
+
+const tabs = [
+  { id: "all", label: "All" },
+  { id: "mains", label: "Mains", count: 2 },
+];
+
+test("Tabs in filter mode point every tab at one element and render no panels", () => {
+  const markup = html(Tabs, {
+    label: "Menu sections",
+    value: "mains",
+    onChange: noop,
+    controls: "dishes",
+    items: tabs,
+  });
+  assert.equal(count(markup, /role="tab"/g), 2);
+  assert.equal(count(markup, /aria-controls="dishes"/g), 2);
+  assert.doesNotMatch(markup, /role="tabpanel"/);
+  assert.match(markup, /aria-selected="true"[^>]*tabindex="0"/);
+});
+
+test("Tabs without controls keep one panel per tab", () => {
+  const markup = html(Tabs, {
+    label: "Sections",
+    value: "all",
+    onChange: noop,
+    items: tabs.map((tab) => ({ ...tab, content: tab.label })),
+  });
+  assert.equal(count(markup, /role="tabpanel"/g), 2);
+  assert.doesNotMatch(markup, /aria-controls="dishes"/);
+});
+
+const image = { src: "/a.png", alt: "" };
+const groups = [
+  {
+    id: "pizza",
+    label: "Pizza",
+    items: [
+      {
+        id: "margherita",
+        name: "Margherita",
+        description: "Tomato and basil.",
+        price: "£9.50",
+        badge: "Vegetarian",
+        image,
+        quantity: 2,
+      },
+      { id: "nduja", name: "Nduja", price: "£12.00" },
+    ],
+  },
+  {
+    label: "Desserts",
+    items: [
+      {
+        id: "tiramisu",
+        name: "Tiramisu",
+        price: "£6.00",
+        badge: "Sold out",
+        disabled: true,
+      },
+    ],
+  },
+];
+
+test("MenuList renders labelled sections whose rows are add buttons", () => {
+  const markup = html(MenuList, { label: "Menu", groups, onAdd: noop });
+  assert.match(
+    markup,
+    /^<div data-m-component="MenuList" class="m-menu-list" role="group" aria-label="Menu">/,
+  );
+  assert.match(
+    markup,
+    /<section id="pizza"><h3 id="([^"]+)" class="m-menu-list-heading">Pizza<\/h3><ul aria-labelledby="\1">/,
+  );
+  assert.equal(count(markup, /<section/g), 2);
+  assert.equal(count(markup, /class="m-menu-list-add"/g), 3);
+  assert.match(
+    markup,
+    /<span class="m-sr-only">Add <\/span>Margherita<span class="m-menu-list-badge">Vegetarian<\/span>/,
+  );
+  assert.match(markup, /<span class="m-product-price">£9\.50<\/span>/);
+  // Only the row with an image has an image box.
+  assert.equal(count(markup, /class="m-menu-list-image"/g), 1);
+});
+
+test("MenuList shows a quantity badge, and a remove-one button only with onRemove", () => {
+  const without = html(MenuList, { label: "Menu", groups, onAdd: noop });
+  assert.match(without, /<li data-item="margherita" data-selected="true">/);
+  assert.match(
+    without,
+    /<span class="m-menu-list-quantity">2<span class="m-sr-only"> in basket<\/span><\/span>/,
+  );
+  assert.equal(count(without, /class="m-menu-list-quantity"/g), 1);
+  assert.doesNotMatch(without, /m-menu-list-remove/);
+  const withRemove = html(MenuList, {
+    label: "Menu",
+    groups,
+    onAdd: noop,
+    onRemove: noop,
+  });
+  assert.equal(count(withRemove, /class="m-menu-list-remove"/g), 1);
+  assert.match(withRemove, /aria-label="Remove one Margherita"/);
+});
+
+test("MenuList keeps a disabled row focusable and drops its Add prefix", () => {
+  const markup = html(MenuList, { label: "Menu", groups, onAdd: noop });
+  assert.match(
+    markup,
+    /<button type="button" class="m-menu-list-add" aria-disabled="true">(?:(?!<\/button>).)*Tiramisu<span class="m-menu-list-badge">Sold out<\/span>/,
+  );
+  assert.doesNotMatch(markup, /<span class="m-sr-only">Add <\/span>Tiramisu/);
+  assert.doesNotMatch(markup, / disabled=""/);
+});
+
+test("MenuList takes headingLevel, skips empty groups and shows an empty state", () => {
+  const markup = html(MenuList, {
+    label: "Menu",
+    headingLevel: 2,
+    groups: [...groups, { label: "Drinks", items: [] }],
+    onAdd: noop,
+    id: "menu",
+    className: "mt-4",
+  });
+  assert.match(
+    markup,
+    /^<div id="menu" data-m-component="MenuList" class="m-menu-list mt-4"/,
+  );
+  assert.equal(count(markup, /<h2 /g), 2);
+  assert.doesNotMatch(markup, /Drinks/);
+  const empty = html(MenuList, {
+    label: "Menu",
+    groups: [{ label: "Drinks", items: [] }],
+    onAdd: noop,
+    empty: { title: "No dishes match" },
+  });
+  assert.match(empty, /No dishes match/);
+  assert.doesNotMatch(empty, /<section/);
+});
+
+const lines = [
+  { id: "a", name: "Margherita", price: "£19.00", quantity: 2, image },
+  { id: "b", name: "Garlic bread", price: "£4.50", quantity: 1 },
+];
+
+test("ShoppingCart compact layout uses a stepper per line and no select or Remove button", () => {
+  const markup = html(ShoppingCart, {
+    items: lines,
+    layout: "compact",
+    onQuantityChange: noop,
+    onRemove: noop,
+  });
+  assert.match(
+    markup,
+    /^<ul data-m-component="ShoppingCart" class="m-cart" data-layout="compact"/,
+  );
+  assert.equal(count(markup, /data-m-component="QuantityStepper"/g), 2);
+  assert.match(markup, /aria-label="Quantity, Margherita" data-size="sm"/);
+  assert.doesNotMatch(markup, /<select|m-cart-remove/);
+  // Stepping below 1 removes the line, so − is live at quantity 1.
+  assert.doesNotMatch(
+    markup,
+    /aria-label="Decrease Quantity, Garlic bread" aria-disabled/,
+  );
+});
+
+test("ShoppingCart lines without href or image render plain names and no image box", () => {
+  for (const layout of ["list", "compact"]) {
+    const markup = html(ShoppingCart, {
+      items: lines,
+      layout,
+      onQuantityChange: noop,
+      onRemove: noop,
+    });
+    assert.equal(count(markup, /class="m-product-image"/g), 1, layout);
+    assert.doesNotMatch(markup, /<a /, layout);
+    assert.match(
+      markup,
+      /<h3 class="m-cart-item-title">Garlic bread<\/h3>/,
+      layout,
+    );
+  }
+});
+
+test("LauncherBar is a named region with a mounted status line and actions", () => {
+  const markup = html(LauncherBar, {
+    label: "Order online",
+    title: "Open until 10pm",
+    description: "Northwind Kitchen",
+    actions: "ACTIONS",
+  });
+  assert.equal(
+    markup,
+    '<section data-m-component="LauncherBar" class="m-launcher-bar" aria-label="Order online"><div class="m-launcher-bar-text" role="status"><strong>Open until 10pm</strong><span>Northwind Kitchen</span></div><div class="m-actions">ACTIONS</div></section>',
+  );
+});
+
+test("LauncherBar takes icon, tone, position, id and className", () => {
+  const markup = html(LauncherBar, {
+    label: "Order",
+    title: "Open",
+    icon: "ICON",
+    tone: "inverse",
+    position: "static",
+    id: "launcher",
+    className: "mt-4",
+  });
+  assert.match(
+    markup,
+    /^<section id="launcher" data-m-component="LauncherBar" class="m-launcher-bar mt-4" aria-label="Order" data-tone="inverse" data-position="static">/,
+  );
+  assert.match(
+    markup,
+    /<span class="m-launcher-bar-icon" aria-hidden="true">ICON<\/span>/,
+  );
+  assert.doesNotMatch(markup, /m-actions/);
+});

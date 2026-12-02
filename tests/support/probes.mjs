@@ -278,6 +278,43 @@ export const implementations = {
     await root.getByRole("button", { name: "Increase Storage" }).click();
     await expect(storage).toHaveValue("0.25");
   },
+  async "quantity-stepper"({ page, root }) {
+    const tickets = root.getByRole("group", { name: "Tickets" });
+    const count = root.getByLabel("Ticket count");
+    const decrease = tickets.getByRole("button", { name: "Decrease Tickets" });
+    const increase = tickets.getByRole("button", { name: "Increase Tickets" });
+    const value = tickets.getByRole("status");
+    await expect(value).toHaveText("2");
+    // Both buttons are in the tab order and work from the keyboard.
+    await decrease.focus();
+    await page.keyboard.press("Tab");
+    await expect(increase).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText("3");
+    await expect(value).toHaveText("3");
+    await expect(root.locator('input[name="tickets"]')).toHaveValue("3");
+    // At max, + is aria-disabled, keeps focus and ignores activation.
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+    await expect(count).toHaveText("6");
+    await expect(increase).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText("6");
+    await expect(increase).toBeFocused();
+    // Down to the default minimum of 0, where − stops.
+    for (let i = 0; i < 6; i++) await decrease.click();
+    await expect(count).toHaveText("0");
+    await expect(decrease).toHaveAttribute("aria-disabled", "true");
+    await decrease.click({ force: true });
+    await expect(count).toHaveText("0");
+    await expect(decrease).toBeFocused();
+    // A custom minimum.
+    const guests = root.getByRole("group", { name: "Guests" });
+    await expect(
+      guests.getByRole("button", { name: "Decrease Guests" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await guests.getByRole("button", { name: "Increase Guests" }).click();
+    await expect(guests.getByRole("status")).toHaveText("2");
+  },
   async textarea({ root }) {
     const field = root.getByLabel("Description");
     await field.fill("Changed\nSecond line");
@@ -1059,6 +1096,20 @@ export const implementations = {
     const pills = root.getByRole("tablist", { name: "Account sections" });
     await pills.getByRole("tab", { name: "Billing" }).click();
     await expect(root.getByRole("tabpanel", { name: "Billing" })).toBeVisible();
+    // Filter mode: every tab controls one shared element and has no panel.
+    const filter = root.getByRole("tablist", { name: "Menu sections" });
+    const dishes = root.getByRole("tabpanel", { name: "Dishes" });
+    await expect(root.getByRole("tabpanel")).toHaveCount(4);
+    for (const tab of await filter.getByRole("tab").all())
+      await expect(tab).toHaveAttribute("aria-controls", "menu-results");
+    await expect(dishes).toContainText("Blood orange soda");
+    await filter.getByRole("tab", { name: "All" }).focus();
+    await page.keyboard.press("ArrowRight");
+    const mains = filter.getByRole("tab", { name: "Mains" });
+    await expect(mains).toBeFocused();
+    await expect(mains).toHaveAttribute("aria-selected", "true");
+    await expect(dishes).toContainText("Margherita");
+    await expect(dishes).not.toContainText("Blood orange soda");
   },
   async accordion({ page, root }) {
     const settings = root.locator(".m-card .m-accordion");
@@ -2046,6 +2097,100 @@ export const implementations = {
       summary.boundingBox(),
     ]);
     expect(side.x).toBeGreaterThan(lines.x + lines.width - 1);
+    // The compact layout: a stepper per line; stepping below 1 removes it.
+    const basket = root.getByRole("list", { name: "Items in your basket" });
+    await expect(basket).toHaveAttribute("data-layout", "compact");
+    await expect(basket.locator("select")).toHaveCount(0);
+    const pizza = basket.getByRole("group", { name: "Quantity, Margherita" });
+    await expect(pizza.getByRole("status")).toHaveText("2");
+    await pizza
+      .getByRole("button", { name: "Increase Quantity, Margherita" })
+      .click();
+    await expect(pizza.getByRole("status")).toHaveText("3");
+    // A line with no image or href has no image box and a plain name.
+    const breadLine = basket.getByRole("listitem").nth(1);
+    await expect(breadLine.locator(".m-product-image")).toHaveCount(0);
+    await expect(breadLine.getByRole("link")).toHaveCount(0);
+    // Each line stays on one row in the narrow column.
+    const [info, stepper] = await Promise.all([
+      basket.locator(".m-cart-info").first().boundingBox(),
+      pizza.boundingBox(),
+    ]);
+    expect(stepper.x).toBeGreaterThan(info.x + info.width - 1);
+    expect(stepper.y).toBeLessThan(info.y + info.height);
+    // Removing the first line moves focus to the next line's stepper.
+    for (let i = 0; i < 3; i++)
+      await pizza
+        .getByRole("button", { name: "Decrease Quantity, Margherita" })
+        .click();
+    await expect(basket.getByRole("listitem")).toHaveCount(1);
+    const lastDecrease = basket.getByRole("button", {
+      name: "Decrease Quantity, Garlic bread",
+    });
+    await expect(lastDecrease).toBeFocused();
+    await lastDecrease.click();
+    await expect(root.getByText("Your basket is empty")).toBeVisible();
+    await expect(root.locator(".m-cart-empty").last()).toBeFocused();
+  },
+  async "menu-list"({ page, root }) {
+    const menu = root.getByRole("group", { name: "Menu" });
+    const count = root.getByLabel("Basket count");
+    await expect(count).toHaveText("1");
+    // Sections are lists named by their headings.
+    await expect(
+      menu.getByRole("heading", { name: "Pizza", level: 3 }),
+    ).toBeVisible();
+    await expect(
+      menu
+        .getByRole("list", { name: "Sides and drinks" })
+        .getByRole("listitem"),
+    ).toHaveCount(3);
+    // Headings stick while their section scrolls.
+    expect(
+      await menu
+        .locator(".m-menu-list-heading")
+        .first()
+        .evaluate((el) => getComputedStyle(el).position),
+    ).toBe("sticky");
+    // A row is one button: tapping it adds one and shows the quantity.
+    const bread = menu.getByRole("button", { name: /^Add Garlic bread/ });
+    await expect(
+      menu.getByRole("button", { name: "Remove one Garlic bread" }),
+    ).toHaveCount(0);
+    await bread.focus();
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText("2");
+    await expect(bread).toHaveAccessibleName(/1 in basket/);
+    await bread.click();
+    await expect(bread).toHaveAccessibleName(/2 in basket/);
+    await expect(count).toHaveText("3");
+    // Remove one at a time; when the button goes, focus moves to the row.
+    const remove = menu.getByRole("button", {
+      name: "Remove one Garlic bread",
+    });
+    await remove.click();
+    await expect(bread).toHaveAccessibleName(/1 in basket/);
+    await expect(remove).toBeFocused();
+    await remove.click();
+    await expect(remove).toHaveCount(0);
+    await expect(bread).toBeFocused();
+    await expect(bread).not.toHaveAccessibleName(/in basket/);
+    await expect(count).toHaveText("1");
+    // A sold-out row stays focusable and ignores activation.
+    const soldOut = menu.getByRole("button", { name: /Tiramisu/ });
+    await expect(soldOut).toHaveAttribute("aria-disabled", "true");
+    await soldOut.click({ force: true });
+    await expect(count).toHaveText("1");
+    // An image that is missing shows the placeholder in the same box.
+    const boxes = menu.locator(".m-menu-list-image");
+    await expect(boxes).toHaveCount(2);
+    await expect(boxes.nth(0).locator("img")).toBeVisible();
+    await expect(boxes.nth(1).locator(".m-image-fallback")).toBeVisible();
+    const [first, second] = await Promise.all([
+      boxes.nth(0).boundingBox(),
+      boxes.nth(1).boundingBox(),
+    ]);
+    expect([second.width, second.height]).toEqual([first.width, first.height]);
   },
   async sidebar({ page, root }) {
     const reports = root.locator("summary", { hasText: "Reports" });

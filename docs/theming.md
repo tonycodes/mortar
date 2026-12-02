@@ -16,7 +16,7 @@ Components only read the live `--m-*` tokens. Never style components directly; c
 </ThemeProvider>
 ```
 
-ThemeProvider writes `data-mortar-brand`, `data-mortar-appearance`, `data-mortar-density`, `data-mortar-shape`, `data-mortar-surface`, `data-mortar-headings` and `data-mortar-scale` on the document root, or on a wrapper with `scope="container"`. Menus, listboxes and dialogs opened inside a container keep its theme. A container also mounts an overlay host: Modal and SlideOver `portal="contained"` render into that host so the backdrop and panel stay inside the wrapper (for embedded widgets) instead of covering the host page. The default `portal="document"` still uses the page-level dialog portal.
+ThemeProvider writes `data-mortar-brand`, `data-mortar-appearance`, `data-mortar-density`, `data-mortar-shape`, `data-mortar-surface`, `data-mortar-headings` and `data-mortar-scale` on the document root, or on a wrapper with `scope="container"`. Menus, listboxes and dialogs opened inside a container keep its theme. A container also mounts an overlay host: Modal, ConfirmDialog and SlideOver `portal="contained"` render into that host so the backdrop and panel stay inside the wrapper (for embedded widgets) instead of covering the host page. The default `portal="document"` still uses the page-level dialog portal.
 
 ## Adding a brand
 
@@ -349,6 +349,27 @@ Don't mix icon sets: two libraries draw at different weights, corners and grids,
 ## Appearance before JavaScript runs
 
 Until ThemeProvider sets `data-mortar-appearance` (during server rendering, or with JavaScript off), Mortar follows the operating system's colour scheme, so dark-mode users don't see a light flash. To always start light, render `data-mortar-appearance="light"` on `<html>`.
+
+## Embedding in a shadow root
+
+An embedded widget can load Mortar inside an open shadow root so the host page's CSS cannot reach it and Mortar's cannot leak out. Put the built stylesheet in a `<style>` (or a constructed stylesheet) inside the shadow root, render into an element there, and wrap the widget in `ThemeProvider scope="container"`. `tests/browser/shadow-root.spec.mjs` runs this against a page with hostile `button`, `h2` and font rules and no Mortar CSS (fixture in `tests/browser/fixtures/shadow`).
+
+What works:
+
+- **Tokens and theme.** Brand, appearance, density, shape and surface resolve from the container's `data-mortar-*` attributes. The scales (spacing, radius, control height, z-index, motion) are declared on `:root, :host`, so they resolve inside a shadow root with no Mortar CSS on the page. No token is set on the page itself.
+- **Isolation.** Page rules, including `!important` ones, do not restyle the widget, and the widget's rules do not restyle the page. Inherited properties (`color`, `font-family`) still cross the boundary, and Mortar sets its own on the container.
+- **Contained overlays.** Modal, ConfirmDialog and SlideOver with `portal="contained"` render inside the shadow root, in the container's overlay host. Focus moves in, Tab and Shift+Tab stay inside, Escape closes and focus returns to the opener. A ConfirmDialog opened over a SlideOver takes the keyboard until it closes.
+- **In-flow controls.** Button, Tabs (arrow keys included), QuantityStepper, MenuList, ShoppingCart and LauncherBar behave as they do in the document.
+
+What does not work:
+
+- **Body-portalled overlays.** Dropdown, Listbox, Combobox, Popover, the date pickers and any dialog left on the default `portal="document"` are rendered by Headless UI under `document.body`, outside the shadow root. They get the container's theme attributes but none of Mortar's styles, so they appear unstyled. Inside a shadow root, use `portal="contained"` for dialogs and avoid these menus, or also load the stylesheet on the page and accept that it is no longer isolated.
+- **Fonts.** `@font-face` rules inside a shadow root are ignored by browsers. Declare brand fonts on the host page.
+- **`rem` and viewport units.** `rem` follows the host page's root font size, which a third-party page may have changed. Mortar sizes in `px`; Tailwind utilities in your own widget code use `rem`.
+
+Not yet checked: Accordion and CodeTabs arrow-key navigation and Toaster's focus hand-off look elements up from `document`, so expect them to need the same fix Tabs had. A closed (`mode: "closed"`) shadow root is untested.
+
+A widget that is a bar when closed and a full-height sheet when open sizes the container itself: give the ThemeProvider a class that is `position: fixed; inset: auto 0 0` when closed and `inset: 0` when open, put a `LauncherBar position="static"` inside it, and open a `SlideOver side="bottom" size="full" portal="contained"`. The fixture does exactly this.
 
 ## Scales
 

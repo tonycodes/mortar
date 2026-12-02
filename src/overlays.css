@@ -148,6 +148,8 @@
     position: fixed;
     inset: 0 0 0 auto;
     width: min(420px, 92vw);
+    /* A contained panel never exceeds its host. */
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     background: var(--m-surface);
@@ -161,14 +163,23 @@
     padding: 18px 20px;
     border-bottom: 1px solid var(--m-line);
   }
-  .m-slide-over > header > div {
-    flex: 1;
+  .m-slide-over > header {
+    flex-wrap: wrap;
   }
-  .m-slide-over > :where(header > div) > h2 {
+  .m-slide-over-title {
+    flex: 1;
+    min-width: 0;
+  }
+  /* The header slot takes its own row under the title and close button. */
+  .m-slide-over-header {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .m-slide-over-title > h2 {
     font-size: 17px;
     font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
-  .m-slide-over > :where(header > div) > p {
+  .m-slide-over-title > p {
     font-size: 13px;
     color: var(--m-muted);
   }
@@ -192,12 +203,42 @@
   .m-slide-over[data-size="xl"] {
     width: min(880px, 100vw);
   }
+  .m-slide-over[data-size="full"] {
+    width: 100%;
+    border-left: 0;
+  }
+  /* side="bottom": a sheet across the full width; size sets its height.
+     Percentages resolve against the viewport, or the overlay host when
+     contained. */
+  .m-slide-over[data-side="bottom"] {
+    inset: auto 0 0;
+    width: auto;
+    height: 60%;
+    border-left: 0;
+    border-top: 1px solid var(--m-line);
+    border-radius: var(--m-radius-xl) var(--m-radius-xl) 0 0;
+    overflow: hidden;
+  }
+  .m-slide-over[data-side="bottom"][data-size="lg"] {
+    height: 80%;
+  }
+  .m-slide-over[data-side="bottom"][data-size="xl"] {
+    height: 92%;
+  }
+  .m-slide-over[data-side="bottom"][data-size="full"] {
+    height: 100%;
+    border-top: 0;
+    border-radius: 0;
+  }
   .m-slide-over {
     transition: translate var(--m-duration-slow) var(--m-ease);
   }
   @media (prefers-reduced-motion: no-preference) {
     .m-slide-over[data-closed] {
       translate: 100% 0;
+    }
+    .m-slide-over[data-side="bottom"][data-closed] {
+      translate: 0 100%;
     }
   }
   .m-slide-over[data-leave] {
@@ -455,6 +496,58 @@
     background: var(--m-paper);
     color: var(--m-ink);
     border-color: var(--m-paper);
+  }
+
+  /* == LauncherBar == */
+  .m-launcher-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--m-z-sticky);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    /* Clear of the home indicator on phones. */
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--m-line);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    box-shadow: var(--m-float);
+    font-size: var(--m-font-size);
+  }
+  .m-launcher-bar-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    --m-icon-size: 20px;
+  }
+  .m-launcher-bar-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .m-launcher-bar-text > strong {
+    overflow: hidden;
+    font-weight: var(--m-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-launcher-bar-text > span {
+    overflow: hidden;
+    color: var(--m-secondary);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-launcher-bar > .m-actions {
+    flex: none;
+  }
+  .m-launcher-bar[data-position="static"] {
+    position: static;
+    padding-bottom: 10px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius-lg);
+    box-shadow: none;
   }
 
   /* == Tooltip == */

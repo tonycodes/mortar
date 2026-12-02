@@ -27,8 +27,21 @@ export interface SlideOverProps {
   description?: string;
   children: ReactNode;
   actions?: ReactNode;
-  /** Panel width: md (default), lg or xl. */
-  size?: "md" | "lg" | "xl";
+  /**
+   * Extra header content under the title row, such as Tabs, a search field or
+   * a status line. It stays in place while the body scrolls.
+   */
+  header?: ReactNode;
+  /**
+   * Edge the panel is anchored to: `end` (default) is a side panel, `bottom`
+   * is a sheet that rises from the bottom edge across the full width.
+   */
+  side?: "end" | "bottom";
+  /**
+   * Panel width for `side="end"`, or height for `side="bottom"`: md (default),
+   * lg, xl or full. `full` covers the whole page or container.
+   */
+  size?: "md" | "lg" | "xl" | "full";
   /** Class on the sliding panel. */
   className?: string;
   /**
@@ -44,6 +57,8 @@ export function SlideOver({
   description,
   children,
   actions,
+  header: headerContent,
+  side = "end",
   size = "md",
   className,
   portal = "document",
@@ -51,9 +66,10 @@ export function SlideOver({
   const titleId = useId();
   const panelClass = cx("m-slide-over", className);
   const panelSize = size === "md" ? undefined : size;
+  const panelSide = side === "end" ? undefined : side;
   const header = (
     <header>
-      <div>
+      <div className="m-slide-over-title">
         {portal === "contained" ? (
           <h2 id={titleId}>{title}</h2>
         ) : (
@@ -66,9 +82,12 @@ export function SlideOver({
             <Description>{description}</Description>
           ))}
       </div>
-      <Button variant="ghost" onClick={onClose} aria-label="Close panel">
-        <Close />
+      <Button variant="ghost" icon={<Close />} iconOnly onClick={onClose}>
+        Close panel
       </Button>
+      {headerContent && (
+        <div className="m-slide-over-header">{headerContent}</div>
+      )}
     </header>
   );
   const body = (
@@ -89,13 +108,19 @@ export function SlideOver({
       {portal === "contained" ? (
         <div
           className={panelClass}
+          data-side={panelSide}
           data-size={panelSize}
           onClick={(event) => event.stopPropagation()}
         >
           {body}
         </div>
       ) : (
-        <DialogPanel transition className={panelClass} data-size={panelSize}>
+        <DialogPanel
+          transition
+          className={panelClass}
+          data-side={panelSide}
+          data-size={panelSize}
+        >
           {body}
         </DialogPanel>
       )}

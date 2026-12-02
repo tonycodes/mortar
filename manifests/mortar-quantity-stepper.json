@@ -1,0 +1,41 @@
+{
+  "id": "mortar-quantity-stepper",
+  "logicalId": "quantity-stepper",
+  "name": "QuantityStepper",
+  "description": "A compact − value + control for a quantity that is only nudged, such as a basket line: no text box and no visible label.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "QuantityStepper",
+  "source": "src/number.tsx",
+  "capabilities": ["input"],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "label": "string (accessible name of the group; the buttons are \"Decrease <label>\" and \"Increase <label>\")",
+      "value": "number",
+      "onChange": "(value: number) => void (called with the new number, already clamped to min and max)",
+      "min": "number (default 0)",
+      "max": "number",
+      "step": "number (amount each press changes the value by; default 1)",
+      "size": "\"sm\" | \"md\" (md is the control height; sm is for dense rows)",
+      "name": "string (form field name; the number is submitted from a hidden input)",
+      "disabled": "boolean",
+      "id": "string",
+      "className": "string (on the root element)"
+    },
+    "usage": "Import { QuantityStepper } from @tonycodes-ui/mortar. Use it inline in a row, such as a basket line or a ticket count, where the quantity is small and changed one step at a time. With min 0 (the default), treat onChange(0) as removing the line.",
+    "avoid": "Do not use it as a form field with a visible label, hint or error, or for a number people type (use NumberInput). Do not use it for a wide range (use Slider).",
+    "accessibility": "The root is a group named by label. Both buttons are in the tab order, named \"Decrease <label>\" and \"Increase <label>\", and at a limit they are aria-disabled rather than disabled so focus is never lost. The value sits in a status region, so each change is announced once. On touch screens the buttons' hit area reaches the touch target height.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/QuantityStepperPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-quantity-stepper",
+    "states": ["disabled"],
+    "probe": "quantity-stepper"
+  }
+}

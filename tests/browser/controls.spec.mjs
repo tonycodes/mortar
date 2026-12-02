@@ -118,6 +118,87 @@ test("a contained modal stays inside the widget and leaves host controls usable"
   ).toBeFocused();
 });
 
+test("a contained bottom sheet fills the widget's width and a confirmation opens over it", async ({
+  page,
+}) => {
+  await open(page, "contained-sheet");
+  const widget = page.getByTestId("widget");
+  const opener = page.getByRole("button", { name: "View basket" });
+  await opener.click();
+  const sheet = page.getByRole("dialog", { name: "Your order" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveAttribute("data-portal", "contained");
+  await expect(sheet).toHaveAttribute("data-m-component", "SlideOver");
+  const panel = sheet.locator(".m-slide-over");
+  await expect(panel).toHaveAttribute("data-side", "bottom");
+  // The header slot sits in the header, under the title row.
+  await expect(
+    panel.locator("header").getByTestId("sheet-header"),
+  ).toBeVisible();
+
+  // Anchored to the widget's bottom edge across its width, 80% of its height.
+  const [frame, box] = await Promise.all([
+    widget.boundingBox(),
+    panel.boundingBox(),
+  ]);
+  const inner = { width: frame.width - 2, height: frame.height - 2 };
+  expect(Math.abs(box.width - inner.width)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(box.y + box.height - (frame.y + frame.height - 1)),
+  ).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.height - inner.height * 0.8)).toBeLessThanOrEqual(1);
+
+  // A contained confirmation opens over the sheet and takes the keyboard.
+  const clear = sheet.getByRole("button", { name: "Clear basket" });
+  await clear.click();
+  const confirm = page.getByRole("dialog", { name: "Clear your basket?" });
+  await expect(confirm).toBeVisible();
+  await expect(confirm).toHaveAttribute("data-portal", "contained");
+  await expect(confirm).toHaveAttribute("data-m-component", "ConfirmDialog");
+  expect(
+    await confirm.evaluate(
+      (el) =>
+        !!el.closest(".m-overlay-host") && !!el.closest("[data-testid=widget]"),
+    ),
+  ).toBe(true);
+  await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    expect(
+      await confirm.evaluate((el) => el.contains(document.activeElement)),
+    ).toBe(true);
+  }
+  // Escape closes only the confirmation; focus returns to its opener.
+  await page.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await expect(sheet).toBeVisible();
+  await expect(clear).toBeFocused();
+
+  await clear.click();
+  await confirm.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByLabel("Basket state")).toHaveText("cleared");
+  await expect(sheet).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('a contained sheet with size="full" covers the whole widget', async ({
+  page,
+}) => {
+  await open(page, "contained-sheet-full");
+  await page.getByRole("button", { name: "View basket" }).click();
+  const panel = page.getByRole("dialog").locator(".m-slide-over");
+  await expect(panel).toHaveAttribute("data-size", "full");
+  const [frame, box] = await Promise.all([
+    page.getByTestId("widget").boundingBox(),
+    panel.boundingBox(),
+  ]);
+  expect(Math.abs(box.width - (frame.width - 2))).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.height - (frame.height - 2))).toBeLessThanOrEqual(1);
+});
+
 test("a nested provider without navigate keeps the outer router", async ({
   page,
 }) => {

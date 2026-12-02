@@ -177,13 +177,20 @@ export type {
 export { MockWindow, ChatPreview } from "./showcase.js";
 export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
-export { Toast, Toaster, ConfirmDialog, SaveBar, Banner } from "./feedback.js";
+export {
+  Toast,
+  Toaster,
+  ConfirmDialog,
+  SaveBar,
+  LauncherBar,
+  Banner,
+} from "./feedback.js";
 export { Tooltip, Popover } from "./floating.js";
 export { DatePicker, DateRangePicker } from "./datepicker.js";
 export type { DateRange } from "./datepicker.js";
-export type { ToastItem, ToastAction } from "./feedback.js";
+export type { ToastItem, ToastAction, LauncherBarProps } from "./feedback.js";
 export { Rating } from "./rating.js";
-export { NumberInput } from "./number.js";
+export { NumberInput, QuantityStepper } from "./number.js";
 export { TimeSlots } from "./timeslots.js";
 export type { TimeSlot } from "./timeslots.js";
 export { FileUpload } from "./upload.js";
@@ -233,6 +240,7 @@ export {
   ProductList,
   ProductOverview,
   ShoppingCart,
+  MenuList,
   OrderSummary,
   ProductQuickView,
   ProductFilters,
@@ -250,6 +258,9 @@ export type {
   ProductListProps,
   ProductOverviewProps,
   ShoppingCartProps,
+  MenuListItem,
+  MenuListGroup,
+  MenuListProps,
 } from "./ecommerce.js";
 export { CommentComposer } from "./composer.js";
 export { ChatThread, ChatComposer } from "./chat.js";

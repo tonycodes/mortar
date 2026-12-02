@@ -427,15 +427,22 @@ function ContainedDialogFrame({
     if (!open) return;
     const root = dialogRef.current;
     if (!root) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    // Inside a shadow root document.activeElement is the shadow host, so
+    // read focus from the dialog's own root.
+    const active = () =>
+      (root.getRootNode() as Document | ShadowRoot).activeElement;
+    const previouslyFocused = active() as HTMLElement | null;
     const focusables = () =>
       [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (el) => el.offsetParent !== null || el === document.activeElement,
+        (el) => el.offsetParent !== null || el === active(),
       );
     const initial = focusables()[0] ?? root;
     initial.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // With one contained dialog open over another (a ConfirmDialog over a
+      // SlideOver), only the top one answers the keyboard.
+      if (root.parentElement?.lastElementChild !== root) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -451,10 +458,10 @@ function ContainedDialogFrame({
       }
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.shiftKey && active() === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active() === last) {
         event.preventDefault();
         first.focus();
       }

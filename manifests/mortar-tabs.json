@@ -15,7 +15,8 @@
       "label": "string",
       "value": "string",
       "onChange": "(value: string) => void",
-      "items": "{ id: string; label: string; content: ReactNode; count?: number | string; icon?: ReactNode }[] (count shown when defined, including 0)",
+      "items": "{ id: string; label: string; content?: ReactNode; count?: number | string; icon?: ReactNode }[] (count shown when defined, including 0; omit content on every item in filter mode)",
+      "controls": "string (filter mode: the id of the one element every tab controls, e.g. a list the tabs filter; no panels are rendered)",
       "variant": "\"underline\" | \"pills\"",
       "fullWidth": "boolean",
       "className": "string (on the root element)"
