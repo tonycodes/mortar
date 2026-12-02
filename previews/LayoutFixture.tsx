@@ -2,7 +2,7 @@ import { StateFixture } from "./StateFixture.js";
 import { useState, type ReactNode } from "react";
 import * as UI from "../src/index.js";
 
-/** Fixtures for Divider, Card, DescriptionList and ButtonGroup. Kept apart to keep the diff reviewable. */
+/** Fixtures for Divider, Card, DescriptionList, ButtonGroup and SafeArea. Kept apart to keep the diff reviewable. */
 
 const icon = (path: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -248,6 +248,62 @@ export function LayoutCase({ name }: { name: string }) {
               />
             }
           />
+        </UI.Stack>
+      );
+      break;
+    case "SafeArea":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.Text>
+            Inbox and Home pad by the safe-area inset. With no notch or home
+            indicator that padding is 0. Installed app pads the top only in
+            display-mode: standalone.
+          </UI.Text>
+          <div
+            data-safe-demo="phone"
+            className="max-w-sm overflow-hidden rounded-m-lg border border-line bg-paper"
+          >
+            <UI.SafeArea
+              as="header"
+              edges={["top"]}
+              className="sticky top-0 border-b border-line bg-surface"
+            >
+              <div className="px-4 py-3">
+                <UI.Text weight="semibold">Inbox</UI.Text>
+              </div>
+            </UI.SafeArea>
+            <div className="m-safe-area-l m-safe-area-r">
+              <div className="px-4 py-6">
+                <UI.Text>
+                  Messages stay below the status bar and above the home
+                  indicator.
+                </UI.Text>
+              </div>
+            </div>
+            <UI.SafeArea
+              as="footer"
+              edges={["bottom"]}
+              className="sticky bottom-0 border-t border-line bg-surface"
+            >
+              <div className="px-4 py-3">
+                <UI.Text weight="semibold">Home</UI.Text>
+              </div>
+            </UI.SafeArea>
+          </div>
+          <UI.SafeArea
+            as="header"
+            edges={[]}
+            standalone
+            className="max-w-sm border-b border-line bg-surface"
+          >
+            <div className="px-4 py-3">
+              <UI.Text weight="semibold">Installed app</UI.Text>
+            </div>
+          </UI.SafeArea>
+          <UI.Text color="muted" size="sm">
+            The installed-app bar uses m-safe-area-standalone, so it clears the
+            status bar only in display-mode: standalone.
+          </UI.Text>
         </UI.Stack>
       );
       break;

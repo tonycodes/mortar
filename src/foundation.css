@@ -2211,6 +2211,41 @@
     }
   }
 
+  /* == Safe area == */
+  /* Pads by the device inset. 0 when there is none, so a browser tab with
+     no notch is unchanged. border-box keeps a full-width bar from
+     overflowing once a side inset is non-zero. */
+  :where(
+    .m-safe-area,
+    .m-safe-area-t,
+    .m-safe-area-r,
+    .m-safe-area-b,
+    .m-safe-area-l,
+    .m-safe-area-standalone
+  ) {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .m-safe-area-t {
+    padding-top: var(--m-safe-top, 0px);
+  }
+  .m-safe-area-r {
+    padding-right: var(--m-safe-right, 0px);
+  }
+  .m-safe-area-b {
+    padding-bottom: var(--m-safe-bottom, 0px);
+  }
+  .m-safe-area-l {
+    padding-left: var(--m-safe-left, 0px);
+  }
+  /* Sticky headers in an installed app. In a browser tab the status bar
+     is outside the page, so this adds nothing there. */
+  @media (display-mode: standalone) {
+    .m-safe-area-standalone {
+      padding-top: var(--m-safe-top, 0px);
+    }
+  }
+
   /* == Card == */
   .m-card {
     display: flex;

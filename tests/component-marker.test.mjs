@@ -534,6 +534,7 @@ const factories = {
         changes: [{ type: "added", items: ["X"] }],
       }),
   ],
+  SafeArea: [() => html(UI.SafeArea, null, "Body")],
   SaveBar: [
     () => html(UI.SaveBar, { open: false, onSave: noop, onDiscard: noop }),
     () => html(UI.SaveBar, { open: true, onSave: noop, onDiscard: noop }),

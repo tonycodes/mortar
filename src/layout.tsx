@@ -9,6 +9,66 @@ import {
 
 type Space = "none" | "xs" | "sm" | "md" | "lg" | "xl";
 
+const SAFE_EDGES = ["top", "right", "bottom", "left"] as const;
+export type SafeAreaEdge = (typeof SAFE_EDGES)[number];
+
+function safeAreaClass(edge: SafeAreaEdge): string {
+  switch (edge) {
+    case "top":
+      return "m-safe-area-t";
+    case "right":
+      return "m-safe-area-r";
+    case "bottom":
+      return "m-safe-area-b";
+    case "left":
+      return "m-safe-area-l";
+    default: {
+      const unexpected: never = edge;
+      throw new Error(`Unknown safe-area edge: ${String(unexpected)}`);
+    }
+  }
+}
+
+export interface SafeAreaProps {
+  /** Which edges receive the device inset. Defaults to every edge. */
+  edges?: SafeAreaEdge[];
+  /**
+   * Also pad the top in an installed app (`display-mode: standalone`),
+   * so a sticky header clears the status bar there and stays flush in a browser tab.
+   */
+  standalone?: boolean;
+  as?: ElementType;
+  children: ReactNode;
+  className?: string;
+}
+/**
+ * Pads its edges by the device safe area (notch, home indicator, rounded
+ * corners). The same classes work without this wrapper.
+ */
+export function SafeArea({
+  edges = ["top", "right", "bottom", "left"],
+  standalone = false,
+  as: Tag = "div",
+  children,
+  className,
+}: SafeAreaProps) {
+  const chosen = new Set(edges);
+  return (
+    <Tag
+      {...componentRoot("SafeArea")}
+      className={cx(
+        "m-safe-area",
+        ...SAFE_EDGES.filter((edge) => chosen.has(edge)).map(safeAreaClass),
+        standalone && "m-safe-area-standalone",
+        className,
+      )}
+      data-standalone={standalone || undefined}
+    >
+      {children}
+    </Tag>
+  );
+}
+
 export interface StackProps {
   as?: ElementType;
   gap?: Space;

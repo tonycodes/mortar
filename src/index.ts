@@ -152,6 +152,7 @@ export type {
   AttachmentListProps,
 } from "./display.js";
 export {
+  SafeArea,
   Stack,
   Container,
   Text,
@@ -163,6 +164,8 @@ export {
   Prose,
 } from "./layout.js";
 export type {
+  SafeAreaEdge,
+  SafeAreaProps,
   SectionTone,
   StackProps,
   ContainerProps,
