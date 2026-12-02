@@ -136,6 +136,25 @@ test("a contained bottom sheet fills the widget's width and a confirmation opens
     panel.locator("header").getByTestId("sheet-header"),
   ).toBeVisible();
 
+  // closeLabel names the close button.
+  await expect(
+    panel.getByRole("button", { name: "Close order", exact: true }),
+  ).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Close panel" })).toHaveCount(
+    0,
+  );
+  // A narrow bottom sheet (360px here) hides its subtitle and keeps the
+  // title; a wide one shows it.
+  const subtitle = panel.getByText("Bella Napoli, Leeds");
+  await expect(
+    panel.getByRole("heading", { name: "Your order" }),
+  ).toBeVisible();
+  await expect(subtitle).toBeHidden();
+  await widget.evaluate((el) => (el.style.width = "600px"));
+  await expect(subtitle).toBeVisible();
+  await widget.evaluate((el) => (el.style.width = "360px"));
+  await expect(subtitle).toBeHidden();
+
   // Anchored to the widget's bottom edge across its width, 80% of its height.
   const [frame, box] = await Promise.all([
     widget.boundingBox(),

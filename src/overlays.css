@@ -219,6 +219,16 @@
     border-radius: var(--m-radius-xl) var(--m-radius-xl) 0 0;
     overflow: hidden;
   }
+  /* A narrow bottom sheet (a phone) keeps its title and drops the subtitle.
+     The description still describes the dialog for assistive technology. */
+  .m-slide-over[data-side="bottom"] > header {
+    container: m-sheet-header / inline-size;
+  }
+  @container m-sheet-header (max-width: 479.98px) {
+    .m-slide-over-title > p {
+      display: none;
+    }
+  }
   /* The last row of a bottom sheet clears the device's home indicator. */
   .m-slide-over[data-side="bottom"] > footer {
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));

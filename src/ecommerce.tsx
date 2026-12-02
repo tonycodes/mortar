@@ -1,5 +1,6 @@
 import { KitImage, type ImageFallback } from "./image.js";
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -18,7 +19,7 @@ import {
 import { Avatar, FilterChip } from "./display.js";
 import { QuantityStepper } from "./number.js";
 import { ProgressSteps, type ProgressStep } from "./application.js";
-import { ChevronDown, Star } from "./icons.js";
+import { ChevronDown, Info, Star } from "./icons.js";
 import { childLevel, headingTag, type HeadingLevel } from "./heading.js";
 import {
   AsComponentRoot,
@@ -355,6 +356,12 @@ export interface ShoppingCartProps {
    * the line.
    */
   layout?: "list" | "compact";
+  /** Accessible name of a line's quantity control (default "Quantity, <name>"). */
+  quantityLabel?: (name: string) => string;
+  /** `compact` only: name of the minus button (default "Decrease Quantity, <name>"). */
+  decreaseLabel?: (name: string) => string;
+  /** `compact` only: name of the plus button (default "Increase Quantity, <name>"). */
+  increaseLabel?: (name: string) => string;
   /** Highest quantity offered on a line (default 8). */
   maxQuantity?: number;
   /** Level of each line's product name, and of the empty state's title (default 3). */
@@ -435,6 +442,9 @@ function CartLines({
   onRemove,
   label = "Items in your bag",
   layout = "list",
+  quantityLabel = (name) => `Quantity, ${name}`,
+  decreaseLabel,
+  increaseLabel,
   maxQuantity = 8,
   headingLevel = 3,
   empty = {
@@ -526,7 +536,9 @@ function CartLines({
               </div>
               <p className="m-product-price">{item.price}</p>
               <QuantityStepper
-                label={`Quantity, ${item.name}`}
+                label={quantityLabel(item.name)}
+                decreaseLabel={decreaseLabel?.(item.name)}
+                increaseLabel={increaseLabel?.(item.name)}
                 size="sm"
                 value={item.quantity}
                 max={Math.max(maxQuantity, item.quantity)}
@@ -547,7 +559,7 @@ function CartLines({
             </div>
             <div className="m-cart-controls">
               <label className="m-sr-only" htmlFor={quantityId}>
-                Quantity, {item.name}
+                {quantityLabel(item.name)}
               </label>
               <div className="m-select-control">
                 <select
@@ -576,6 +588,11 @@ function CartLines({
   );
 }
 
+export interface MenuListTag {
+  label: string;
+  /** neutral (default), success or warning. */
+  tone?: "neutral" | "success" | "warning";
+}
 export interface MenuListItem {
   id: string;
   name: string;
@@ -586,6 +603,14 @@ export interface MenuListItem {
   image?: ProductImage;
   /** Short note after the name, e.g. "Vegan" or "New". */
   badge?: string;
+  /**
+   * Short chips under the description, e.g. dietary tags (`success`) and
+   * allergens (`warning`). They show at every width. The tone is colour
+   * only, so the label says what it means: "Contains nuts", not "Nuts".
+   */
+  tags?: MenuListTag[];
+  /** One muted line under the description, e.g. "450 kcal" or "Customisable". */
+  note?: string;
   /** How many are in the basket; shown as a badge when above 0. */
   quantity?: number;
   /** Cannot be added, e.g. sold out. The row says why through `badge`. */
@@ -607,6 +632,19 @@ export interface MenuListProps {
    * "Remove one" button beside its badge.
    */
   onRemove?: (id: string) => void;
+  /**
+   * With it, each row gets a separate details button that calls it, e.g. to
+   * open the item's allergens and options. Tapping the row still adds one.
+   */
+  onDetails?: (id: string) => void;
+  /** Accessible name of a row's add button (default "Add <name>"). */
+  addLabel?: (name: string) => string;
+  /** Accessible name of the remove button (default "Remove one <name>"). */
+  removeLabel?: (name: string) => string;
+  /** Accessible name of the details button (default "Details, <name>"). */
+  detailsLabel?: (name: string) => string;
+  /** Screen-reader text of the quantity badge (default "<n> in basket"). */
+  quantityLabel?: (quantity: number) => string;
   /**
    * When rows show their image: `always` (default), or `wide` to drop it,
    * and keep one line of description, while the menu is narrower than 480px
@@ -632,6 +670,11 @@ export function MenuList({
   groups,
   onAdd,
   onRemove,
+  onDetails,
+  addLabel = (name) => `Add ${name}`,
+  removeLabel = (name) => `Remove one ${name}`,
+  detailsLabel = (name) => `Details, ${name}`,
+  quantityLabel = (quantity) => `${quantity} in basket`,
   images = "always",
   headingLevel = 3,
   empty = { title: "Nothing to show" },
@@ -703,10 +746,16 @@ export function MenuList({
                       )}
                       <span className="m-menu-list-text">
                         <span className="m-menu-list-name">
-                          {!item.disabled && (
-                            <span className="m-sr-only">Add </span>
+                          {item.disabled ? (
+                            item.name
+                          ) : (
+                            <>
+                              <span className="m-sr-only">
+                                {addLabel(item.name)}
+                              </span>
+                              <span aria-hidden="true">{item.name}</span>
+                            </>
                           )}
-                          {item.name}
                           {item.badge && (
                             <span className="m-menu-list-badge">
                               {item.badge}
@@ -718,20 +767,54 @@ export function MenuList({
                             {item.description}
                           </span>
                         )}
+                        {item.tags && item.tags.length > 0 && (
+                          <span className="m-menu-list-tags">
+                            {item.tags.map((tag) => (
+                              <Fragment key={tag.label}>
+                                <span
+                                  className="m-menu-list-tag"
+                                  data-tone={
+                                    tag.tone && tag.tone !== "neutral"
+                                      ? tag.tone
+                                      : undefined
+                                  }
+                                >
+                                  {tag.label}
+                                </span>{" "}
+                              </Fragment>
+                            ))}
+                          </span>
+                        )}
+                        {item.note && (
+                          <span className="m-menu-list-note">{item.note}</span>
+                        )}
                         <span className="m-product-price">{item.price}</span>
                       </span>
                       {quantity > 0 && (
                         <span className="m-menu-list-quantity">
-                          {quantity}
-                          <span className="m-sr-only"> in basket</span>
+                          <span aria-hidden="true">{quantity}</span>
+                          <span className="m-sr-only">
+                            {" "}
+                            {quantityLabel(quantity)}
+                          </span>
                         </span>
                       )}
                     </button>
+                    {onDetails && (
+                      <button
+                        type="button"
+                        className="m-menu-list-details"
+                        aria-label={detailsLabel(item.name)}
+                        onClick={() => onDetails(item.id)}
+                      >
+                        <Info />
+                      </button>
+                    )}
                     {onRemove && quantity > 0 && (
                       <button
                         type="button"
                         className="m-menu-list-remove"
-                        aria-label={`Remove one ${item.name}`}
+                        aria-label={removeLabel(item.name)}
                         onClick={() => {
                           removed.current = item.id;
                           onRemove(item.id);

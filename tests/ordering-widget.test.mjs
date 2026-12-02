@@ -158,7 +158,7 @@ test("MenuList renders labelled sections whose rows are add buttons", () => {
   assert.equal(count(markup, /class="m-menu-list-add"/g), 3);
   assert.match(
     markup,
-    /<span class="m-sr-only">Add <\/span>Margherita<span class="m-menu-list-badge">Vegetarian<\/span>/,
+    /<span class="m-sr-only">Add Margherita<\/span><span aria-hidden="true">Margherita<\/span><span class="m-menu-list-badge">Vegetarian<\/span>/,
   );
   assert.match(markup, /<span class="m-product-price">£9\.50<\/span>/);
   // Only the row with an image has an image box.
@@ -170,7 +170,7 @@ test("MenuList shows a quantity badge, and a remove-one button only with onRemov
   assert.match(without, /<li data-item="margherita" data-selected="true">/);
   assert.match(
     without,
-    /<span class="m-menu-list-quantity">2<span class="m-sr-only"> in basket<\/span><\/span>/,
+    /<span class="m-menu-list-quantity"><span aria-hidden="true">2<\/span><span class="m-sr-only"> 2 in basket<\/span><\/span>/,
   );
   assert.equal(count(without, /class="m-menu-list-quantity"/g), 1);
   assert.doesNotMatch(without, /m-menu-list-remove/);
@@ -190,7 +190,7 @@ test("MenuList keeps a disabled row focusable and drops its Add prefix", () => {
     markup,
     /<button type="button" class="m-menu-list-add" aria-disabled="true">(?:(?!<\/button>).)*Tiramisu<span class="m-menu-list-badge">Sold out<\/span>/,
   );
-  assert.doesNotMatch(markup, /<span class="m-sr-only">Add <\/span>Tiramisu/);
+  assert.doesNotMatch(markup, /Add Tiramisu/);
   assert.doesNotMatch(markup, / disabled=""/);
 });
 
@@ -306,4 +306,151 @@ test("LauncherBar takes icon, tone, position, id and className", () => {
     /<span class="m-launcher-bar-icon" aria-hidden="true">ICON<\/span>/,
   );
   assert.doesNotMatch(markup, /m-actions/);
+});
+
+const tagged = [
+  {
+    label: "Pizza",
+    items: [
+      {
+        id: "margherita",
+        name: "Margherita",
+        price: "£9.50",
+        description: "Tomato and basil.",
+        quantity: 2,
+        tags: [
+          { label: "Vegetarian", tone: "success" },
+          { label: "Contains gluten", tone: "warning" },
+          { label: "Wood-fired", tone: "neutral" },
+          { label: "House" },
+        ],
+        note: "820 kcal",
+      },
+      { id: "plain", name: "Plain", price: "£7.00", tags: [] },
+    ],
+  },
+];
+
+test("MenuList tags are chips inside the row, toned only when not neutral", () => {
+  const markup = html(MenuList, { label: "Menu", groups: tagged, onAdd: noop });
+  assert.equal(count(markup, /class="m-menu-list-tags"/g), 1);
+  assert.match(
+    markup,
+    /<span class="m-menu-list-description">Tomato and basil\.<\/span><span class="m-menu-list-tags"><span class="m-menu-list-tag" data-tone="success">Vegetarian<\/span> <span class="m-menu-list-tag" data-tone="warning">Contains gluten<\/span> <span class="m-menu-list-tag">Wood-fired<\/span> <span class="m-menu-list-tag">House<\/span> <\/span>/,
+  );
+  // Tags are part of the add button, so they are read with the row.
+  assert.match(
+    markup,
+    /<button type="button" class="m-menu-list-add">(?:(?!<\/button>).)*Contains gluten/,
+  );
+  // images="wide" changes no markup: tags are there at every width.
+  assert.equal(
+    count(
+      html(MenuList, {
+        label: "Menu",
+        groups: tagged,
+        onAdd: noop,
+        images: "wide",
+      }),
+      /class="m-menu-list-tag"/g,
+    ),
+    4,
+  );
+});
+
+test("MenuList note is one muted line between the tags and the price", () => {
+  const markup = html(MenuList, { label: "Menu", groups: tagged, onAdd: noop });
+  assert.match(
+    markup,
+    /<\/span> <\/span><span class="m-menu-list-note">820 kcal<\/span><span class="m-product-price">£9\.50<\/span>/,
+  );
+  assert.equal(count(markup, /class="m-menu-list-note"/g), 1);
+});
+
+test("MenuList onDetails adds a separate details button to every row", () => {
+  const without = html(MenuList, {
+    label: "Menu",
+    groups: tagged,
+    onAdd: noop,
+  });
+  assert.doesNotMatch(without, /m-menu-list-details/);
+  const markup = html(MenuList, {
+    label: "Menu",
+    groups: tagged,
+    onAdd: noop,
+    onRemove: noop,
+    onDetails: noop,
+  });
+  assert.equal(count(markup, /class="m-menu-list-details"/g), 2);
+  // After the add button, never inside it, and before the remove button.
+  assert.match(
+    markup,
+    /<\/button><button type="button" class="m-menu-list-details" aria-label="Details, Margherita"><svg[^>]*aria-hidden="true"(?:(?!<\/button>).)*<\/button><button type="button" class="m-menu-list-remove"/,
+  );
+  assert.doesNotMatch(
+    markup,
+    /class="m-menu-list-add">(?:(?!<\/button>).)*m-menu-list-details/,
+  );
+});
+
+test("MenuList labels can be translated", () => {
+  const markup = html(MenuList, {
+    label: "Carte",
+    groups: tagged,
+    onAdd: noop,
+    onRemove: noop,
+    onDetails: noop,
+    addLabel: (name) => `Ajouter ${name}`,
+    removeLabel: (name) => `Retirer une ${name}`,
+    detailsLabel: (name) => `Détails, ${name}`,
+    quantityLabel: (n) => `${n} dans le panier`,
+  });
+  assert.match(markup, /<span class="m-sr-only">Ajouter Margherita<\/span>/);
+  assert.match(markup, /aria-label="Retirer une Margherita"/);
+  assert.match(markup, /aria-label="Détails, Margherita"/);
+  assert.match(markup, /<span class="m-sr-only"> 2 dans le panier<\/span>/);
+  assert.doesNotMatch(markup, /Add |Remove one|Details,|in basket/);
+});
+
+test("QuantityStepper button names can be translated", () => {
+  const markup = html(QuantityStepper, {
+    label: "Quantité",
+    value: 2,
+    onChange: noop,
+    decreaseLabel: "Diminuer la quantité",
+    increaseLabel: "Augmenter la quantité",
+  });
+  assert.match(markup, /aria-label="Diminuer la quantité"/);
+  assert.match(markup, /aria-label="Augmenter la quantité"/);
+  assert.doesNotMatch(markup, /Decrease|Increase/);
+});
+
+test("ShoppingCart quantity labels can be translated in both layouts", () => {
+  const items = [{ id: "a", name: "Pizza", price: "£9", quantity: 2 }];
+  const props = {
+    items,
+    onQuantityChange: noop,
+    onRemove: noop,
+    quantityLabel: (name) => `Quantité, ${name}`,
+    decreaseLabel: (name) => `Une ${name} de moins`,
+    increaseLabel: (name) => `Une ${name} de plus`,
+  };
+  const compact = html(ShoppingCart, { ...props, layout: "compact" });
+  assert.match(compact, /role="group" aria-label="Quantité, Pizza"/);
+  assert.match(compact, /aria-label="Une Pizza de moins"/);
+  assert.match(compact, /aria-label="Une Pizza de plus"/);
+  assert.doesNotMatch(compact, /Quantity,|Decrease|Increase/);
+  const list = html(ShoppingCart, props);
+  assert.match(
+    list,
+    /<label class="m-sr-only" for="[^"]+">Quantité, Pizza<\/label>/,
+  );
+  // Defaults are unchanged.
+  const plain = html(ShoppingCart, {
+    items,
+    onQuantityChange: noop,
+    onRemove: noop,
+    layout: "compact",
+  });
+  assert.match(plain, /aria-label="Decrease Quantity, Pizza"/);
 });

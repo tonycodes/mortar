@@ -188,6 +188,8 @@ export function QuantityStepper({
   max,
   step = 1,
   size = "md",
+  decreaseLabel,
+  increaseLabel,
   name,
   disabled,
   id,
@@ -195,6 +197,10 @@ export function QuantityStepper({
 }: {
   /** Accessible name of the group; the buttons are "Decrease <label>" and "Increase <label>". */
   label: string;
+  /** Whole accessible name of the minus button, e.g. translated (default "Decrease <label>"). */
+  decreaseLabel?: string;
+  /** Whole accessible name of the plus button, e.g. translated (default "Increase <label>"). */
+  increaseLabel?: string;
   value: number;
   /** Called with the new number, already clamped to min and max. */
   onChange: (value: number) => void;
@@ -226,7 +232,11 @@ export function QuantityStepper({
       <button
         type="button"
         className="m-quantity-step"
-        aria-label={`${direction < 0 ? "Decrease" : "Increase"} ${label}`}
+        aria-label={
+          direction < 0
+            ? (decreaseLabel ?? `Decrease ${label}`)
+            : (increaseLabel ?? `Increase ${label}`)
+        }
         aria-disabled={off || undefined}
         disabled={disabled}
         onClick={() => {

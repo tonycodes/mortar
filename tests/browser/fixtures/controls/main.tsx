@@ -169,6 +169,8 @@ function ContainedSheetCase({ size }: { size: "lg" | "full" }) {
         open={open}
         onClose={() => setOpen(false)}
         title="Your order"
+        description="Bella Napoli, Leeds"
+        closeLabel="Close order"
         side="bottom"
         size={size}
         portal="contained"

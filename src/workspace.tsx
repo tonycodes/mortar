@@ -42,6 +42,8 @@ export interface SlideOverProps {
    * lg, xl or full. `full` covers the whole page or container.
    */
   size?: "md" | "lg" | "xl" | "full";
+  /** Name of the close button, e.g. translated (default "Close panel"). */
+  closeLabel?: string;
   /** Class on the sliding panel. */
   className?: string;
   /**
@@ -60,6 +62,7 @@ export function SlideOver({
   header: headerContent,
   side = "end",
   size = "md",
+  closeLabel = "Close panel",
   className,
   portal = "document",
 }: SlideOverProps) {
@@ -83,7 +86,7 @@ export function SlideOver({
           ))}
       </div>
       <Button variant="ghost" icon={<Close />} iconOnly onClick={onClose}>
-        Close panel
+        {closeLabel}
       </Button>
       {headerContent && (
         <div className="m-slide-over-header">{headerContent}</div>

@@ -152,7 +152,13 @@ const menuGroups = [
         name: "Margherita",
         description: "Tomato, fior di latte and basil.",
         price: "£9.50",
-        badge: "Vegetarian",
+        badge: "Popular",
+        tags: [
+          { label: "Vegetarian", tone: "success" as const },
+          { label: "Contains gluten", tone: "warning" as const },
+          { label: "Contains milk", tone: "warning" as const },
+        ],
+        note: "820 kcal",
         image: { src: dish("d9482b"), alt: "" },
       },
       {
@@ -343,6 +349,7 @@ export function EcommerceCase({ name }: { name: string }) {
   const [quick, setQuick] = useState(false);
   const [basket, setBasket] = useState(basketLines);
   const [menu, setMenu] = useState<Record<string, number>>({ margherita: 1 });
+  const [menuDetails, setMenuDetails] = useState("");
   const menuStep = (id: string, by: number) =>
     setMenu((current) => ({ ...current, [id]: (current[id] ?? 0) + by }));
   const [filters, setFilters] = useState<Record<string, string[]>>({
@@ -556,10 +563,12 @@ export function EcommerceCase({ name }: { name: string }) {
             }))}
             onAdd={(id) => menuStep(id, 1)}
             onRemove={(id) => menuStep(id, -1)}
+            onDetails={setMenuDetails}
           />
           <output aria-label="Basket count">
             {Object.values(menu).reduce((n, quantity) => n + quantity, 0)}
           </output>
+          <output aria-label="Details opened for">{menuDetails}</output>
           <UI.Divider />
           <div className="max-w-xs">
             <UI.MenuList

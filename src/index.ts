@@ -259,6 +259,7 @@ export type {
   ProductOverviewProps,
   ShoppingCartProps,
   MenuListItem,
+  MenuListTag,
   MenuListGroup,
   MenuListProps,
 } from "./ecommerce.js";

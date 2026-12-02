@@ -2176,8 +2176,21 @@ export const implementations = {
     await expect(bread).toBeFocused();
     await expect(bread).not.toHaveAccessibleName(/in basket/);
     await expect(count).toHaveText("1");
+    // Tags and the note are read with the row; the details button is its own
+    // control and does not add to the basket.
+    const pizza = menu.getByRole("button", { name: /^Add Margherita/ });
+    await expect(pizza).toHaveAccessibleName(
+      /Vegetarian Contains gluten Contains milk.*820 kcal/,
+    );
+    const opened = root.getByLabel("Details opened for");
+    await menu.getByRole("button", { name: "Details, Margherita" }).click();
+    await expect(opened).toHaveText("margherita");
+    await expect(count).toHaveText("1");
+    await expect(menu.getByRole("button", { name: /^Details, / })).toHaveCount(
+      5,
+    );
     // A sold-out row stays focusable and ignores activation.
-    const soldOut = menu.getByRole("button", { name: /Tiramisu/ });
+    const soldOut = menu.getByRole("button", { name: /^Tiramisu/ });
     await expect(soldOut).toHaveAttribute("aria-disabled", "true");
     await soldOut.click({ force: true });
     await expect(count).toHaveText("1");
@@ -2203,6 +2216,9 @@ export const implementations = {
       row.locator(".m-menu-list-text").boundingBox(),
     ]);
     expect(textBox.x - rowBox.x).toBeLessThanOrEqual(8);
+    // Allergen tags stay visible in the narrow layout.
+    await expect(row.locator(".m-menu-list-tag")).toHaveCount(3);
+    await expect(row.getByText("Contains gluten")).toBeVisible();
     expect(
       await row
         .locator(".m-menu-list-description")

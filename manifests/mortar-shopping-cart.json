@@ -17,6 +17,9 @@
       "onRemove": "(id: string) => void",
       "label": "string",
       "layout": "\"list\" | \"compact\" (list is a full bag page with a quantity select and Remove; compact is one tight row per line with a QuantityStepper, where stepping below 1 removes the line)",
+      "quantityLabel": "(name: string) => string (accessible name of a line's quantity control; default \"Quantity, <name>\")",
+      "decreaseLabel": "(name: string) => string (compact only: name of the minus button; default \"Decrease Quantity, <name>\")",
+      "increaseLabel": "(name: string) => string (compact only: name of the plus button; default \"Increase Quantity, <name>\")",
       "maxQuantity": "number (highest quantity offered on a line; default 8)",
       "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 3; each line's product name and the empty state's title)",
       "empty": "{ title: string; description?: string; action?: ReactNode } (default \"Your bag is empty\")",
@@ -25,7 +28,7 @@
       "id": "string",
       "className": "string"
     },
-    "usage": "Import { ShoppingCart } from @tonycodes-ui/mortar. Compose with the public typed props.",
+    "usage": "Import { ShoppingCart } from @tonycodes-ui/mortar. Compose with the public typed props. Translate the quantity control names with quantityLabel, decreaseLabel and increaseLabel.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
     "dependencies": [

@@ -146,6 +146,18 @@ export function Close() {
   );
 }
 
+/** Circled "i": more information about a row. */
+export function Info() {
+  return (
+    <Icon>
+      <Stroke
+        d="M10 2.75a7.25 7.25 0 1 0 0 14.5 7.25 7.25 0 0 0 0-14.5ZM10 9.25v4.25M10 6.5v.01"
+        width="1.5"
+      />
+    </Icon>
+  );
+}
+
 /** Tray with an arrow out of it: the file upload drop zone. */
 export function Upload() {
   return (
