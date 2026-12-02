@@ -3,12 +3,13 @@
 ## PR
 
 - PR URL: https://github.com/tonywritescode/mortar/pull/263
-- Head SHA (feature commit): `8f5bc270a1287b142a6580f88bb65ae4cfa0c02b`
+- Feature commit: `8f5bc270a1287b142a6580f88bb65ae4cfa0c02b`
+- Notes commit: `efcadb73a4b1bf80f3b232cbdca1c92b1921850d`
 - Branch: `cursor/modal-description-subtitle-bde9`
 - Base: `main`
 - Not merged. A merge to `main` would publish an npm release.
 
-The commit that adds this notes file sits on that feature commit and is the PR head after it is pushed.
+`efcadb7` adds this notes file on top of the feature commit. A later commit only records that hash in this paragraph; the code under review is `8f5bc27`.
 
 ## What changed
 
