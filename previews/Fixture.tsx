@@ -88,6 +88,12 @@ export function PreviewCase({ name }: { name: string }) {
               Edit project
             </UI.Button>
           </div>
+          <div className="max-w-sm">
+            <UI.Button size="xl" variant="accent" className="w-full">
+              <span>Checkout</span>
+              <span>£24.50</span>
+            </UI.Button>
+          </div>
           <output aria-label="Action result">
             {checked ? "saved" : "idle"}
           </output>
@@ -137,6 +143,7 @@ export function PreviewCase({ name }: { name: string }) {
           <UI.Input
             label="Search the menu"
             labelHidden
+            fieldSize="lg"
             type="search"
             placeholder="Search the menu"
           />

@@ -402,6 +402,36 @@ test("the ordering variants match their measurements", async ({ page }) => {
   expect(Math.abs(first.width - second.width)).toBeLessThanOrEqual(1);
   expect(track.width).toBe(widget.width - 32);
 
+  // Compact price is 14px; the note under it stays 11px.
+  expect(
+    await css(add.locator(".m-menu-list-end .m-product-price"), "fontSize"),
+  ).toEqual(["14px"]);
+  expect(await css(add.locator(".m-menu-list-note"), "fontSize")).toEqual([
+    "11px",
+  ]);
+
+  // Button size="xl": 56px, 16px bold, label and total at either end.
+  const checkout = page.getByRole("button", { name: /Checkout/ });
+  expect(
+    await css(checkout, "height", "fontSize", "fontWeight", "paddingLeft"),
+  ).toEqual(["56px", "16px", "700", "18px"]);
+  const [checkoutBox, labelBox, totalBox] = await Promise.all([
+    checkout.boundingBox(),
+    checkout.getByText("Checkout").boundingBox(),
+    checkout.getByText("£24.50").boundingBox(),
+  ]);
+  expect(labelBox.x - checkoutBox.x).toBeCloseTo(19, 0);
+  expect(
+    checkoutBox.x + checkoutBox.width - (totalBox.x + totalBox.width),
+  ).toBeCloseTo(19, 0);
+
+  // Input fieldSize="lg": a 44px field with 14px text.
+  const field = page.getByRole("searchbox", { name: "Search the menu" });
+  expect(
+    (await page.locator(".m-input-group[data-size='lg']").boundingBox()).height,
+  ).toBe(44);
+  expect(await css(field, "fontSize")).toEqual(["14px"]);
+
   // Input labelHidden: named, but the label takes no room.
   const search = page.getByRole("searchbox", { name: "Search the menu" });
   await expect(search).toBeVisible();
@@ -866,3 +896,115 @@ for (const width of [320, 375])
     ).toBeFocused();
     expect(await inView("Year to date")).toBe(true);
   });
+
+test.describe("SlideOver motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  for (const portal of ["contained", "document"])
+    test(`a ${portal} sheet slides up, slides down, then says it has gone`, async ({
+      page,
+    }) => {
+      await open(page, "sheet-motion");
+      const opener = page.getByRole("button", { name: `Open ${portal} sheet` });
+      const after = page.getByLabel(`${portal} after close`);
+      await opener.click();
+      const dialog = page.getByRole("dialog", { name: `Ordering (${portal})` });
+      const panel = dialog.locator(".m-slide-over");
+      const backdrop = page.locator(".m-backdrop").last();
+      // Entering: 280ms, a strong ease-out, from below; the backdrop fades
+      // on the same timing.
+      for (const el of [panel, backdrop]) {
+        await expect(el).toHaveCSS("transition-duration", "0.28s");
+        await expect(el).toHaveCSS(
+          "transition-timing-function",
+          "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        );
+      }
+      await expect(panel).toHaveCSS("transition-property", "translate");
+      await expect(panel).toHaveCSS("translate", "none");
+      await expect(after).toHaveText("0");
+
+      // Leaving: still there, marked as leaving, 200ms and speeding up.
+      await page.keyboard.press("Escape");
+      const leaving = portal === "contained" ? dialog : panel;
+      await expect(leaving).toHaveAttribute("data-leave", "");
+      await expect(panel).toHaveCSS("transition-duration", "0.2s");
+      await expect(panel).toHaveCSS(
+        "transition-timing-function",
+        "cubic-bezier(0.4, 0, 1, 1)",
+      );
+      await expect(backdrop).toHaveCSS("transition-duration", "0.2s");
+      expect(await after.textContent()).toBe("0");
+      // Then it is removed, focus is back on the opener, and the callback
+      // has fired once.
+      await expect(dialog).toHaveCount(0);
+      await expect(after).toHaveText("1");
+      await expect(opener).toBeFocused();
+    });
+
+  test("reopening a contained sheet while it slides out keeps it open", async ({
+    page,
+  }) => {
+    await open(page, "sheet-motion");
+    const opener = page.getByRole("button", { name: "Open contained sheet" });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Ordering (contained)" });
+    await expect(dialog.locator(".m-slide-over")).toHaveCSS(
+      "translate",
+      "none",
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveAttribute("data-leave", "");
+    // While it leaves it is inert: clicks go nowhere and it cannot be reopened
+    // from inside, but the opener outside still works.
+    await opener.click();
+    await expect(dialog).not.toHaveAttribute("data-leave");
+    await page.waitForTimeout(400);
+    await expect(dialog).toBeVisible();
+    await expect(page.getByLabel("contained after close")).toHaveText("0");
+  });
+});
+
+test("reduced motion: a sheet closes at once and still says it has gone", async ({
+  page,
+}) => {
+  await open(page, "sheet-motion");
+  for (const portal of ["contained", "document"]) {
+    const opener = page.getByRole("button", { name: `Open ${portal} sheet` });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: `Ordering (${portal})` });
+    await expect(dialog.locator(".m-slide-over")).toHaveCSS(
+      "transition-duration",
+      "0s",
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByLabel(`${portal} after close`)).toHaveText("1");
+    await expect(opener).toBeFocused();
+  }
+});
+
+test('descriptionPlacement="inline" puts the description on the title row', async ({
+  page,
+}) => {
+  await open(page, "sheet-motion");
+  await page.getByRole("button", { name: "Open contained sheet" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ordering (contained)" });
+  // It stays the dialog's description.
+  await expect(dialog).toHaveAccessibleDescription("Bella Napoli, Leeds");
+  const title = dialog.getByRole("heading", { name: "Ordering (contained)" });
+  const description = dialog.getByText("Bella Napoli, Leeds");
+  const search = dialog.getByRole("searchbox", { name: "Search" });
+  const [t, d, s] = await Promise.all(
+    [title, description, search].map((l) => l.boundingBox()),
+  );
+  // On the title row, after the title and before the actions, 13px.
+  expect(d.x).toBeGreaterThan(t.x + t.width);
+  expect(d.x + d.width).toBeLessThanOrEqual(s.x);
+  expect(Math.abs(d.y + d.height - (t.y + t.height))).toBeLessThan(6);
+  await expect(description).toHaveCSS("font-size", "13px");
+  // In a narrow header it is hidden, and still describes the dialog.
+  await page.getByTestId("widget").evaluate((el) => (el.style.width = "400px"));
+  await expect(description).toBeHidden();
+  await expect(dialog).toHaveAccessibleDescription("Bella Napoli, Leeds");
+});

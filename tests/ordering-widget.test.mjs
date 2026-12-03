@@ -6,6 +6,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  Button,
+  h,
   html,
   Input,
   LauncherBar,
@@ -582,4 +584,27 @@ test('SegmentedControl layout="fill" is marked on the root', () => {
     /class="m-segmented" data-layout="fill" role="group"/,
   );
   assert.doesNotMatch(html(SegmentedControl, props), /data-layout/);
+});
+
+test('Button size="xl" is marked on the button, and md is not', () => {
+  const xl = html(Button, {
+    size: "xl",
+    children: [
+      h("span", { key: 1 }, "Checkout"),
+      h("span", { key: 2 }, "£24.50"),
+    ],
+  });
+  assert.match(
+    xl,
+    /class="m-button m-button-primary" data-size="xl"><span>Checkout<\/span><span>£24\.50<\/span><\/button>/,
+  );
+  assert.doesNotMatch(html(Button, { children: "Save" }), /data-size/);
+});
+
+test('Input fieldSize="lg" marks the field group, and keeps native size', () => {
+  const lg = html(Input, { label: "Search", fieldSize: "lg", size: 12 });
+  assert.match(lg, /class="m-input-group" data-size="lg"/);
+  assert.match(lg, /<input size="12"/);
+  assert.doesNotMatch(lg, /fieldsize/i);
+  assert.doesNotMatch(html(Input, { label: "Search" }), /data-size/);
 });

@@ -26,6 +26,8 @@ const rules = (css) =>
 const all = Object.values(sources).map(stripComments).join("\n");
 const tokens = sources["src/tokens.css"];
 const DURATIONS = ["--m-duration-fast", "--m-duration", "--m-duration-slow"];
+// SlideOver's entrance: a panel crossing the screen needs a little longer.
+const PANEL = "--m-duration-panel";
 
 /** The body of the first top-level `@media (prefers-reduced-motion: reduce)`. */
 function reducedBlock(css) {
@@ -50,9 +52,12 @@ test("motion tokens are short, and zero under reduced motion", () => {
     const ms = Number.parseFloat(root[token.slice(2)]);
     assert.ok(ms >= 100 && ms <= 200, `${token} is ${root[token.slice(2)]}`);
   }
-  assert.ok(root["m-ease"], "--m-ease is declared");
+  const panel = Number.parseFloat(root[PANEL.slice(2)]);
+  assert.ok(panel > 200 && panel <= 300, `${PANEL} is ${root[PANEL.slice(2)]}`);
+  for (const ease of ["m-ease", "m-ease-enter", "m-ease-leave"])
+    assert.match(root[ease] ?? "", /^cubic-bezier\(/, `--${ease} is declared`);
   const reduced = customProperties(reducedBlock(tokens));
-  for (const token of DURATIONS)
+  for (const token of [...DURATIONS, PANEL])
     assert.equal(reduced[token.slice(2)], "0ms", `${token} under reduce`);
 });
 
@@ -68,7 +73,7 @@ test("every transition reads the duration tokens and animates paint only", () =>
         seen++;
         assert.match(
           value,
-          /var\(--m-duration(-fast|-slow)?\)/,
+          /var\(--m-duration(-fast|-slow|-panel)?\)/,
           `${file}: ${selector} hard-codes ${property}: ${value}`,
         );
         // A zero step (such as visibility 0s) is not a motion duration.

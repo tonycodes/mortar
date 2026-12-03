@@ -744,6 +744,7 @@
     text-align: end;
   }
   .m-menu-list-end .m-product-price {
+    font-size: 14px;
     font-weight: var(--m-weight-semibold);
     font-variant-numeric: tabular-nums;
   }

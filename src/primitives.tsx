@@ -50,7 +50,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * activation. The button stays focusable, so focus is never lost.
    */
   loading?: boolean;
-  size?: "sm" | "md" | "lg";
+  /**
+   * sm, md (default), lg (44px) or xl (56px, 16px bold), for a full-width
+   * primary action. An xl button whose children are two plain spans, such as
+   * a label and a total, sets them at either end.
+   */
+  size?: "sm" | "md" | "lg" | "xl";
   /** Decorative icon; the text remains the accessible name. */
   icon?: ReactNode;
   iconPosition?: "start" | "end";
@@ -254,6 +259,11 @@ export interface InputProps
    * a field whose purpose is clear from a placeholder or icon, such as search.
    */
   labelHidden?: boolean;
+  /**
+   * md (default) matches the control height; lg is a 44px field with 14px
+   * text. Named apart from the native `size` attribute, which still works.
+   */
+  fieldSize?: "md" | "lg";
   /** Not accepted: use label, prefix, suffix or the icon slots. */
   children?: never;
 }
@@ -269,6 +279,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     trailingIcon,
     action,
     labelHidden,
+    fieldSize = "md",
     className,
     children: _children,
     ...props
@@ -292,6 +303,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       />
       <div
         className="m-input-group"
+        data-size={fieldSize === "md" ? undefined : fieldSize}
         data-invalid={!!error || undefined}
         data-leading={leadingIcon ? true : undefined}
         data-trailing={trailingIcon ? true : undefined}

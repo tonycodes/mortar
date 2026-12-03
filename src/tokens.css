@@ -423,13 +423,19 @@
   --m-z-toast: 130;
   --m-z-skip: 140;
   /* Motion: controls ease between states in --m-duration-fast; overlays enter
-     in --m-duration (--m-duration-slow for edge panels) and leave in
-     --m-duration-fast. Every duration is 0 under reduced motion (below), and
-     the shared reduced-motion rule in foundation.css removes the transitions. */
+     in --m-duration (--m-duration-slow for the navigation drawer) and leave in
+     --m-duration-fast. SlideOver enters in --m-duration-panel with
+     --m-ease-enter, a strong ease-out, and leaves in --m-duration-slow with
+     --m-ease-leave, which speeds up as it goes. Every duration is 0 under
+     reduced motion (below), and the shared reduced-motion rule in
+     foundation.css removes the transitions. */
   --m-duration-fast: 120ms;
   --m-duration: 160ms;
   --m-duration-slow: 200ms;
+  --m-duration-panel: 280ms;
   --m-ease: cubic-bezier(0.2, 0, 0, 1);
+  --m-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-ease-leave: cubic-bezier(0.4, 0, 1, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   :root,
@@ -437,6 +443,7 @@
     --m-duration-fast: 0ms;
     --m-duration: 0ms;
     --m-duration-slow: 0ms;
+    --m-duration-panel: 0ms;
   }
 }
 [data-mortar-density="comfortable"] {

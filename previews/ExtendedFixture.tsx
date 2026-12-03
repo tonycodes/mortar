@@ -236,6 +236,7 @@ export function ExtendedCase({ name }: { name: string }) {
             description="Northwind Kitchen"
             side="bottom"
             size="xl"
+            descriptionPlacement="inline"
             headerActions={<UI.Badge>2 items</UI.Badge>}
             closeLabel="Close"
             closeVariant="labelled"

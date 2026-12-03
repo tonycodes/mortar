@@ -573,6 +573,20 @@
     padding: 6px 20px;
     font-size: 15px;
   }
+  /* xl: a 56px action that can carry a label and a total, e.g. "Checkout"
+     and "£24.50" as two spans, which it sets at either end. */
+  :is(button, a).m-button[data-size="xl"] {
+    min-height: 56px;
+    padding: 0 18px;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: var(--m-weight-bold);
+  }
+  :is(button, a).m-button[data-size="xl"]:has(
+      > span:first-child:not([class]) + span:last-child:not([class])
+    ) {
+    justify-content: space-between;
+  }
   :is(button, a).m-button[data-icon-only] {
     min-width: var(--m-control);
     padding-inline: 0;
@@ -748,6 +762,11 @@
   }
   .m-input-group[data-leading] > .m-input-icon + input {
     padding-inline-start: 8px;
+  }
+  /* fieldSize="lg": a 44px field, e.g. a prominent search box. */
+  .m-input-group[data-size="lg"] input {
+    min-height: 42px;
+    font-size: 14px;
   }
   .m-input-group[data-trailing] > input:has(+ .m-input-icon) {
     padding-inline-end: 8px;

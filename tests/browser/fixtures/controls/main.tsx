@@ -249,6 +249,35 @@ function PanesSheetCase() {
   );
 }
 
+// Slide in and out, and say when the slide-out has finished, both in a
+// contained widget and on the page.
+function MotionSheetCase({ portal }: { portal: "contained" | "document" }) {
+  const [open, setOpen] = useState(false);
+  const [after, setAfter] = useState(0);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open {portal} sheet</Button>
+      <output aria-label={`${portal} after close`}>{after}</output>
+      <SlideOver
+        open={open}
+        onClose={() => setOpen(false)}
+        onAfterClose={() => setAfter((n) => n + 1)}
+        title={`Ordering (${portal})`}
+        description="Bella Napoli, Leeds"
+        descriptionPlacement="inline"
+        side="bottom"
+        size="full"
+        portal={portal}
+        headerActions={
+          <input type="search" aria-label="Search" style={{ width: 120 }} />
+        }
+      >
+        <p>Menu</p>
+      </SlideOver>
+    </>
+  );
+}
+
 const columnGroups = [
   {
     label: "Pizza",
@@ -701,9 +730,47 @@ switch (scenario) {
               { value: "delivery", label: "Delivery" },
             ]}
           />
-          <Input label="Search the menu" labelHidden type="search" />
+          <Input
+            label="Search the menu"
+            labelHidden
+            fieldSize="lg"
+            type="search"
+          />
+          <Button size="xl" variant="accent" style={{ width: "100%" }}>
+            <span>Checkout</span>
+            <span>£24.50</span>
+          </Button>
         </div>
       </ThemeProvider>
+    );
+    break;
+  }
+  case "sheet-motion": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <MotionSheetCase portal="document" />
+        <div
+          data-testid="widget"
+          style={{
+            marginTop: 16,
+            width: 640,
+            height: 420,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <MotionSheetCase portal="contained" />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
     );
     break;
   }

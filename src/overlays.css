@@ -27,16 +27,26 @@
   .m-dialog[data-portal="contained"] .m-slide-over {
     position: absolute;
   }
-  /* A contained dialog unmounts as soon as it closes, so it only eases in. */
-  .m-dialog[data-portal="contained"]
-    :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+  /* A contained dialog eases in from its starting style, and on close stays
+     mounted, marked data-closed and data-leave on its root, until it has
+     eased out (internal.tsx). SlideOver's slide is in its own section. */
+  .m-dialog[data-portal="contained"] :is(.m-backdrop, .m-dialog-panel) {
     transition: opacity var(--m-duration) var(--m-ease);
   }
   @starting-style {
-    .m-dialog[data-portal="contained"]
-      :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+    .m-dialog[data-portal="contained"] :is(.m-backdrop, .m-dialog-panel) {
       opacity: 0;
     }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-dialog[data-portal="contained"][data-closed]
+      :is(.m-backdrop, .m-dialog-panel) {
+      opacity: 0;
+    }
+  }
+  .m-dialog[data-portal="contained"][data-leave]
+    :is(.m-backdrop, .m-dialog-panel) {
+    transition-duration: var(--m-duration-fast);
   }
 
   /* == Modal == */
@@ -228,6 +238,30 @@
     width: var(--m-icon, 20px);
     height: var(--m-icon, 20px);
   }
+  /* descriptionPlacement="inline": the description follows the title on its
+     row, taking the free space before headerActions. */
+  .m-slide-over > header:has(> [data-description="inline"]) {
+    align-items: center;
+  }
+  .m-slide-over-title[data-description="inline"] {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .m-slide-over-title[data-description="inline"] > h2 {
+    flex: none;
+  }
+  .m-slide-over-title[data-description="inline"] > p {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @container m-slide-over-header (max-width: 479.98px) {
+    .m-slide-over-title[data-description="inline"] > p {
+      display: none;
+    }
+  }
   .m-slide-over-title > h2 {
     font-size: 17px;
     font-weight: var(--m-weight-heading, var(--m-weight-semibold));
@@ -307,19 +341,42 @@
     border-top: 0;
     border-radius: 0;
   }
+  /* Slide in from the panel's edge with a strong ease-out, and out quicker,
+     speeding up as it leaves; the backdrop fades on the same timing. On the
+     page Headless UI marks the panel and backdrop data-closed and data-leave;
+     a contained dialog marks its root, and enters from its starting style. */
   .m-slide-over {
-    transition: translate var(--m-duration-slow) var(--m-ease);
+    transition: translate var(--m-duration-panel) var(--m-ease-enter);
+  }
+  .m-dialog:has(.m-slide-over) .m-backdrop {
+    transition: opacity var(--m-duration-panel) var(--m-ease-enter);
+  }
+  .m-slide-over[data-leave],
+  .m-dialog:has(.m-slide-over) .m-backdrop[data-leave],
+  .m-dialog[data-leave]:has(> .m-slide-over) > :is(.m-slide-over, .m-backdrop) {
+    transition-duration: var(--m-duration-slow);
+    transition-timing-function: var(--m-ease-leave);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .m-slide-over[data-closed] {
+    .m-slide-over[data-closed],
+    .m-dialog[data-closed] > .m-slide-over {
       translate: 100% 0;
     }
-    .m-slide-over[data-side="bottom"][data-closed] {
+    .m-slide-over[data-side="bottom"][data-closed],
+    .m-dialog[data-closed] > .m-slide-over[data-side="bottom"] {
       translate: 0 100%;
     }
-  }
-  .m-slide-over[data-leave] {
-    transition-duration: var(--m-duration);
+    .m-dialog[data-closed]:has(> .m-slide-over) > .m-backdrop {
+      opacity: 0;
+    }
+    @starting-style {
+      .m-dialog[data-portal="contained"] > .m-slide-over {
+        translate: 100% 0;
+      }
+      .m-dialog[data-portal="contained"] > .m-slide-over[data-side="bottom"] {
+        translate: 0 100%;
+      }
+    }
   }
 
   /* == CommandPalette == */

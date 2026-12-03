@@ -424,6 +424,45 @@ function ContainedDialogFrame({
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // Stays mounted after `open` goes false until it has eased out: the root is
+  // marked data-closed and data-leave and made inert meanwhile.
+  const [shown, setShown] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  if (open && !shown) setShown(true);
+  if (open && leaving) setLeaving(false);
+  if (!open && shown && !leaving) setLeaving(true);
+  useEffect(() => {
+    if (!leaving) return;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setShown(false);
+      setLeaving(false);
+    };
+    const root = dialogRef.current;
+    // Reading the style starts the leave transitions, so they can be awaited.
+    if (root) getComputedStyle(root.lastElementChild ?? root).opacity;
+    const transitions = (root?.getAnimations?.({ subtree: true }) ?? []).filter(
+      (animation) =>
+        typeof CSSTransition !== "undefined" &&
+        animation instanceof CSSTransition &&
+        ["opacity", "translate", "scale", "transform"].includes(
+          animation.transitionProperty,
+        ),
+    );
+    if (!transitions.length) finish();
+    else
+      Promise.all(
+        transitions.map((animation) => animation.finished.catch(() => {})),
+      ).then(finish);
+    // A transition that never ends must not keep the dialog mounted.
+    const timer = setTimeout(finish, 1000);
+    return () => {
+      done = true;
+      clearTimeout(timer);
+    };
+  }, [leaving]);
 
   useEffect(() => {
     if (!open) return;
@@ -443,8 +482,12 @@ function ContainedDialogFrame({
 
     const onKeyDown = (event: KeyboardEvent) => {
       // With one contained dialog open over another (a ConfirmDialog over a
-      // SlideOver), only the top one answers the keyboard.
-      if (root.parentElement?.lastElementChild !== root) return;
+      // SlideOver), only the top one answers the keyboard; one easing out
+      // does not count.
+      const stack = [...(root.parentElement?.children ?? [])].filter(
+        (dialog) => !dialog.hasAttribute("data-leave"),
+      );
+      if (stack[stack.length - 1] !== root) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -475,7 +518,7 @@ function ContainedDialogFrame({
     };
   }, [open]);
 
-  if (!open || !portal.host) return null;
+  if (!shown || !portal.host) return null;
   return createPortal(
     <div
       ref={dialogRef}
@@ -486,12 +529,17 @@ function ContainedDialogFrame({
       tabIndex={-1}
       className="m-dialog"
       data-portal="contained"
+      data-closed={leaving ? "" : undefined}
+      data-leave={leaving ? "" : undefined}
+      inert={leaving || undefined}
       {...componentRoot(component ?? "", component !== undefined)}
     >
       <div
         className="m-backdrop"
         aria-hidden="true"
-        onClick={() => onCloseRef.current()}
+        onClick={() => {
+          if (!leaving) onCloseRef.current();
+        }}
       />
       {children}
     </div>,
