@@ -12,7 +12,8 @@
   "kitId": "foundation",
   "contract": {
     "props": {
-      "title": "string",
+      "title": "ReactNode (the dialog heading; a string still works. The dialog is named by this heading through aria-labelledby, including when the title is a node)",
+      "description": "ReactNode (subtitle under the title; phrasing content only, linked by aria-describedby)",
       "open": "boolean",
       "onClose": "() => void",
       "children": "ReactNode",
@@ -21,9 +22,10 @@
       "portal": "\"document\" | \"contained\" (contained keeps the overlay inside ThemeProvider scope=\"container\")",
       "className": "string (on the dialog panel)"
     },
-    "usage": "Import { Modal } from @tonycodes-ui/mortar. Compose with the public typed props.",
-    "avoid": "Do not copy implementations, override central colours or grant component approval.",
-    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
+    "phrasingSlots": ["description"],
+    "usage": "Import { Modal } from @tonycodes-ui/mortar. Compose with the public typed props. Pass a string title, or a node such as a badge beside the name. description is the subtitle under the title.",
+    "avoid": "Do not copy implementations, override central colours or grant component approval. Do not put block elements in description; it renders inside a paragraph.",
+    "accessibility": "The dialog is named by its title through aria-labelledby, including when title is a node rather than a string. description is the visible subtitle and is linked with aria-describedby. Both the page portal and portal=\"contained\" set those relationships. Verify keyboard interaction, visible focus, responsive layout and supported states.",
     "dependencies": ["mortar-button"],
     "replaces": ["dialog"]
   },

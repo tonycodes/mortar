@@ -427,7 +427,12 @@ export function PreviewCase({ name }: { name: string }) {
           <UI.Modal
             open={open}
             onClose={() => setOpen(false)}
-            title="Create project"
+            title={
+              <>
+                Create project <UI.Badge>Draft</UI.Badge>
+              </>
+            }
+            description="A new project starts empty. Invite people after it exists."
           >
             {controls}
             <UI.Button onClick={() => setOpen(false)}>Create project</UI.Button>

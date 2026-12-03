@@ -756,6 +756,61 @@ for (const [role, name] of [
     }
   });
 
+async function referenced(dialog, attribute) {
+  const value = await dialog.getAttribute(attribute);
+  expect(value, attribute).toBeTruthy();
+  const id = value.split(/\s+/)[0];
+  return dialog.locator(`[id="${id.replaceAll('"', '\\"')}"]`);
+}
+
+test("a modal keeps an accessible name for a string or node title and describes its subtitle (#160)", async ({
+  page,
+}) => {
+  await open(page, "modal-description");
+
+  await page.getByRole("button", { name: "Open string title" }).click();
+  const plain = page.getByRole("dialog");
+  await expect(plain).toHaveAccessibleName("Create project");
+  await expect(plain).not.toHaveAccessibleName(/object Object/);
+  await expect(plain).not.toHaveAttribute("aria-describedby");
+  const plainLabel = await referenced(plain, "aria-labelledby");
+  await expect(plainLabel).toHaveText("Create project");
+  await page.keyboard.press("Escape");
+  await expect(plain).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Open described dialog" }).click();
+  const rich = page.getByRole("dialog");
+  await expect(rich).toHaveAccessibleName("Rename Draft");
+  await expect(rich).not.toHaveAccessibleName(/object Object/);
+  await expect(rich).toHaveAccessibleDescription(
+    "Choose a new name before continuing. It is shown on the project.",
+  );
+  const richLabel = await referenced(rich, "aria-labelledby");
+  const richDescription = await referenced(rich, "aria-describedby");
+  await expect(richLabel).toContainText("Rename");
+  await expect(richLabel).toContainText("Draft");
+  await expect(richDescription).toHaveClass(/m-dialog-description/);
+  await expect(richDescription).toContainText(
+    "Choose a new name before continuing.",
+  );
+  await expect(richDescription).toContainText("It is shown on the project.");
+  await page.keyboard.press("Escape");
+  await expect(rich).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Open contained dialog" }).click();
+  const contained = page.getByRole("dialog");
+  await expect(contained).toHaveAttribute("data-portal", "contained");
+  await expect(contained).toHaveAccessibleName("Widget options");
+  await expect(contained).not.toHaveAccessibleName(/object Object/);
+  await expect(contained).toHaveAccessibleDescription("Saved with this item.");
+  const containedLabel = await referenced(contained, "aria-labelledby");
+  const containedDescription = await referenced(contained, "aria-describedby");
+  await expect(containedLabel).toContainText("Widget");
+  await expect(containedLabel).toContainText("options");
+  await expect(containedDescription).toHaveClass(/m-dialog-description/);
+  await expect(containedDescription).toHaveText("Saved with this item.");
+});
+
 for (const width of [320, 375])
   test(`MetricGroup and SegmentedControl fit a ${width}px screen`, async ({
     page,

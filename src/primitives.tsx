@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Description,
   DialogPanel,
   DialogTitle,
   Menu,
@@ -796,6 +797,7 @@ export function Modal({
   open,
   onClose,
   title,
+  description,
   children,
   actions,
   size = "md",
@@ -804,7 +806,16 @@ export function Modal({
 }: {
   open: boolean;
   onClose: () => void;
-  title: string;
+  /**
+   * Dialog heading. A string names it as before; a node (a badge, a short
+   * meta) is still the accessible name through aria-labelledby.
+   */
+  title: ReactNode;
+  /**
+   * Subtitle under the title. Phrasing content only (text, links, emphasis):
+   * it is rendered in a paragraph and linked with aria-describedby.
+   */
+  description?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
   /** "lg" widens the panel for rich content such as a product quick view. */
@@ -819,14 +830,33 @@ export function Modal({
 }) {
   const component = useComponentName("Modal");
   const titleId = useId();
+  const descriptionId = useId();
   const panelClass = cx("m-dialog-panel", className);
   const panelSize = size === "md" ? undefined : size;
+  const contained = portal === "contained";
+  const titleEl = contained ? (
+    <h2 id={titleId}>{title}</h2>
+  ) : (
+    <DialogTitle>{title}</DialogTitle>
+  );
+  const descriptionEl = description ? (
+    contained ? (
+      <p id={descriptionId} className="m-dialog-description">
+        {description}
+      </p>
+    ) : (
+      <Description className="m-dialog-description">{description}</Description>
+    )
+  ) : null;
   const heading = (
     <div className="m-dialog-heading">
-      {portal === "contained" ? (
-        <h2 id={titleId}>{title}</h2>
+      {descriptionEl ? (
+        <div className="m-dialog-titles">
+          {titleEl}
+          {descriptionEl}
+        </div>
       ) : (
-        <DialogTitle>{title}</DialogTitle>
+        titleEl
       )}
       <Button variant="ghost" onClick={onClose} aria-label="Close dialog">
         Close
@@ -846,7 +876,8 @@ export function Modal({
       onClose={onClose}
       component={component}
       portal={portal}
-      labelledBy={portal === "contained" ? titleId : undefined}
+      labelledBy={contained ? titleId : undefined}
+      describedBy={contained && description ? descriptionId : undefined}
     >
       <div className="m-dialog-position">
         {portal === "contained" ? (
