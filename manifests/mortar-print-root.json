@@ -1,0 +1,33 @@
+{
+  "id": "mortar-print-root",
+  "logicalId": "print-root",
+  "name": "PrintRoot",
+  "description": "Prints one region of the page — a receipt, invoice or ticket — and hides the shell, navigation and toasts.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "PrintRoot",
+  "source": "src/print.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "children": "ReactNode",
+      "className": "string",
+      "pageSize": "string (optional @page size, for example \"A4\" or \"80mm\"; a value that is not a page size is ignored)",
+      "active": "boolean (when several roots are mounted, only active ones print; default true)"
+    },
+    "usage": "Import { PrintRoot } from @tonycodes-ui/mortar. Wrap the receipt, invoice or ticket. On screen it is ordinary flow. When printing, the rest of the page is hidden and each active root is shown on paper with dark ink, in light and dark. pageSize sets the sheet, for example \"80mm\" for a till roll or \"A4\". When several roots are mounted, set active={false} on every region that should not print; active roots print in document order, and the last pageSize wins. Compose Prose, Table and the other components inside the root.",
+    "avoid": "Do not hide the rest of the page with a local @media print rule, copy this component's CSS, or add a print typography theme. Compose the kit's components inside the root.",
+    "accessibility": "On screen the region is ordinary content in the page. Printed output uses a paper background and dark ink in both appearances, so it does not depend on the screen theme. Inactive roots are omitted from the print.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/PrintRootPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-print-root",
+    "states": []
+  }
+}

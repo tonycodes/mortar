@@ -97,6 +97,10 @@
   --m-line: var(--m-brand-l-line, #e5e5ea);
   --m-line-strong: var(--m-brand-l-line-strong, #8b8b90);
   --m-ink: var(--m-brand-l-ink, #000000);
+  /* Print keeps this light sheet in every appearance. A brand's light paper
+     wins; otherwise the page is white, not the inverse paper fallback. */
+  --m-print-paper: var(--m-brand-l-paper, #ffffff);
+  --m-print-ink: var(--m-brand-l-ink, #000000);
   --m-secondary: var(--m-brand-l-secondary, #3a3a3c);
   --m-muted: var(--m-brand-l-muted, #6e6e73);
   --m-success: #1f7a36;
