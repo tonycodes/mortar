@@ -78,6 +78,17 @@
     font-size: 20px;
     font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
+  .m-dialog-titles {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .m-dialog-description {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 13px;
+    text-wrap: pretty;
+  }
   .m-dialog-panel > .m-actions {
     margin-top: 24px;
     justify-content: flex-end;
