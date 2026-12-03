@@ -315,10 +315,10 @@
   }
   /* The last row of a bottom sheet clears the device's home indicator. */
   .m-slide-over[data-side="bottom"] > footer {
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(12px + var(--m-safe-bottom));
   }
   .m-slide-over[data-side="bottom"] > .m-slide-over-body:last-child {
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(20px + var(--m-safe-bottom));
   }
   /* padding="none": the content is its own layout. It fills the body and
      owns its padding, scrolling and bottom safe area. */
@@ -642,7 +642,7 @@
     gap: 12px;
     padding: 10px 16px;
     /* Clear of the home indicator on phones. */
-    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(10px + var(--m-safe-bottom));
     border-top: 1px solid var(--m-line);
     background: var(--m-surface);
     color: var(--m-ink);

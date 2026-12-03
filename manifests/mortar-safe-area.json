@@ -1,0 +1,34 @@
+{
+  "id": "mortar-safe-area",
+  "logicalId": "safe-area",
+  "name": "SafeArea",
+  "description": "Pads its edges by the device safe area so content clears a notch, home indicator or rounded corner, including a sticky header in an installed app.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "SafeArea",
+  "source": "src/layout.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "foundation",
+  "contract": {
+    "props": {
+      "edges": "(\"top\" | \"right\" | \"bottom\" | \"left\")[]",
+      "standalone": "boolean",
+      "as": "ElementType",
+      "children": "ReactNode",
+      "className": "string"
+    },
+    "usage": "Import { SafeArea } from @tonycodes-ui/mortar. Compose with the public typed props. The classes .m-safe-area-t, .m-safe-area-r, .m-safe-area-b and .m-safe-area-l pad one edge by env(safe-area-inset-*, 0px); --m-safe-top, --m-safe-right, --m-safe-bottom and --m-safe-left expose the same inset. standalone (class .m-safe-area-standalone) pads the top only in display-mode: standalone. Set viewport-fit=cover so a device reports insets.",
+    "avoid": "Do not copy implementations, override central colours or grant component approval.",
+    "accessibility": "The utilities add padding only. They do not change colour, type or motion, so light, dark and reduced motion are unaffected. A sticky header should be a header and a bottom bar a footer, via the as prop.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/SafeAreaPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-safe-area",
+    "states": []
+  }
+}

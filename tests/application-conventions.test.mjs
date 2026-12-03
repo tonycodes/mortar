@@ -32,6 +32,7 @@ const roots = {
   CodeInput: { label: "Code" },
   StackedList: { label: "L", items: [] },
   Stack: { children: "x" },
+  SafeArea: { children: "x" },
   Container: { children: "x" },
   Text: { children: "x" },
   Section: { title: "S" },
