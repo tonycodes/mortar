@@ -4,6 +4,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+  # Full browser suite. release.yml publishes only after a push, so this does not release.
+  schedule:
+    - cron: "0 6 * * *"
 permissions:
   contents: read
 
@@ -16,6 +20,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # --only-changed and the file diff need the PR base, or the push's before sha.
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
@@ -25,9 +31,15 @@ jobs:
         run: npm run check
       - run: npx playwright install --with-deps chromium
       # Both suites serve the playground-dist that npm run check built.
-      - run: npm run test:browser
+      # Pull requests and main pushes run the specs the change affects.
+      # workflow_dispatch, the nightly schedule, shared files, and an
+      # unresolved base run the full suite (npm run test:browser).
+      - name: Browser tests affected by this change
         env:
           MORTAR_PLAYGROUND_PREBUILT: "1"
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+        run: node scripts/run-affected-browser.mjs
       - name: Compare curated visual baselines
         run: npm run test:visual
         env:
@@ -70,6 +82,7 @@ jobs:
             test-results/
             visual-results/
             visual-report/
+          if-no-files-found: warn
           retention-days: 14
       - name: Review instructions
         if: always()
