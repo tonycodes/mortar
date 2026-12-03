@@ -283,6 +283,7 @@ export function Hero({
   wide,
   headingLevel = 1,
   background,
+  decoration,
   images = [],
   tone = "default",
 }: {
@@ -304,6 +305,8 @@ export function Hero({
   headingLevel?: HeadingLevel;
   /** Decorative full-cover image or video behind the copy. The hero switches to the inverse tone with a scrim so text keeps its contrast. */
   background?: ReactNode;
+  /** A decorative layer behind the copy that keeps the page's colours, such as a BackgroundPattern. The hero spans the full width with its content still centred. Hidden from assistive technology; a background takes precedence. */
+  decoration?: ReactNode;
   /** Image tiles shown as a staggered collage beside (split) or below (center) the copy. Use instead of children; give each image its own alt text, or alt="" when decorative. Pass `{ image, caption }` to show a caption under a tile. */
   images?: (ReactNode | HeroImage)[];
   /** default: the page. accent: a full-bleed band of the brand's accent fill (its accent gradient when it defines one) with on-accent copy and actions; the preview keeps the page's colours. A background takes precedence. */
@@ -316,11 +319,17 @@ export function Hero({
       {...componentRoot("Hero")}
       data-wide={layout === "split" ? wide : undefined}
       data-background={background ? true : undefined}
+      data-decoration={!background && decoration ? true : undefined}
       data-tone={background ? "inverse" : sectionTone(tone)}
     >
       {background && (
         <div className="m-hero-background" aria-hidden="true">
           {background}
+        </div>
+      )}
+      {!background && decoration && (
+        <div className="m-hero-decoration" aria-hidden="true">
+          {decoration}
         </div>
       )}
       <div>

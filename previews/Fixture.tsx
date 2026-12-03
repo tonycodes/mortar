@@ -1167,6 +1167,20 @@ export function PreviewCase({ name }: { name: string }) {
           <UI.Hero
             headingLevel={2}
             layout="split"
+            eyebrow="Connected code"
+            title="Every repository, one shared graph."
+            emphasis="one shared graph"
+            description="Trace dependencies and review change across every codebase."
+            actions={[action]}
+            decoration={<UI.BackgroundPattern fade="start" />}
+          >
+            <UI.MockWindow label="Repository graph">
+              <p>Twelve repositories, 4,812 links.</p>
+            </UI.MockWindow>
+          </UI.Hero>
+          <UI.Hero
+            headingLevel={2}
+            layout="split"
             wide="copy"
             title="Your inbox, in your pocket."
             emphasis="in your pocket"

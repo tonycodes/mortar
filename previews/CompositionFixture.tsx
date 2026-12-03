@@ -135,6 +135,30 @@ export function CompositionCase({ name }: { name: string }) {
         />
       );
       break;
+    case "BackgroundPattern":
+      example = (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="relative isolate min-h-40 overflow-hidden rounded-lg border border-line p-4">
+            <UI.BackgroundPattern />
+            <UI.Text color="secondary">Hexagon, neutral</UI.Text>
+          </div>
+          <div className="relative isolate min-h-40 overflow-hidden rounded-lg border border-line p-4">
+            <UI.BackgroundPattern shape="grid" fade="start" />
+            <UI.Text color="secondary">Grid, fading from the start</UI.Text>
+          </div>
+          <div className="relative isolate min-h-40 overflow-hidden rounded-lg border border-line p-4">
+            <UI.BackgroundPattern shape="dots" tone="brand" fade="end" />
+            <UI.Text color="secondary">
+              Dots, brand, fading towards the end
+            </UI.Text>
+          </div>
+          <div className="relative isolate min-h-40 overflow-hidden rounded-lg border border-line p-4">
+            <UI.BackgroundPattern tone="brand" fade="center" />
+            <UI.Text color="secondary">Hexagon, brand, clear centre</UI.Text>
+          </div>
+        </div>
+      );
+      break;
     case "MockWindow":
       example = (
         <UI.MockWindow label="Calendar settings" address="app.example.com">

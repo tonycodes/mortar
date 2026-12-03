@@ -19,6 +19,7 @@
       "children": "ReactNode",
       "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 1)",
       "background": "ReactNode",
+      "decoration": "ReactNode (a decorative layer behind the copy that keeps the page's colours, such as a BackgroundPattern; the hero then spans the full width with its content centred; hidden from assistive technology; a background takes precedence)",
       "id": "string (the root element's id, e.g. an in-page link target)",
       "className": "string (layout only: margins or grid placement)",
       "layout": "\"center\" | \"split\" | \"angled\" (default center). angled: copy beside an image (children) that fills the end half to the edge on a slant",
