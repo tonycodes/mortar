@@ -99,6 +99,26 @@ test("Pages deployment publishes the checked artifact and runs no repository cod
   assert.match(deploy, /Superseded run/);
   assert.match(deploy, /select\(\.name == \\"mortar-pages-\$SHA\\"\)/);
   assert.match(deploy, /"\$\(cat "\$SITE\/commit\.txt"\)" = "\$SHA"/);
+  // The checks upload mortar-pages-<sha>. This workflow is the only one that
+  // turns that archive into the github-pages artifact deploy-pages consumes.
+  assert.equal(
+    deploy.match(/uses: actions\/upload-pages-artifact@/g)?.length,
+    1,
+  );
+  assert.match(deploy, /name: github-pages\n/);
+  assert.equal(
+    deploy.match(/artifact_name: github-pages/g)?.length,
+    deploy.match(/uses: actions\/deploy-pages@/g)?.length,
+  );
+  assert.ok(
+    (deploy.match(/uses: actions\/deploy-pages@/g)?.length ?? 0) >= 2,
+    "a single immediate deploy races the artifact listing",
+  );
+  assert.match(deploy, /\bsleep\b/);
+  // A hyphen in a step id is subtraction unless the id is quoted.
+  assert.match(deploy, /steps\['deployment-retry'\]\.outcome/);
+  assert.match(deploy, /steps\['deployment-last'\]\.outputs\.page_url/);
+  assert.doesNotMatch(deploy, /steps\.deployment-(?:retry|last)/);
   assert.match(deploy, /environment:\n\s+name: github-pages/);
   // Pinned to a full commit SHA (org policy), with the release as a comment.
   assert.match(
