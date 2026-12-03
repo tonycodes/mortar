@@ -431,6 +431,11 @@
   --m-duration: 160ms;
   --m-duration-slow: 200ms;
   --m-ease: cubic-bezier(0.2, 0, 0, 1);
+  --m-safe-top: env(safe-area-inset-top, 0px);
+  --m-safe-right: env(safe-area-inset-right, 0px);
+  --m-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --m-safe-left: env(safe-area-inset-left, 0px);
+  /* 0 when the viewport has no notch, home indicator or rounded corner. */
 }
 @media (prefers-reduced-motion: reduce) {
   :root {

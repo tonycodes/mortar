@@ -369,13 +369,13 @@
     bottom: 0;
     z-index: var(--m-z-sticky);
     margin: 0;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-bottom: max(8px, var(--m-safe-bottom, 0px));
     border-top: 1px solid var(--m-line);
     border-bottom: 0;
   }
   .m-banner[data-placement="bottom"][data-variant="floating"] {
     inset-inline: 16px;
-    bottom: max(16px, env(safe-area-inset-bottom));
+    bottom: max(16px, var(--m-safe-bottom, 0px));
     width: auto;
     margin-inline: auto;
     padding-bottom: 8px;
