@@ -15,12 +15,14 @@
       "label": "string",
       "value": "string",
       "onChange": "(value: string) => void",
-      "items": "{ id: string; label: string; content: ReactNode; count?: number | string; icon?: ReactNode }[] (count shown when defined, including 0)",
+      "items": "{ id: string; label: string; content?: ReactNode; count?: number | string; icon?: ReactNode }[] (count shown when defined, including 0; omit content on every item in filter mode)",
+      "controls": "string (filter mode: the id of the one element every tab controls, e.g. a list the tabs filter; no panels are rendered)",
       "variant": "\"underline\" | \"pills\"",
       "fullWidth": "boolean",
+      "countTone": "\"neutral\" | \"accent\" (accent draws counts as a badge on the brand's accent fill; default neutral)",
       "className": "string (on the root element)"
     },
-    "usage": "Import { Tabs } from @tonycodes-ui/mortar. Compose with the public typed props.",
+    "usage": "Import { Tabs } from @tonycodes-ui/mortar. Compose with the public typed props. Use countTone=\"accent\" when the count is the thing to notice, such as items in the basket per category.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
     "dependencies": []

@@ -118,6 +118,378 @@ test("a contained modal stays inside the widget and leaves host controls usable"
   ).toBeFocused();
 });
 
+test("a contained bottom sheet fills the widget's width and a confirmation opens over it", async ({
+  page,
+}) => {
+  await open(page, "contained-sheet");
+  const widget = page.getByTestId("widget");
+  const opener = page.getByRole("button", { name: "View basket" });
+  await opener.click();
+  const sheet = page.getByRole("dialog", { name: "Your order" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveAttribute("data-portal", "contained");
+  await expect(sheet).toHaveAttribute("data-m-component", "SlideOver");
+  const panel = sheet.locator(".m-slide-over");
+  await expect(panel).toHaveAttribute("data-side", "bottom");
+  // The header slot sits in the header, under the title row.
+  await expect(
+    panel.locator("header").getByTestId("sheet-header"),
+  ).toBeVisible();
+
+  // closeLabel names the close button.
+  await expect(
+    panel.getByRole("button", { name: "Close order", exact: true }),
+  ).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Close panel" })).toHaveCount(
+    0,
+  );
+  // A narrow bottom sheet (360px here) hides its subtitle and keeps the
+  // title; a wide one shows it.
+  const subtitle = panel.getByText("Bella Napoli, Leeds");
+  await expect(
+    panel.getByRole("heading", { name: "Your order" }),
+  ).toBeVisible();
+  await expect(subtitle).toBeHidden();
+  await widget.evaluate((el) => (el.style.width = "600px"));
+  await expect(subtitle).toBeVisible();
+  await widget.evaluate((el) => (el.style.width = "360px"));
+  await expect(subtitle).toBeHidden();
+
+  // Anchored to the widget's bottom edge across its width, 80% of its height.
+  const [frame, box] = await Promise.all([
+    widget.boundingBox(),
+    panel.boundingBox(),
+  ]);
+  const inner = { width: frame.width - 2, height: frame.height - 2 };
+  expect(Math.abs(box.width - inner.width)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(box.y + box.height - (frame.y + frame.height - 1)),
+  ).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.height - inner.height * 0.8)).toBeLessThanOrEqual(1);
+
+  // A contained confirmation opens over the sheet and takes the keyboard.
+  const clear = sheet.getByRole("button", { name: "Clear basket" });
+  await clear.click();
+  const confirm = page.getByRole("dialog", { name: "Clear your basket?" });
+  await expect(confirm).toBeVisible();
+  await expect(confirm).toHaveAttribute("data-portal", "contained");
+  await expect(confirm).toHaveAttribute("data-m-component", "ConfirmDialog");
+  expect(
+    await confirm.evaluate(
+      (el) =>
+        !!el.closest(".m-overlay-host") && !!el.closest("[data-testid=widget]"),
+    ),
+  ).toBe(true);
+  await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    expect(
+      await confirm.evaluate((el) => el.contains(document.activeElement)),
+    ).toBe(true);
+  }
+  // Escape closes only the confirmation; focus returns to its opener.
+  await page.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await expect(sheet).toBeVisible();
+  await expect(clear).toBeFocused();
+
+  await clear.click();
+  await confirm.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByLabel("Basket state")).toHaveText("cleared");
+  await expect(sheet).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('a sheet with padding="none" leaves layout and scrolling to its content', async ({
+  page,
+}) => {
+  await open(page, "sheet-panes");
+  const widget = page.getByTestId("widget");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const panel = page.getByRole("dialog").locator(".m-slide-over");
+  await expect(panel).toHaveAttribute("data-padding", "none");
+  const body = panel.locator(".m-slide-over-body");
+  expect(
+    await body.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.paddingTop, style.paddingBottom, style.overflowY];
+    }),
+  ).toEqual(["0px", "0px", "hidden"]);
+  // The panes fill the body and each scrolls on its own.
+  const [bodyBox, panesBox] = await Promise.all([
+    body.boundingBox(),
+    page.getByTestId("panes").boundingBox(),
+  ]);
+  expect(panesBox).toEqual(bodyBox);
+  const menu = page.getByTestId("menu");
+  const order = page.getByTestId("order");
+  await menu.evaluate((el) => (el.scrollTop = 200));
+  expect(await menu.evaluate((el) => el.scrollTop)).toBe(200);
+  expect(await order.evaluate((el) => el.scrollTop)).toBe(0);
+  expect(await body.evaluate((el) => el.scrollTop)).toBe(0);
+
+  // headerActions sits on the title row, between the title and Close, with
+  // the header slot on its own row below.
+  const title = panel.getByRole("heading", { name: "Bella Napoli" });
+  const search = panel.getByRole("searchbox", { name: "Search the menu" });
+  // closeVariant="labelled": an outlined 44px button with its label shown.
+  const close = panel.getByRole("button", { name: "Close", exact: true });
+  await expect(close).toHaveText("Close");
+  expect(
+    await close.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [el.offsetHeight, style.borderTopWidth, style.borderTopStyle];
+    }),
+  ).toEqual([44, "1px", "solid"]);
+  await expect(close.locator("svg")).toBeVisible();
+  const slot = panel.getByTestId("sheet-header");
+  const centre = (box) => box.y + box.height / 2;
+  let [t, s, c, h] = await Promise.all(
+    [title, search, close, slot].map((l) => l.boundingBox()),
+  );
+  expect(s.x).toBeGreaterThan(t.x + t.width - 1);
+  expect(c.x).toBeGreaterThan(s.x + s.width - 1);
+  expect(centre(s)).toBeLessThan(c.y + c.height);
+  expect(centre(s)).toBeGreaterThan(c.y);
+  expect(h.y).toBeGreaterThan(s.y + s.height - 1);
+  // The keyboard reaches the search field first, then Close.
+  await expect(search).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+
+  // In a narrow header the actions take their own row under the title and
+  // close button, above the header slot.
+  await widget.evaluate((el) => (el.style.width = "360px"));
+  await expect
+    .poll(async () => (await search.boundingBox()).y)
+    .toBeGreaterThan(t.y + t.height - 1);
+  [t, s, c, h] = await Promise.all(
+    [title, search, close, slot].map((l) => l.boundingBox()),
+  );
+  expect(s.y).toBeGreaterThan(c.y + c.height - 1);
+  expect(h.y).toBeGreaterThan(s.y + s.height - 1);
+  expect(Math.abs(c.y - t.y)).toBeLessThan(c.height);
+});
+
+test("the ordering variants match their measurements", async ({ page }) => {
+  await open(page, "ordering-variants");
+  const css = (locator, ...props) =>
+    locator.evaluate(
+      (el, names) => names.map((name) => getComputedStyle(el)[name]),
+      props,
+    );
+  const accent = await page.getByTestId("widget").evaluate((el) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--m-accent)";
+    el.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+
+  // Tabs countTone="accent".
+  const tabCount = page
+    .getByRole("tab", { name: /Pizza/ })
+    .locator(".m-tab-count");
+  expect(
+    await css(
+      tabCount,
+      "backgroundColor",
+      "height",
+      "borderTopLeftRadius",
+      "fontWeight",
+    ),
+  ).toEqual([accent, "22px", "6px", "700"]);
+
+  // MenuList density="compact".
+  const menu = page.getByRole("group", { name: "Menu" });
+  const add = menu.getByRole("button", { name: /^Add Margherita/ });
+  // Tags come first on the one summary line, so they are read and seen.
+  await expect(add).toHaveAccessibleName(
+    /Contains gluten, Contains milk · Tomato.*£9\.50.*820 kcal.*2 in basket/,
+  );
+  const summary = add.locator(".m-menu-list-summary");
+  expect(await css(summary, "whiteSpace", "textOverflow", "fontSize")).toEqual([
+    "nowrap",
+    "ellipsis",
+    "12px",
+  ]);
+  expect(await summary.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  expect((await add.boundingBox()).height).toBeGreaterThanOrEqual(64);
+  // The 420px menu is under 480px, so images="wide" drops the tile.
+  const tile = add.locator(".m-menu-list-image");
+  await expect(tile).toBeHidden();
+  await page.getByTestId("widget").evaluate((el) => (el.style.width = "560px"));
+  await expect(tile).toBeVisible();
+  await expect(tile).toHaveText("M");
+  const tileBox = await tile.boundingBox();
+  expect([tileBox.width, tileBox.height]).toEqual([56, 56]);
+  // The price is at the end, after the text.
+  const [textBox, endBox, badgeBox] = await Promise.all([
+    add.locator(".m-menu-list-text").boundingBox(),
+    add.locator(".m-menu-list-end").boundingBox(),
+    add.locator(".m-menu-list-quantity").boundingBox(),
+  ]);
+  expect(endBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width);
+  expect(badgeBox.x).toBeGreaterThanOrEqual(endBox.x + endBox.width);
+  expect(
+    await css(
+      add.locator(".m-menu-list-quantity"),
+      "backgroundColor",
+      "borderTopLeftRadius",
+      "fontSize",
+    ),
+  ).toEqual([accent, "6px", "13px"]);
+  // Details, then remove: outlined 44px squares as tall as the row.
+  const details = menu.getByRole("button", { name: "Details, Margherita" });
+  const remove = menu.getByRole("button", { name: "Remove one Margherita" });
+  const [addBox, detailsBox, removeBox] = await Promise.all([
+    add.boundingBox(),
+    details.boundingBox(),
+    remove.boundingBox(),
+  ]);
+  for (const box of [detailsBox, removeBox]) {
+    expect(box.width).toBe(44);
+    expect(box.height).toBe(addBox.height);
+  }
+  expect(detailsBox.x).toBeLessThan(removeBox.x);
+  expect(await css(remove, "borderTopWidth")).toEqual(["1px"]);
+  expect(
+    await css(
+      menu.getByRole("heading", { name: "Pizza" }),
+      "textTransform",
+      "fontSize",
+      "position",
+    ),
+  ).toEqual(["uppercase", "12px", "sticky"]);
+
+  // ShoppingCart stepper="start".
+  const line = page.getByRole("list", { name: "Order" }).getByRole("listitem");
+  const stepper = line.getByRole("group", { name: /^Quantity, / });
+  const minus = stepper.getByRole("button", { name: /^Decrease/ });
+  const [lineBox, stepBox, minusBox, nameBox, priceBox] = await Promise.all([
+    line.boundingBox(),
+    stepper.boundingBox(),
+    minus.boundingBox(),
+    line.locator(".m-cart-item-title").boundingBox(),
+    line.locator(".m-product-price").boundingBox(),
+  ]);
+  expect([minusBox.width, minusBox.height]).toEqual([32, 44]);
+  expect(await css(stepper, "borderTopWidth")).toEqual(["0px"]);
+  expect(stepBox.x).toBeLessThan(nameBox.x);
+  expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(priceBox.x);
+  expect(lineBox.height).toBeGreaterThanOrEqual(52);
+  // Long name and meta stay on one line each.
+  expect(nameBox.height).toBeLessThan(30);
+  expect(
+    await css(line.locator(".m-product-meta"), "whiteSpace", "fontSize"),
+  ).toEqual(["nowrap", "12px"]);
+
+  // SegmentedControl layout="fill".
+  const segmented = page.getByRole("group", { name: "How you get it" });
+  const [first, second, track, widget] = await Promise.all([
+    segmented.getByRole("button", { name: "Collection" }).boundingBox(),
+    segmented.getByRole("button", { name: "Delivery" }).boundingBox(),
+    segmented.boundingBox(),
+    page.getByTestId("widget").boundingBox(),
+  ]);
+  expect(first.height).toBe(40);
+  expect(Math.abs(first.width - second.width)).toBeLessThanOrEqual(1);
+  expect(track.width).toBe(widget.width - 32);
+
+  // Compact price is 14px; the note under it stays 11px.
+  expect(
+    await css(add.locator(".m-menu-list-end .m-product-price"), "fontSize"),
+  ).toEqual(["14px"]);
+  expect(await css(add.locator(".m-menu-list-note"), "fontSize")).toEqual([
+    "11px",
+  ]);
+
+  // Button size="xl": 56px, 16px bold, label and total at either end.
+  const checkout = page.getByRole("button", { name: /Checkout/ });
+  expect(
+    await css(checkout, "height", "fontSize", "fontWeight", "paddingLeft"),
+  ).toEqual(["56px", "16px", "700", "18px"]);
+  const [checkoutBox, labelBox, totalBox] = await Promise.all([
+    checkout.boundingBox(),
+    checkout.getByText("Checkout").boundingBox(),
+    checkout.getByText("£24.50").boundingBox(),
+  ]);
+  expect(labelBox.x - checkoutBox.x).toBeCloseTo(19, 0);
+  expect(
+    checkoutBox.x + checkoutBox.width - (totalBox.x + totalBox.width),
+  ).toBeCloseTo(19, 0);
+
+  // Input fieldSize="lg": a 44px field with 14px text.
+  const field = page.getByRole("searchbox", { name: "Search the menu" });
+  expect(
+    (await page.locator(".m-input-group[data-size='lg']").boundingBox()).height,
+  ).toBe(44);
+  expect(await css(field, "fontSize")).toEqual(["14px"]);
+
+  // Input labelHidden: named, but the label takes no room.
+  const search = page.getByRole("searchbox", { name: "Search the menu" });
+  await expect(search).toBeVisible();
+  const label = page.locator("label", { hasText: "Search the menu" });
+  expect((await label.boundingBox()).width).toBeLessThanOrEqual(1);
+});
+
+test("MenuList columns={2} is two columns only in a wide menu", async ({
+  page,
+}) => {
+  await open(page, "menu-columns");
+  const menu = page.getByRole("group", { name: "Menu" });
+  await expect(menu).toHaveAttribute("data-columns", "2");
+  const rows = menu.getByRole("listitem");
+  const heading = menu.getByRole("heading", { name: "Pizza" });
+  let [first, second, third, head, box] = await Promise.all([
+    rows.nth(0).boundingBox(),
+    rows.nth(1).boundingBox(),
+    rows.nth(2).boundingBox(),
+    heading.boundingBox(),
+    menu.boundingBox(),
+  ]);
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+  expect(third.x).toBe(first.x);
+  expect(third.y).toBeGreaterThan(first.y);
+  // The heading spans both columns and stays sticky.
+  expect(head.width).toBe(box.width);
+  expect(await heading.evaluate((el) => getComputedStyle(el).position)).toBe(
+    "sticky",
+  );
+  // Below 720px of its own width it is one column.
+  await page.getByTestId("widget").evaluate((el) => (el.style.width = "600px"));
+  await expect
+    .poll(async () => (await rows.nth(1).boundingBox()).x)
+    .toBe(first.x);
+  [first, second] = await Promise.all([
+    rows.nth(0).boundingBox(),
+    rows.nth(1).boundingBox(),
+  ]);
+  expect(second.y).toBeGreaterThan(first.y);
+});
+
+test('a contained sheet with size="full" covers the whole widget', async ({
+  page,
+}) => {
+  await open(page, "contained-sheet-full");
+  await page.getByRole("button", { name: "View basket" }).click();
+  const panel = page.getByRole("dialog").locator(".m-slide-over");
+  await expect(panel).toHaveAttribute("data-size", "full");
+  const [frame, box] = await Promise.all([
+    page.getByTestId("widget").boundingBox(),
+    panel.boundingBox(),
+  ]);
+  expect(Math.abs(box.width - (frame.width - 2))).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.height - (frame.height - 2))).toBeLessThanOrEqual(1);
+});
+
 test("a nested provider without navigate keeps the outer router", async ({
   page,
 }) => {
@@ -524,3 +896,115 @@ for (const width of [320, 375])
     ).toBeFocused();
     expect(await inView("Year to date")).toBe(true);
   });
+
+test.describe("SlideOver motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  for (const portal of ["contained", "document"])
+    test(`a ${portal} sheet slides up, slides down, then says it has gone`, async ({
+      page,
+    }) => {
+      await open(page, "sheet-motion");
+      const opener = page.getByRole("button", { name: `Open ${portal} sheet` });
+      const after = page.getByLabel(`${portal} after close`);
+      await opener.click();
+      const dialog = page.getByRole("dialog", { name: `Ordering (${portal})` });
+      const panel = dialog.locator(".m-slide-over");
+      const backdrop = page.locator(".m-backdrop").last();
+      // Entering: 280ms, a strong ease-out, from below; the backdrop fades
+      // on the same timing.
+      for (const el of [panel, backdrop]) {
+        await expect(el).toHaveCSS("transition-duration", "0.28s");
+        await expect(el).toHaveCSS(
+          "transition-timing-function",
+          "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        );
+      }
+      await expect(panel).toHaveCSS("transition-property", "translate");
+      await expect(panel).toHaveCSS("translate", "none");
+      await expect(after).toHaveText("0");
+
+      // Leaving: still there, marked as leaving, 200ms and speeding up.
+      await page.keyboard.press("Escape");
+      const leaving = portal === "contained" ? dialog : panel;
+      await expect(leaving).toHaveAttribute("data-leave", "");
+      await expect(panel).toHaveCSS("transition-duration", "0.2s");
+      await expect(panel).toHaveCSS(
+        "transition-timing-function",
+        "cubic-bezier(0.4, 0, 1, 1)",
+      );
+      await expect(backdrop).toHaveCSS("transition-duration", "0.2s");
+      expect(await after.textContent()).toBe("0");
+      // Then it is removed, focus is back on the opener, and the callback
+      // has fired once.
+      await expect(dialog).toHaveCount(0);
+      await expect(after).toHaveText("1");
+      await expect(opener).toBeFocused();
+    });
+
+  test("reopening a contained sheet while it slides out keeps it open", async ({
+    page,
+  }) => {
+    await open(page, "sheet-motion");
+    const opener = page.getByRole("button", { name: "Open contained sheet" });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Ordering (contained)" });
+    await expect(dialog.locator(".m-slide-over")).toHaveCSS(
+      "translate",
+      "none",
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveAttribute("data-leave", "");
+    // While it leaves it is inert: clicks go nowhere and it cannot be reopened
+    // from inside, but the opener outside still works.
+    await opener.click();
+    await expect(dialog).not.toHaveAttribute("data-leave");
+    await page.waitForTimeout(400);
+    await expect(dialog).toBeVisible();
+    await expect(page.getByLabel("contained after close")).toHaveText("0");
+  });
+});
+
+test("reduced motion: a sheet closes at once and still says it has gone", async ({
+  page,
+}) => {
+  await open(page, "sheet-motion");
+  for (const portal of ["contained", "document"]) {
+    const opener = page.getByRole("button", { name: `Open ${portal} sheet` });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: `Ordering (${portal})` });
+    await expect(dialog.locator(".m-slide-over")).toHaveCSS(
+      "transition-duration",
+      "0s",
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByLabel(`${portal} after close`)).toHaveText("1");
+    await expect(opener).toBeFocused();
+  }
+});
+
+test('descriptionPlacement="inline" puts the description on the title row', async ({
+  page,
+}) => {
+  await open(page, "sheet-motion");
+  await page.getByRole("button", { name: "Open contained sheet" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ordering (contained)" });
+  // It stays the dialog's description.
+  await expect(dialog).toHaveAccessibleDescription("Bella Napoli, Leeds");
+  const title = dialog.getByRole("heading", { name: "Ordering (contained)" });
+  const description = dialog.getByText("Bella Napoli, Leeds");
+  const search = dialog.getByRole("searchbox", { name: "Search" });
+  const [t, d, s] = await Promise.all(
+    [title, description, search].map((l) => l.boundingBox()),
+  );
+  // On the title row, after the title and before the actions, 13px.
+  expect(d.x).toBeGreaterThan(t.x + t.width);
+  expect(d.x + d.width).toBeLessThanOrEqual(s.x);
+  expect(Math.abs(d.y + d.height - (t.y + t.height))).toBeLessThan(6);
+  await expect(description).toHaveCSS("font-size", "13px");
+  // In a narrow header it is hidden, and still describes the dialog.
+  await page.getByTestId("widget").evaluate((el) => (el.style.width = "400px"));
+  await expect(description).toBeHidden();
+  await expect(dialog).toHaveAccessibleDescription("Bella Napoli, Leeds");
+});

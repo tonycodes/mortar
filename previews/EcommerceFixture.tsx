@@ -137,6 +137,76 @@ const extendedSummary = (
   />
 );
 
+const dish = (fill: string) =>
+  art(
+    "<circle cx='200' cy='200' r='130' fill='#fbfaf7'/><circle cx='200' cy='200' r='96' fill='FILL'/>",
+    fill,
+  );
+const menuGroups = [
+  {
+    id: "menu-pizza",
+    label: "Pizza",
+    items: [
+      {
+        id: "margherita",
+        name: "Margherita",
+        description: "Tomato, fior di latte and basil.",
+        price: "£9.50",
+        badge: "Popular",
+        tags: [
+          { label: "Vegetarian", tone: "success" as const },
+          { label: "Contains gluten", tone: "warning" as const },
+          { label: "Contains milk", tone: "warning" as const },
+        ],
+        note: "820 kcal",
+        image: { src: dish("d9482b"), alt: "" },
+      },
+      {
+        id: "nduja",
+        name: "Nduja and honey",
+        description: "Spicy sausage, mozzarella and hot honey.",
+        price: "£12.00",
+        // A missing photo shows the placeholder in the same box.
+        image: { src: "", alt: "" },
+      },
+    ],
+  },
+  {
+    id: "menu-sides",
+    label: "Sides and drinks",
+    items: [
+      {
+        id: "garlic-bread",
+        name: "Garlic bread",
+        price: "£4.50",
+      },
+      {
+        id: "tiramisu",
+        name: "Tiramisu",
+        price: "£6.00",
+        badge: "Sold out",
+        disabled: true,
+      },
+      {
+        id: "soda",
+        name: "Blood orange soda",
+        price: "£3.00",
+      },
+    ],
+  },
+];
+const basketLines: UI.CartItem[] = [
+  {
+    id: "margherita",
+    name: "Margherita",
+    price: "£19.00",
+    quantity: 2,
+    meta: "Extra basil",
+    image: { src: dish("d9482b"), alt: "" },
+  },
+  { id: "garlic-bread", name: "Garlic bread", price: "£4.50", quantity: 1 },
+];
+
 /** Category per product id, for templates that filter the list. */
 export const productCategory: Record<string, string> = {
   tote: "bags",
@@ -277,6 +347,21 @@ export function EcommerceCase({ name }: { name: string }) {
   const [items, setItems] = useState(cartItems);
   const [extended, setExtended] = useState(extendedCart);
   const [quick, setQuick] = useState(false);
+  const [basket, setBasket] = useState(basketLines);
+  const [menu, setMenu] = useState<Record<string, number>>({ margherita: 1 });
+  const [menuDetails, setMenuDetails] = useState("");
+  const [orderLines, setOrderLines] = useState([
+    {
+      id: "margherita",
+      name: "Margherita",
+      meta: "Extra basil, no olives",
+      price: "£19.00",
+      quantity: 2,
+    },
+    { id: "soda", name: "Blood orange soda", price: "£3.00", quantity: 1 },
+  ]);
+  const menuStep = (id: string, by: number) =>
+    setMenu((current) => ({ ...current, [id]: (current[id] ?? 0) + by }));
   const [filters, setFilters] = useState<Record<string, string[]>>({
     colour: ["black"],
   });
@@ -452,7 +537,105 @@ export function EcommerceCase({ name }: { name: string }) {
               products: relatedProducts,
             }}
           />
+          <UI.Divider />
+          <div className="max-w-sm">
+            <UI.ShoppingCart
+              label="Items in your basket"
+              layout="compact"
+              items={basket}
+              onQuantityChange={(id, quantity) =>
+                setBasket((current) =>
+                  current.map((item) =>
+                    item.id === id ? { ...item, quantity } : item,
+                  ),
+                )
+              }
+              onRemove={(id) =>
+                setBasket((current) => current.filter((item) => item.id !== id))
+              }
+              empty={{ title: "Your basket is empty" }}
+            />
+          </div>
+          <UI.Divider />
+          <div className="max-w-xs">
+            <UI.ShoppingCart
+              label="Items in your order"
+              layout="compact"
+              stepper="start"
+              items={orderLines}
+              onQuantityChange={(id, quantity) =>
+                setOrderLines((current) =>
+                  current.map((item) =>
+                    item.id === id ? { ...item, quantity } : item,
+                  ),
+                )
+              }
+              onRemove={(id) =>
+                setOrderLines((current) =>
+                  current.filter((item) => item.id !== id),
+                )
+              }
+              empty={{ title: "Your order is empty" }}
+            />
+          </div>
         </>
+      );
+      break;
+    case "MenuList":
+      example = (
+        <div>
+          <UI.MenuList
+            label="Menu"
+            className="max-w-md"
+            groups={menuGroups.map((group) => ({
+              ...group,
+              items: group.items.map((item) => ({
+                ...item,
+                quantity: menu[item.id],
+              })),
+            }))}
+            onAdd={(id) => menuStep(id, 1)}
+            onRemove={(id) => menuStep(id, -1)}
+            onDetails={setMenuDetails}
+          />
+          <output aria-label="Basket count">
+            {Object.values(menu).reduce((n, quantity) => n + quantity, 0)}
+          </output>
+          <output aria-label="Details opened for">{menuDetails}</output>
+          <UI.Divider />
+          <UI.MenuList
+            label="Compact rows"
+            className="max-w-md"
+            density="compact"
+            groups={menuGroups.map((group) => ({
+              ...group,
+              id: undefined,
+              items: group.items.map((item) => ({
+                ...item,
+                quantity: menu[item.id],
+              })),
+            }))}
+            onAdd={(id) => menuStep(id, 1)}
+            onRemove={(id) => menuStep(id, -1)}
+            onDetails={setMenuDetails}
+          />
+          <UI.Divider />
+          <UI.MenuList
+            label="Two columns when wide"
+            columns={2}
+            groups={menuGroups}
+            onAdd={(id) => menuStep(id, 1)}
+          />
+          <UI.Divider />
+          <div className="max-w-xs">
+            <UI.MenuList
+              label="Phone layout"
+              images="wide"
+              groups={[menuGroups[0]]}
+              onAdd={(id) => menuStep(id, 1)}
+            />
+          </div>
+        </div>
       );
       break;
     case "OrderSummary":

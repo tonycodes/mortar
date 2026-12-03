@@ -69,7 +69,7 @@ export interface ThemeProviderProps {
   brandTokens?: BrandDefinition;
   density?: Density;
   /**
-   * Corner shape: `square`, `soft` (default), `round` or `pill`. Defaults to
+   * Corner shape: `square`, `crisp`, `soft` (default), `round` or `pill`. Defaults to
    * `brandTokens.shape`. Written as `data-mortar-shape`.
    */
   shape?: Shape;
@@ -92,8 +92,9 @@ export interface ThemeProviderProps {
   /**
    * document writes the root element. container paints a wrapper and leaves
    * the document unchanged; menus, listboxes and dialogs opened inside it keep
-   * its theme. Container scope also mounts an overlay host so Modal and
-   * SlideOver can use portal="contained" and stay inside the wrapper.
+   * its theme. Container scope also mounts an overlay host so Modal,
+   * ConfirmDialog and SlideOver can use portal="contained" and stay inside
+   * the wrapper.
    */
   scope?: "document" | "container";
   /** On the container wrapper (container scope only). */

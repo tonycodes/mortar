@@ -27,16 +27,26 @@
   .m-dialog[data-portal="contained"] .m-slide-over {
     position: absolute;
   }
-  /* A contained dialog unmounts as soon as it closes, so it only eases in. */
-  .m-dialog[data-portal="contained"]
-    :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+  /* A contained dialog eases in from its starting style, and on close stays
+     mounted, marked data-closed and data-leave on its root, until it has
+     eased out (internal.tsx). SlideOver's slide is in its own section. */
+  .m-dialog[data-portal="contained"] :is(.m-backdrop, .m-dialog-panel) {
     transition: opacity var(--m-duration) var(--m-ease);
   }
   @starting-style {
-    .m-dialog[data-portal="contained"]
-      :is(.m-backdrop, .m-dialog-panel, .m-slide-over) {
+    .m-dialog[data-portal="contained"] :is(.m-backdrop, .m-dialog-panel) {
       opacity: 0;
     }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-dialog[data-portal="contained"][data-closed]
+      :is(.m-backdrop, .m-dialog-panel) {
+      opacity: 0;
+    }
+  }
+  .m-dialog[data-portal="contained"][data-leave]
+    :is(.m-backdrop, .m-dialog-panel) {
+    transition-duration: var(--m-duration-fast);
   }
 
   /* == Modal == */
@@ -159,6 +169,8 @@
     position: fixed;
     inset: 0 0 0 auto;
     width: min(420px, 92vw);
+    /* A contained panel never exceeds its host. */
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     background: var(--m-surface);
@@ -172,14 +184,89 @@
     padding: 18px 20px;
     border-bottom: 1px solid var(--m-line);
   }
-  .m-slide-over > header > div {
-    flex: 1;
+  .m-slide-over > header {
+    flex-wrap: wrap;
+    container: m-slide-over-header / inline-size;
   }
-  .m-slide-over > :where(header > div) > h2 {
+  .m-slide-over-title {
+    flex: 1;
+    min-width: 0;
+  }
+  /* The header slot takes its own row under the title and close button. */
+  .m-slide-over-header {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  /* headerActions: on the title row, before the close button. */
+  .m-slide-over-header-actions {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  /* In a narrow header they take their own row under the title and close
+     button, above the header slot. */
+  @container m-slide-over-header (max-width: 479.98px) {
+    .m-slide-over-header-actions {
+      order: 1;
+      flex: 1 1 100%;
+    }
+    .m-slide-over-header {
+      order: 2;
+    }
+  }
+  /* closeVariant="labelled": an outlined button with the label and icon. */
+  .m-slide-over > header > .m-slide-over-close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px 0 16px;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    color: var(--m-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-slide-over > header > .m-slide-over-close:hover {
+    background: var(--m-sunken);
+  }
+  .m-slide-over-close svg {
+    width: var(--m-icon, 20px);
+    height: var(--m-icon, 20px);
+  }
+  /* descriptionPlacement="inline": the description follows the title on its
+     row, taking the free space before headerActions. */
+  .m-slide-over > header:has(> [data-description="inline"]) {
+    align-items: center;
+  }
+  .m-slide-over-title[data-description="inline"] {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .m-slide-over-title[data-description="inline"] > h2 {
+    flex: none;
+  }
+  .m-slide-over-title[data-description="inline"] > p {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @container m-slide-over-header (max-width: 479.98px) {
+    .m-slide-over-title[data-description="inline"] > p {
+      display: none;
+    }
+  }
+  .m-slide-over-title > h2 {
     font-size: 17px;
     font-weight: var(--m-weight-heading, var(--m-weight-semibold));
   }
-  .m-slide-over > :where(header > div) > p {
+  .m-slide-over-title > p {
     font-size: 13px;
     color: var(--m-muted);
   }
@@ -203,16 +290,93 @@
   .m-slide-over[data-size="xl"] {
     width: min(880px, 100vw);
   }
-  .m-slide-over {
-    transition: translate var(--m-duration-slow) var(--m-ease);
+  .m-slide-over[data-size="full"] {
+    width: 100%;
+    border-left: 0;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .m-slide-over[data-closed] {
-      translate: 100% 0;
+  /* side="bottom": a sheet across the full width; size sets its height.
+     Percentages resolve against the viewport, or the overlay host when
+     contained. */
+  .m-slide-over[data-side="bottom"] {
+    inset: auto 0 0;
+    width: auto;
+    height: 60%;
+    border-left: 0;
+    border-top: 1px solid var(--m-line);
+    border-radius: var(--m-radius-xl) var(--m-radius-xl) 0 0;
+    overflow: hidden;
+  }
+  /* A narrow bottom sheet (a phone) keeps its title and drops the subtitle.
+     The description still describes the dialog for assistive technology. */
+  @container m-slide-over-header (max-width: 479.98px) {
+    .m-slide-over[data-side="bottom"] .m-slide-over-title > p {
+      display: none;
     }
   }
-  .m-slide-over[data-leave] {
-    transition-duration: var(--m-duration);
+  /* The last row of a bottom sheet clears the device's home indicator. */
+  .m-slide-over[data-side="bottom"] > footer {
+    padding-bottom: calc(12px + var(--m-safe-bottom));
+  }
+  .m-slide-over[data-side="bottom"] > .m-slide-over-body:last-child {
+    padding-bottom: calc(20px + var(--m-safe-bottom));
+  }
+  /* padding="none": the content is its own layout. It fills the body and
+     owns its padding, scrolling and bottom safe area. */
+  .m-slide-over[data-padding="none"] > .m-slide-over-body,
+  .m-slide-over[data-side="bottom"][data-padding="none"]
+    > .m-slide-over-body:last-child {
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .m-slide-over[data-side="bottom"][data-size="lg"] {
+    height: 80%;
+  }
+  .m-slide-over[data-side="bottom"][data-size="xl"] {
+    height: 92%;
+  }
+  .m-slide-over[data-side="bottom"][data-size="full"] {
+    height: 100%;
+    border-top: 0;
+    border-radius: 0;
+  }
+  /* Slide in from the panel's edge with a strong ease-out, and out quicker,
+     speeding up as it leaves; the backdrop fades on the same timing. On the
+     page Headless UI marks the panel and backdrop data-closed and data-leave;
+     a contained dialog marks its root, and enters from its starting style. */
+  .m-slide-over {
+    transition: translate var(--m-duration-panel) var(--m-ease-enter);
+  }
+  .m-dialog:has(.m-slide-over) .m-backdrop {
+    transition: opacity var(--m-duration-panel) var(--m-ease-enter);
+  }
+  .m-slide-over[data-leave],
+  .m-dialog:has(.m-slide-over) .m-backdrop[data-leave],
+  .m-dialog[data-leave]:has(> .m-slide-over) > :is(.m-slide-over, .m-backdrop) {
+    transition-duration: var(--m-duration-slow);
+    transition-timing-function: var(--m-ease-leave);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-slide-over[data-closed],
+    .m-dialog[data-closed] > .m-slide-over {
+      translate: 100% 0;
+    }
+    .m-slide-over[data-side="bottom"][data-closed],
+    .m-dialog[data-closed] > .m-slide-over[data-side="bottom"] {
+      translate: 0 100%;
+    }
+    .m-dialog[data-closed]:has(> .m-slide-over) > .m-backdrop {
+      opacity: 0;
+    }
+    @starting-style {
+      .m-dialog[data-portal="contained"] > .m-slide-over {
+        translate: 100% 0;
+      }
+      .m-dialog[data-portal="contained"] > .m-slide-over[data-side="bottom"] {
+        translate: 0 100%;
+      }
+    }
   }
 
   /* == CommandPalette == */
@@ -466,6 +630,65 @@
     background: var(--m-paper);
     color: var(--m-ink);
     border-color: var(--m-paper);
+  }
+
+  /* == LauncherBar == */
+  .m-launcher-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--m-z-sticky);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    /* Clear of the home indicator on phones. */
+    padding-bottom: calc(10px + var(--m-safe-bottom));
+    border-top: 1px solid var(--m-line);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    box-shadow: var(--m-float);
+    font-size: var(--m-font-size);
+    container: m-launcher-bar / inline-size;
+  }
+  .m-launcher-bar-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    --m-icon-size: 20px;
+  }
+  .m-launcher-bar-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .m-launcher-bar-text > strong {
+    overflow: hidden;
+    font-weight: var(--m-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-launcher-bar-text > span {
+    overflow: hidden;
+    color: var(--m-secondary);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-launcher-bar > .m-actions {
+    flex: none;
+  }
+  .m-launcher-bar[data-position="static"] {
+    position: static;
+    padding-bottom: 10px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius-lg);
+    box-shadow: none;
+  }
+  /* A narrow bar keeps the status line and the actions. */
+  @container m-launcher-bar (max-width: 479.98px) {
+    .m-launcher-bar-text > span {
+      display: none;
+    }
   }
 
   /* == Tooltip == */

@@ -24,6 +24,7 @@
           "components": [
             "Input",
             "NumberInput",
+            "QuantityStepper",
             "TextArea",
             "FileUpload",
             "Select",
@@ -163,6 +164,7 @@
           "components": [
             "SettingsSection",
             "SaveBar",
+            "LauncherBar",
             "ActionPanel",
             "CommentComposer"
           ]
@@ -315,7 +317,12 @@
           "id": "checkout",
           "title": "Cart and checkout",
           "thumbnail": "OrderSummary",
-          "components": ["ShoppingCart", "OrderSummary", "OrderHistory"]
+          "components": [
+            "ShoppingCart",
+            "MenuList",
+            "OrderSummary",
+            "OrderHistory"
+          ]
         }
       ]
     }

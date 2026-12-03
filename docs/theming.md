@@ -16,7 +16,7 @@ Components only read the live `--m-*` tokens. Never style components directly; c
 </ThemeProvider>
 ```
 
-ThemeProvider writes `data-mortar-brand`, `data-mortar-appearance`, `data-mortar-density`, `data-mortar-shape`, `data-mortar-surface`, `data-mortar-headings` and `data-mortar-scale` on the document root, or on a wrapper with `scope="container"`. Menus, listboxes and dialogs opened inside a container keep its theme. A container also mounts an overlay host: Modal and SlideOver `portal="contained"` render into that host so the backdrop and panel stay inside the wrapper (for embedded widgets) instead of covering the host page. The default `portal="document"` still uses the page-level dialog portal.
+ThemeProvider writes `data-mortar-brand`, `data-mortar-appearance`, `data-mortar-density`, `data-mortar-shape`, `data-mortar-surface`, `data-mortar-headings` and `data-mortar-scale` on the document root, or on a wrapper with `scope="container"`. Menus, listboxes and dialogs opened inside a container keep its theme. A container also mounts an overlay host: Modal, ConfirmDialog and SlideOver `portal="contained"` render into that host so the backdrop and panel stay inside the wrapper (for embedded widgets) instead of covering the host page. The default `portal="document"` still uses the page-level dialog portal.
 
 ## Adding a brand
 
@@ -137,6 +137,7 @@ Colour and fonts alone leave every brand with the same silhouette. `shape` and `
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
 | `soft` (default) | 2, 4, 8, 12 and 16px across the radius scale                                                              |
 | `square`         | No rounding                                                                                               |
+| `crisp`          | 1, 2, 4, 6 and 8px: half of `soft`, for tighter, more precise corners                                     |
 | `round`          | 4, 8, 12, 20 and 28px: softer cards and panels                                                            |
 | `pill`           | `round`, plus fully rounded buttons, fields, segmented controls, pill tabs and pagination (not textareas) |
 
@@ -350,6 +351,27 @@ Don't mix icon sets: two libraries draw at different weights, corners and grids,
 
 Until ThemeProvider sets `data-mortar-appearance` (during server rendering, or with JavaScript off), Mortar follows the operating system's colour scheme, so dark-mode users don't see a light flash. To always start light, render `data-mortar-appearance="light"` on `<html>`.
 
+## Embedding in a shadow root
+
+An embedded widget can load Mortar inside an open shadow root so the host page's CSS cannot reach it and Mortar's cannot leak out. Put the built stylesheet in a `<style>` (or a constructed stylesheet) inside the shadow root, render into an element there, and wrap the widget in `ThemeProvider scope="container"`. `tests/browser/shadow-root.spec.mjs` runs this against a page with hostile `button`, `h2` and font rules and no Mortar CSS (fixture in `tests/browser/fixtures/shadow`).
+
+What works:
+
+- **Tokens and theme.** Brand, appearance, density, shape and surface resolve from the container's `data-mortar-*` attributes. The scales (spacing, radius, control height, z-index, motion) are declared on `:root, :host`, so they resolve inside a shadow root with no Mortar CSS on the page. No token is set on the page itself.
+- **Isolation.** Page rules, including `!important` ones, do not restyle the widget, and the widget's rules do not restyle the page. Inherited properties (`color`, `font-family`) still cross the boundary, and Mortar sets its own on the container.
+- **Contained overlays.** Modal, ConfirmDialog and SlideOver with `portal="contained"` render inside the shadow root, in the container's overlay host. Focus moves in, Tab and Shift+Tab stay inside, Escape closes and focus returns to the opener. A ConfirmDialog opened over a SlideOver takes the keyboard until it closes.
+- **In-flow controls.** Button, Tabs (arrow keys included), QuantityStepper, MenuList, ShoppingCart and LauncherBar behave as they do in the document.
+
+What does not work:
+
+- **Body-portalled overlays.** Dropdown, Listbox, Combobox, Popover, the date pickers and any dialog left on the default `portal="document"` are rendered by Headless UI under `document.body`, outside the shadow root. They get the container's theme attributes but none of Mortar's styles, so they appear unstyled. Inside a shadow root, use `portal="contained"` for dialogs and avoid these menus, or also load the stylesheet on the page and accept that it is no longer isolated.
+- **Fonts.** `@font-face` rules inside a shadow root are ignored by browsers. Declare brand fonts on the host page.
+- **`rem` and viewport units.** `rem` follows the host page's root font size, which a third-party page may have changed. Mortar sizes in `px`; Tailwind utilities in your own widget code use `rem`.
+
+Not yet checked: Accordion and CodeTabs arrow-key navigation and Toaster's focus hand-off look elements up from `document`, so expect them to need the same fix Tabs had. A closed (`mode: "closed"`) shadow root is untested.
+
+A widget that is a bar when closed and a full-height sheet when open sizes the container itself: give the ThemeProvider a class that is `position: fixed; inset: auto 0 0` when closed and `inset: 0` when open, pad its bottom by `env(safe-area-inset-bottom)` while closed, put a `LauncherBar position="static"` inside it, and open a `SlideOver side="bottom" size="full" portal="contained"`. The fixture does exactly this.
+
 ## Scales
 
 Override these on `:root` or on any container to retheme shape and rhythm:
@@ -360,7 +382,7 @@ Override these on `:root` or on any container to retheme shape and rhythm:
 - **Sizing and density:** `--m-control`, `--m-pad`, `--m-font-size`, `--m-row-pad`, `--m-icon`. `data-mortar-density="compact" | "spacious"` adjusts these.
 - **Stacking:** `--m-z-sticky|overlay|popover|toast|skip`.
 - **Safe area:** `--m-safe-top`, `--m-safe-right`, `--m-safe-bottom` and `--m-safe-left` are `env(safe-area-inset-*, 0px)`, so they are 0 when the viewport has no notch, home indicator or rounded corner. `.m-safe-area-t`, `.m-safe-area-r`, `.m-safe-area-b` and `.m-safe-area-l` pad that edge; `SafeArea` applies the same classes. `m-safe-area-standalone` pads the top only under `display-mode: standalone`, for a sticky header in an installed app. These tokens are not colours, so light and dark are unchanged, and they are not motion, so `prefers-reduced-motion` does not affect them. Add `viewport-fit=cover` to the viewport meta for a device to report the insets.
-- **Motion:** `--m-duration-fast` (120ms: control states and overlays leaving), `--m-duration` (160ms: overlays entering), `--m-duration-slow` (200ms: panels sliding from an edge) and `--m-ease`. All three durations are `0ms` under `prefers-reduced-motion: reduce`, and one shared rule also removes every Mortar transition and animation there.
+- **Motion:** `--m-duration-fast` (120ms: control states and overlays leaving), `--m-duration` (160ms: overlays entering), `--m-duration-slow` (200ms: the navigation drawer, and SlideOver leaving), `--m-duration-panel` (280ms: SlideOver entering) and `--m-ease`, with `--m-ease-enter` (a strong ease-out) and `--m-ease-leave` (an ease-in that speeds up as it goes) for SlideOver. All four durations are `0ms` under `prefers-reduced-motion: reduce`, and one shared rule also removes every Mortar transition and animation there.
 
 What follows the scales, and what does not:
 
@@ -369,7 +391,7 @@ What follows the scales, and what does not:
 - **Tracking:** display titles and big numbers read `--m-tracking-display`, headings `--m-tracking-heading`, uppercase labels `--m-tracking-caps`, and text that resets to normal reads `--m-tracking-body`. Titles tuned to other values, such as the hero's `-0.045em` or section titles' `-0.035em`, stay fixed.
 - **Leading:** display titles read `--m-leading-display`, testimonial quotes `--m-leading-heading`, and long-form text `--m-leading-body`. Other line heights stay fixed, including compact table and calendar text at 1.3, which does not follow `--m-leading-heading`.
 - **Space:** component padding, gaps and margins do not read `--m-space-*` yet. Use the space scale in your own layouts.
-- **Motion:** every transition reads the duration tokens. Controls (buttons, fields, select, Checkbox, Switch, tabs, SegmentedControl, pagination, chips and navigation links) ease colour, background, border and shadow; the focus ring stays instant. Overlays use Headless UI's `transition` states: Modal and ConfirmDialog fade the backdrop and fade and scale the panel, SlideOver and the mobile navigation slide from their edge, and Dropdown, Listbox and Combobox options, flyouts, Popover and CommandPalette fade with a small offset, and Tooltip fades. A toast slides up and fades in, and a dismissed one fades out before it is removed. Contained dialogs (`portal="contained"`) fade in and close at once. Set the three durations to `0ms` on `:root` to turn motion off everywhere (portalled overlays read them from `:root`, not from the container that opened them).
+- **Motion:** every transition reads the duration tokens. Controls (buttons, fields, select, Checkbox, Switch, tabs, SegmentedControl, pagination, chips and navigation links) ease colour, background, border and shadow; the focus ring stays instant. Overlays use Headless UI's `transition` states: Modal and ConfirmDialog fade the backdrop and fade and scale the panel, SlideOver and the mobile navigation slide from their edge, and Dropdown, Listbox and Combobox options, flyouts, Popover and CommandPalette fade with a small offset, and Tooltip fades. A toast slides up and fades in, and a dismissed one fades out before it is removed. Contained dialogs (`portal="contained"`) ease in, and on close stay mounted until they have eased out. SlideOver's `onAfterClose` says when its panel has gone, so a close that changes the route can wait for the slide-out. Set the four durations to `0ms` on `:root` to turn motion off everywhere (portalled overlays read them from `:root`, not from the container that opened them).
 
 ## Tailwind utilities
 

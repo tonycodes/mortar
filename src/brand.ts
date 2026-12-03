@@ -58,10 +58,10 @@ export interface BrandFonts {
 
 /**
  * Corner shape, as a preset radius scale. `soft` is the default. `square` has
- * no rounding, `round` doubles it on large surfaces, and `pill` is `round`
- * with fully rounded buttons, fields and segmented controls.
+ * no rounding, `crisp` halves it, `round` doubles it on large surfaces, and
+ * `pill` is `round` with fully rounded buttons, fields and segmented controls.
  */
-export type Shape = "square" | "soft" | "round" | "pill";
+export type Shape = "square" | "crisp" | "soft" | "round" | "pill";
 /**
  * How content cards stand off the page. `bordered` is the default: a line on
  * the surface colour. `raised` adds a soft shadow; `flat` drops the line and
@@ -80,7 +80,13 @@ export type HeadingStyle = "default" | "light" | "bold";
  * density's sizes.
  */
 export type TypeScale = "small" | "default" | "large";
-export const SHAPES: readonly Shape[] = ["square", "soft", "round", "pill"];
+export const SHAPES: readonly Shape[] = [
+  "square",
+  "crisp",
+  "soft",
+  "round",
+  "pill",
+];
 export const SURFACES: readonly Surface[] = ["bordered", "raised", "flat"];
 export const HEADING_STYLES: readonly HeadingStyle[] = [
   "default",

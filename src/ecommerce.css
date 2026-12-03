@@ -416,6 +416,57 @@
     font-size: 13px;
     font-weight: var(--m-weight-semibold);
   }
+  /* A line without an image has no image column. */
+  .m-cart:not([data-layout]) > li:not(:has(> .m-product-image)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  /* layout="compact": one tight row per line for a narrow order column. */
+  .m-cart[data-layout="compact"] > li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px 12px;
+    align-items: center;
+    padding: 12px 0;
+  }
+  .m-cart[data-layout="compact"] > li:has(> .m-product-image) {
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  }
+  .m-cart[data-layout="compact"] .m-product-image {
+    border-radius: var(--m-radius-sm);
+  }
+  .m-cart[data-layout="compact"] .m-cart-stock {
+    margin-top: 2px;
+  }
+  /* stepper="start": an order line. A borderless stepper, then the name with
+     meta under it on one line each, then the price. */
+  .m-cart[data-stepper="start"] > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 8px;
+    min-height: 52px;
+    padding: 0;
+  }
+  .m-cart[data-stepper="start"] > li:has(> .m-product-image) {
+    grid-template-columns: auto 44px minmax(0, 1fr) auto;
+  }
+  .m-cart[data-stepper="start"] .m-quantity-stepper {
+    margin-inline-start: -8px;
+  }
+  .m-cart[data-stepper="start"] :is(.m-cart-item-title, .m-product-meta) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-cart[data-stepper="start"] .m-cart-item-title {
+    font-weight: var(--m-weight-regular, 400);
+  }
+  .m-cart[data-stepper="start"] .m-product-meta {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-cart[data-stepper="start"] .m-product-price {
+    font-weight: var(--m-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
   /* ShoppingCart with a summary column and related products. */
   .m-cart-layout {
     container: m-cart-layout / inline-size;
@@ -445,8 +496,16 @@
     text-decoration: underline;
   }
   @media (max-width: 560px) {
-    .m-cart > li {
+    .m-cart:not([data-layout]) > li:has(> .m-product-image) {
       grid-template-columns: 72px minmax(0, 1fr);
+    }
+    .m-cart:not([data-layout]) > li:not(:has(> .m-product-image)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .m-cart:not([data-layout])
+      > li:not(:has(> .m-product-image))
+      .m-cart-controls {
+      grid-column: 1;
     }
     .m-cart-controls {
       grid-column: 2;
@@ -461,6 +520,279 @@
     }
     .m-cart-layout > .m-cart-summary {
       flex: 5 1 0;
+    }
+  }
+
+  /* == MenuList == */
+  .m-menu-list {
+    container: m-menu-list / inline-size;
+    display: grid;
+  }
+  .m-menu-list-heading {
+    position: sticky;
+    /* Set --m-sticky-top to the height of a fixed header so headings stop below it. */
+    top: var(--m-sticky-top, 0px);
+    z-index: 1;
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--m-line);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    font-size: 15px;
+    font-weight: var(--m-weight-heading, var(--m-weight-semibold));
+  }
+  .m-menu-list > section:not(:first-child) > .m-menu-list-heading {
+    margin-top: 16px;
+  }
+  .m-menu-list li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--m-line);
+  }
+  /* The whole row is the add button. */
+  .m-menu-list-add {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: max(var(--m-control), var(--m-touch-target));
+    padding: 12px 8px;
+    margin-inline: -8px;
+    border-radius: var(--m-radius);
+    color: var(--m-ink);
+    font: inherit;
+    text-align: start;
+  }
+  .m-menu-list-add:hover:not([aria-disabled]) {
+    background: var(--m-sunken);
+  }
+  .m-menu-list-add[aria-disabled] {
+    color: var(--m-muted);
+    cursor: not-allowed;
+  }
+  .m-menu-list-add[aria-disabled] .m-product-price {
+    color: inherit;
+  }
+  .m-menu-list-image {
+    flex: none;
+    width: 64px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--m-radius);
+    background: var(--m-sunken);
+  }
+  .m-menu-list-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .m-menu-list-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+  }
+  .m-menu-list-name {
+    font-size: var(--m-font-size);
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-menu-list-badge {
+    margin-inline-start: 8px;
+    color: var(--m-secondary);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium, 500);
+  }
+  .m-menu-list-description {
+    color: var(--m-secondary);
+    font-size: 13px;
+    text-wrap: pretty;
+  }
+  /* Tags stay at every width: allergens are safety information. */
+  .m-menu-list-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-block: 2px;
+  }
+  .m-menu-list-tag {
+    padding: 1px 6px;
+    border: 1px solid
+      color-mix(in srgb, var(--m-tone, var(--m-line-strong)) 45%, transparent);
+    border-radius: var(--m-radius-full);
+    color: var(--m-tone, var(--m-secondary));
+    font-size: 11px;
+    font-weight: var(--m-weight-semibold);
+    line-height: 1.5;
+  }
+  .m-menu-list-note {
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-menu-list-add[aria-disabled] .m-menu-list-tag {
+    border-color: var(--m-line);
+    color: inherit;
+  }
+  .m-menu-list-details {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: max(32px, var(--m-touch-target));
+    height: max(32px, var(--m-touch-target));
+    border-radius: var(--m-radius-full);
+    color: var(--m-secondary);
+  }
+  .m-menu-list-details:hover {
+    background: var(--m-sunken);
+    color: var(--m-ink);
+  }
+  .m-menu-list-details svg {
+    width: 20px;
+    height: 20px;
+  }
+  .m-menu-list-quantity {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding-inline: 6px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+    font-size: 12px;
+    font-weight: var(--m-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-menu-list-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: max(32px, var(--m-touch-target));
+    height: max(32px, var(--m-touch-target));
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-full);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    font-size: 18px;
+    line-height: 1;
+  }
+  .m-menu-list-remove:hover {
+    background: var(--m-selected);
+  }
+  /* density="compact": a dense ordering row. Every row has a 56px tile, one
+     line of tags and description, and the price at the end. */
+  .m-menu-list[data-density="compact"] .m-menu-list-heading {
+    padding: 16px 0 8px;
+    border-bottom: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+    font-weight: var(--m-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .m-menu-list[data-density="compact"]
+    > section:not(:first-child)
+    > .m-menu-list-heading {
+    margin-top: 0;
+  }
+  .m-menu-list[data-density="compact"] li {
+    align-items: stretch;
+    gap: 4px;
+    padding: 4px 0;
+    border-top: 1px solid var(--m-line);
+    border-bottom: 0;
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-add {
+    min-height: 64px;
+    padding: 4px 8px 4px 4px;
+    margin-inline: 0;
+  }
+  .m-menu-list[data-density="compact"]
+    li[data-selected]
+    .m-menu-list-add:not([aria-disabled]) {
+    background: var(--m-sunken);
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-image {
+    display: grid;
+    place-items: center;
+    width: 56px;
+  }
+  .m-menu-list-initial {
+    color: var(--m-muted);
+    font-size: 18px;
+    font-weight: var(--m-weight-bold);
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-name {
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-menu-list-summary {
+    overflow: hidden;
+    color: var(--m-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-menu-list-end {
+    display: grid;
+    flex: none;
+    gap: 2px;
+    justify-items: end;
+    text-align: end;
+  }
+  .m-menu-list-end .m-product-price {
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-menu-list-end .m-menu-list-note {
+    font-size: 11px;
+  }
+  .m-menu-list[data-density="compact"] .m-menu-list-quantity {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background-color: var(--m-accent);
+    background-image: var(--m-accent-fill);
+    color: var(--m-on-accent);
+    font-size: 13px;
+    font-weight: var(--m-weight-bold);
+  }
+  .m-menu-list[data-density="compact"]
+    :is(.m-menu-list-remove, .m-menu-list-details) {
+    width: 44px;
+    height: auto;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: transparent;
+    color: var(--m-ink);
+  }
+  .m-menu-list[data-density="compact"]
+    :is(.m-menu-list-remove, .m-menu-list-details):hover {
+    background: var(--m-sunken);
+  }
+  /* columns={2}: two columns of rows in a wide menu; headings span both. */
+  @container m-menu-list (min-width: 720px) {
+    .m-menu-list[data-columns="2"] ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+  }
+  /* images="wide": in a narrow menu (a phone, a slim column) rows drop the
+     image box, so no column is reserved for it, and keep one line of
+     description. */
+  @container m-menu-list (max-width: 479.98px) {
+    .m-menu-list[data-images="wide"] .m-menu-list-image {
+      display: none;
+    }
+    .m-menu-list[data-images="wide"] .m-menu-list-description {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 

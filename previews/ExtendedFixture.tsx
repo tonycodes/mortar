@@ -22,6 +22,8 @@ export function ExtendedCase({ name }: { name: string }) {
     [selected, setSelected] = useState(false),
     [filters, setFilters] = useState(["Branch: main", "Owner: Ana"]),
     [dirty, setDirty] = useState(true),
+    [sheet, setSheet] = useState(false),
+    [fulfilment, setFulfilment] = useState("collection"),
     [helpful, setHelpful] = useState<"yes" | "no" | null>(null),
     [toasts, setToasts] = useState<UI.ToastItem[]>([
       {
@@ -224,7 +226,70 @@ export function ExtendedCase({ name }: { name: string }) {
           >
             <UI.Input label="Key" defaultValue="API_KEY" />
           </UI.SlideOver>
+          <UI.Button variant="secondary" onClick={() => setSheet(true)}>
+            Open order sheet
+          </UI.Button>
+          <UI.SlideOver
+            open={sheet}
+            onClose={() => setSheet(false)}
+            title="Your order"
+            description="Northwind Kitchen"
+            side="bottom"
+            size="xl"
+            descriptionPlacement="inline"
+            headerActions={<UI.Badge>2 items</UI.Badge>}
+            closeLabel="Close"
+            closeVariant="labelled"
+            header={
+              <UI.SegmentedControl
+                label="How you get it"
+                value={fulfilment}
+                onChange={setFulfilment}
+                options={[
+                  { value: "collection", label: "Collection" },
+                  { value: "delivery", label: "Delivery" },
+                ]}
+              />
+            }
+            actions={
+              <UI.Button onClick={() => setSheet(false)}>Checkout</UI.Button>
+            }
+          >
+            <UI.Text>
+              {fulfilment === "collection"
+                ? "Ready to collect in about 20 minutes."
+                : "Delivered in about 40 minutes."}
+            </UI.Text>
+          </UI.SlideOver>
         </>
+      );
+      break;
+    case "LauncherBar":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.LauncherBar
+            label="Order online"
+            position="static"
+            icon={icons.clock}
+            title={selected ? "2 items · £18.50" : "Open until 10pm"}
+            description={
+              selected ? "Collection in about 20 minutes" : "Northwind Kitchen"
+            }
+            actions={
+              <UI.Button onClick={() => setSelected(!selected)}>
+                {selected ? "View basket" : "Order now"}
+              </UI.Button>
+            }
+          />
+          <UI.LauncherBar
+            label="Order progress"
+            position="static"
+            tone="inverse"
+            title="Order on its way"
+            description="Arriving around 7:40pm"
+            actions={<UI.Button variant="secondary">Track order</UI.Button>}
+          />
+        </UI.Stack>
       );
       break;
     case "CommandPalette":

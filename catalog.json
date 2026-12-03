@@ -67,8 +67,11 @@
     "--m-danger",
     "--m-duration",
     "--m-duration-fast",
+    "--m-duration-panel",
     "--m-duration-slow",
     "--m-ease",
+    "--m-ease-enter",
+    "--m-ease-leave",
     "--m-float",
     "--m-focus",
     "--m-focus-offset",
@@ -254,8 +257,8 @@
         "probe": "accordion"
       },
       "integrity": {
-        "source": "cbdc2d68b374f04d7e14aefa9ad1dd071fd35f1fb42a74f8524a168f9449bd40",
-        "preview": "a48e11f80b471a49672ca32d4712aada840531a764a24e5d6a3552eb7654f267"
+        "source": "af56f095c5d3222b5e2e22b565ba695250cf0e2cdb459c8723836c845f1cca82",
+        "preview": "a09a34d6c09e25c3fe548ff96b48ea2caa2ec12890172a48188c96554f20822a"
       }
     },
     {
@@ -316,8 +319,8 @@
         "probe": "link"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "6bafe8f115e8b665f992cd8af4b7cd22698c22dc4afe269988c577a19587c641"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "dcaa36fe4903fb622d651194dc43eec187e7fdc28c8ba3b566c9230141cf6873"
       }
     },
     {
@@ -398,8 +401,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "4c4f4cc886e08ca6dcbcb795d55c602ae02054e0658c49cd3b1ed827586287b0"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "6251896018d9e1ae4c1e1217a8ffe8088b726bed89935c2a867239a192d2ce4f"
       }
     },
     {
@@ -453,8 +456,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "1cf2ed58964f27c3dc1a1ca8c9351a517dfcf699eef24ef8876a7b61e662ab54"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "8c80083cd851cd2f8405da5ba7a511ef55d9044338c387d429c86f1ca0119d05"
       }
     },
     {
@@ -545,8 +548,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "d5d8854204546c591708b6ee868a68034caad98855d2dd2411faebb3b176c621"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "033fe039aa198e52ec02ae8fa5b5c1a8e40cb02e989afbec85702a707eabbde0"
       }
     },
     {
@@ -653,8 +656,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "adf0544690074e173c498e2b1834749a58e27a80eadfa307ec4e45aadc7c738f"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "a44eaf57d992e058542b29559e08a845c89a45a8ae67e3b0871e4e6c5b023f3e"
       }
     },
     {
@@ -709,8 +712,8 @@
         "probe": "appearance"
       },
       "integrity": {
-        "source": "ac56a3728e4a96f1ce43ecf378b449d3e32c20cc0f8053d9d107fb8d40b67bf9",
-        "preview": "ae46c55d75049b88bebee01d6f1b6cfd971560782bb5fe3aa416a119a167169a"
+        "source": "f2f1835cff7ce0240e77a07917060f9417b6df49c1b5ca3051dbc0ffd160f4c4",
+        "preview": "eb043e60637a8682d25c723e6453f0522748c9e947312386c57551415b838379"
       }
     },
     {
@@ -841,8 +844,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "e94a9945b02f983580369014b08d891ee1111132052c75e1353537b9fa5e81f6",
-        "preview": "eeb6ec4746199a0067a02121a090a269bf9c3f316e44b8776cb098185b570460"
+        "source": "6f685820c138164db80a67b4cbd73aac2c71430d51f92c05c7377805eca0a684",
+        "preview": "7597efa0a04171fd2811fa2080d407867e48686a9655c54022db4b9cfbfac827"
       }
     },
     {
@@ -897,8 +900,8 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "aa64f5339abbaf1665bd222893d9f89ff1ac94adbddb7465dc5d9df60550a1e7"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "26a45577829fea321c97e2c4797c601827d72a90a96d5b11585228449b69b53c"
       }
     },
     {
@@ -990,8 +993,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ceb11ea7e9170b226e79ac9c238858872fdd7b17012b05bcb1fde34fb1b89ef7",
-        "preview": "c1cfef1f9472ecf3ed84403ce1d78bb03b7fb70777c8f54036219fb9180edfeb"
+        "source": "4682b9427d4a56ce18b2670294c295663f8d36fc6f769d2d2435f653c80e2fff",
+        "preview": "c0fa57740c649546c063d3601508a47fcb2a9041272fc481d65ea47fa7b7ab61"
       }
     },
     {
@@ -1051,8 +1054,8 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "102c3dc6d60104cdd2426ee1940de0d43d08855c68115c7faa2b3d4ab4a6a38a"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "cf13dbbe7fe46c10dc305526b684d3fe1453c114ba053813213868361551d2b7"
       }
     },
     {
@@ -1141,8 +1144,8 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "acefbf6de1d12f5a9dc5e1df0269c5c3bfa60b6b38cd7dee68c994dcbf2135ca"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "f20f57e2915a40bd88528424cabf121509bd50888b9a162e1f3c031eb4f34578"
       }
     },
     {
@@ -1197,8 +1200,8 @@
         "states": []
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "80a7d0dc2588a9b872374485d882e6be069a2777b85af84bceb0db73249e9ce1"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "007e439bcfcb9c3e0909021fb8066e02ae79c4738e45465edfa5175fa0e47fd0"
       }
     },
     {
@@ -1294,8 +1297,8 @@
         "states": []
       },
       "integrity": {
-        "source": "833f6004cc934348e4548bf83ba52c71520d26a73bad30efd2b8f49708b51355",
-        "preview": "e04ec8a4bcdbebb9931649fe52acfd92c28a77b53ed6800cb82219f7ece462f4"
+        "source": "24ff837d04e997c8af1542a5b8ba490807354640baa12a1cfcde2f13f6fe2d3a",
+        "preview": "b8c44ee599a42c2aea2d543c992cd05cc6f06dce14aa3673fef951a8a4b72ccf"
       }
     },
     {
@@ -1426,8 +1429,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "e94a9945b02f983580369014b08d891ee1111132052c75e1353537b9fa5e81f6",
-        "preview": "f1c5e8e07456964e4df13a64c64876ac503f72fbc9ed2221795f91824543b816"
+        "source": "6f685820c138164db80a67b4cbd73aac2c71430d51f92c05c7377805eca0a684",
+        "preview": "2e03c60415e54ac0bf415be32fc15dee9e6089453c8422275e2a777fe7d42980"
       }
     },
     {
@@ -1508,8 +1511,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "9f53d0f74a8829d40044b1dbcf50ee14ce692774ccf9c754e2874b80ceece512"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "5ceef3050fa83b98f51ef1eeec391ff9b828273a64207def6f245a7ce3c21de8"
       }
     },
     {
@@ -1570,8 +1573,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "acd809facf2ebbf0686f9779346b340128275206f1e83e421b7af5a278097439"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "427dc1dbd5d333886729da5e351f4908ee855afef0b8eff13847095c69dd10ab"
       }
     },
     {
@@ -1626,8 +1629,8 @@
         "states": []
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "653ee20ad08be1f9f19973f2af9e63ef3ced0cacdb82971c726b4d44bd368c83"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "e6264b0dc0019d9d9e49de039623c2b89ac4fc54c6518e6a9425f99a862880de"
       }
     },
     {
@@ -1655,7 +1658,7 @@
           "disabled": "boolean",
           "type": "button | submit | reset",
           "onClick": "MouseEventHandler<HTMLButtonElement>",
-          "size": "sm | md | lg",
+          "size": "sm | md | lg | xl (xl is 56px, 16px bold, for a full-width primary action; two plain span children are set at either end)",
           "icon": "ReactNode",
           "iconPosition": "start | end",
           "iconOnly": "boolean",
@@ -1682,7 +1685,7 @@
             "default": "false"
           },
           "size": {
-            "type": "\"lg\" | \"md\" | \"sm\"",
+            "type": "\"lg\" | \"md\" | \"sm\" | \"xl\"",
             "required": false,
             "default": "\"md\""
           },
@@ -1692,7 +1695,7 @@
             "default": "\"primary\""
           }
         },
-        "usage": "Import { Button } from @tonycodes-ui/mortar. Compose with the public typed props.",
+        "usage": "Import { Button } from @tonycodes-ui/mortar. Compose with the public typed props. Use size=\"xl\" for a full-width primary action; give it two plain spans, such as a label and a total, to set them at either end.",
         "avoid": "Do not copy implementations, override central colours or grant component approval.",
         "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
         "dependencies": [],
@@ -1713,8 +1716,8 @@
         "probe": "button"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "6ac5fee4b5377d2fca462ae0fcf3f4eb53af0c709059f8427217c9146fb93f47"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "2d1f820646860d81d71abc1c75805ae88c9a2d9bf909cf0b0ae63fde02263c58"
       }
     },
     {
@@ -1869,8 +1872,8 @@
         "states": []
       },
       "integrity": {
-        "source": "2c3bdcb96599193114179bf5ad500bb40af749ec705b33c05586693892260fef",
-        "preview": "af0d205c0284a0611e44866b5cb1a8f33c29ad09eac4166713b9f219255afa29"
+        "source": "04cedcd68756344578113c35319ca3cd14df7d1863daa39627806a8c8aa7531d",
+        "preview": "d0507041315f3c80869e8796db9388672f37307fc33bbf32c5ca82a6d9b79c47"
       }
     },
     {
@@ -1961,8 +1964,8 @@
         "states": ["surface", "inverse"]
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "70f3775aea7b6f6b50dcae9791327abb1df44d4af61dd0883ae725aff4b86cae"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "b88fa0f385cc94a69c5f6133334e294ba099e6f7614dbbae6f56bdda37f3d44f"
       }
     },
     {
@@ -2027,8 +2030,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "20f8e7f011265608edec147f01dcbf0c81cbd44a2b95b3a73932fd7c7baa8be0"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "490166f670bfd4313bca7202725fef672aa3901c80f73b94313f021072c1dd23"
       }
     },
     {
@@ -2126,8 +2129,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "9a2dcf2408127dfee08632164feafd904c07b994c762d1c373f99ab074af8fb7"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "7e558fcd175b2c65f60e941aa11e0f7dcbf89dc1621b03a133c7a41026e43147"
       }
     },
     {
@@ -2210,8 +2213,8 @@
         "probe": "carousel"
       },
       "integrity": {
-        "source": "a3f5aa4eb659a953227a2707014ed7d30cf409f433fdf49d2b833d830c892e7a",
-        "preview": "98130b3e53164c9bfa20de4938c634912f18453cfedfb84f5a2f5490f639da14"
+        "source": "94ab137b217991d3cfa48cb829695e1fdb1755aaa2f7d334d57043b6f9e97223",
+        "preview": "e4e05f3bbdaa5af447c8b930f14451a68418127eafed322ad584f3019c3fd6d0"
       }
     },
     {
@@ -2360,8 +2363,8 @@
         "states": ["loading", "disabled", "error", "long"]
       },
       "integrity": {
-        "source": "7e4c347cfbb84e4f5ab2c48ec65873c6f4f2c4f2cd3e16cd200e936bdfe6f217",
-        "preview": "814467d558314238f0f565bf72b0780644276b01fea9741051997500f2cf1459"
+        "source": "37937886a3cc0730fa605c35c10936c765b6c5cb28079d43c5aa8e366bcf70c7",
+        "preview": "d918f8fc66c53bfa18e446b8e252121ecbfed5902e01dadd393af476e0099621"
       }
     },
     {
@@ -2449,8 +2452,8 @@
         "states": []
       },
       "integrity": {
-        "source": "f08bdf17ed3b17ceadef343f799f448ba11d1b582fd6ee0ca2ca666da3911b4d",
-        "preview": "27127fd50bb8873b9f040eb1b839a52f1e26cdbd8bf26ca84207c097a56ce6b4"
+        "source": "6e64267a70190d2ff1622b6f32c915627878573ac009746544b7c076cc479edf",
+        "preview": "961fab77c4e885dfc52b4bcaf63b12a956262fb4d0bf38074d57803f490f08f3"
       }
     },
     {
@@ -2550,8 +2553,8 @@
         "states": ["empty", "long"]
       },
       "integrity": {
-        "source": "7e4c347cfbb84e4f5ab2c48ec65873c6f4f2c4f2cd3e16cd200e936bdfe6f217",
-        "preview": "80e434d782a8155fb5585faf64b5a6e996da3083593dbf1b85277bdce694597a"
+        "source": "37937886a3cc0730fa605c35c10936c765b6c5cb28079d43c5aa8e366bcf70c7",
+        "preview": "e992791367dc3ac87a34df2a98c5b66ef7313c95de62a7ffa8285ebefefca879"
       }
     },
     {
@@ -2617,8 +2620,8 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "95bead29683e72d9c334735d74a11d17b9043e3d540a851c3b7018708feb444f"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "078b5fdb9dcfb4cb156a08c77a2b5e65f4868d6a45c532e299bda5d985eba322"
       }
     },
     {
@@ -2685,8 +2688,8 @@
         "probe": "checkbox"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "dcce7f2dcb40238a5ed08fa37fa239425329a9b28c12db1ec81e32dfaafba330"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "77dec2143ca103fdbe1470f14406c9d3189f228e3f439e225dc6e0c8094a5cb1"
       }
     },
     {
@@ -2741,8 +2744,8 @@
         "states": []
       },
       "integrity": {
-        "source": "8da3585cd29600ec92cb48702cd1378cd4ed4064a0e348a58b814d11e99db53e",
-        "preview": "e5cdf0b53167996a63d08310f146b2cf4c4217ccf1aa90f7fc1fd12577178627"
+        "source": "bbe0239accfd48c6a28e0615c17c1eb5447f0e7ec3975108cffd818ef43f4f2f",
+        "preview": "51c4e37323ea779c88dc3d85eb1bd6b3d6ace11a370a458906cb4d175609aba1"
       }
     },
     {
@@ -2866,8 +2869,8 @@
         "probe": "code"
       },
       "integrity": {
-        "source": "ceb11ea7e9170b226e79ac9c238858872fdd7b17012b05bcb1fde34fb1b89ef7",
-        "preview": "8c69ec8201b3562a6a7340b884fdaf3123a74db85c927d51faeb4c2e8c7b4dba"
+        "source": "4682b9427d4a56ce18b2670294c295663f8d36fc6f769d2d2435f653c80e2fff",
+        "preview": "781a5ac2ecdc03c1597c370b5a4b25e9052acc709e29f569b383f9d10e27f8d4"
       }
     },
     {
@@ -2949,8 +2952,8 @@
         "probe": "code-tabs"
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "89db0dd349255c2500ba0eba3e97258db815dc97adcf9e009c79fe636af61a52"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "27d7273f168ff91cbee2710201ac87ae1daedc4bda579d7f66274a950d4145d6"
       }
     },
     {
@@ -3047,8 +3050,8 @@
         "states": ["disabled", "error", "long"]
       },
       "integrity": {
-        "source": "2c48d205bee6e423904f9607b39f63b4b11aba430d070419e9c303da541099c4",
-        "preview": "6a26f3393fdbf6aff7a5ebfa0fb375cac12f86ec5320230ff2abc9178654c62c"
+        "source": "d1a251e9e0be314aca7d48aa3318a1c2b059edf6556190cf2292dd57d873e1e3",
+        "preview": "05dbdbda49f3bb1133ea2cfa7769a19d92362b7f56fab704e755bd9beb48a389"
       }
     },
     {
@@ -3140,8 +3143,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "e37004879a00c7a7d8498b6a62db429ed896621f7669fd9e7293eedaece3b12e",
-        "preview": "0dbe165621316c23f36b9db41cdf862db4f812ebcdf3faba1bbb29e866b96088"
+        "source": "da3b3c4f5e56390eacab33342b7373754f7b596511db571072561f932f2ae345",
+        "preview": "32c2e4170dc0bb0bc627c0653257b71fdb644e496f8f7b039a710f1173155f81"
       }
     },
     {
@@ -3267,8 +3270,8 @@
         "states": ["error"]
       },
       "integrity": {
-        "source": "c29f782ccd6923c4a22c5965a44c324859cba61d8a2cfd7d59648524649eff7f",
-        "preview": "7abae7c13dd1110fab0ff5402f478fff7e4d78a5d184b968640b27d52782f153"
+        "source": "847bef03f501bc0ce6a40b5a8485ec55872649a84fba031f33c7cd0c6c318c2f",
+        "preview": "e809ed27bc2fb81ec71709fbed90959ffa6c109b2684077f22bfda4a765bec9a"
       }
     },
     {
@@ -3300,7 +3303,8 @@
           "confirmationText": "string",
           "loading": "boolean (the confirm button keeps focus and ignores activation)",
           "tone": "\"default\" | \"danger\" (default \"danger\")",
-          "className": "string (on the dialog panel)"
+          "className": "string (on the dialog panel)",
+          "portal": "\"document\" | \"contained\" (contained keeps the overlay inside ThemeProvider scope=\"container\")"
         },
         "propTypes": {
           "cancelLabel": {
@@ -3341,6 +3345,11 @@
             "type": "boolean",
             "required": true
           },
+          "portal": {
+            "type": "\"contained\" | \"document\"",
+            "required": false,
+            "default": "\"document\""
+          },
           "title": {
             "type": "string",
             "required": true
@@ -3366,8 +3375,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "833f6004cc934348e4548bf83ba52c71520d26a73bad30efd2b8f49708b51355",
-        "preview": "ef19793ff0385648e8082c2f12ab344b53925640c2b353f2ade08260f1102a0a"
+        "source": "24ff837d04e997c8af1542a5b8ba490807354640baa12a1cfcde2f13f6fe2d3a",
+        "preview": "6a73613ad627d5e95c24c7572054592d1f07d49577a7d9fbd6bca5aed2228ae2"
       }
     },
     {
@@ -3459,8 +3468,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "22630cb5cb45e57bfce85ccbbd712880c85ae742063179abdf8bece24a6f4fc9"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "3150d647fdf6f74fab393407f6fc18cbcb1166f10705daacb1c8cd1fc5a5de3f"
       }
     },
     {
@@ -3527,8 +3536,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "ab3e7b98e6df28df26cfed66f98e9bf2252a851c19aa1264092553838660db68"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "b697e1951e3e53a61bf8ea0c9997667f13c78081684f9790a9b4979dd4bf375a"
       }
     },
     {
@@ -3640,8 +3649,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "c3342873029406cda725718aa933fc5742c2d31608585cdf99c4fb7ec7f8c0de"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "2833e121bfc4abd4ba1e3bf881edc1baa8c69ba488f5f0c7ab00e58d98e43827"
       }
     },
     {
@@ -3963,8 +3972,8 @@
         "probe": "data-grid"
       },
       "integrity": {
-        "source": "df1d7aff0db81947fd97176e8ae41cfd41d2523104df5237d5178a00be8fe285",
-        "preview": "6b13830ace88b125af03a71e7325c04069998a3b49e7287fd21dbe9b2a2f1511"
+        "source": "61a2cf896212fbda8ae1d0b12fb1491d69231998762afb8d66eca16c3abcbae4",
+        "preview": "a44c7a32d0b1d2946b45351bb2a730a638de5533ed7cbbe625711452755f5dcc"
       }
     },
     {
@@ -4135,8 +4144,8 @@
         "probe": "table-sort"
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "a76ddec193a77142354e34e461bcf59e86e7fbcd2dccbc1a18b9371385c61529"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "c5a3a164dc35bf8300c3998747942152ce84aec8e42d9b223f047b8b52897a59"
       }
     },
     {
@@ -4269,8 +4278,8 @@
         "probe": "date-picker"
       },
       "integrity": {
-        "source": "bde199775f89208d00526ec5191516ed42cab425e8b367d6261374fd816fccd6",
-        "preview": "749a5c7f36dff839b0a3bc70c30ffbd10563a7233f77f7315a3015747e2dc28b"
+        "source": "58a55eec983038d9c56d5f8417c77ce9581f5f66579a5ecfa2eebea170f04683",
+        "preview": "d9ed63e237cf1009c084847d76002ec029f4f3ae32408cf51ea54e6410aca044"
       }
     },
     {
@@ -4413,8 +4422,8 @@
         "probe": "date-range-picker"
       },
       "integrity": {
-        "source": "bde199775f89208d00526ec5191516ed42cab425e8b367d6261374fd816fccd6",
-        "preview": "721ad5fe5f7e096e41d5e7751767bcc6ce70a36a7fb519545168f41ba4c4ab34"
+        "source": "58a55eec983038d9c56d5f8417c77ce9581f5f66579a5ecfa2eebea170f04683",
+        "preview": "871d819927084d46019653486b42dde9a7f9ecf108cbdd5eaa2e9b98f18bb988"
       }
     },
     {
@@ -4496,8 +4505,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "93ce60fb3464b785386b3f89ab3481cfa65c4929711959c2f511a5381b159b19"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "76d2194e89a078f4dc26bb44f705ae7c91e907c6155d6b6a15c821836e3c051c"
       }
     },
     {
@@ -4558,8 +4567,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "0058e3ddea38173128c8405fab01494085cba1101a683efdf63254d2f48afd34"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "5d3c5ba4266f6d9fd8b37cc215d0fca9cf5253d569e453364ddd8f473f1790c9"
       }
     },
     {
@@ -4680,8 +4689,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "13fb557f8a97d9d037c3c8239a3eb34bd8c3bf3c0f7326c3fa6212b41c2a4a35"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "27c21c1b0dae1fb1e99c531b55974c1731660667461345808f5cde1a39c15336"
       }
     },
     {
@@ -4764,8 +4773,8 @@
         "probe": "menu"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "beaf08724419dabead58ba64f86f2a2395b2f6a0a998b77d1656193bca220d17"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "20fc41d1be4f249a355cfadfb6d823cd49f218efa0decf27241514290014a624"
       }
     },
     {
@@ -4856,8 +4865,8 @@
         "states": []
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "e4167d8c5379a22d234a2401b3dd8db1d574ef51a458fdb337242e165b697f09"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "1924e189fdc0cf8fed147b2d8c5ecc4b8dfb87cdb2ffe10618169528d47ff4e2"
       }
     },
     {
@@ -4935,8 +4944,8 @@
         "probe": "error-summary"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "dcbb9c406dc6d1c38dd9ee053c596a6d2c64fca3baea641e41225085986e8e7b"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "b20a6bfa4601d8f8aca228f4ee9c32250c79635b3390671f0dd015f0e5a34107"
       }
     },
     {
@@ -5013,8 +5022,8 @@
         "probe": "faq"
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "11e833eb3582687c60cde533380a32788793be66a4b7cce4441493b71f3bd880"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "3e8ed36ff768ec76a2bf51876491df58f6105c9ca0c040a0fd6651536b3d19a9"
       }
     },
     {
@@ -5112,8 +5121,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "56427294033966ea68515047daa163a84b1c31bcb2b2926311257bb86470b0c9"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "8062909488f386a2257069bb6722aaebe90ad53fa32b3287ab2517c9fa11d769"
       }
     },
     {
@@ -5228,8 +5237,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "021aa22e7038a384cabe802c0e122f66b6eabd5be1463effa0772e2be3941463"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "d1647919bf311c52a62816fb7dfd11373c4c83e9e303f6d1e1009209a88fdfb5"
       }
     },
     {
@@ -5293,8 +5302,8 @@
         "states": ["disabled"]
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "51cc8efc14b475f545f23e8dde7ec3ba9c89b7ad42df6b00081be8bc9e9e8ad4"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "d4a7bab7e8cf0340ae795109898029223050f8521434b9515700731b6f9f38ba"
       }
     },
     {
@@ -5353,8 +5362,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "a250daba4f2a6cacde8a3755d968f037c71e8b4d325a63fbca5e9704c0690956"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "0cc9241e070b151877b54e5e8039ffd1b07f3fef26b3f71d80d7bcd614cf6d0c"
       }
     },
     {
@@ -5466,8 +5475,8 @@
         "probe": "file-upload"
       },
       "integrity": {
-        "source": "de8c161630fdecd40526373a61e6996a07381d7b50468a7994450d797850c0b6",
-        "preview": "e2abc5d285debe530ab3815c55b0c0910c905a00ffb0d7f0d087b084e68490ca"
+        "source": "53051b2416624fae71f79b9a935ff034924f496ab34e9a0fbcf1828a8a750fdf",
+        "preview": "97b346d72e09c2bb88b56704d58cf8a659474ee657220775bbb397848cd82c2f"
       }
     },
     {
@@ -5533,8 +5542,8 @@
         "probe": "chip"
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "a0033e72a0e36ea0fb29e2ce9c11cfc14296914a459ed0900db04acec3a6fc13"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "1dcb7de17650d4e4b989c3c6fbe6e68656e0b6456f20e7ef9aaebc047075e013"
       }
     },
     {
@@ -5643,8 +5652,8 @@
         "states": ["heading-3"]
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "423553503750c37e5c2e74265bd54d854e205e0a54a45a289f8807a75b5c905a"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "d130727140fee5263b2935b85305bb416c15ec7313fe6cce885332c558ab687e"
       }
     },
     {
@@ -5716,8 +5725,8 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "18b1c27709a3d9af4311a0dc563d1d33ee5652baa37265cfaec7e64c4fbfcad0"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "fe54de8aa0118ebb1f30c4c0563f3c9e24e29d6955304b5abfb68e7691b23903"
       }
     },
     {
@@ -5816,8 +5825,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "575161c9c6f734cabb2388c7354aef20ba05e12082c8b7f6d6d650dc9919dfed"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "4e9f81ec99020136769584e169853e727ce97e345b2bec1f1300212b3039e606"
       }
     },
     {
@@ -5936,8 +5945,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "f687f0f7c01b9eb91f1271398ecaf248ae198216ec20f6f5657591dd56c11676"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "b146dce27d66906c4e76390aded22aa4a852cef5e45d77a6b2ef6d4ba82b14ea"
       }
     },
     {
@@ -5975,6 +5984,8 @@
           "leadingIcon": "ReactNode (decorative icon inside the text box, before the value)",
           "trailingIcon": "ReactNode (decorative icon inside the text box, after the value)",
           "action": "ReactNode (an attached action control at the end of the field, e.g. a Button or menu; not static text or units)",
+          "labelHidden": "boolean (hides the label visually and keeps it as the accessible name, e.g. for a search field with a placeholder)",
+          "fieldSize": "\"md\" | \"lg\" (lg is a 44px field with 14px text, e.g. a prominent search box; named apart from the native size attribute; default md)",
           "id": "string (defaults to a generated id)",
           "className": "string (on the root element)",
           "required": "boolean (native; adds a decorative marker to the label)"
@@ -5988,6 +5999,11 @@
             "type": "string",
             "required": false
           },
+          "fieldSize": {
+            "type": "\"lg\" | \"md\"",
+            "required": false,
+            "default": "\"md\""
+          },
           "hint": {
             "type": "string",
             "required": false
@@ -5995,6 +6011,10 @@
           "label": {
             "type": "string",
             "required": true
+          },
+          "labelHidden": {
+            "type": "boolean",
+            "required": false
           },
           "leadingIcon": {
             "type": "ReactNode",
@@ -6013,7 +6033,7 @@
             "required": false
           }
         },
-        "usage": "Import { Input } from @tonycodes-ui/mortar. Use prefix/suffix for static text adornments, leadingIcon/trailingIcon for decorative icons inside the text box, and action for an attached control such as Sort or Copy. When migrating an unlabeled native input, move absolute icons and end labels onto these props instead of wrapping the labeled Input.",
+        "usage": "Import { Input } from @tonycodes-ui/mortar. Use prefix/suffix for static text adornments, leadingIcon/trailingIcon for decorative icons inside the text box, and action for an attached control such as Sort or Copy. When migrating an unlabeled native input, move absolute icons and end labels onto these props instead of wrapping the labeled Input. Use labelHidden only where the field's purpose is clear without the visible label, such as search. Use fieldSize=\"lg\" for a prominent field such as search beside a 44px control.",
         "avoid": "Do not put static text in action (use suffix/prefix). Do not absolutely position decorative siblings next to Input (they centre against the label as well as the text box; use leadingIcon/trailingIcon). Do not copy implementations, override central colours or grant component approval.",
         "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
         "dependencies": [],
@@ -6029,8 +6049,8 @@
         "probe": "input"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "07c4624dbd1eab3a4e1011a63e6dc8b77666c9d68c698b6be25b8bd1c86f1535"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "685bc9a64b54c7d72226e18dcdffc56484bfaf09edd0de0d5a2ef31401658bd7"
       }
     },
     {
@@ -6079,8 +6099,95 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "8dec3e63a92191efeec64bdc3b1854c16255a8d08e6d3ed21e33547bc420506e"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "1a63e17345edf3434c051ebfc7fcac3a853bf76949cf883321f7508ce6a1cc1f"
+      }
+    },
+    {
+      "id": "mortar-launcher-bar",
+      "logicalId": "launcher-bar",
+      "name": "LauncherBar",
+      "description": "A bar fixed along the bottom edge with a status line and actions, shown while something is closed or in progress, such as an embedded ordering widget's launcher.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "LauncherBar",
+      "source": "src/feedback.tsx",
+      "capabilities": ["theme", "application", "status"],
+      "owner": "Mortar maintainers",
+      "kitId": "application",
+      "provenance": {
+        "kitId": "application",
+        "exampleId": "mortar-application-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (accessible name of the bar's region)",
+          "title": "ReactNode (status line; announced when it changes)",
+          "description": "ReactNode (second line under the title, e.g. the venue's name; hidden while the bar is narrower than 480px)",
+          "icon": "ReactNode (decorative icon or logo before the text)",
+          "actions": "ReactNode (buttons at the end, e.g. the one that opens a SlideOver)",
+          "tone": "\"default\" | \"inverse\"",
+          "position": "\"fixed\" | \"static\" (fixed pins it to the bottom of the viewport; static leaves it in the page flow)",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "actions": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "description": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "icon": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "position": {
+            "type": "\"fixed\" | \"static\"",
+            "required": false,
+            "default": "\"fixed\""
+          },
+          "title": {
+            "type": "ReactNode",
+            "required": true
+          },
+          "tone": {
+            "type": "\"default\" | \"inverse\"",
+            "required": false,
+            "default": "\"default\""
+          }
+        },
+        "usage": "Import { LauncherBar } from @tonycodes-ui/mortar. Use it for the closed state of something that opens over the page, with the action that opens it (for example a SlideOver with side=\"bottom\"). Reserve space at the end of the page for the fixed bar so it never covers content. Keep title and description to one short line each; they truncate.",
+        "avoid": "Do not use it for unsaved changes (use SaveBar), for a site-wide announcement (use Banner) or for page navigation. Do not stack more than one fixed bar.",
+        "accessibility": "The root is a region named by label. Title and description sit in a status region that stays mounted, so a change such as \"2 items · £18.50\" is announced once. The icon is decorative. The fixed bar adds the device's bottom safe-area inset to its padding.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/LauncherBarPreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-launcher-bar",
+        "states": []
+      },
+      "integrity": {
+        "source": "24ff837d04e997c8af1542a5b8ba490807354640baa12a1cfcde2f13f6fe2d3a",
+        "preview": "5b2560517e3777f0a6300c182685b88d9a124177d05afbbe3218fd8b28790c83"
       }
     },
     {
@@ -6211,8 +6318,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "e94a9945b02f983580369014b08d891ee1111132052c75e1353537b9fa5e81f6",
-        "preview": "762b526a2a818851b3f6b7485a24de67e3144fe491c87ee2308cc7ea57993e32"
+        "source": "6f685820c138164db80a67b4cbd73aac2c71430d51f92c05c7377805eca0a684",
+        "preview": "e05da368a70f9568c310baf28cc8ea2993f954a228876071446f7d301c759d91"
       }
     },
     {
@@ -6266,8 +6373,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "0dfa1788862021bdbd880adb4e38276a0f022a676980c47a9e239046bbda942e"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "689cc3967d40047ff77ddc098accc77ee48fbcf130c8baea56486ad155a45c31"
       }
     },
     {
@@ -6359,8 +6466,8 @@
         "states": ["disabled", "error", "long"]
       },
       "integrity": {
-        "source": "2c48d205bee6e423904f9607b39f63b4b11aba430d070419e9c303da541099c4",
-        "preview": "37df13bfb8ca4ddafb27efbceac3453f9ae9e3a48277131e73f1aeb6192ba1d9"
+        "source": "d1a251e9e0be314aca7d48aa3318a1c2b059edf6556190cf2292dd57d873e1e3",
+        "preview": "4f9eaa9506359f145752632b524123d372e5cbf132e97fd978df6aae252d34db"
       }
     },
     {
@@ -6447,8 +6554,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "911684667e54c65cfbecbcf8f0abee8e019c1138a3bf45eecdc2fad6336b2210"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "8404ec007b07d6b3ad0f4e4b18e8e8c0e173321f0c99670ade27e44135a70fe0"
       }
     },
     {
@@ -6546,8 +6653,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "f72f4a26d0d3ea31edafd9ad4a5b8c38147da9b9b764fa7e6f0c26804ffe553f"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "4cafeb0474bba1a828b1dc560bb461a87d4d9c14273b79aac88feff79febcc27"
       }
     },
     {
@@ -6617,8 +6724,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "2d13472d88e45fab2ff193e032db6331df515c5e22749e0766c54d7bc5e4442e"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "3f9dad6859dafdba2d3ad6f79b9f50cfe7cb0dd8aba046bddd52162bbcadd57a"
       }
     },
     {
@@ -6689,8 +6796,138 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "2acd785b724035e7df6d7586081d195f8654f1e732473488c4394b6e23ddd21b"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "358094056e53f1ee568e62dec4a3a0f495253002c20007c247c4dee380e5cbfb"
+      }
+    },
+    {
+      "id": "mortar-menu-list",
+      "logicalId": "menu-list",
+      "name": "MenuList",
+      "description": "A menu of things to order: sections with sticky headings whose rows add one on tap, with an optional image, tags, a note, price, a quantity badge, a details button and a remove-one button.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "MenuList",
+      "source": "src/ecommerce.tsx",
+      "capabilities": ["theme", "ecommerce", "action", "keyboard"],
+      "owner": "Mortar maintainers",
+      "kitId": "ecommerce",
+      "provenance": {
+        "kitId": "ecommerce",
+        "exampleId": "mortar-ecommerce-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (accessible name of the menu)",
+          "groups": "MenuListGroup[] ({ label: string; id?: string; items: { id: string; name: string; price: string; description?: string; image?: { src: string; alt: string; fallbackSrc?: string; fallback?: ReactNode }; badge?: string; tags?: { label: string; tone?: \"neutral\" | \"success\" | \"warning\" }[]; note?: string; quantity?: number; disabled?: boolean }[] })",
+          "onAdd": "(id: string) => void (tapping a row adds one)",
+          "onRemove": "(id: string) => void (with it, a row whose quantity is above 0 shows a \"Remove one\" button)",
+          "onDetails": "(id: string) => void (with it, each row gets a separate details button; tapping the row still adds one)",
+          "addLabel": "(name: string) => string (accessible name of a row's add button; default \"Add <name>\")",
+          "removeLabel": "(name: string) => string (accessible name of the remove button; default \"Remove one <name>\")",
+          "detailsLabel": "(name: string) => string (accessible name of the details button; default \"Details, <name>\")",
+          "quantityLabel": "(quantity: number) => string (screen-reader text of the quantity badge; default \"<n> in basket\")",
+          "images": "\"always\" | \"wide\" (wide drops the row images, and keeps one line of description, while the menu is narrower than 480px)",
+          "columns": "1 | 2 (2 lays each section's rows out in two columns while the menu is at least 720px wide; default 1)",
+          "density": "\"default\" | \"compact\" (compact is a dense ordering row: a 56px tile on every row showing the photo or the name's first letter, tags and description on one line with the tags first as plain text, price at the end with note under it)",
+          "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (section headings; default 3)",
+          "empty": "{ title: string; description?: string; action?: ReactNode } (shown when no group has items; default \"Nothing to show\")",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "addLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "default": "(name) => `Add ${name}`"
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "columns": {
+            "type": "1 | 2",
+            "required": false,
+            "default": "1"
+          },
+          "density": {
+            "type": "\"compact\" | \"default\"",
+            "required": false,
+            "default": "\"default\""
+          },
+          "detailsLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "default": "(name) => `Details, ${name}`"
+          },
+          "empty": {
+            "type": "EmptyContent",
+            "required": false,
+            "default": "{ title: \"Nothing to show\" }"
+          },
+          "groups": {
+            "type": "MenuListGroup[]",
+            "required": true
+          },
+          "headingLevel": {
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "required": false,
+            "default": "3"
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "images": {
+            "type": "\"always\" | \"wide\"",
+            "required": false,
+            "default": "\"always\""
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "onAdd": {
+            "type": "(id: string) => void",
+            "required": true
+          },
+          "onDetails": {
+            "type": "(id: string) => void",
+            "required": false
+          },
+          "onRemove": {
+            "type": "(id: string) => void",
+            "required": false
+          },
+          "quantityLabel": {
+            "type": "(quantity: number) => string",
+            "required": false,
+            "default": "(quantity) => `${quantity} in basket`"
+          },
+          "removeLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "default": "(name) => `Remove one ${name}`"
+          }
+        },
+        "usage": "Import { MenuList } from @tonycodes-ui/mortar. Keep the quantities in your basket state and pass each item's quantity back. Give a group an id so category tabs can scroll to it or filter by it, and set --m-sticky-top to the height of a fixed header so the section headings stop below it. Use badge to say why a disabled item cannot be added, such as \"Sold out\". Use images=\"wide\" where the menu is also shown on phones: narrow menus then drop the image and its column. Use tags for dietary and allergen chips and note for one muted line such as calories; tags show at every width. Pass onDetails to open your own item details from a separate button. Translate the built-in names with addLabel, removeLabel, detailsLabel and quantityLabel. Use columns={2} for a wide menu, such as beside an order column; it falls back to one column below 720px of its own width. Use density=\"compact\" for a dense ordering menu; put allergens in tags so they come first on the one-line summary.",
+        "avoid": "Do not use it for products that need their own page, options or a gallery before adding (use ProductList and ProductOverview). Do not put links or buttons in a row: the whole row is the add button, and onDetails adds the one separate button. Do not rely on a tag's tone alone: write \"Contains nuts\", not \"Nuts\".",
+        "accessibility": "The root is a group named by label; each section is a list labelled by its heading. A row is one button named \"Add <name>\" with the description, tags, note, price and \"<n> in basket\". The details button is a separate control named \"Details, <name>\". The remove button is a separate control named \"Remove one <name>\"; when it goes because the quantity is back to 0, focus moves to the row's add button. A disabled row is aria-disabled, stays focusable and ignores activation. A tag's tone is colour only, so its label carries the meaning. An image is decorative when its alt is empty; a failed or missing src shows a placeholder in the same box.",
+        "dependencies": ["mortar-empty-state"]
+      },
+      "preview": {
+        "source": "previews/MenuListPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-menu-list",
+        "states": ["empty"],
+        "probe": "menu-list"
+      },
+      "integrity": {
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "c19721d65e54048849c7c1de61006b14ed991a2328549ec3794337b92b646a3f"
       }
     },
     {
@@ -6766,8 +7003,8 @@
         "states": []
       },
       "integrity": {
-        "source": "af7e8dd00e859cffa1249e5a66182de00798d9003d6783c4a8e94b2c7931a212",
-        "preview": "35e0efdcfcdd379932a1e15f7d32c4e99e947a63c46754d6f0d9e14ca6ca1bf6"
+        "source": "bec1f86c3d39aff40044094ba23e74669c8d61c8b13da90d53684b9dbe513350",
+        "preview": "1db167b419130f8450cc3dd28d33966020cb5359b31a64a9129e8946fb87afe6"
       }
     },
     {
@@ -6827,8 +7064,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "5e5af00f481905e110156256fbafe2739b22fa506596d75336a046ea59543a1d"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "1ee32e813da12bc0c6c783d661de20247a7119012dff0e300fbe8882b7ea5d9a"
       }
     },
     {
@@ -6898,8 +7135,8 @@
         "states": []
       },
       "integrity": {
-        "source": "f08bdf17ed3b17ceadef343f799f448ba11d1b582fd6ee0ca2ca666da3911b4d",
-        "preview": "0979bda4ebb6d93ad264c3db51e9afc55c5f0243e2117cff2b15bcbdce06a83c"
+        "source": "6e64267a70190d2ff1622b6f32c915627878573ac009746544b7c076cc479edf",
+        "preview": "e89af4b28b60fe83bdf2a678cd011d2e2e36a9dc861f00902d92051ac1ae94f4"
       }
     },
     {
@@ -6988,8 +7225,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "838ea0dac50e8f0a97cbc98eb5a69e3ce22f2b7a68f3540f7f1ab72b8975787f"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "80d208f08f5c85ca879551f9ff5b50c93150a46ba58bd062cfad81304431a90a"
       }
     },
     {
@@ -7097,8 +7334,8 @@
         "probe": "multi-select"
       },
       "integrity": {
-        "source": "2c48d205bee6e423904f9607b39f63b4b11aba430d070419e9c303da541099c4",
-        "preview": "40d558ab2b8adc71cfd5e22ac246ed045c9da88bc34d1bfa0d7db45b5e106bd4"
+        "source": "d1a251e9e0be314aca7d48aa3318a1c2b059edf6556190cf2292dd57d873e1e3",
+        "preview": "af5438252d20218ec81635a34a3fe48a10f599fdd60ab16075d8dc935ab68d21"
       }
     },
     {
@@ -7186,8 +7423,8 @@
         "states": ["inverse"]
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "15893ee3807f6d105e91b6621e986b82656e30cb18405850a1bc2d993f37cce7"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "85ff40118906b90d738941df984068f63d4375dd15847bbac3710b784629c9d6"
       }
     },
     {
@@ -7291,8 +7528,8 @@
         "states": []
       },
       "integrity": {
-        "source": "44e02ee40b187caa8dade15bcc413d9b3efbc1bda362343346edece44617c29c",
-        "preview": "3a4d8d0f99952743189b485a7d956ac4e735bda1a280be19f6f5143f14132818"
+        "source": "681d516635d23e2a622797cb308d55f09398430120753917326f3696b1742242",
+        "preview": "8039df5cf798b0acaea968f5460133f27cb9194622b849130af00b4a470c0c53"
       }
     },
     {
@@ -7392,8 +7629,8 @@
         "probe": "newsletter"
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "353a04f8108af1bd26deac00c21d5e629c996c65bf60959a932e56794052d647"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "96b02b4ec1a0323082528a5c9798efb7852641c19d5c9756514e709ca1b04b89"
       }
     },
     {
@@ -7479,8 +7716,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "ba4ff7e63bab8a7c6891c5add9fa004c1e0fabb362ec491cae850a4d07e41788"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "598fb4bf603d04f0554ae659f0ee98d78e87c56bfc3a4f2299215e768e338304"
       }
     },
     {
@@ -7567,8 +7804,8 @@
         "probe": "notice"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "b8d6aea0ff30194363e6e4c947272af640d9539edfb692eb6b172d45ca469785"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "628f6b111b67c0e9f25b23458abf227808796f5d81bf2f01059c4f87126a7afb"
       }
     },
     {
@@ -7690,8 +7927,8 @@
         "probe": "number-input"
       },
       "integrity": {
-        "source": "aa950567e09a4db867620add315e2cdb06cd42f090d0411229ebb1ab7a470b87",
-        "preview": "f6f06d8a445c0ad95c6ce56196b4b9d7ac3a53719210b8fdb8f1cd93b3668ce2"
+        "source": "01e78a249e74380a96f6491e522eb1af335abed1e5f10af77f5e489bd732705a",
+        "preview": "cdfc8d8672235e182de2ed22ee421e2d5d217f1fe7927cbea0c6ff5bcbcee9f8"
       }
     },
     {
@@ -7757,8 +7994,8 @@
         "states": ["empty"]
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "968aac5cd3f6f6b7ebfe5f9f2263a2c85ce83817bbb5851c71540002e6fc62b9"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "af634ead1f82206594b2b3d4eedc6a7850bd3c7945417404e36a29c7ca7ecabe"
       }
     },
     {
@@ -7839,8 +8076,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "75779b8027f4b8bce384950a1a09f063e37534d2804ccf38aeb893b209137151"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "544a32d622429f4044914a0f47c74fcb6e10121e481f57274b39061c1e56c99c"
       }
     },
     {
@@ -7911,8 +8148,8 @@
         "probe": "feedback"
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "6f72b9ad7fec3024f0ba0e8613b9e2815fd2888d247ca00d5c98bf983cc10b07"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "ac6f9441d9fc62e1f38424e948211af066451dc9e95921d83ad235ef1d733ad9"
       }
     },
     {
@@ -8003,8 +8240,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "6cd633af2f44a4a305dab1c213db2a89c9d9e9b2307dba5ceef93851a6953d66"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "f0791ec83850c5ba81e88b790e902f9041ddd7760363b00ad2f43fb6904aea6c"
       }
     },
     {
@@ -8069,8 +8306,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "10668be4f696f2bf4fa8ed8b1630e8d5b1221e56cb017225e5acf1f1edf7a2bb"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "1fcec45989289aef59ad07494405976844ca7ebebbf1944fb61b02f43e5108b8"
       }
     },
     {
@@ -8147,8 +8384,8 @@
         "probe": "pagination"
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "70ecaaa05c328987ffa2406b16f00f4506ae44af21ec9188a017cdd766363bcb"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "8bbb46c426880044816b31e305a4befb336c355c5a602fa79977b9a4277f4051"
       }
     },
     {
@@ -8237,8 +8474,8 @@
         "probe": "password"
       },
       "integrity": {
-        "source": "ceb11ea7e9170b226e79ac9c238858872fdd7b17012b05bcb1fde34fb1b89ef7",
-        "preview": "2ffdbeea46e8e0cfc26f11de20ef6c810c0e09ce8006a2fb928cb0ec3b738885"
+        "source": "4682b9427d4a56ce18b2670294c295663f8d36fc6f769d2d2435f653c80e2fff",
+        "preview": "76ea40869f1fad94a038d4befb350117b9ee39932da4ea2236cea5a6692d9a4b"
       }
     },
     {
@@ -8336,8 +8573,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "fa7fb3e2dd2622e4e60a705004ab7121ea416cd5b42c8877826091c72afa6f2c"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "5c9e25297255b0a8a02dc523f60483b98dc50038c72e9fe2495ffb3e994be74e"
       }
     },
     {
@@ -8420,8 +8657,8 @@
         "probe": "popover"
       },
       "integrity": {
-        "source": "f7b5a3336b680b3c2827616ffc1f8659baed552c2ccb56aaaed494c474ce2967",
-        "preview": "8cbf8cd9bbb4ca6cfaf3b79cbf70690eba1175960be48882cd624297c6d6474f"
+        "source": "66bdaa623ade3be48bf704d02743a4b2067efa95ba00e112ee054397b92f73f6",
+        "preview": "84e56a7818889ad372988a559bdee9a5f30667c4876851db10510d7ecb3f486f"
       }
     },
     {
@@ -8501,8 +8738,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "a27a3de57d654647863f45e9bb79ac9e63a1d77643f0d97c6e021fda2ddce274"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "44d14243eb042897d85a59e00d01525d78e2f59acc6ddd1dd002ca6fde2576bd"
       }
     },
     {
@@ -8561,8 +8798,8 @@
         "states": []
       },
       "integrity": {
-        "source": "8da3585cd29600ec92cb48702cd1378cd4ed4064a0e348a58b814d11e99db53e",
-        "preview": "53fd863a2631dafce447648bf992f39baf49107c11c2441343955b52e0171d4c"
+        "source": "bbe0239accfd48c6a28e0615c17c1eb5447f0e7ec3975108cffd818ef43f4f2f",
+        "preview": "d64f49ad3ff24cb8a569e3e3b25339cecb6a8b33f636c8a17e0ece8211e31b43"
       }
     },
     {
@@ -8661,8 +8898,8 @@
         "probe": "pricing"
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "9d7a20d5dbad24b1e28945f4c181ae4a97c8f482cfcfb72a3d09a0fd811b5acf"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "e3094fb48a451319042b372e4e81ec92d5a876f05ba5253f5bb3a578f1ed6ff7"
       }
     },
     {
@@ -8722,8 +8959,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ffbe6fc442e593fecac3eb432191b636df46caf60a5b18787519f13ebd9bad39",
-        "preview": "a544a5940aebf881aee5097fd834ef0ef64734c35cf26d3f7b63f5feeeb816b1"
+        "source": "edd9d557f27d12bb2c80b5894eadf73b83a1456464fcad31908bca3a5743386b",
+        "preview": "e67d5f41dfa54c0d7f15d930f05f71826d32fb645564efd448c0cc67c7fc2113"
       }
     },
     {
@@ -8809,8 +9046,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "69656c1ec176d1adf3d197f73e9bdb76faa4e47ec6aa323255ed0f449343e54c"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "428ff825fd7a38de4ba3b73f78f4aee547303b8dd57132fbacc0dd22ec75c1a5"
       }
     },
     {
@@ -8881,8 +9118,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "309cc4a3763e4e7d0663f6ed9aa6d212f81ea268fa62dc9dc946b24f4f3e7e65"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "dd4a07ff67604aa7daea3fe21881f2e0e04fc0584fcb63e84e5efd87589b13cf"
       }
     },
     {
@@ -8959,8 +9196,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "905a30184b081b13472a74be3dd0de108f081500ffb56417f0b67649c869c4c9"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "b219675015b150fd2e4e53e4673e60ede9beea2e0b507b8ecbfcd3cef08ee355"
       }
     },
     {
@@ -9093,8 +9330,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "857dc59496e8c0339d613d5de7bd96c728aaa5cd6bde0c64ff6d1b18a3870620"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "7e49b9e5fb111af2dc338da4fbc943b7ca00b29ff926bf3bd03b4b3925725ff7"
       }
     },
     {
@@ -9229,8 +9466,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "91c35a93eadb3a692fa122b029b1e5de8224bdd4d678707bb261da3e6d2b1459"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "abf8f4567f12b45928f58d33bf74bac2d97750aa0ee1dbdcdbe7738ecea1e75a"
       }
     },
     {
@@ -9322,8 +9559,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "ab0f0087e9cc08dd63a0b5b390f50115a869708c2b0f4e43a288b97ca0e1b99a"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "84e774c36f508051dc6c2fc4983e602235e713531bd82bcfe80346522e07008a"
       }
     },
     {
@@ -9394,8 +9631,8 @@
         "states": []
       },
       "integrity": {
-        "source": "be42f86fa6fd9bbe7fe4dd2f2356fad98c087bcf5ab01fed0cfdfb03be5b55b8",
-        "preview": "4656b0598153d87530972f0f7fe6a21acbfa9c449df21468489df76136bd9331"
+        "source": "1f5a4dfc365ab086ccf7e27dc28ed0c152e7e61d28415ace176d908a4a4fe00e",
+        "preview": "627b182def7df263fc965c411b1d78c2e20a4260592603d5c981ec889a8eb73b"
       }
     },
     {
@@ -9462,8 +9699,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "1de0d4e76576c316966230a634ec9163f03883adb7393392ca2ff02b7d670017"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "d05d138998b2e0aa4ad188960858d728118bfd11d5dbfecbda771ad2acedec92"
       }
     },
     {
@@ -9512,8 +9749,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "3ca4f0e26c84bcbc75ca8999e865e054f67140227448548ae67a37b779f57f23"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "0e08a0dda6fd0036eb01b5b50b3d08c835ccef0d9e8af221a0ebc216f960a34b"
       }
     },
     {
@@ -9574,8 +9811,123 @@
         "probe": "providers"
       },
       "integrity": {
-        "source": "ceb11ea7e9170b226e79ac9c238858872fdd7b17012b05bcb1fde34fb1b89ef7",
-        "preview": "6dd653daab2c66b0361e18ebf55b387ef423f77e8af63aa6047bf1e3f4356847"
+        "source": "4682b9427d4a56ce18b2670294c295663f8d36fc6f769d2d2435f653c80e2fff",
+        "preview": "3d764b7db5f40cc7a963332c910fda7761f3510d47375831a39cfd72ded4a550"
+      }
+    },
+    {
+      "id": "mortar-quantity-stepper",
+      "logicalId": "quantity-stepper",
+      "name": "QuantityStepper",
+      "description": "A compact − value + control for a quantity that is only nudged, such as a basket line: no text box and no visible label.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "QuantityStepper",
+      "source": "src/number.tsx",
+      "capabilities": ["theme", "foundation", "input", "keyboard"],
+      "owner": "Mortar maintainers",
+      "kitId": "foundation",
+      "provenance": {
+        "kitId": "foundation",
+        "exampleId": "mortar-foundation-reference"
+      },
+      "contract": {
+        "props": {
+          "label": "string (accessible name of the group; the buttons are \"Decrease <label>\" and \"Increase <label>\")",
+          "value": "number",
+          "onChange": "(value: number) => void (called with the new number, already clamped to min and max)",
+          "min": "number (default 0)",
+          "max": "number",
+          "step": "number (amount each press changes the value by; default 1)",
+          "size": "\"sm\" | \"md\" (md is the control height; sm is for dense rows)",
+          "variant": "\"outlined\" | \"plain\" (plain has no border: text buttons 32px wide and 44px high around the value; default outlined)",
+          "decreaseLabel": "string (whole accessible name of the minus button; default \"Decrease <label>\")",
+          "increaseLabel": "string (whole accessible name of the plus button; default \"Increase <label>\")",
+          "name": "string (form field name; the number is submitted from a hidden input)",
+          "disabled": "boolean",
+          "id": "string",
+          "className": "string (on the root element)"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "decreaseLabel": {
+            "type": "string",
+            "required": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "increaseLabel": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "max": {
+            "type": "number",
+            "required": false
+          },
+          "min": {
+            "type": "number",
+            "required": false,
+            "default": "0"
+          },
+          "name": {
+            "type": "string",
+            "required": false
+          },
+          "onChange": {
+            "type": "(value: number) => void",
+            "required": true
+          },
+          "size": {
+            "type": "\"md\" | \"sm\"",
+            "required": false,
+            "default": "\"md\""
+          },
+          "step": {
+            "type": "number",
+            "required": false,
+            "default": "1"
+          },
+          "value": {
+            "type": "number",
+            "required": true
+          },
+          "variant": {
+            "type": "\"outlined\" | \"plain\"",
+            "required": false,
+            "default": "\"outlined\""
+          }
+        },
+        "usage": "Import { QuantityStepper } from @tonycodes-ui/mortar. Use it inline in a row, such as a basket line or a ticket count, where the quantity is small and changed one step at a time. With min 0 (the default), treat onChange(0) as removing the line. Translate the button names with decreaseLabel and increaseLabel. Use variant=\"plain\" on a dense order line.",
+        "avoid": "Do not use it as a form field with a visible label, hint or error, or for a number people type (use NumberInput). Do not use it for a wide range (use Slider).",
+        "accessibility": "The root is a group named by label. Both buttons are in the tab order, named \"Decrease <label>\" and \"Increase <label>\", and at a limit they are aria-disabled rather than disabled so focus is never lost. The value sits in a status region, so each change is announced once. On touch screens the buttons' hit area reaches the touch target height.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/QuantityStepperPreview.tsx"
+      },
+      "testing": {
+        "profile": "control",
+        "target": ".m-quantity-stepper",
+        "states": ["disabled"],
+        "probe": "quantity-stepper"
+      },
+      "integrity": {
+        "source": "01e78a249e74380a96f6491e522eb1af335abed1e5f10af77f5e489bd732705a",
+        "preview": "19b7f81d868b4a4e33599724ea2bc889dd71ab13d365c1a5dd50cc1ed22720c6"
       }
     },
     {
@@ -9678,8 +10030,8 @@
         "probe": "radio"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "20d99a052762cbb3737302a135fbda682ee4ac3cbbead20c923dd082906d43fd"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "173cb48c22e489c7defa73c57f54d1971c3959547df54fda01ef9aa6fa9b70f6"
       }
     },
     {
@@ -9786,8 +10138,8 @@
         "probe": "rating"
       },
       "integrity": {
-        "source": "3302b76563046c80923e3234a080f5b94f35ac2abe7f6779d0d944815e0cebde",
-        "preview": "cf59c8e5f00fa62b2a53ae85b76a85ad7754bc38d31ed741a100e11f3a686366"
+        "source": "b92c7f7012db1e95f5b1d5eb99a537e4de355d1ecf338465bf119182e60607be",
+        "preview": "2b2bd14e7b3ee689ccc71e4ca885fa05d9c3a0dbef4792bc955db82304f8ec3d"
       }
     },
     {
@@ -9819,7 +10171,7 @@
         },
         "propTypes": {
           "changes": {
-            "type": "{ type: \"added\" | \"changed\" | \"fixed\" | \"deprecated\" | \"removed\"; items: ReactNode[]; }[]",
+            "type": "{ type: \"fixed\" | \"added\" | \"changed\" | \"deprecated\" | \"removed\"; items: ReactNode[]; }[]",
             "required": true
           },
           "className": {
@@ -9862,8 +10214,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "38d39bae248530dc699d51917f6600bed5e88df2c1262eeedf9f7f74e0444453"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "23189a4cc1baf44cd579debcc73ae942792a547ff9c7ad7b7fe993ba201dc583"
       }
     },
     {
@@ -9930,8 +10282,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "847786a4c11e1328bfd48551a76f1dde69351be56d4b103d5a71defbf2b083c6"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "ef620f74c488bc0ef3889268b05fa3bab19b9204fae9427d887a7e2c23011eb4"
       }
     },
     {
@@ -10020,8 +10372,8 @@
         "probe": "save"
       },
       "integrity": {
-        "source": "833f6004cc934348e4548bf83ba52c71520d26a73bad30efd2b8f49708b51355",
-        "preview": "6a8342d99723b689b4eaac6a11a31cdd25bc03e5ae15a2076b137210a300692c"
+        "source": "24ff837d04e997c8af1542a5b8ba490807354640baa12a1cfcde2f13f6fe2d3a",
+        "preview": "82168b9748444edf7793c962a0dab8f6c651a0f3743db0aaa910ef7ef58f4e34"
       }
     },
     {
@@ -10091,8 +10443,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "c9e4249439448a54f293e9a04e5cb5c1e7a162e80c9f8455f45271f954cf74b6"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "2bc1946d8ec07d9bf3d7c5024e725c82ae0ac35aae20f6219a386fd6b29af555"
       }
     },
     {
@@ -10148,8 +10500,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "a39e5d1b82ee39b42b58591cdc7fa6f19d481912527d620c0baaa7100aa0feac"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "8718267195cd950ef3d6aa62d404079116b7c3b60acbae2e4a998ac3901898b7"
       }
     },
     {
@@ -10230,8 +10582,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "a0d94eea84dfdd92a1d742b3c6085e3813cfaeed7cc62626009868747deeb564"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "bccbfa132c32591736d727f444fc4823eb1603205f342fdcc45a42288c3416de"
       }
     },
     {
@@ -10323,8 +10675,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "0847a2a7a9155e77493460f673c4dccf7714d366897da16194719b1283f17ac0"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "d95a9dfeba19e16c044d97482b09b1e5a37e7fe9b40da1cb2f1a9f0bdc07a316"
       }
     },
     {
@@ -10350,6 +10702,7 @@
           "value": "string",
           "options": "{ value: string; label: string }[]",
           "onChange": "(value: string) => void",
+          "layout": "\"inline\" | \"fill\" (fill spans its container with equal-width, 40px-high options, for two to four choices; default inline)",
           "className": "string (on the root element)"
         },
         "propTypes": {
@@ -10360,6 +10713,11 @@
           "label": {
             "type": "string",
             "required": true
+          },
+          "layout": {
+            "type": "\"fill\" | \"inline\"",
+            "required": false,
+            "default": "\"inline\""
           },
           "onChange": {
             "type": "(value: string) => void",
@@ -10374,7 +10732,7 @@
             "required": true
           }
         },
-        "usage": "Import { SegmentedControl } from @tonycodes-ui/mortar. Compose with the public typed props.",
+        "usage": "Import { SegmentedControl } from @tonycodes-ui/mortar. Compose with the public typed props. Use layout=\"fill\" for two to four exclusive choices in a form or order panel, such as Collection or Delivery. It is a group of toggle buttons (aria-pressed), not a radio group.",
         "avoid": "Do not copy implementations, override central colours or grant component approval.",
         "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
         "dependencies": []
@@ -10389,8 +10747,8 @@
         "probe": "segmented"
       },
       "integrity": {
-        "source": "8da3585cd29600ec92cb48702cd1378cd4ed4064a0e348a58b814d11e99db53e",
-        "preview": "0abfec58d11221ebb7f84468464ffbda2219415289d154504c7efe37fcfa66ff"
+        "source": "bbe0239accfd48c6a28e0615c17c1eb5447f0e7ec3975108cffd818ef43f4f2f",
+        "preview": "59b6112afd4827c5226b9eb4eacdaf547cc78422d66a51413a357bb8a7d7734b"
       }
     },
     {
@@ -10462,8 +10820,8 @@
         "probe": "select"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "1f672dab7f9f5c5315b6f7ccca4c45e02487e223f567f9967acb1e8d4584c58c"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "1ea236ea3d227d2fa2a43a836e0299fac71e3e2b520798a9e24f61bb31f65bd7"
       }
     },
     {
@@ -10533,15 +10891,15 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "d078865d7b0685c3fb54e79bd14ed958470b2ff029fe171c77f65c7000319d63"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "f288fef379cca4c3e03f25fb6bdb046e413d42a5b3859f37f4f4c169b428e253"
       }
     },
     {
       "id": "mortar-shopping-cart",
       "logicalId": "shopping-cart",
       "name": "ShoppingCart",
-      "description": "Mortar shopping cart: bag lines with image, options, price, stock, a quantity select and a remove button labelled with the product name; focus moves to the next line after a removal. Shows an empty state when there are no items. Optional summary column (e.g. an OrderSummary with estimates) and related products shown as a ProductList.",
+      "description": "Mortar shopping cart: bag lines with optional image, options, price, stock, a quantity select and a remove button labelled with the product name; focus moves to the next line after a removal. The compact layout fits a narrow order column, with a quantity stepper on each line. Shows an empty state when there are no items. Optional summary column (e.g. an OrderSummary with estimates) and related products shown as a ProductList.",
       "stack": "react-tailwind",
       "package": "@tonycodes-ui/mortar",
       "version": "0.11.0",
@@ -10556,11 +10914,16 @@
       },
       "contract": {
         "props": {
-          "items": "CartItem[] ({ id: string; name: string; href: string; price: string; quantity: number; image: { src: string; alt: string; fallbackSrc?: string; fallback?: ReactNode }; meta?: string; stock?: string })",
+          "items": "CartItem[] ({ id: string; name: string; href?: string; price: string; quantity: number; image?: { src: string; alt: string; fallbackSrc?: string; fallback?: ReactNode }; meta?: string; stock?: string })",
           "onQuantityChange": "(id: string, quantity: number) => void",
           "onRemove": "(id: string) => void",
           "label": "string",
-          "maxQuantity": "number",
+          "layout": "\"list\" | \"compact\" (list is a full bag page with a quantity select and Remove; compact is one tight row per line with a QuantityStepper, where stepping below 1 removes the line)",
+          "stepper": "\"end\" | \"start\" (compact only; start is an order line: a borderless stepper first, then the name with meta under it on one line each, then the price; default end)",
+          "quantityLabel": "(name: string) => string (accessible name of a line's quantity control; default \"Quantity, <name>\")",
+          "decreaseLabel": "(name: string) => string (compact only: name of the minus button; default \"Decrease Quantity, <name>\")",
+          "increaseLabel": "(name: string) => string (compact only: name of the plus button; default \"Increase Quantity, <name>\")",
+          "maxQuantity": "number (highest quantity offered on a line; default 8)",
           "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 3; each line's product name and the empty state's title)",
           "empty": "{ title: string; description?: string; action?: ReactNode } (default \"Your bag is empty\")",
           "summary": "ReactNode (beside the lines when wide, below them when narrow; e.g. an OrderSummary)",
@@ -10571,6 +10934,10 @@
         "propTypes": {
           "className": {
             "type": "string",
+            "required": false
+          },
+          "decreaseLabel": {
+            "type": "(name: string) => string",
             "required": false
           },
           "empty": {
@@ -10585,12 +10952,20 @@
             "type": "string",
             "required": false
           },
+          "increaseLabel": {
+            "type": "(name: string) => string",
+            "required": false
+          },
           "items": {
             "type": "CartItem[]",
             "required": true
           },
           "label": {
             "type": "string",
+            "required": false
+          },
+          "layout": {
+            "type": "\"compact\" | \"list\"",
             "required": false
           },
           "maxQuantity": {
@@ -10605,8 +10980,16 @@
             "type": "(id: string) => void",
             "required": true
           },
+          "quantityLabel": {
+            "type": "(name: string) => string",
+            "required": false
+          },
           "related": {
             "type": "{ title: string; products: ProductCard[]; headingLevel?: HeadingLevel | undefined; }",
+            "required": false
+          },
+          "stepper": {
+            "type": "\"end\" | \"start\"",
             "required": false
           },
           "summary": {
@@ -10614,10 +10997,14 @@
             "required": false
           }
         },
-        "usage": "Import { ShoppingCart } from @tonycodes-ui/mortar. Compose with the public typed props.",
+        "usage": "Import { ShoppingCart } from @tonycodes-ui/mortar. Compose with the public typed props. Translate the quantity control names with quantityLabel, decreaseLabel and increaseLabel. Use stepper=\"start\" for an order column where the quantity leads each line.",
         "avoid": "Do not copy implementations, override central colours or grant component approval.",
         "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
-        "dependencies": ["mortar-empty-state", "mortar-product-list"]
+        "dependencies": [
+          "mortar-empty-state",
+          "mortar-product-list",
+          "mortar-quantity-stepper"
+        ]
       },
       "preview": {
         "source": "previews/ShoppingCartPreview.tsx"
@@ -10629,8 +11016,8 @@
         "states": ["empty"]
       },
       "integrity": {
-        "source": "1b091dd5523cdf471b39b3f58f1ce5c079217149ebf524ce88b5e1cff2219fef",
-        "preview": "b85bff05c661b3799645bf381f0b202a9b991a80f563141084f0eb2c5fed4080"
+        "source": "c6a843f35de8e64fb6c5761621693cf1121d31a7a3da94bbfe2809cc7a4a26fe",
+        "preview": "b3a37b47c4175d45970a4f1af3e4db14df2b4ca23fa23340c922fb5d4e0c8e0d"
       }
     },
     {
@@ -10715,8 +11102,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "0d5aca3c6d9e0cd418f4c6b9911b94e2481cf9367f582c8fea3c7657c56156ad"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "231107a02ef6afa006550a40c35e96b91f93dfef625bb001ff61b9ccab095a10"
       }
     },
     {
@@ -10819,8 +11206,8 @@
         "probe": "sign-in"
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "bb62bbc390083d119c2cd8a600d6a56d1a531f4c0df83c79b0969c2f6466692f"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "94464d184d1324aa413f2036495d895946cc30aefe415228732ce1cce4321ec7"
       }
     },
     {
@@ -10897,15 +11284,15 @@
         "states": []
       },
       "integrity": {
-        "source": "7ff7c4bac84a5924aaa40e58eddc382a735c96de33df3245ad1f3c75737d6477",
-        "preview": "5cbc7798ca1eb12dfc4fe15504864430eb1ada606fec9ff4dada4fa661b9c868"
+        "source": "c447b5bdf8192fd09d7094a771b31337f78485b3303a48b0186a1a0bb783643a",
+        "preview": "5211808d8b96991dcf82b6b54eac882e377768876eee2a90ec73c123c47597a8"
       }
     },
     {
       "id": "mortar-slide-over",
       "logicalId": "slide-over",
       "name": "SlideOver",
-      "description": "Mortar application slide over, using central semantic tokens.",
+      "description": "Mortar application slide over: a panel from the end edge, or a sheet from the bottom edge up to full height, with an optional header slot.",
       "stack": "react-tailwind",
       "package": "@tonycodes-ui/mortar",
       "version": "0.11.0",
@@ -10926,7 +11313,15 @@
           "description": "string",
           "children": "ReactNode",
           "actions": "ReactNode",
-          "size": "md | lg | xl",
+          "header": "ReactNode (extra header content under the title row, e.g. Tabs or a search field; stays in place while the body scrolls)",
+          "headerActions": "ReactNode (content on the title row between the title and the close button, e.g. a search field or icon buttons; takes its own row under the title in a header narrower than 480px)",
+          "padding": "\"default\" | \"none\" (none removes the body's padding and scrolling so the content can be its own layout, e.g. two columns that scroll separately)",
+          "side": "\"end\" | \"bottom\" (end is a side panel; bottom is a sheet across the full width)",
+          "size": "\"md\" | \"lg\" | \"xl\" | \"full\" (width for side=\"end\", height for side=\"bottom\"; full covers the page or container)",
+          "closeLabel": "string (name of the close button; default \"Close panel\")",
+          "closeVariant": "\"icon\" | \"labelled\" (labelled is a 44px-high outlined button showing closeLabel as text before the icon; default icon)",
+          "descriptionPlacement": "\"below\" | \"inline\" (inline puts the description on the title row after the title, before headerActions, and hides it in a header narrower than 480px; it stays the dialog's description; default below)",
+          "onAfterClose": "() => void (called once the panel has finished sliding out after open went false, or at once under reduced motion; navigate here when closing changes the route)",
           "portal": "\"document\" | \"contained\" (contained keeps the overlay inside ThemeProvider scope=\"container\")",
           "className": "string"
         },
@@ -10943,8 +11338,35 @@
             "type": "string",
             "required": false
           },
+          "closeLabel": {
+            "type": "string",
+            "required": false,
+            "default": "\"Close panel\""
+          },
+          "closeVariant": {
+            "type": "\"icon\" | \"labelled\"",
+            "required": false,
+            "default": "\"icon\""
+          },
           "description": {
             "type": "string",
+            "required": false
+          },
+          "descriptionPlacement": {
+            "type": "\"below\" | \"inline\"",
+            "required": false,
+            "default": "\"below\""
+          },
+          "header": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "headerActions": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "onAfterClose": {
+            "type": "() => void",
             "required": false
           },
           "onClose": {
@@ -10955,13 +11377,23 @@
             "type": "boolean",
             "required": true
           },
+          "padding": {
+            "type": "\"default\" | \"none\"",
+            "required": false,
+            "default": "\"default\""
+          },
           "portal": {
             "type": "\"contained\" | \"document\"",
             "required": false,
             "default": "\"document\""
           },
+          "side": {
+            "type": "\"bottom\" | \"end\"",
+            "required": false,
+            "default": "\"end\""
+          },
           "size": {
-            "type": "\"lg\" | \"md\" | \"xl\"",
+            "type": "\"full\" | \"lg\" | \"md\" | \"xl\"",
             "required": false,
             "default": "\"md\""
           },
@@ -10970,7 +11402,7 @@
             "required": true
           }
         },
-        "usage": "Import { SlideOver } from @tonycodes-ui/mortar. Compose with the public typed props.",
+        "usage": "Import { SlideOver } from @tonycodes-ui/mortar. Compose with the public typed props. A bottom sheet narrower than 480px hides its description visually; it still describes the dialog. Translate the close button with closeLabel. Use headerActions for a search field or icon buttons beside the title, and header for a full row under it. With padding=\"none\" the content fills the body and owns its padding, scrolling and bottom safe area; do not override .m-slide-over-body. Use closeVariant=\"labelled\" with a short closeLabel such as \"Close\" when the close button should read as text. The panel slides in from its edge in --m-duration-panel with --m-ease-enter and out in --m-duration-slow with --m-ease-leave, with the backdrop fading on the same timing, in both portals; a contained panel stays mounted until it has slid out. When closing changes the route, set open to false and navigate in onAfterClose, rather than unmounting the SlideOver, so it can slide out.",
         "avoid": "Do not copy implementations, override central colours or grant component approval.",
         "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
         "dependencies": ["mortar-button"]
@@ -10985,8 +11417,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "e37004879a00c7a7d8498b6a62db429ed896621f7669fd9e7293eedaece3b12e",
-        "preview": "780496d5eb74babb371872f29c4015ef31900d56fef9973aa9fc4d8c88122988"
+        "source": "da3b3c4f5e56390eacab33342b7373754f7b596511db571072561f932f2ae345",
+        "preview": "22f4638db1d17bf07ecb7cef5a8f5aab950be12b8eab426d5f6b8dd96d5d063a"
       }
     },
     {
@@ -11110,8 +11542,8 @@
         "probe": "slider"
       },
       "integrity": {
-        "source": "855b2f2d98e55649cae294175ce9aae6ce8aa5f9a3c72e1cda8a26573a0a3f51",
-        "preview": "ca02095161babf3eb2db39a1330ecfb755819b24c20ac6e3a9ea4168565e6d97"
+        "source": "602618baab40f271ae4fd913049490a8a0b19c4d29f4772099baf2c89decbb75",
+        "preview": "2a3c0d3fa890eb44a2cc2874a9a75444157461a920629a8805b88f1e9d37d063"
       }
     },
     {
@@ -11204,8 +11636,8 @@
         "states": []
       },
       "integrity": {
-        "source": "2ea36494a94fb9dc1d51587cee216d45167767900f85fabb65e675e3eb93c9c0",
-        "preview": "0c8cb53796f4e8d6ad6971804ca8f5fee6760a74aead2f36f9ee19fa6e39e392"
+        "source": "22119bb14abeb5b405cfbd42a4df65d60e2d77b68188805837089f56381eb9fb",
+        "preview": "8274b43dd8009519564b3d6b97758170b2f25fa0d48bf04a85873e73d9cd2382"
       }
     },
     {
@@ -11288,8 +11720,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "47a03fcf829c772dbcc727fecac85c2aad68ffbe111a0279804bcb45c5b7b28b"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "8d0ffe5af50f32e271579a500bc554965574efd84b80d27ed30a01f2cdcc0f67"
       }
     },
     {
@@ -11377,8 +11809,8 @@
         "states": []
       },
       "integrity": {
-        "source": "e37004879a00c7a7d8498b6a62db429ed896621f7669fd9e7293eedaece3b12e",
-        "preview": "913b15aeb5d23652a17be9c1953731dae4f76aed954147f3e5c4c5cff2fe301b"
+        "source": "da3b3c4f5e56390eacab33342b7373754f7b596511db571072561f932f2ae345",
+        "preview": "bff1050272751019e466df398cbff31db6b016a099cf4fd2105f9deeaf2a16ec"
       }
     },
     {
@@ -11480,8 +11912,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "a3e70c559f41565fe42347a22ec7b3608cd2da134ce553a67540e3df46fc315f"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "166acc8d9fbb67308ab3660ef78eb533aae48035e1a7aee94e18c8853ff4c7da"
       }
     },
     {
@@ -11551,8 +11983,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "9c16b7a3d7417645b69b8e3e8cd9229a86b900c4334afff4cac9afd366cdad5e"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "4e77143e13a04fea15e56f1e1a6021eb5953b8543daf2316877478586458cbdc"
       }
     },
     {
@@ -11612,8 +12044,8 @@
         "states": []
       },
       "integrity": {
-        "source": "76c4ea1219d2a4f7b8257319f0474f270c96f609986955f67167ca418b47d451",
-        "preview": "551a64ae4f4e3b5e071746aa48830b3fcd495ab0e7e25aaa9cb03113a76b66b7"
+        "source": "09d884ef7f9dca6bc55260546460165520ad9a7deceed84294702b26dfa4a9d6",
+        "preview": "c9747b575480677be10fd1712cd41f9ae8294b0f418643b6d6b180c078111679"
       }
     },
     {
@@ -11673,8 +12105,8 @@
         "probe": "switch"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "e33fb500c304a47caa2145864f594bc021d696ba1a986d225dc1c6c664a30250"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "f5684c7f0c00f4b69701d0ab5824517f39cab6bd9714c5a95c633bea1fc4895f"
       }
     },
     {
@@ -11740,8 +12172,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "3bb6ef7690d4ebaaa8483e6c91ce2cf9cf0eaf24f6ef8c98d01f7d011bb798ef"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "1ba9aaf07678ac01112701e5fe2a272455b3305b07f461c4f1b80d15dc8bf511"
       }
     },
     {
@@ -11830,8 +12262,8 @@
         "states": []
       },
       "integrity": {
-        "source": "24f080860e9817213f65973eba8789e171ca40cc5005e890ed2efd71e6aaf9b2",
-        "preview": "2f37ff38f9d555781746372553ec91a6766b821b11bafd9ca45249e525b2f6a3"
+        "source": "7eb54f70dddf01762c4a6617223109e2e079f81f0d4cdd7b2e87312a86225bfa",
+        "preview": "b5388a861e53601afeb61b9c7f07bda069c324d55227e1ae6af303a5688bb77b"
       }
     },
     {
@@ -11856,9 +12288,11 @@
           "label": "string",
           "value": "string",
           "onChange": "(value: string) => void",
-          "items": "{ id: string; label: string; content: ReactNode; count?: number | string; icon?: ReactNode }[] (count shown when defined, including 0)",
+          "items": "{ id: string; label: string; content?: ReactNode; count?: number | string; icon?: ReactNode }[] (count shown when defined, including 0; omit content on every item in filter mode)",
+          "controls": "string (filter mode: the id of the one element every tab controls, e.g. a list the tabs filter; no panels are rendered)",
           "variant": "\"underline\" | \"pills\"",
           "fullWidth": "boolean",
+          "countTone": "\"neutral\" | \"accent\" (accent draws counts as a badge on the brand's accent fill; default neutral)",
           "className": "string (on the root element)"
         },
         "propTypes": {
@@ -11866,13 +12300,22 @@
             "type": "string",
             "required": false
           },
+          "controls": {
+            "type": "string",
+            "required": false
+          },
+          "countTone": {
+            "type": "\"accent\" | \"neutral\"",
+            "required": false,
+            "default": "\"neutral\""
+          },
           "fullWidth": {
             "type": "boolean",
             "required": false,
             "default": "false"
           },
           "items": {
-            "type": "{ id: string; label: string; content: ReactNode; count?: string | number | undefined; icon?: ReactNode; }[]",
+            "type": "{ id: string; label: string; content?: ReactNode; count?: string | number | undefined; icon?: ReactNode; }[]",
             "required": true
           },
           "label": {
@@ -11893,7 +12336,7 @@
             "default": "\"underline\""
           }
         },
-        "usage": "Import { Tabs } from @tonycodes-ui/mortar. Compose with the public typed props.",
+        "usage": "Import { Tabs } from @tonycodes-ui/mortar. Compose with the public typed props. Use countTone=\"accent\" when the count is the thing to notice, such as items in the basket per category.",
         "avoid": "Do not copy implementations, override central colours or grant component approval.",
         "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
         "dependencies": []
@@ -11908,8 +12351,8 @@
         "probe": "tabs"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "96c5dbc61af191860d7a5e23ee7b6d498f9b14159927eb6252bb32fd0ab85830"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "135cd98b1ad0fef12fc5f2fe24c4248afd5264a1d25f7c635680708cb9e5ae0d"
       }
     },
     {
@@ -11985,8 +12428,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "29133e145598ca2daddbac637975df63e0918e37d1eff0e1986b30a9a100a6a9"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "36d6e46f000570f805a9f40f1afd59844504b0a6d6722b12062fbbf9efa9790f"
       }
     },
     {
@@ -12057,8 +12500,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7b0d0710f307551abb3a2bce7ebf3175d16c65844eaa1fea4605260f5df4fe41",
-        "preview": "4fc6c9e1d7584f5caa5c2576a313da533b9de9b757dae1fa10eb601e8f4b28ba"
+        "source": "b1ea93c1bdae9db6e1678b3257940698ad2ac18439259df020281c6c1892c068",
+        "preview": "0b3adc4bd9d310546af33e769d54e47e240c82f3f867607e964ce2bc01fa1733"
       }
     },
     {
@@ -12138,8 +12581,8 @@
         "states": []
       },
       "integrity": {
-        "source": "1226aad1fb01fda8d403ee2d22ccb4cbca6cd6ce786e70408f9117dec62f5a55",
-        "preview": "fbdbbf82bed42964ee6ab164320fabf62c5830187ed06c7dfc3a41e4ef7f5e30"
+        "source": "11e0ca8fce36b44c7d73c1b0d64311d25ea39392968508a96782e39a9d6c4ff6",
+        "preview": "0e85db6e5c445506528719e1cdf32154f8527d99017d6d36c118090e71a8f007"
       }
     },
     {
@@ -12212,8 +12655,8 @@
         "probe": "textarea"
       },
       "integrity": {
-        "source": "0ae340d94345d5c6f3a1f79449e96d48c14b57c7b3387441ffb3ef3528b9643f",
-        "preview": "2637408b7311583173f5694fde0f8937204c5c56db326474ec511ceef8c11368"
+        "source": "575d8e4ede4de34ab4e82f339ea465f72b324f2f88bd35b073cec147e4143fc0",
+        "preview": "479fe5f3bddff76a3069f13fbadec26c977037c63e931ae1f100f82248f80616"
       }
     },
     {
@@ -12286,8 +12729,8 @@
         "states": []
       },
       "integrity": {
-        "source": "02c89c73258bef8bdac61dae938339cc80d43dae66bfbfb521692382c6d23c13",
-        "preview": "e043fffbed835a169f8301e910ee8ea40ab45ef3ea1e6a5d163df41ae629ba24"
+        "source": "ae009446ac45b11f9592faa274d117ecdcdc6b7464d320ee056678a785c65d9b",
+        "preview": "f5229203c3d743086e516ac59650dd36cac675be94122561ba302d9f3f8f2317"
       }
     },
     {
@@ -12314,7 +12757,7 @@
           "brand": "Brand: \"neutral\" | \"green\" | the name of a brand declared in CSS or through brandTokens",
           "brandTokens": "BrandDefinition ({ light?, dark? } of primary, primaryHover, primaryActive, onPrimary, accent, onAccent, focus, link, selected, paper, surface, sunken, accentGradient; fonts?: { body?, heading?, emphasis?, emphasisStyle? }; shape?; surface?; headings?; scale?); defines brand at runtime, omitted values derive from primary",
           "density": "compact | comfortable | spacious",
-          "shape": "\"square\" | \"soft\" | \"round\" | \"pill\" (optional; corner shape, defaults to brandTokens.shape, else soft; pill fully rounds buttons and fields)",
+          "shape": "\"square\" | \"crisp\" | \"soft\" | \"round\" | \"pill\" (optional; corner shape, defaults to brandTokens.shape, else soft; pill fully rounds buttons and fields)",
           "surface": "\"bordered\" | \"raised\" | \"flat\" (optional; how content cards stand off the page, defaults to brandTokens.surface, else bordered)",
           "headings": "\"default\" | \"light\" | \"bold\" (optional; title weight and display tracking, defaults to brandTokens.headings, else default)",
           "scale": "\"small\" | \"default\" | \"large\" (optional; display title size, defaults to brandTokens.scale, else default)",
@@ -12378,7 +12821,7 @@
             "default": "\"document\""
           },
           "shape": {
-            "type": "\"pill\" | \"round\" | \"soft\" | \"square\"",
+            "type": "\"crisp\" | \"pill\" | \"round\" | \"soft\" | \"square\"",
             "required": false
           },
           "surface": {
@@ -12401,8 +12844,8 @@
         "probe": "appearance"
       },
       "integrity": {
-        "source": "ac56a3728e4a96f1ce43ecf378b449d3e32c20cc0f8053d9d107fb8d40b67bf9",
-        "preview": "579c2fc5804ca0e4fd16b87930cad6fe9c3ee24bd5cd0bc2a5c2545653a264fb"
+        "source": "f2f1835cff7ce0240e77a07917060f9417b6df49c1b5ca3051dbc0ffd160f4c4",
+        "preview": "3d02c2a8a146b819703c0fd94e2923aa3fee8088efa4252a1964d5858187bbd7"
       }
     },
     {
@@ -12520,8 +12963,8 @@
         "probe": "time-slots"
       },
       "integrity": {
-        "source": "6796033b0083ab1723bf617835975d06f153df2f01607f305e0a80d91bf60b1a",
-        "preview": "d55ded7d7af09d5f7828d633ef4683acee7a7959458c1f0f44e1e8483a566411"
+        "source": "ecf212624d14ff02556f52ec3da7a00ea0c834f6b1b3a15166356c721ab7bf24",
+        "preview": "6b734a9dae317fd10cf0db47d114d00b878275b180a17a77152312e5ab4a5637"
       }
     },
     {
@@ -12602,8 +13045,8 @@
         "probe": "toast"
       },
       "integrity": {
-        "source": "833f6004cc934348e4548bf83ba52c71520d26a73bad30efd2b8f49708b51355",
-        "preview": "0e2988235d564b0cdab5d96becb025f204c783d1e0f2a63635f71b5540a4a69d"
+        "source": "24ff837d04e997c8af1542a5b8ba490807354640baa12a1cfcde2f13f6fe2d3a",
+        "preview": "4bbb35df69e14c1bdfbb552c36c7e4f6a43fdddd5524fbc18b1a7db4d5fc4b54"
       }
     },
     {
@@ -12669,8 +13112,8 @@
         "probe": "toast"
       },
       "integrity": {
-        "source": "833f6004cc934348e4548bf83ba52c71520d26a73bad30efd2b8f49708b51355",
-        "preview": "bca5945899fa7f7f0fdeef10948f55bb0ee457c4e8a58f17175ec023d5b5aa04"
+        "source": "24ff837d04e997c8af1542a5b8ba490807354640baa12a1cfcde2f13f6fe2d3a",
+        "preview": "7221e33bad246b0c58aaf5113092b155180cef885ece3422f3bc38b3d78365fc"
       }
     },
     {
@@ -12737,8 +13180,8 @@
         "probe": "tooltip"
       },
       "integrity": {
-        "source": "f7b5a3336b680b3c2827616ffc1f8659baed552c2ccb56aaaed494c474ce2967",
-        "preview": "a90d9f59118c8c6c5640bff76300850c06c8d9b5af286b8206b626c3ca4245a3"
+        "source": "66bdaa623ade3be48bf704d02743a4b2067efa95ba00e112ee054397b92f73f6",
+        "preview": "0987dcb3ac3121baaad0ccf6a7491684b140ffab01d598247b45519f52132316"
       }
     }
   ]

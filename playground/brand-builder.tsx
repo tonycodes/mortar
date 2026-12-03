@@ -69,6 +69,7 @@ const LOOK: {
     choices: [
       { value: "soft", label: "Soft (default)" },
       { value: "square", label: "Square" },
+      { value: "crisp", label: "Crisp" },
       { value: "round", label: "Round" },
       { value: "pill", label: "Pill" },
     ],

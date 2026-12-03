@@ -50,7 +50,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * activation. The button stays focusable, so focus is never lost.
    */
   loading?: boolean;
-  size?: "sm" | "md" | "lg";
+  /**
+   * sm, md (default), lg (44px) or xl (56px, 16px bold), for a full-width
+   * primary action. An xl button whose children are two plain spans, such as
+   * a label and a total, sets them at either end.
+   */
+  size?: "sm" | "md" | "lg" | "xl";
   /** Decorative icon; the text remains the accessible name. */
   icon?: ReactNode;
   iconPosition?: "start" | "end";
@@ -222,13 +227,16 @@ export function FieldLabel({
   htmlFor,
   label,
   required,
+  hidden,
 }: {
   htmlFor: string;
   label: string;
   required?: boolean;
+  /** Keep the label for assistive technology only. */
+  hidden?: boolean;
 }) {
   return (
-    <label htmlFor={htmlFor}>
+    <label htmlFor={htmlFor} className={hidden ? "m-sr-only" : undefined}>
       {label}
       {required && <RequiredMark />}
     </label>
@@ -246,6 +254,16 @@ export interface InputProps
   trailingIcon?: ReactNode;
   /** Button or menu attached to the end of the field, e.g. "Sort" or "Copy". */
   action?: ReactNode;
+  /**
+   * Hides the label visually and keeps it as the field's accessible name, for
+   * a field whose purpose is clear from a placeholder or icon, such as search.
+   */
+  labelHidden?: boolean;
+  /**
+   * md (default) matches the control height; lg is a 44px field with 14px
+   * text. Named apart from the native `size` attribute, which still works.
+   */
+  fieldSize?: "md" | "lg";
   /** Not accepted: use label, prefix, suffix or the icon slots. */
   children?: never;
 }
@@ -260,6 +278,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     leadingIcon,
     trailingIcon,
     action,
+    labelHidden,
+    fieldSize = "md",
     className,
     children: _children,
     ...props
@@ -275,9 +295,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   });
   return (
     <div {...componentRoot("Input")} className={cx("m-field", className)}>
-      <FieldLabel htmlFor={fieldId} label={label} required={props.required} />
+      <FieldLabel
+        htmlFor={fieldId}
+        label={label}
+        required={props.required}
+        hidden={labelHidden}
+      />
       <div
         className="m-input-group"
+        data-size={fieldSize === "md" ? undefined : fieldSize}
         data-invalid={!!error || undefined}
         data-leading={leadingIcon ? true : undefined}
         data-trailing={trailingIcon ? true : undefined}
@@ -675,20 +701,34 @@ export function Tabs({
   items,
   variant = "underline",
   fullWidth = false,
+  countTone = "neutral",
+  controls,
   className,
 }: {
   label: string;
   /** The selected tab's id. A value matching no tab leaves the first tab in the tab order. */
   value: string;
   onChange: (value: string) => void;
+  /**
+   * Filter mode: the id of the one element every tab controls, such as a list
+   * the tabs filter. Items then carry no `content`, no panels are rendered and
+   * that element should be `role="tabpanel"` labelled for the list it shows.
+   */
+  controls?: string;
   /** Underlined tabs (default) or filled pills. */
   variant?: "underline" | "pills";
   /** Stretch the tabs to share the full width. */
   fullWidth?: boolean;
+  /**
+   * How counts are drawn: `neutral` (default) is a quiet pill, `accent` a
+   * badge on the brand's accent fill, e.g. items in the basket per category.
+   */
+  countTone?: "neutral" | "accent";
   items: {
     id: string;
     label: string;
-    content: ReactNode;
+    /** The tab's panel. Omit it on every item when `controls` names a shared element. */
+    content?: ReactNode;
     /** Shown after the label whenever it is defined, including 0. */
     count?: number | string;
     icon?: ReactNode;
@@ -709,6 +749,7 @@ export function Tabs({
         aria-label={label}
         data-variant={variant === "underline" ? undefined : variant}
         data-full-width={fullWidth || undefined}
+        data-count-tone={countTone === "neutral" ? undefined : countTone}
         onKeyDown={(e) => {
           const focused = items.findIndex(
             (item) => tabId(item.id) === (e.target as Element).id,
@@ -723,7 +764,10 @@ export function Tabs({
           if (next === null) return;
           e.preventDefault();
           onChange(items[next].id);
-          document.getElementById(tabId(items[next].id))?.focus();
+          // The tablist's own root, so it also works inside a shadow root.
+          (e.currentTarget.getRootNode() as Document | ShadowRoot)
+            .getElementById(tabId(items[next].id))
+            ?.focus();
         }}
       >
         {items.map((item) => (
@@ -733,7 +777,7 @@ export function Tabs({
             type="button"
             role="tab"
             aria-selected={item.id === value}
-            aria-controls={`${base}-${item.id}-panel`}
+            aria-controls={controls ?? `${base}-${item.id}-panel`}
             tabIndex={item.id === focusable ? 0 : -1}
             onClick={() => onChange(item.id)}
           >
@@ -746,7 +790,7 @@ export function Tabs({
           </button>
         ))}
       </div>
-      {items.map((item) => (
+      {(controls ? [] : items).map((item) => (
         <div
           key={item.id}
           hidden={item.id !== value}

@@ -1,5 +1,5 @@
 import { KitLink, type ItemGroup } from "./navigation.js";
-import { Fragment, useId, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, type ReactNode } from "react";
 import {
   Combobox,
   ComboboxInput,
@@ -27,8 +27,53 @@ export interface SlideOverProps {
   description?: string;
   children: ReactNode;
   actions?: ReactNode;
-  /** Panel width: md (default), lg or xl. */
-  size?: "md" | "lg" | "xl";
+  /**
+   * Extra header content under the title row, such as Tabs, a search field or
+   * a status line. It stays in place while the body scrolls.
+   */
+  header?: ReactNode;
+  /**
+   * Content on the title row, between the title and the close button, such
+   * as a search field or icon buttons. In a header narrower than 480px it
+   * takes its own row under the title.
+   */
+  headerActions?: ReactNode;
+  /**
+   * `none` removes the body's padding and its scrolling, so the content can
+   * be its own layout, such as two columns that scroll separately. The
+   * content then owns its padding, scrolling and bottom safe area.
+   */
+  padding?: "default" | "none";
+  /**
+   * Edge the panel is anchored to: `end` (default) is a side panel, `bottom`
+   * is a sheet that rises from the bottom edge across the full width.
+   */
+  side?: "end" | "bottom";
+  /**
+   * Panel width for `side="end"`, or height for `side="bottom"`: md (default),
+   * lg, xl or full. `full` covers the whole page or container.
+   */
+  size?: "md" | "lg" | "xl" | "full";
+  /** Name of the close button, e.g. translated (default "Close panel"). */
+  closeLabel?: string;
+  /**
+   * `icon` (default) is an icon-only button. `labelled` is an outlined button
+   * 44px high that shows `closeLabel` as text before the icon.
+   */
+  closeVariant?: "icon" | "labelled";
+  /**
+   * `below` (default) puts the description under the title. `inline` puts it
+   * on the title row after the title, before `headerActions`; in a header
+   * narrower than 480px it is hidden there. Either way it stays the dialog's
+   * description for assistive technology.
+   */
+  descriptionPlacement?: "below" | "inline";
+  /**
+   * Called once the panel has finished sliding out after `open` went false,
+   * or straight away under reduced motion. An app whose close changes the
+   * route can set `open` to false and navigate here.
+   */
+  onAfterClose?: () => void;
   /** Class on the sliding panel. */
   className?: string;
   /**
@@ -44,16 +89,31 @@ export function SlideOver({
   description,
   children,
   actions,
+  header: headerContent,
+  headerActions,
+  padding = "default",
+  side = "end",
   size = "md",
+  closeLabel = "Close panel",
+  closeVariant = "icon",
+  descriptionPlacement = "below",
+  onAfterClose,
   className,
   portal = "document",
 }: SlideOverProps) {
   const titleId = useId();
+  const descriptionId = useId();
   const panelClass = cx("m-slide-over", className);
   const panelSize = size === "md" ? undefined : size;
+  const panelSide = side === "end" ? undefined : side;
   const header = (
     <header>
-      <div>
+      <div
+        className="m-slide-over-title"
+        data-description={
+          descriptionPlacement === "below" ? undefined : descriptionPlacement
+        }
+      >
         {portal === "contained" ? (
           <h2 id={titleId}>{title}</h2>
         ) : (
@@ -61,14 +121,27 @@ export function SlideOver({
         )}
         {description &&
           (portal === "contained" ? (
-            <p>{description}</p>
+            <p id={descriptionId}>{description}</p>
           ) : (
             <Description>{description}</Description>
           ))}
       </div>
-      <Button variant="ghost" onClick={onClose} aria-label="Close panel">
-        <Close />
-      </Button>
+      {headerActions && (
+        <div className="m-slide-over-header-actions">{headerActions}</div>
+      )}
+      {closeVariant === "labelled" ? (
+        <button type="button" className="m-slide-over-close" onClick={onClose}>
+          {closeLabel}
+          <Close />
+        </button>
+      ) : (
+        <Button variant="ghost" icon={<Close />} iconOnly onClick={onClose}>
+          {closeLabel}
+        </Button>
+      )}
+      {headerContent && (
+        <div className="m-slide-over-header">{headerContent}</div>
+      )}
     </header>
   );
   const body = (
@@ -76,6 +149,7 @@ export function SlideOver({
       {header}
       <div className="m-slide-over-body">{children}</div>
       {actions && <footer className="m-actions">{actions}</footer>}
+      <LeaveSignal open={open} onLeft={onAfterClose} />
     </>
   );
   return (
@@ -85,22 +159,49 @@ export function SlideOver({
       component="SlideOver"
       portal={portal}
       labelledBy={portal === "contained" ? titleId : undefined}
+      describedBy={
+        portal === "contained" && description ? descriptionId : undefined
+      }
     >
       {portal === "contained" ? (
         <div
           className={panelClass}
+          data-side={panelSide}
           data-size={panelSize}
+          data-padding={padding === "default" ? undefined : padding}
           onClick={(event) => event.stopPropagation()}
         >
           {body}
         </div>
       ) : (
-        <DialogPanel transition className={panelClass} data-size={panelSize}>
+        <DialogPanel
+          transition
+          className={panelClass}
+          data-side={panelSide}
+          data-size={panelSize}
+          data-padding={padding === "default" ? undefined : padding}
+        >
           {body}
         </DialogPanel>
       )}
     </DialogFrame>
   );
+}
+
+/**
+ * Rendered inside an overlay's panel, which is unmounted only once it has
+ * eased out: unmounting after `open` went false means the leave has finished.
+ */
+function LeaveSignal({ open, onLeft }: { open: boolean; onLeft?: () => void }) {
+  const state = useRef({ open, onLeft });
+  state.current = { open, onLeft };
+  useEffect(
+    () => () => {
+      if (!state.current.open) state.current.onLeft?.();
+    },
+    [],
+  );
+  return null;
 }
 
 export interface CommandItem {

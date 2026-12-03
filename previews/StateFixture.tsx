@@ -245,6 +245,26 @@ export function StateFixture({ name, state }: { name: string; state: string }) {
         />
       );
       break;
+    case "QuantityStepper":
+      content = (
+        <UI.QuantityStepper
+          label="Example quantity"
+          disabled={disabled}
+          value={1}
+          onChange={changed}
+        />
+      );
+      break;
+    case "MenuList":
+      content = (
+        <UI.MenuList
+          label="Menu"
+          groups={[]}
+          empty={{ title: "No records" }}
+          onAdd={changed}
+        />
+      );
+      break;
     case "TimeSlots":
       content = (
         <UI.TimeSlots

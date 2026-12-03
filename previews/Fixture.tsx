@@ -31,7 +31,10 @@ export function PreviewCase({ name }: { name: string }) {
     [support, setSupport] = useState(4),
     [teamSeats, setTeamSeats] = useState(3),
     [storage, setStorage] = useState(0.5),
-    [slot, setSlot] = useState("");
+    [slot, setSlot] = useState(""),
+    [tickets, setTickets] = useState(2),
+    [guests, setGuests] = useState(1),
+    [course, setCourse] = useState("all");
   const controls = (
     <UI.Input
       label="Project name"
@@ -85,6 +88,12 @@ export function PreviewCase({ name }: { name: string }) {
               Edit project
             </UI.Button>
           </div>
+          <div className="max-w-sm">
+            <UI.Button size="xl" variant="accent" className="w-full">
+              <span>Checkout</span>
+              <span>£24.50</span>
+            </UI.Button>
+          </div>
           <output aria-label="Action result">
             {checked ? "saved" : "idle"}
           </output>
@@ -131,6 +140,13 @@ export function PreviewCase({ name }: { name: string }) {
             }
           />
           <UI.Input label="Website" prefix="https://" suffix=".com" />
+          <UI.Input
+            label="Search the menu"
+            labelHidden
+            fieldSize="lg"
+            type="search"
+            placeholder="Search the menu"
+          />
         </>
       );
       break;
@@ -381,6 +397,33 @@ export function PreviewCase({ name }: { name: string }) {
               { id: "yearly", label: "Yearly", content: <p>Billed yearly</p> },
             ]}
           />
+          <UI.Stack gap="sm">
+            <UI.Tabs
+              label="Menu sections"
+              variant="pills"
+              controls="menu-results"
+              countTone="accent"
+              value={course}
+              onChange={setCourse}
+              items={[
+                { id: "all", label: "All", count: 3 },
+                { id: "mains", label: "Mains", count: 2 },
+                { id: "drinks", label: "Drinks", count: 1 },
+              ]}
+            />
+            <div id="menu-results" role="tabpanel" aria-label="Dishes">
+              <UI.Text>
+                {[
+                  { name: "Margherita", course: "mains" },
+                  { name: "Aubergine parmigiana", course: "mains" },
+                  { name: "Blood orange soda", course: "drinks" },
+                ]
+                  .filter((dish) => course === "all" || dish.course === course)
+                  .map((dish) => dish.name)
+                  .join(", ")}
+              </UI.Text>
+            </div>
+          </UI.Stack>
         </UI.Stack>
       );
       break;
@@ -1642,15 +1685,29 @@ export function PreviewCase({ name }: { name: string }) {
       break;
     case "SegmentedControl":
       example = (
-        <UI.SegmentedControl
-          label="View"
-          value={value}
-          onChange={setValue}
-          options={[
-            { value: "first", label: "Overview" },
-            { value: "second", label: "Activity" },
-          ]}
-        />
+        <UI.Stack gap="xl">
+          <UI.SegmentedControl
+            label="View"
+            value={value}
+            onChange={setValue}
+            options={[
+              { value: "first", label: "Overview" },
+              { value: "second", label: "Activity" },
+            ]}
+          />
+          <div className="max-w-xs">
+            <UI.SegmentedControl
+              label="How you get it"
+              layout="fill"
+              value={value}
+              onChange={setValue}
+              options={[
+                { value: "first", label: "Collection" },
+                { value: "second", label: "Delivery" },
+              ]}
+            />
+          </div>
+        </UI.Stack>
       );
       break;
     case "CodeBlock":
@@ -1910,6 +1967,35 @@ export function PreviewCase({ name }: { name: string }) {
             value={storage}
             onChange={setStorage}
           />
+        </UI.Stack>
+      );
+      break;
+    case "QuantityStepper":
+      example = (
+        <UI.Stack gap="lg">
+          <UI.Stack direction="row" gap="md" align="center">
+            <UI.QuantityStepper
+              label="Tickets"
+              name="tickets"
+              max={6}
+              value={tickets}
+              onChange={setTickets}
+            />
+            <p>
+              Tickets: <output aria-label="Ticket count">{tickets}</output>
+            </p>
+          </UI.Stack>
+          <UI.Stack direction="row" gap="md" align="center">
+            <UI.QuantityStepper
+              label="Guests"
+              size="sm"
+              min={1}
+              max={4}
+              value={guests}
+              onChange={setGuests}
+            />
+            <UI.Text>Small, from 1 to 4</UI.Text>
+          </UI.Stack>
         </UI.Stack>
       );
       break;

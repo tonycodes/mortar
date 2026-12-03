@@ -10,7 +10,13 @@ import { DialogPanel, DialogTitle, Description } from "@headlessui/react";
 import { Button, Input, type LinkAction, type Tone } from "./primitives.js";
 import { KitLink } from "./navigation.js";
 import { Check, Close } from "./icons.js";
-import { DialogFrame, componentRoot, cx, focusAway } from "./internal.js";
+import {
+  DialogFrame,
+  componentRoot,
+  cx,
+  focusAway,
+  type OverlayPortal,
+} from "./internal.js";
 
 export interface ToastAction {
   label: string;
@@ -285,6 +291,7 @@ export function ConfirmDialog({
   loading = false,
   tone = "danger",
   className,
+  portal = "document",
 }: {
   open: boolean;
   onClose: () => void;
@@ -301,55 +308,86 @@ export function ConfirmDialog({
   tone?: "default" | "danger";
   /** On the dialog panel. */
   className?: string;
+  /**
+   * document (default) portals over the page. contained keeps the overlay
+   * inside the nearest ThemeProvider scope="container" host.
+   */
+  portal?: OverlayPortal;
 }) {
+  const titleId = useId();
+  const contained = portal === "contained";
+  const panelClass = cx("m-dialog-panel", "m-confirm", className);
   const [typed, setTyped] = useState("");
   useEffect(() => {
     if (!open) setTyped("");
   }, [open]);
   const ready = !confirmationText || typed === confirmationText;
   const danger = tone === "danger";
-  return (
-    <DialogFrame open={open} onClose={onClose} component="ConfirmDialog">
-      <div className="m-dialog-position">
-        <DialogPanel
-          transition
-          className={cx("m-dialog-panel", "m-confirm", className)}
+  const form = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready && !loading) onConfirm();
+      }}
+    >
+      <div className="m-confirm-body">
+        {contained ? (
+          <h2 id={titleId}>{title}</h2>
+        ) : (
+          <DialogTitle>{title}</DialogTitle>
+        )}
+        {contained ? (
+          <div>{description}</div>
+        ) : (
+          <Description as="div">{description}</Description>
+        )}
+        {confirmationText && (
+          <Input
+            label={`Type ${confirmationText} to confirm`}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+          />
+        )}
+      </div>
+      <div className="m-confirm-actions">
+        <Button variant="secondary" onClick={onClose}>
+          {cancelLabel}
+        </Button>
+        <Button
+          type="submit"
+          variant={danger ? "danger" : "primary"}
+          data-solid={danger || undefined}
+          disabled={!ready}
+          loading={loading}
         >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (ready && !loading) onConfirm();
-            }}
+          {confirmLabel}
+        </Button>
+      </div>
+    </form>
+  );
+  return (
+    <DialogFrame
+      open={open}
+      onClose={onClose}
+      component="ConfirmDialog"
+      portal={portal}
+      labelledBy={contained ? titleId : undefined}
+    >
+      <div className="m-dialog-position">
+        {contained ? (
+          <div
+            className={panelClass}
+            onClick={(event) => event.stopPropagation()}
           >
-            <div className="m-confirm-body">
-              <DialogTitle>{title}</DialogTitle>
-              <Description as="div">{description}</Description>
-              {confirmationText && (
-                <Input
-                  label={`Type ${confirmationText} to confirm`}
-                  value={typed}
-                  onChange={(e) => setTyped(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              )}
-            </div>
-            <div className="m-confirm-actions">
-              <Button variant="secondary" onClick={onClose}>
-                {cancelLabel}
-              </Button>
-              <Button
-                type="submit"
-                variant={danger ? "danger" : "primary"}
-                data-solid={danger || undefined}
-                disabled={!ready}
-                loading={loading}
-              >
-                {confirmLabel}
-              </Button>
-            </div>
-          </form>
-        </DialogPanel>
+            {form}
+          </div>
+        ) : (
+          <DialogPanel transition className={panelClass}>
+            {form}
+          </DialogPanel>
+        )}
       </div>
     </DialogFrame>
   );
@@ -409,6 +447,70 @@ export function SaveBar({
         </div>
       )}
     </>
+  );
+}
+
+export interface LauncherBarProps {
+  /** Accessible name of the bar's region, e.g. "Order online". */
+  label: string;
+  /** Status line, e.g. "Open until 10pm" or "2 items · £18.50". Announced when it changes. */
+  title: ReactNode;
+  /** Second line under the title, e.g. the venue's name. Hidden while the bar is narrower than 480px. */
+  description?: ReactNode;
+  /** Decorative icon or logo before the text. */
+  icon?: ReactNode;
+  /** Buttons at the end, e.g. the one that opens a SlideOver. */
+  actions?: ReactNode;
+  /** Surface: default, or inverse for the opposite appearance. */
+  tone?: "default" | "inverse";
+  /**
+   * fixed (default) pins the bar to the bottom of the viewport, clear of the
+   * device's home indicator. static leaves it in the page flow, e.g. at the
+   * bottom of a panel.
+   */
+  position?: "fixed" | "static";
+  id?: string;
+  className?: string;
+}
+
+/**
+ * A bar along the bottom edge that stays on screen while something is closed
+ * or in progress: a status line and the actions that open it, such as an
+ * embedded ordering widget's "View basket". Reserve space for it at the end
+ * of the page so it never covers content.
+ */
+export function LauncherBar({
+  label,
+  title,
+  description,
+  icon,
+  actions,
+  tone = "default",
+  position = "fixed",
+  id,
+  className,
+}: LauncherBarProps) {
+  return (
+    <section
+      id={id}
+      {...componentRoot("LauncherBar")}
+      className={cx("m-launcher-bar", className)}
+      aria-label={label}
+      data-tone={tone === "default" ? undefined : tone}
+      data-position={position === "fixed" ? undefined : position}
+    >
+      {icon && (
+        <span className="m-launcher-bar-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      {/* Stays mounted and changes content, so each status is read once. */}
+      <div className="m-launcher-bar-text" role="status">
+        <strong>{title}</strong>
+        {description && <span>{description}</span>}
+      </div>
+      {actions && <div className="m-actions">{actions}</div>}
+    </section>
   );
 }
 

@@ -172,3 +172,107 @@ export function NumberInput({
     </div>
   );
 }
+
+/**
+ * A compact − value + control for a quantity that is only ever nudged, such as
+ * a basket line. Unlike NumberInput it has no text box and no visible label:
+ * both buttons are in the tab order, stay focusable at a limit and the new
+ * value is announced. With `min={0}` (default) the consumer treats 0 as
+ * "remove".
+ */
+export function QuantityStepper({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max,
+  step = 1,
+  size = "md",
+  variant = "outlined",
+  decreaseLabel,
+  increaseLabel,
+  name,
+  disabled,
+  id,
+  className,
+}: {
+  /** Accessible name of the group; the buttons are "Decrease <label>" and "Increase <label>". */
+  label: string;
+  /** Whole accessible name of the minus button, e.g. translated (default "Decrease <label>"). */
+  decreaseLabel?: string;
+  /** Whole accessible name of the plus button, e.g. translated (default "Increase <label>"). */
+  increaseLabel?: string;
+  value: number;
+  /** Called with the new number, already clamped to min and max. */
+  onChange: (value: number) => void;
+  /** Lowest value (default 0). */
+  min?: number;
+  max?: number;
+  /** Amount each press changes the value by (default 1). */
+  step?: number;
+  /** md (default) uses the control height; sm is for dense rows and keeps the touch target. */
+  size?: "sm" | "md";
+  /**
+   * `outlined` (default) is a bordered pill. `plain` has no border: two text
+   * buttons 32px wide and 44px high around the value, for a dense order line.
+   */
+  variant?: "outlined" | "plain";
+  /** Form field name; the number is submitted from a hidden input. */
+  name?: string;
+  disabled?: boolean;
+  id?: string;
+  /** On the root element. */
+  className?: string;
+}) {
+  const decimals = places(step);
+  const clamp = (n: number) => {
+    let next = Math.max(min, n);
+    if (max !== undefined) next = Math.min(max, next);
+    return Number(next.toFixed(decimals));
+  };
+  const button = (direction: -1 | 1) => {
+    const off =
+      disabled ||
+      (direction < 0 ? value <= min : max !== undefined && value >= max);
+    return (
+      <button
+        type="button"
+        className="m-quantity-step"
+        aria-label={
+          direction < 0
+            ? (decreaseLabel ?? `Decrease ${label}`)
+            : (increaseLabel ?? `Increase ${label}`)
+        }
+        aria-disabled={off || undefined}
+        disabled={disabled}
+        onClick={() => {
+          if (off) return;
+          const next = clamp(value + direction * step);
+          if (next !== value) onChange(next);
+        }}
+      >
+        <span aria-hidden="true">{direction < 0 ? "−" : "+"}</span>
+      </button>
+    );
+  };
+  return (
+    <div
+      id={id}
+      {...componentRoot("QuantityStepper")}
+      className={cx("m-quantity-stepper", className)}
+      role="group"
+      aria-label={label}
+      data-size={size === "md" ? undefined : size}
+      data-variant={variant === "outlined" ? undefined : variant}
+      data-disabled={disabled || undefined}
+    >
+      {button(-1)}
+      {/* Stays mounted and changes content, so each new value is read once. */}
+      <span className="m-quantity-value" role="status" aria-atomic="true">
+        {value}
+      </span>
+      {button(1)}
+      {name && <input type="hidden" name={name} value={value} />}
+    </div>
+  );
+}

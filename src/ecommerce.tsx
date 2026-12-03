@@ -1,5 +1,6 @@
 import { KitImage, type ImageFallback } from "./image.js";
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -7,7 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { KitLink } from "./navigation.js";
+import { KitLink, type ItemGroup } from "./navigation.js";
 import {
   ActionLink,
   Button,
@@ -16,8 +17,9 @@ import {
   Modal,
 } from "./primitives.js";
 import { Avatar, FilterChip } from "./display.js";
+import { QuantityStepper } from "./number.js";
 import { ProgressSteps, type ProgressStep } from "./application.js";
-import { ChevronDown, Star } from "./icons.js";
+import { ChevronDown, Info, Star } from "./icons.js";
 import { childLevel, headingTag, type HeadingLevel } from "./heading.js";
 import {
   AsComponentRoot,
@@ -322,10 +324,12 @@ export function ProductOverview({
 export interface CartItem {
   id: string;
   name: string;
-  href: string;
+  /** Links the name to the product page; without it the name is plain text. */
+  href?: string;
   price: string;
   quantity: number;
-  image: ProductImage;
+  /** Without it the line has no image column. */
+  image?: ProductImage;
   /** Chosen options, e.g. "Natural · Small". */
   meta?: string;
   /** Availability note, e.g. "In stock" or "Ships in 3 weeks". */
@@ -345,6 +349,26 @@ export interface ShoppingCartProps {
   onRemove: (id: string) => void;
   /** Accessible name of the list of lines. */
   label?: string;
+  /**
+   * `list` (default) is a full bag page: large image, a quantity select and a
+   * Remove button. `compact` is for a narrow order column or basket panel:
+   * one tight row per line with a QuantityStepper; stepping below 1 removes
+   * the line.
+   */
+  layout?: "list" | "compact";
+  /**
+   * `compact` only. `end` (default) puts an outlined stepper after the price.
+   * `start` is an order line: a borderless stepper first, then the name with
+   * `meta` under it (one line each), then the price.
+   */
+  stepper?: "end" | "start";
+  /** Accessible name of a line's quantity control (default "Quantity, <name>"). */
+  quantityLabel?: (name: string) => string;
+  /** `compact` only: name of the minus button (default "Decrease Quantity, <name>"). */
+  decreaseLabel?: (name: string) => string;
+  /** `compact` only: name of the plus button (default "Increase Quantity, <name>"). */
+  increaseLabel?: (name: string) => string;
+  /** Highest quantity offered on a line (default 8). */
   maxQuantity?: number;
   /** Level of each line's product name, and of the empty state's title (default 3). */
   headingLevel?: HeadingLevel;
@@ -423,6 +447,11 @@ function CartLines({
   onQuantityChange,
   onRemove,
   label = "Items in your bag",
+  layout = "list",
+  stepper = "end",
+  quantityLabel = (name) => `Quantity, ${name}`,
+  decreaseLabel,
+  increaseLabel,
   maxQuantity = 8,
   headingLevel = 3,
   empty = {
@@ -445,8 +474,10 @@ function CartLines({
     const pending = removing.current;
     if (!pending || items.some((item) => item.id === pending.id)) return;
     removing.current = null;
-    const buttons =
-      root.current?.querySelectorAll<HTMLButtonElement>(".m-cart-remove");
+    // The next line's Remove button, or its stepper's − in the compact layout.
+    const buttons = root.current?.querySelectorAll<HTMLButtonElement>(
+      ".m-cart-remove, .m-quantity-step:first-child",
+    );
     if (buttons?.length)
       buttons[Math.min(pending.index, buttons.length - 1)].focus();
     else root.current?.focus();
@@ -473,6 +504,10 @@ function CartLines({
       id={id}
       {...componentRoot("ShoppingCart", isRoot)}
       className={cx("m-cart", className)}
+      data-layout={layout === "list" ? undefined : layout}
+      data-stepper={
+        layout === "compact" && stepper === "start" ? stepper : undefined
+      }
       aria-label={label}
       ref={root as RefObject<HTMLUListElement>}
     >
@@ -482,22 +517,65 @@ function CartLines({
           { length: Math.max(maxQuantity, item.quantity) },
           (_, i) => i + 1,
         );
+        const remove = () => {
+          removing.current = { index, id: item.id };
+          onRemove(item.id);
+        };
+        const image = item.image && (
+          <div className="m-product-image">
+            <KitImage {...item.image} loading="lazy" />
+          </div>
+        );
+        const title = (
+          <Heading className="m-cart-item-title">
+            {item.href ? (
+              <KitLink href={item.href}>{item.name}</KitLink>
+            ) : (
+              item.name
+            )}
+          </Heading>
+        );
+        if (layout === "compact") {
+          const control = (
+            <QuantityStepper
+              label={quantityLabel(item.name)}
+              decreaseLabel={decreaseLabel?.(item.name)}
+              increaseLabel={increaseLabel?.(item.name)}
+              size="sm"
+              variant={stepper === "start" ? "plain" : undefined}
+              value={item.quantity}
+              max={Math.max(maxQuantity, item.quantity)}
+              onChange={(quantity) =>
+                quantity < 1 ? remove() : onQuantityChange(item.id, quantity)
+              }
+            />
+          );
+          return (
+            <li key={item.id}>
+              {stepper === "start" && control}
+              {image}
+              <div className="m-cart-info">
+                {title}
+                {item.meta && <p className="m-product-meta">{item.meta}</p>}
+                {item.stock && <p className="m-cart-stock">{item.stock}</p>}
+              </div>
+              <p className="m-product-price">{item.price}</p>
+              {stepper !== "start" && control}
+            </li>
+          );
+        }
         return (
           <li key={item.id}>
-            <div className="m-product-image">
-              <KitImage {...item.image} loading="lazy" />
-            </div>
+            {image}
             <div className="m-cart-info">
-              <Heading className="m-cart-item-title">
-                <KitLink href={item.href}>{item.name}</KitLink>
-              </Heading>
+              {title}
               {item.meta && <p className="m-product-meta">{item.meta}</p>}
               <p className="m-product-price">{item.price}</p>
               {item.stock && <p className="m-cart-stock">{item.stock}</p>}
             </div>
             <div className="m-cart-controls">
               <label className="m-sr-only" htmlFor={quantityId}>
-                Quantity, {item.name}
+                {quantityLabel(item.name)}
               </label>
               <div className="m-select-control">
                 <select
@@ -515,14 +593,7 @@ function CartLines({
                 </select>
                 <ChevronDown />
               </div>
-              <button
-                type="button"
-                className="m-cart-remove"
-                onClick={() => {
-                  removing.current = { index, id: item.id };
-                  onRemove(item.id);
-                }}
-              >
+              <button type="button" className="m-cart-remove" onClick={remove}>
                 Remove<span className="m-sr-only"> {item.name}</span>
               </button>
             </div>
@@ -530,6 +601,310 @@ function CartLines({
         );
       })}
     </ul>
+  );
+}
+
+export interface MenuListTag {
+  label: string;
+  /** neutral (default), success or warning. */
+  tone?: "neutral" | "success" | "warning";
+}
+export interface MenuListItem {
+  id: string;
+  name: string;
+  /** Formatted price, e.g. "£9.50". */
+  price: string;
+  description?: string;
+  /** Without it the row has no image box. A failed image shows the fallback. */
+  image?: ProductImage;
+  /** Short note after the name, e.g. "Vegan" or "New". */
+  badge?: string;
+  /**
+   * Short chips under the description, e.g. dietary tags (`success`) and
+   * allergens (`warning`). They show at every width. The tone is colour
+   * only, so the label says what it means: "Contains nuts", not "Nuts".
+   */
+  tags?: MenuListTag[];
+  /** One muted line under the description, e.g. "450 kcal" or "Customisable". */
+  note?: string;
+  /** How many are in the basket; shown as a badge when above 0. */
+  quantity?: number;
+  /** Cannot be added, e.g. sold out. The row says why through `badge`. */
+  disabled?: boolean;
+}
+export interface MenuListGroup extends ItemGroup<MenuListItem> {
+  /** The section's id, e.g. for category tabs that scroll to it. */
+  id?: string;
+}
+export interface MenuListProps {
+  /** Accessible name of the menu. */
+  label: string;
+  /** Sections with sticky headings, e.g. Starters, Mains, Drinks. */
+  groups: MenuListGroup[];
+  /** Tapping a row adds one of that item. */
+  onAdd: (id: string) => void;
+  /**
+   * Takes one off. With it, a row whose quantity is above 0 shows a
+   * "Remove one" button beside its badge.
+   */
+  onRemove?: (id: string) => void;
+  /**
+   * With it, each row gets a separate details button that calls it, e.g. to
+   * open the item's allergens and options. Tapping the row still adds one.
+   */
+  onDetails?: (id: string) => void;
+  /** Accessible name of a row's add button (default "Add <name>"). */
+  addLabel?: (name: string) => string;
+  /** Accessible name of the remove button (default "Remove one <name>"). */
+  removeLabel?: (name: string) => string;
+  /** Accessible name of the details button (default "Details, <name>"). */
+  detailsLabel?: (name: string) => string;
+  /** Screen-reader text of the quantity badge (default "<n> in basket"). */
+  quantityLabel?: (quantity: number) => string;
+  /**
+   * When rows show their image: `always` (default), or `wide` to drop it,
+   * and keep one line of description, while the menu is narrower than 480px
+   * (a phone, or a slim column).
+   */
+  images?: "always" | "wide";
+  /**
+   * 2 lays each section's rows out in two columns while the menu is at least
+   * 720px wide, and in one column below that. Headings stay full width.
+   */
+  columns?: 1 | 2;
+  /**
+   * `compact` is a dense ordering row: every row has a 56px tile (the photo,
+   * or the name's first letter), the tags and description share one line
+   * with the tags first, and the price sits at the end with `note` under it.
+   */
+  density?: "default" | "compact";
+  /** Level of the section headings (default 3). */
+  headingLevel?: HeadingLevel;
+  /** Shown when no group has items, e.g. after a filter. */
+  empty?: EmptyContent;
+  id?: string;
+  className?: string;
+}
+
+/** The inside of a row's add button; `name` already carries the add label. */
+function DefaultRow({ item, name }: { item: MenuListItem; name: ReactNode }) {
+  return (
+    <>
+      {item.image && (
+        <span className="m-menu-list-image">
+          <KitImage {...item.image} loading="lazy" />
+        </span>
+      )}
+      <span className="m-menu-list-text">
+        <span className="m-menu-list-name">
+          {name}
+          {item.badge && (
+            <span className="m-menu-list-badge">{item.badge}</span>
+          )}
+        </span>
+        {item.description && (
+          <span className="m-menu-list-description">{item.description}</span>
+        )}
+        {item.tags && item.tags.length > 0 && (
+          <span className="m-menu-list-tags">
+            {item.tags.map((tag) => (
+              <Fragment key={tag.label}>
+                <span
+                  className="m-menu-list-tag"
+                  data-tone={
+                    tag.tone && tag.tone !== "neutral" ? tag.tone : undefined
+                  }
+                >
+                  {tag.label}
+                </span>{" "}
+              </Fragment>
+            ))}
+          </span>
+        )}
+        {item.note && <span className="m-menu-list-note">{item.note}</span>}
+        <span className="m-product-price">{item.price}</span>
+      </span>
+    </>
+  );
+}
+
+/**
+ * density="compact": a tile on every row, tags and description on one line
+ * with the tags first so allergens survive the ellipsis, price at the end.
+ */
+function CompactRow({ item, name }: { item: MenuListItem; name: ReactNode }) {
+  const summary = [
+    item.tags?.map((tag) => tag.label).join(", "),
+    item.description,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <>
+      <span className="m-menu-list-image">
+        {item.image ? (
+          <KitImage {...item.image} loading="lazy" />
+        ) : (
+          <span className="m-menu-list-initial" aria-hidden="true">
+            {Array.from(item.name.trim())[0]?.toUpperCase()}
+          </span>
+        )}
+      </span>
+      <span className="m-menu-list-text">
+        <span className="m-menu-list-name">
+          {name}
+          {item.badge && (
+            <span className="m-menu-list-badge">{item.badge}</span>
+          )}
+        </span>
+        {summary && <span className="m-menu-list-summary">{summary}</span>}
+      </span>
+      <span className="m-menu-list-end">
+        <span className="m-product-price">{item.price}</span>
+        {item.note && <span className="m-menu-list-note">{item.note}</span>}
+      </span>
+    </>
+  );
+}
+
+/**
+ * A menu of things to order: sections with sticky headings whose rows add one
+ * on tap. A row in the basket shows its quantity and, with `onRemove`, a
+ * button that takes one off; when that button goes (quantity back to 0) focus
+ * moves to the row's add button.
+ */
+export function MenuList({
+  label,
+  groups,
+  onAdd,
+  onRemove,
+  onDetails,
+  addLabel = (name) => `Add ${name}`,
+  removeLabel = (name) => `Remove one ${name}`,
+  detailsLabel = (name) => `Details, ${name}`,
+  quantityLabel = (quantity) => `${quantity} in basket`,
+  images = "always",
+  columns = 1,
+  density = "default",
+  headingLevel = 3,
+  empty = { title: "Nothing to show" },
+  id,
+  className,
+}: MenuListProps) {
+  const base = useId();
+  const Heading = headingTag(headingLevel);
+  const root = useRef<HTMLDivElement>(null);
+  // The row whose "Remove one" was pressed, until its quantity is known.
+  const removed = useRef<string | null>(null);
+  useEffect(() => {
+    const itemId = removed.current;
+    if (!itemId) return;
+    removed.current = null;
+    const row = [
+      ...(root.current?.querySelectorAll<HTMLElement>("[data-item]") ?? []),
+    ].find((element) => element.dataset.item === itemId);
+    if (row && !row.querySelector(".m-menu-list-remove"))
+      row.querySelector<HTMLButtonElement>(".m-menu-list-add")?.focus();
+  }, [groups]);
+  const shown = groups.filter((group) => group.items.length);
+  return (
+    <div
+      id={id}
+      {...componentRoot("MenuList")}
+      className={cx("m-menu-list", className)}
+      data-images={images === "always" ? undefined : images}
+      data-columns={columns === 1 ? undefined : columns}
+      data-density={density === "default" ? undefined : density}
+      role="group"
+      aria-label={label}
+      ref={root}
+    >
+      {!shown.length && (
+        <EmptyState
+          title={empty.title}
+          description={empty.description}
+          action={empty.action}
+          headingLevel={headingLevel}
+        />
+      )}
+      {shown.map((group, index) => {
+        const headingId = `${base}-${index}`;
+        return (
+          <section key={group.id ?? group.label} id={group.id}>
+            <Heading id={headingId} className="m-menu-list-heading">
+              {group.label}
+            </Heading>
+            <ul aria-labelledby={headingId}>
+              {group.items.map((item) => {
+                const quantity = item.quantity ?? 0;
+                const name = item.disabled ? (
+                  item.name
+                ) : (
+                  <>
+                    <span className="m-sr-only">{addLabel(item.name)}</span>
+                    <span aria-hidden="true">{item.name}</span>
+                  </>
+                );
+                return (
+                  <li
+                    key={item.id}
+                    data-item={item.id}
+                    data-selected={quantity > 0 || undefined}
+                  >
+                    <button
+                      type="button"
+                      className="m-menu-list-add"
+                      aria-disabled={item.disabled || undefined}
+                      onClick={() => {
+                        if (!item.disabled) onAdd(item.id);
+                      }}
+                    >
+                      {density === "compact" ? (
+                        <CompactRow item={item} name={name} />
+                      ) : (
+                        <DefaultRow item={item} name={name} />
+                      )}
+                      {quantity > 0 && (
+                        <span className="m-menu-list-quantity">
+                          <span aria-hidden="true">{quantity}</span>
+                          <span className="m-sr-only">
+                            {" "}
+                            {quantityLabel(quantity)}
+                          </span>
+                        </span>
+                      )}
+                    </button>
+                    {onDetails && (
+                      <button
+                        type="button"
+                        className="m-menu-list-details"
+                        aria-label={detailsLabel(item.name)}
+                        onClick={() => onDetails(item.id)}
+                      >
+                        <Info />
+                      </button>
+                    )}
+                    {onRemove && quantity > 0 && (
+                      <button
+                        type="button"
+                        className="m-menu-list-remove"
+                        aria-label={removeLabel(item.name)}
+                        onClick={() => {
+                          removed.current = item.id;
+                          onRemove(item.id);
+                        }}
+                      >
+                        <span aria-hidden="true">−</span>
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

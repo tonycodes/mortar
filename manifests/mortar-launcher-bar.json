@@ -1,0 +1,38 @@
+{
+  "id": "mortar-launcher-bar",
+  "logicalId": "launcher-bar",
+  "name": "LauncherBar",
+  "description": "A bar fixed along the bottom edge with a status line and actions, shown while something is closed or in progress, such as an embedded ordering widget's launcher.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "LauncherBar",
+  "source": "src/feedback.tsx",
+  "capabilities": ["status"],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "label": "string (accessible name of the bar's region)",
+      "title": "ReactNode (status line; announced when it changes)",
+      "description": "ReactNode (second line under the title, e.g. the venue's name; hidden while the bar is narrower than 480px)",
+      "icon": "ReactNode (decorative icon or logo before the text)",
+      "actions": "ReactNode (buttons at the end, e.g. the one that opens a SlideOver)",
+      "tone": "\"default\" | \"inverse\"",
+      "position": "\"fixed\" | \"static\" (fixed pins it to the bottom of the viewport; static leaves it in the page flow)",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { LauncherBar } from @tonycodes-ui/mortar. Use it for the closed state of something that opens over the page, with the action that opens it (for example a SlideOver with side=\"bottom\"). Reserve space at the end of the page for the fixed bar so it never covers content. Keep title and description to one short line each; they truncate.",
+    "avoid": "Do not use it for unsaved changes (use SaveBar), for a site-wide announcement (use Banner) or for page navigation. Do not stack more than one fixed bar.",
+    "accessibility": "The root is a region named by label. Title and description sit in a status region that stays mounted, so a change such as \"2 items · £18.50\" is announced once. The icon is decorative. The fixed bar adds the device's bottom safe-area inset to its padding.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/LauncherBarPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-launcher-bar",
+    "states": []
+  }
+}

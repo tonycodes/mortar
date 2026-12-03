@@ -4,14 +4,18 @@ import {
   ActionLink,
   Button,
   Checkbox,
+  ConfirmDialog,
   Dropdown,
   Input,
   Listbox,
   MetricGroup,
   Modal,
+  MenuList,
   Notice,
   SaveBar,
   SegmentedControl,
+  ShoppingCart,
+  SlideOver,
   Switch,
   Tabs,
   ThemeProvider,
@@ -153,6 +157,137 @@ function ContainedModalCase() {
     </>
   );
 }
+
+// A bottom sheet with a confirmation over it, both kept inside the widget.
+function ContainedSheetCase({ size }: { size: "lg" | "full" }) {
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>View basket</Button>
+      <output aria-label="Basket state">{cleared ? "cleared" : "full"}</output>
+      <SlideOver
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Your order"
+        description="Bella Napoli, Leeds"
+        closeLabel="Close order"
+        side="bottom"
+        size={size}
+        portal="contained"
+        header={<p data-testid="sheet-header">Collection in 20 minutes</p>}
+        actions={<Button onClick={() => setOpen(false)}>Checkout</Button>}
+      >
+        <Button variant="secondary" onClick={() => setConfirming(true)}>
+          Clear basket
+        </Button>
+      </SlideOver>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => {
+          setCleared(true);
+          setConfirming(false);
+        }}
+        title="Clear your basket?"
+        description="This removes every item."
+        confirmLabel="Clear"
+        portal="contained"
+      />
+    </>
+  );
+}
+
+// padding="none": the app's own two panes, each scrolling on its own, with a
+// search field on the title row.
+function PanesSheetCase() {
+  const [open, setOpen] = useState(false);
+  const pane = (name: string) => (
+    <div
+      data-testid={name}
+      style={{ flex: 1, minWidth: 0, overflowY: "auto", padding: 12 }}
+    >
+      {Array.from({ length: 40 }, (_, i) => (
+        <p key={i}>
+          {name} row {i + 1}
+        </p>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open menu</Button>
+      <SlideOver
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Bella Napoli"
+        side="bottom"
+        size="full"
+        padding="none"
+        closeVariant="labelled"
+        closeLabel="Close"
+        portal="contained"
+        headerActions={
+          <input
+            type="search"
+            aria-label="Search the menu"
+            style={{ width: 160 }}
+          />
+        }
+        header={<p data-testid="sheet-header">Collection in 20 minutes</p>}
+      >
+        <div
+          data-testid="panes"
+          style={{ display: "flex", flex: 1, minHeight: 0 }}
+        >
+          {pane("menu")}
+          {pane("order")}
+        </div>
+      </SlideOver>
+    </>
+  );
+}
+
+// Slide in and out, and say when the slide-out has finished, both in a
+// contained widget and on the page.
+function MotionSheetCase({ portal }: { portal: "contained" | "document" }) {
+  const [open, setOpen] = useState(false);
+  const [after, setAfter] = useState(0);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open {portal} sheet</Button>
+      <output aria-label={`${portal} after close`}>{after}</output>
+      <SlideOver
+        open={open}
+        onClose={() => setOpen(false)}
+        onAfterClose={() => setAfter((n) => n + 1)}
+        title={`Ordering (${portal})`}
+        description="Bella Napoli, Leeds"
+        descriptionPlacement="inline"
+        side="bottom"
+        size="full"
+        portal={portal}
+        headerActions={
+          <input type="search" aria-label="Search" style={{ width: 120 }} />
+        }
+      >
+        <p>Menu</p>
+      </SlideOver>
+    </>
+  );
+}
+
+const columnGroups = [
+  {
+    label: "Pizza",
+    items: ["Margherita", "Marinara", "Diavola", "Capricciosa"].map((name) => ({
+      id: name,
+      name,
+      price: "£10.00",
+    })),
+  },
+];
 
 // #160: a string title stays the accessible name; a node title still names the
 // dialog; description (the subtitle) is visible and aria-describedby.
@@ -491,6 +626,195 @@ switch (scenario) {
           >
             <div style={{ padding: 16 }}>
               <ContainedModalCase />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
+  case "sheet-panes": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <div
+          data-testid="widget"
+          style={{
+            width: 800,
+            height: 480,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <PanesSheetCase />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
+  case "ordering-variants": {
+    content = (
+      <ThemeProvider appearance="light">
+        <div data-testid="widget" style={{ width: 420, padding: 16 }}>
+          <Tabs
+            label="Categories"
+            variant="pills"
+            countTone="accent"
+            controls="variant-menu"
+            value="pizza"
+            onChange={() => {}}
+            items={[{ id: "pizza", label: "Pizza", count: 2 }]}
+          />
+          <div id="variant-menu" role="tabpanel" aria-label="Dishes">
+            <MenuList
+              label="Menu"
+              density="compact"
+              images="wide"
+              groups={[
+                {
+                  label: "Pizza",
+                  items: [
+                    {
+                      id: "margherita",
+                      name: "Margherita",
+                      price: "£9.50",
+                      description:
+                        "Tomato, fior di latte and basil on a slow-proved base.",
+                      tags: [
+                        { label: "Contains gluten", tone: "warning" },
+                        { label: "Contains milk", tone: "warning" },
+                      ],
+                      note: "820 kcal",
+                      quantity: 2,
+                    },
+                  ],
+                },
+              ]}
+              onAdd={() => {}}
+              onRemove={() => {}}
+              onDetails={() => {}}
+            />
+          </div>
+          <ShoppingCart
+            label="Order"
+            layout="compact"
+            stepper="start"
+            items={[
+              {
+                id: "margherita",
+                name: "Margherita with a very long name that cannot fit",
+                meta: "Extra basil, no olives, well done, cut in eight",
+                price: "£19.00",
+                quantity: 2,
+              },
+            ]}
+            onQuantityChange={() => {}}
+            onRemove={() => {}}
+          />
+          <SegmentedControl
+            label="How you get it"
+            layout="fill"
+            value="collection"
+            onChange={() => {}}
+            options={[
+              { value: "collection", label: "Collection" },
+              { value: "delivery", label: "Delivery" },
+            ]}
+          />
+          <Input
+            label="Search the menu"
+            labelHidden
+            fieldSize="lg"
+            type="search"
+          />
+          <Button size="xl" variant="accent" style={{ width: "100%" }}>
+            <span>Checkout</span>
+            <span>£24.50</span>
+          </Button>
+        </div>
+      </ThemeProvider>
+    );
+    break;
+  }
+  case "sheet-motion": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <MotionSheetCase portal="document" />
+        <div
+          data-testid="widget"
+          style={{
+            marginTop: 16,
+            width: 640,
+            height: 420,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <MotionSheetCase portal="contained" />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
+  case "menu-columns": {
+    content = (
+      <ThemeProvider appearance="light">
+        <div data-testid="widget" style={{ width: 800, padding: 16 }}>
+          <MenuList
+            label="Menu"
+            columns={2}
+            groups={columnGroups}
+            onAdd={() => {}}
+          />
+        </div>
+      </ThemeProvider>
+    );
+    break;
+  }
+  case "contained-sheet":
+  case "contained-sheet-full": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <button type="button" id="host-action">
+          Host page action
+        </button>
+        <div
+          data-testid="widget"
+          style={{
+            marginTop: 16,
+            width: 360,
+            height: 480,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <ContainedSheetCase
+                size={scenario === "contained-sheet" ? "lg" : "full"}
+              />
             </div>
           </ThemeProvider>
         </div>

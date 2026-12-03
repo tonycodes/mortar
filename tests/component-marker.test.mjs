@@ -138,6 +138,21 @@ const factories = {
         onChange() {},
       }),
   ],
+  QuantityStepper: [
+    () => html(UI.QuantityStepper, { label: "Seats", value: 1, onChange() {} }),
+  ],
+  LauncherBar: [() => html(UI.LauncherBar, { label: "Order", title: "Open" })],
+  MenuList: [
+    () =>
+      html(UI.MenuList, {
+        label: "Menu",
+        groups: [
+          { label: "Mains", items: [{ id: "a", name: "A", price: "£1" }] },
+        ],
+        onAdd: noop,
+      }),
+    () => html(UI.MenuList, { label: "Menu", groups: [], onAdd: noop }),
+  ],
   NumberInput: [
     () => html(UI.NumberInput, { label: "Seats", value: 1, onChange() {} }),
   ],

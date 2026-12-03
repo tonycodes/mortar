@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shadow root fixture</title>
+    <!-- A third-party page with its own, hostile styles and no Mortar CSS. -->
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 24px 120px;
+        font-family: "Courier New", monospace;
+        color: rgb(0, 0, 128);
+      }
+      button {
+        background: rgb(255, 0, 0) !important;
+        border-radius: 0 !important;
+        text-transform: uppercase;
+      }
+      h2 {
+        font-size: 60px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Host page</h1>
+    <button type="button" id="host-action">Host page action</button>
+    <div id="widget-host"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>
