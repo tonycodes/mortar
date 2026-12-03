@@ -41,7 +41,7 @@ const LucideIcons = lazy(() =>
 // Not in the preview toolbar: an extra row there moves every preview. Try
 // them in the brand builder, or with ?shape=, ?surface=, ?headings= and
 // ?scale= on any page.
-const SHAPE_OPTIONS = ["soft", "square", "round", "pill"] as const;
+const SHAPE_OPTIONS = ["soft", "square", "crisp", "round", "pill"] as const;
 const SURFACE_OPTIONS = ["bordered", "raised", "flat"] as const;
 const HEADING_OPTIONS = ["default", "light", "bold"] as const;
 const SCALE_OPTIONS = ["small", "default", "large"] as const;

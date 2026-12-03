@@ -137,6 +137,7 @@ Colour and fonts alone leave every brand with the same silhouette. `shape` and `
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
 | `soft` (default) | 2, 4, 8, 12 and 16px across the radius scale                                                              |
 | `square`         | No rounding                                                                                               |
+| `crisp`          | 1, 2, 4, 6 and 8px: half of `soft`, for tighter, more precise corners                                     |
 | `round`          | 4, 8, 12, 20 and 28px: softer cards and panels                                                            |
 | `pill`           | `round`, plus fully rounded buttons, fields, segmented controls, pill tabs and pagination (not textareas) |
 

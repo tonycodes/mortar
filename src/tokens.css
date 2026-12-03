@@ -473,7 +473,7 @@
   --m-font-size: 15px;
   --m-row-pad: 18px;
 }
-/* Shape: the radius scale. soft is the default above. Every preset declares
+/* Shape: the radius scale. soft is the default above; crisp is half of it. Every preset declares
    the whole scale, so a nested provider never mixes two shapes. pill keeps
    round surfaces and fully rounds controls (buttons, fields, segmented
    controls, pill tabs and pagination) through --m-radius-control. Controls
@@ -493,6 +493,14 @@
   --m-radius: 0px;
   --m-radius-lg: 0px;
   --m-radius-xl: 0px;
+  --m-radius-control: initial;
+}
+[data-mortar-shape="crisp"] {
+  --m-radius-xs: 1px;
+  --m-radius-sm: 2px;
+  --m-radius: 4px;
+  --m-radius-lg: 6px;
+  --m-radius-xl: 8px;
   --m-radius-control: initial;
 }
 [data-mortar-shape="round"],

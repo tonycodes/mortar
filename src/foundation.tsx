@@ -69,7 +69,7 @@ export interface ThemeProviderProps {
   brandTokens?: BrandDefinition;
   density?: Density;
   /**
-   * Corner shape: `square`, `soft` (default), `round` or `pill`. Defaults to
+   * Corner shape: `square`, `crisp`, `soft` (default), `round` or `pill`. Defaults to
    * `brandTokens.shape`. Written as `data-mortar-shape`.
    */
   shape?: Shape;

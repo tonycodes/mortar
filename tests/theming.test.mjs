@@ -470,13 +470,21 @@ test("every shape preset declares the whole radius scale; soft matches the defau
         }
       : own;
   };
-  for (const shape of ["soft", "square", "round", "pill"])
+  for (const shape of ["soft", "square", "crisp", "round", "pill"])
     for (const token of [...scale, "m-radius-control"])
       assert.ok(preset(shape)[token], `${shape} sets --${token}`);
   for (const token of scale)
     assert.equal(preset("soft")[token], root[token], token);
   for (const token of scale)
     assert.equal(preset("square")[token], "0px", token);
+  // crisp is half of soft at every step.
+  for (const token of scale)
+    assert.equal(
+      Number.parseFloat(preset("crisp")[token]) * 2,
+      Number.parseFloat(preset("soft")[token]),
+      token,
+    );
+  assert.equal(preset("crisp")["m-radius-control"], "initial");
   assert.equal(preset("pill")["m-radius-control"], "var(--m-radius-full)");
   for (const shape of ["soft", "square", "round"])
     assert.equal(preset(shape)["m-radius-control"], "initial", shape);
