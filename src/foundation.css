@@ -2246,6 +2246,101 @@
     }
   }
 
+  /* == PrintRoot == */
+  /* On screen the root is ordinary flow. Print rules apply only when an
+     active root is mounted, so a page without one still prints. Active roots
+     are portalled to the body while printing; these rules hide every other
+     body child and paint the light paper and ink, in either appearance. */
+  .m-print-root {
+    display: block;
+    min-width: 0;
+  }
+  @media print {
+    body:has(.m-print-root[data-print="true"]) * {
+      visibility: hidden;
+    }
+    /* The hide rule matches every descendant, so the reveal has to outrank it. */
+    body:has(.m-print-root[data-print="true"])
+      :is(
+        .m-print-root[data-print="true"],
+        .m-print-root[data-print="true"] *
+      ) {
+      visibility: visible;
+    }
+    body:has(> .m-print-root[data-print="true"]) {
+      background: var(--m-print-paper);
+    }
+    body:has(> .m-print-root[data-print="true"])
+      > :not(.m-print-root[data-print="true"]) {
+      display: none;
+    }
+    .m-print-root[data-print="true"] {
+      color-scheme: light;
+      background: var(--m-print-paper);
+      color: var(--m-print-ink);
+      --m-paper: var(--m-print-paper);
+      --m-ink: var(--m-print-ink);
+    }
+    /* Dark pages keep the light ink and the other light colours, on the same
+       white sheet. Paper is not the inverse fallback. */
+    [data-mortar-appearance="dark"]
+      body:has(> .m-print-root[data-print="true"]) {
+      background: var(--m-print-paper);
+    }
+    [data-mortar-appearance="dark"] .m-print-root[data-print="true"] {
+      background: var(--m-print-paper);
+      color: var(--m-print-ink);
+      --m-paper: var(--m-print-paper);
+      --m-ink: var(--m-print-ink);
+      --m-surface: var(--m-inv-surface);
+      --m-sunken: var(--m-inv-sunken);
+      --m-line: var(--m-inv-line);
+      --m-line-strong: var(--m-inv-line-strong);
+      --m-secondary: var(--m-inv-secondary);
+      --m-muted: var(--m-inv-muted);
+      --m-primary: var(--m-inv-primary);
+      --m-on-primary: var(--m-inv-on-primary);
+      --m-accent: var(--m-inv-accent);
+      --m-on-accent: var(--m-inv-on-accent);
+      --m-focus: var(--m-inv-focus);
+      --m-link: var(--m-inv-link);
+      --m-success: var(--m-inv-success);
+      --m-warning: var(--m-inv-warning);
+      --m-danger: var(--m-inv-danger);
+      --m-info: var(--m-inv-info);
+      --m-card-fill: var(--m-surface);
+    }
+    body > .m-print-root[data-print="true"] {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .m-print-root[data-print="true"]
+      :is(.m-table-scroll, .m-data-table, .m-table) {
+      overflow: visible;
+      max-width: 100%;
+    }
+    .m-print-root[data-print="true"] table {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .m-print-root[data-print="true"] :is(th, td) {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    .m-print-root[data-print="true"] .m-prose {
+      max-width: none;
+    }
+  }
+  @media print and (forced-colors: active) {
+    .m-print-root[data-print="true"] {
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+
   /* == Card == */
   .m-card {
     display: flex;

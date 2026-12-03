@@ -177,6 +177,8 @@ export type {
   SectionHeadingProps,
   ProseProps,
 } from "./layout.js";
+export { PrintRoot } from "./print.js";
+export type { PrintRootProps } from "./print.js";
 export { MockWindow, ChatPreview } from "./showcase.js";
 export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
