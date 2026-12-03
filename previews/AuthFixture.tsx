@@ -157,6 +157,7 @@ export function AuthCase({ name }: { name: string }) {
       example = (
         <UI.AuthLayout
           layout="cards"
+          decoration={<UI.BackgroundPattern tone="brand" fade="center" />}
           logo={authLogo}
           title="Sign in to your account"
           description="Welcome back to Northwind."

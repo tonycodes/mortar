@@ -103,6 +103,15 @@ const factories = {
       }),
   ],
   Avatar: [() => html(UI.Avatar, { name: "Ana Ruiz" })],
+  BackgroundPattern: [
+    () => html(UI.BackgroundPattern, {}),
+    () =>
+      html(UI.BackgroundPattern, {
+        shape: "dots",
+        tone: "brand",
+        fade: "center",
+      }),
+  ],
   Badge: [() => html(UI.Badge, null, "New")],
   Banner: [() => html(UI.Banner, { children: "Announcement" })],
   BentoGrid: [

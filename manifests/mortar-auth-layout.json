@@ -20,6 +20,7 @@
       "children": "ReactNode (the form)",
       "footer": "ReactNode",
       "aside": "ReactNode (shown with layout=\"split\")",
+      "decoration": "ReactNode (a decorative layer behind the page that keeps its colours, such as a BackgroundPattern with fade=\"center\"; hidden from assistive technology)",
       "id": "string",
       "className": "string"
     },

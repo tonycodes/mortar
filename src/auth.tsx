@@ -116,6 +116,8 @@ export interface AuthLayoutProps {
    * On narrow screens text moves below the form and a lone image or video is hidden.
    */
   aside?: ReactNode;
+  /** A decorative layer behind the page that keeps its colours, such as a BackgroundPattern. Hidden from assistive technology. */
+  decoration?: ReactNode;
   id?: string;
   className?: string;
 }
@@ -132,6 +134,7 @@ export function AuthLayout({
   children,
   footer,
   aside,
+  decoration,
   id,
   className,
 }: AuthLayoutProps) {
@@ -142,7 +145,13 @@ export function AuthLayout({
       {...componentRoot("AuthLayout")}
       className={cx("m-auth", className)}
       data-layout={layout === "center" ? undefined : layout}
+      data-decoration={decoration ? true : undefined}
     >
+      {decoration && (
+        <div className="m-auth-decoration" aria-hidden="true">
+          {decoration}
+        </div>
+      )}
       <main className="m-auth-main" aria-labelledby={headingId}>
         <div className="m-auth-panel">
           <AuthHeader

@@ -279,4 +279,11 @@ export type {
 export type { LinkItem, ItemGroup } from "./navigation.js";
 export type { HeadingLevel } from "./heading.js";
 export { NetworkIllustration } from "./illustration.js";
-export type { NetworkNode, NetworkConnection } from "./illustration.js";
+export { BackgroundPattern } from "./illustration.js";
+export type {
+  NetworkNode,
+  NetworkConnection,
+  BackgroundPatternProps,
+  BackgroundPatternShape,
+  BackgroundPatternFade,
+} from "./illustration.js";

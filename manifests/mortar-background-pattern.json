@@ -1,0 +1,34 @@
+{
+  "id": "mortar-background-pattern",
+  "logicalId": "background-pattern",
+  "name": "BackgroundPattern",
+  "description": "Mortar decorative background: a faint repeating hexagon, grid or dot pattern drawn in token colours, with an optional fade, for a Hero or AuthLayout decoration.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "BackgroundPattern",
+  "source": "src/illustration.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "marketing",
+  "contract": {
+    "props": {
+      "shape": "\"hexagon\" | \"grid\" | \"dots\" (default \"hexagon\")",
+      "tone": "\"neutral\" | \"brand\" (default \"neutral\"; neutral: the strong line colour, faint; brand: the link colour)",
+      "fade": "\"none\" | \"start\" | \"end\" | \"center\" (default \"none\"; start and end fade towards that inline side, from the top on narrow screens where content stacks; center stays clear behind centred content such as an auth panel)",
+      "id": "string (the root element's id)",
+      "className": "string (layout only)"
+    },
+    "usage": "Import { BackgroundPattern } from @tonycodes-ui/mortar. Pass it to a Hero or AuthLayout decoration, for example <Hero decoration={<BackgroundPattern fade=\"start\" />} /> or <AuthLayout decoration={<BackgroundPattern tone=\"brand\" fade=\"center\" />} />. It fills its nearest positioned ancestor and ignores pointer events. Colours and opacity come from tokens, so it follows the brand and appearance.",
+    "avoid": "Do not copy implementations, override central colours or grant component approval. Do not use it to carry information, behind dense text or as a replacement for a background image.",
+    "accessibility": "Always decorative: the root is aria-hidden and the SVG is not focusable. It has no motion. The root exposes data-m-component for tests and consumers; it is not a styling hook.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/BackgroundPatternPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-pattern",
+    "states": []
+  }
+}

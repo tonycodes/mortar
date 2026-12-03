@@ -1192,6 +1192,16 @@
     min-height: 100vh;
     background: var(--m-paper);
   }
+  .m-auth[data-decoration] {
+    position: relative;
+    isolation: isolate;
+  }
+  .m-auth-decoration {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
   .m-auth-main {
     display: flex;
     flex-direction: column;

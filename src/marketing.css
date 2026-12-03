@@ -794,6 +794,20 @@
   .m-hero[data-background] .m-hero-preview {
     color: var(--m-ink);
   }
+  /* Hero with a decoration: full bleed in the page's colours, the layer behind. */
+  .m-hero[data-decoration] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    max-width: none;
+    padding-inline: max(32px, calc((100% - 1216px) / 2));
+  }
+  .m-hero-decoration {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
   /* Hero in the accent tone: a full-bleed band of the accent fill. */
   .m-hero[data-tone="accent"] {
     max-width: none;
@@ -831,7 +845,7 @@
     .m-hero-description {
       font-size: 16px;
     }
-    .m-hero:is([data-background], [data-tone="accent"]) {
+    .m-hero:is([data-background], [data-decoration], [data-tone="accent"]) {
       padding-inline: 20px;
     }
   }
@@ -2780,6 +2794,55 @@
     }
   }
 
+  /* == BackgroundPattern == */
+  .m-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.12;
+  }
+  .m-pattern svg {
+    display: block;
+  }
+  .m-pattern path {
+    fill: none;
+    stroke: var(--m-line-strong);
+    stroke-width: 1;
+  }
+  .m-pattern[data-tone="brand"] {
+    opacity: 0.22;
+  }
+  .m-pattern[data-tone="brand"] path {
+    stroke: var(--m-link);
+  }
+  .m-pattern[data-shape="dots"] path {
+    fill: var(--m-line-strong);
+    stroke: none;
+  }
+  .m-pattern[data-tone="brand"][data-shape="dots"] path {
+    fill: var(--m-link);
+  }
+  /* Narrow screens stack content, so a side fade runs from the top. */
+  .m-pattern:is([data-fade="start"], [data-fade="end"]) {
+    mask-image: linear-gradient(to bottom, transparent, black);
+  }
+  .m-pattern[data-fade="center"] {
+    mask-image: radial-gradient(
+      ellipse 320px 360px at center,
+      transparent 45%,
+      black 100%
+    );
+  }
+  @media (min-width: 901px) {
+    .m-pattern[data-fade="start"],
+    .m-pattern[data-fade="end"]:dir(rtl) {
+      mask-image: linear-gradient(to right, transparent, black 65%);
+    }
+    .m-pattern[data-fade="end"],
+    .m-pattern[data-fade="start"]:dir(rtl) {
+      mask-image: linear-gradient(to left, transparent, black 65%);
+    }
+  }
   /* == Carousel == */
   /* Every slide is laid out in one scroll-snapping row, so moving between
      them never changes the height. Narrow screens show fewer at once. */

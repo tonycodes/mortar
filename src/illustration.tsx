@@ -167,3 +167,81 @@ export function NetworkIllustration({
     </div>
   );
 }
+
+export type BackgroundPatternShape = "hexagon" | "grid" | "dots";
+export type BackgroundPatternFade = "none" | "start" | "end" | "center";
+
+export interface BackgroundPatternProps {
+  /** default "hexagon" */
+  shape?: BackgroundPatternShape;
+  /** neutral: the strong line colour, faint. brand: the link colour. default "neutral" */
+  tone?: "neutral" | "brand";
+  /**
+   * Where the pattern fades out. start / end: towards the inline start or end
+   * (towards the top on narrow screens, where content stacks); center: clear
+   * behind centred content such as an auth panel. default "none"
+   */
+  fade?: BackgroundPatternFade;
+  /** The root element's id. */
+  id?: string;
+  /** Layout only. */
+  className?: string;
+}
+
+const PATTERN_TILES: Record<
+  BackgroundPatternShape,
+  { width: number; height: number; path: string }
+> = {
+  hexagon: {
+    width: 108,
+    height: 124,
+    path: "M18 0H54L72 31 54 62H18L0 31Z M72 31H108L126 62 108 93H72L54 62Z M18 62H54L72 93 54 124H18L0 93Z",
+  },
+  grid: { width: 40, height: 40, path: "M40 0H0V40" },
+  dots: {
+    width: 24,
+    height: 24,
+    path: "M12 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z",
+  },
+};
+
+/**
+ * A decorative, repeating line pattern that fills its positioned container,
+ * coloured from tokens. Pass it to a Hero or AuthLayout `decoration`; it is
+ * always hidden from assistive technology.
+ */
+export function BackgroundPattern({
+  shape = "hexagon",
+  tone = "neutral",
+  fade = "none",
+  id,
+  className,
+}: BackgroundPatternProps) {
+  const patternId = useDomId("m-pattern-");
+  const tile = PATTERN_TILES[shape];
+  return (
+    <div
+      id={id}
+      className={cx("m-pattern", className)}
+      {...componentRoot("BackgroundPattern")}
+      data-shape={shape}
+      data-tone={tone}
+      data-fade={fade === "none" ? undefined : fade}
+      aria-hidden="true"
+    >
+      <svg width="100%" height="100%" focusable="false">
+        <defs>
+          <pattern
+            id={patternId}
+            width={tile.width}
+            height={tile.height}
+            patternUnits="userSpaceOnUse"
+          >
+            <path d={tile.path} />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+    </div>
+  );
+}
