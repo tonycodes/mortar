@@ -154,6 +154,59 @@ function ContainedModalCase() {
   );
 }
 
+// #160: a string title stays the accessible name; a node title still names the
+// dialog; description (the subtitle) is visible and aria-describedby.
+function ModalDescriptionCase() {
+  const [which, setWhich] = useState<"string" | "rich" | "contained" | null>(
+    null,
+  );
+  const close = () => setWhich(null);
+  return (
+    <div style={{ padding: 16 }}>
+      <Button onClick={() => setWhich("string")}>Open string title</Button>
+      <Button onClick={() => setWhich("rich")}>Open described dialog</Button>
+      <ThemeProvider scope="container" appearance="light">
+        <Button onClick={() => setWhich("contained")}>
+          Open contained dialog
+        </Button>
+        <Modal
+          open={which === "contained"}
+          onClose={close}
+          portal="contained"
+          title={
+            <>
+              Widget <span>options</span>
+            </>
+          }
+          description="Saved with this item."
+        >
+          <p>Contained body</p>
+        </Modal>
+      </ThemeProvider>
+      <Modal open={which === "string"} onClose={close} title="Create project">
+        <p>String title, no description.</p>
+      </Modal>
+      <Modal
+        open={which === "rich"}
+        onClose={close}
+        title={
+          <>
+            <span>Rename</span> <span>Draft</span>
+          </>
+        }
+        description={
+          <>
+            Choose a new name before continuing.{" "}
+            <strong>It is shown on the project.</strong>
+          </>
+        }
+      >
+        <p>Rich title body</p>
+      </Modal>
+    </div>
+  );
+}
+
 function Loading() {
   const [loading, setLoading] = useState(false);
   const [count, setCount] = useState(0);
@@ -410,6 +463,9 @@ switch (scenario) {
     );
     break;
   }
+  case "modal-description":
+    content = <ModalDescriptionCase />;
+    break;
   case "contained-modal": {
     // Embedded widget on a host page: the modal must stay inside the widget
     // and leave host controls outside it usable (#101).

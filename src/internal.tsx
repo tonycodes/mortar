@@ -406,12 +406,14 @@ function ContainedDialogFrame({
   onClose,
   component,
   labelledBy,
+  describedBy,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   component?: string;
   labelledBy?: string;
+  describedBy?: string;
   children: ReactNode;
 }) {
   const portal = useContext(ContainedPortalContext);
@@ -473,6 +475,7 @@ function ContainedDialogFrame({
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       tabIndex={-1}
       className="m-dialog"
       data-portal="contained"
@@ -501,6 +504,7 @@ export function DialogFrame({
   component,
   portal = "document",
   labelledBy,
+  describedBy,
   children,
 }: {
   open: boolean;
@@ -511,6 +515,8 @@ export function DialogFrame({
   portal?: OverlayPortal;
   /** Accessible name for contained portals (document mode uses DialogTitle). */
   labelledBy?: string;
+  /** Accessible description for contained portals (document mode uses Description). */
+  describedBy?: string;
   children: ReactNode;
 }) {
   if (portal === "contained")
@@ -520,6 +526,7 @@ export function DialogFrame({
         onClose={onClose}
         component={component}
         labelledBy={labelledBy}
+        describedBy={describedBy}
       >
         {children}
       </ContainedDialogFrame>
