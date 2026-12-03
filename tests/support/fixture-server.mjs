@@ -21,13 +21,19 @@ function freePort() {
  * Serve the standalone Vite app in tests/browser/fixtures/<name> for the
  * lifetime of a spec file. Call at the top level of the spec; the returned
  * function gives the base URL once beforeAll has run.
+ *
+ * Vite prints "Local:" before it has compiled anything. The first page load
+ * then transforms the fixture, every src module it imports and the Tailwind
+ * stylesheet on demand, which takes seconds on a busy machine and used to be
+ * charged to the first test's 5s expect timeout. beforeAll therefore loads
+ * the fixture once in a throwaway page, so tests start against a warm server.
  */
 export function useFixtureServer(test, name) {
   const root = resolve(repo, "tests/browser/fixtures", name);
   let child;
   let base = "";
   test.describe.configure({ timeout: 120_000 });
-  test.beforeAll(async () => {
+  test.beforeAll(async ({ browser }) => {
     const port = await freePort();
     child = spawn(
       process.execPath,
@@ -61,6 +67,14 @@ export function useFixtureServer(test, name) {
         finish(new Error(`${name} fixture exited ${code}\n${output}`)),
       );
     });
+    // "load" waits for the module graph and stylesheet, so every module the
+    // tests need has been compiled once.
+    const page = await browser.newPage();
+    try {
+      await page.goto(base, { waitUntil: "load", timeout: 60_000 });
+    } finally {
+      await page.close();
+    }
   });
   test.afterAll(async () => {
     child?.kill("SIGTERM");
