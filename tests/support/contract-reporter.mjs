@@ -19,8 +19,16 @@ export default class ContractReporter {
         }
       }
   }
-  onEnd() {
+  onEnd(result) {
     if (process.env.MORTAR_CONTRACT_FULL !== "1") return;
+    // A failed run is already red. With maxFailures it also stops early, and
+    // listing every component it never reached would bury the real failure.
+    if (result.status !== "passed") {
+      console.error(
+        "Component contract evidence not checked: the browser run failed.",
+      );
+      return;
+    }
     const { components } = JSON.parse(
       readFileSync(new URL("../../catalog.json", import.meta.url), "utf8"),
     );
