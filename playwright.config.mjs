@@ -2,7 +2,13 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/browser",
   workers: 4,
+  // Files are shared between workers, not tests: specs that start a fixture
+  // server (useFixtureServer) start it once per worker in beforeAll. The
+  // catalogue sweep in components.spec.mjs opts in to parallel tests itself.
   retries: 0,
+  // CI sets MORTAR_MAX_FAILURES=1 on pull requests so a failing run stops at
+  // its first failure instead of finishing the suite. 0 means no limit.
+  maxFailures: Number(process.env.MORTAR_MAX_FAILURES ?? 0),
   forbidOnly: !!process.env.CI,
   reporter: [
     ["list"],
