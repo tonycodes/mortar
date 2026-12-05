@@ -6,14 +6,33 @@
    queries, except where that would change which equal-specificity rule wins. */
 @layer components {
   /* == AppShell and Sidebar == */
+  /* The sidebar is sticky in the first grid column. A banner stays at the
+     top and the sidebar sits under it; AppShell measures the banner into
+     --m-app-banner-size. */
   .m-app-shell {
     min-height: 100vh;
     background: var(--m-paper);
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .m-app-shell[data-banner] {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .m-app-banner {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--m-z-sticky) + 1);
+    min-width: 0;
   }
   .m-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: 240px;
+    position: sticky;
+    top: var(--m-app-banner-size, 0px);
+    align-self: start;
+    box-sizing: border-box;
+    height: calc(100vh - var(--m-app-banner-size, 0px));
+    height: calc(100dvh - var(--m-app-banner-size, 0px));
+    min-width: 0;
     padding: 12px;
     border-right: 1px solid var(--m-line);
     background: var(--m-sunken);
@@ -93,7 +112,10 @@
     font-size: 13px;
   }
   .m-app-main {
-    margin-left: 240px;
+    min-width: 0;
+  }
+  .m-switcher {
+    margin-top: 12px;
     min-width: 0;
   }
   .m-app-header {
@@ -216,12 +238,139 @@
   .m-nav-group > summary:hover {
     background: var(--m-surface);
   }
+  /* Collapse button and icon rail. In the rail each link keeps its name in
+     .m-nav-label, visually hidden until hover or keyboard focus shows it as
+     a label beside the link. It is fixed at the position AppShell measures,
+     so the sidebar's scrolling does not clip it. */
+  .m-rail-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 6px 10px;
+    min-height: var(--m-control);
+    border: 0;
+    border-radius: var(--m-radius);
+    background: none;
+    color: var(--m-muted);
+    font: inherit;
+    font-size: var(--m-font-size);
+    font-weight: var(--m-weight-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-rail-toggle:hover {
+    background: var(--m-surface);
+    color: var(--m-secondary);
+  }
+  .m-rail-toggle + .m-user {
+    margin-top: 0;
+  }
+  .m-rail-toggle .m-nav-icon svg {
+    transition: rotate var(--m-duration-fast) var(--m-ease);
+  }
+  .m-app-shell[data-collapsed] {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .m-sidebar[data-collapsed] {
+    padding: 12px 8px;
+    overflow-x: hidden;
+  }
+  .m-sidebar[data-collapsed] .m-workspace {
+    justify-content: center;
+    gap: 0;
+    padding: 10px 0;
+  }
+  .m-sidebar[data-collapsed] .m-workspace > span:not(.m-mark, .m-logo),
+  .m-sidebar[data-collapsed] .m-nav-group-title,
+  .m-sidebar[data-collapsed] .m-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .m-sidebar[data-collapsed] .m-switcher {
+    display: none;
+  }
+  .m-sidebar[data-collapsed] nav [role="group"] {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--m-line);
+  }
+  .m-sidebar[data-collapsed] :is(nav a, .m-rail-toggle) {
+    position: relative;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .m-sidebar[data-collapsed] .m-rail-toggle .m-nav-icon svg {
+    rotate: 180deg;
+  }
+  .m-sidebar[data-collapsed] .m-nav-count {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+  }
+  /* The transparent left border is a bridge, so the pointer can move onto
+     the label (WCAG 1.4.13). */
+  .m-sidebar[data-collapsed]:not([data-labels-hidden])
+    :is(nav a, .m-rail-toggle):is(:hover, :focus-visible)
+    > .m-nav-label {
+    position: fixed;
+    left: var(--m-rail-label-x, 64px);
+    top: var(--m-rail-label-y, 0);
+    z-index: var(--m-z-popover);
+    translate: 0 -50%;
+    width: max-content;
+    max-width: 240px;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 6px 10px;
+    border-left: 8px solid transparent;
+    border-radius: var(--m-radius-sm);
+    background: var(--m-ink);
+    background-clip: padding-box;
+    color: var(--m-paper);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+    line-height: 1.35;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-app-shell {
+      transition: grid-template-columns var(--m-duration) var(--m-ease);
+    }
+  }
+  /* The narrow-screen navigation in a contained portal (AppShell portal). */
+  .m-dialog[data-portal="contained"] > .m-mobile-sidebar {
+    position: absolute;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .m-dialog[data-portal="contained"] > .m-mobile-sidebar {
+        translate: -100% 0;
+      }
+    }
+    .m-dialog[data-portal="contained"][data-closed] > .m-mobile-sidebar {
+      translate: -100% 0;
+    }
+  }
   @media (max-width: 900px) {
+    .m-app-shell,
+    .m-app-shell[data-collapsed] {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .m-sidebar {
       display: none;
-    }
-    .m-app-main {
-      margin-left: 0;
     }
     .m-menu-trigger {
       display: inline-flex;

@@ -205,6 +205,7 @@ export function LinkContent({
   icon,
   count,
   marker = false,
+  labelled = false,
 }: {
   prefix: "nav" | "tab";
   label: ReactNode;
@@ -212,6 +213,8 @@ export function LinkContent({
   count?: number | string;
   /** Show the dot marker when there is no icon (sidebar links). */
   marker?: boolean;
+  /** Wrap the label in its own element (the sidebar's icon rail shows it beside the link). */
+  labelled?: boolean;
 }) {
   const glyph = (
     <span className={`m-${prefix}-icon`} aria-hidden="true">
@@ -232,7 +235,7 @@ export function LinkContent({
     ) : (
       icon && glyph
     ),
-    label,
+    labelled ? <span className={`m-${prefix}-label`}>{label}</span> : label,
     count !== undefined && <span className={`m-${prefix}-count`}>{count}</span>,
   );
 }
@@ -607,24 +610,48 @@ export function MobileNavDialog({
   open,
   onClose,
   title,
+  portal = "document",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** contained keeps the drawer inside the nearest ThemeProvider scope="container". */
+  portal?: OverlayPortal;
   children: ReactNode;
 }) {
+  const titleId = useId();
+  const contained = portal === "contained";
+  const heading = (
+    <div className="m-dialog-heading">
+      {contained ? (
+        <h2 id={titleId}>{title}</h2>
+      ) : (
+        <DialogTitle>{title}</DialogTitle>
+      )}
+      <Button variant="ghost" onClick={onClose}>
+        Close navigation
+      </Button>
+    </div>
+  );
   return (
-    <DialogFrame open={open} onClose={onClose}>
-      <DialogPanel transition className="m-mobile-sidebar">
-        <div className="m-dialog-heading">
-          <DialogTitle>{title}</DialogTitle>
-          <Button variant="ghost" onClick={onClose}>
-            Close navigation
-          </Button>
+    <DialogFrame
+      open={open}
+      onClose={onClose}
+      portal={portal}
+      labelledBy={contained ? titleId : undefined}
+    >
+      {contained ? (
+        <div className="m-mobile-sidebar">
+          {heading}
+          {children}
         </div>
-        {children}
-      </DialogPanel>
+      ) : (
+        <DialogPanel transition className="m-mobile-sidebar">
+          {heading}
+          {children}
+        </DialogPanel>
+      )}
     </DialogFrame>
   );
 }
@@ -661,11 +688,14 @@ export function NavTreeLinks({
   items,
   marker = false,
   onNavigate,
+  labelled = false,
 }: {
   items: NavTreeItem[];
   /** Show the dot marker when an item has no icon (sidebar links). */
   marker?: boolean;
   onNavigate?: () => void;
+  /** Wrap each label in its own element (the sidebar's icon rail). */
+  labelled?: boolean;
 }) {
   const link = (item: NavTreeItem, key: string) => (
     <KitLink
@@ -680,6 +710,7 @@ export function NavTreeLinks({
         icon={item.icon}
         label={item.label}
         count={item.count}
+        labelled={labelled}
       />
     </KitLink>
   );
@@ -729,10 +760,13 @@ export function NavGroups({
   groups,
   marker,
   onNavigate,
+  labelled,
 }: {
   groups: ItemGroup<NavTreeItem>[];
   marker?: boolean;
   onNavigate?: () => void;
+  /** Wrap each label in its own element (the sidebar's icon rail). */
+  labelled?: boolean;
 }) {
   const groupId = useDomId("m-nav-group-");
   return (
@@ -750,6 +784,7 @@ export function NavGroups({
             items={group.items}
             marker={marker}
             onNavigate={onNavigate}
+            labelled={labelled}
           />
         </div>
       ))}

@@ -429,3 +429,99 @@ test("Sidebar keeps a parent's own link inside its disclosure", () => {
     /<details class="m-nav-group" open=""><summary>[^]*?Reports<\/summary><div class="m-nav-children"><a href="#reports" aria-current="page">/,
   );
 });
+
+test("AppShell: banner, switcher and the default markup without them", () => {
+  const plain = html(UI.AppShell, {
+    brand: "B",
+    navigation: nav,
+    children: "x",
+  });
+  assert.doesNotMatch(
+    plain,
+    /m-app-banner|m-switcher|m-rail-toggle|data-collapsed|data-banner/,
+  );
+  assert.doesNotMatch(plain, /m-nav-label/);
+  const markup = html(UI.AppShell, {
+    brand: "B",
+    navigation: nav,
+    banner: "Trial ends Friday",
+    switcher: h("select", { "aria-label": "Location" }),
+    children: "x",
+  });
+  assert.match(markup, /data-banner=""/);
+  assert.match(
+    markup,
+    /<div class="m-app-banner">Trial ends Friday<\/div><aside/,
+  );
+  assert.match(
+    markup,
+    /<\/a><div class="m-switcher"><select aria-label="Location"><\/select><\/div><nav/,
+  );
+  assert.match(
+    html(UI.Sidebar, { navigation: nav, switcher: "Switch" }),
+    /<div class="m-switcher">Switch<\/div>/,
+  );
+});
+
+test("AppShell: the icon rail keeps link names and folds disclosures into their parent", () => {
+  const navigation = [
+    { label: "Overview", href: "#o", icon: h("svg"), count: 3 },
+    {
+      label: "Menu",
+      href: "#menu",
+      children: [{ label: "Items", href: "#items", current: true }],
+    },
+  ];
+  const markup = html(UI.AppShell, {
+    brand: "B",
+    navigation,
+    sections: [
+      { label: "Grow", items: [{ label: "Offers", href: "#offers" }] },
+    ],
+    collapsible: true,
+    defaultCollapsed: true,
+    children: "x",
+  });
+  assert.match(markup, /class="m-app-shell" data-collapsed="true"/);
+  assert.match(markup, /<aside class="m-sidebar" data-collapsed="true"/);
+  assert.match(
+    markup,
+    /<span class="m-nav-label">Overview<\/span><span class="m-nav-count">3<\/span>/,
+  );
+  // The parent is one link, current because a page under it is.
+  assert.match(
+    markup,
+    /<a href="#menu" aria-current="page">.*?<span class="m-nav-label">Menu<\/span><\/a>/,
+  );
+  assert.doesNotMatch(markup.split("</aside>")[0], /<details|#items/);
+  assert.match(markup, /<span class="m-nav-label">Offers<\/span>/);
+  const toggle = markup.match(
+    /<button type="button" class="m-rail-toggle"[^>]*>.*?<\/button>/,
+  )?.[0];
+  assert.ok(toggle, markup);
+  assert.match(toggle, /aria-controls="m-sidebar-nav-[^"]+"/);
+  assert.match(toggle, /<span class="m-nav-label">Expand navigation<\/span>/);
+  // The narrow-screen drawer is never a rail.
+  const expanded = html(UI.AppShell, {
+    brand: "B",
+    navigation,
+    collapsible: true,
+    collapseLabel: "Shrink",
+    children: "x",
+  });
+  assert.doesNotMatch(expanded, /data-collapsed/);
+  assert.match(expanded, /<span class="m-nav-label">Shrink<\/span>/);
+  assert.match(expanded, /<details class="m-nav-group" open="">/);
+});
+
+test("AppShell: a controlled collapsed state wins over defaultCollapsed", () => {
+  const markup = html(UI.AppShell, {
+    brand: "B",
+    navigation: nav,
+    collapsed: false,
+    defaultCollapsed: true,
+    children: "x",
+  });
+  assert.doesNotMatch(markup, /data-collapsed/);
+  assert.doesNotMatch(markup, /m-rail-toggle/);
+});
