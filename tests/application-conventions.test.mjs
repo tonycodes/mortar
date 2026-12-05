@@ -525,3 +525,28 @@ test("AppShell: a controlled collapsed state wins over defaultCollapsed", () => 
   assert.doesNotMatch(markup, /data-collapsed/);
   assert.doesNotMatch(markup, /m-rail-toggle/);
 });
+
+test("AppShell: label names the navigation landmark and menuLabel the menu button", () => {
+  const markup = html(UI.AppShell, {
+    brand: "B",
+    navigation: nav,
+    label: "Workspace navigation",
+    menuLabel: "Open navigation",
+    children: "x",
+  });
+  assert.match(
+    markup,
+    /<nav id="m-sidebar-nav-[^"]+" aria-label="Workspace navigation">/,
+  );
+  assert.match(
+    markup,
+    /<button[^>]*m-menu-trigger[^>]*>Open navigation<\/button>/,
+  );
+  const plain = html(UI.AppShell, {
+    brand: "B",
+    navigation: nav,
+    children: "x",
+  });
+  assert.match(plain, /aria-label="Primary"/);
+  assert.match(plain, /<button[^>]*m-menu-trigger[^>]*>Menu<\/button>/);
+});

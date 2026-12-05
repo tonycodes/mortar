@@ -33,7 +33,9 @@
       "onCollapsedChange": "(collapsed: boolean) => void",
       "collapseLabel": "string (default \"Collapse navigation\")",
       "expandLabel": "string (default \"Expand navigation\")",
-      "portal": "\"document\" | \"contained\" (contained keeps the narrow-screen navigation inside the nearest ThemeProvider scope=\"container\")"
+      "portal": "\"document\" | \"contained\" (contained keeps the narrow-screen navigation inside the nearest ThemeProvider scope=\"container\")",
+      "label": "string (accessible name of the navigation landmark; default \"Primary\")",
+      "menuLabel": "string (text of the narrow-screen button that opens the navigation; default \"Menu\")"
     },
     "usage": "Import { AppShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

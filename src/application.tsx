@@ -71,6 +71,10 @@ export interface AppShellProps {
   collapseLabel?: string;
   /** Name of the collapse button while the sidebar is collapsed. */
   expandLabel?: string;
+  /** Accessible name of the navigation landmark (default "Primary"). */
+  label?: string;
+  /** Text of the narrow-screen button that opens the navigation (default "Menu"). */
+  menuLabel?: string;
   /**
    * document (default) portals the narrow-screen navigation over the page.
    * contained keeps it inside the nearest ThemeProvider scope="container".
@@ -200,6 +204,8 @@ export function AppShell({
   onCollapsedChange,
   collapseLabel = "Collapse navigation",
   expandLabel = "Expand navigation",
+  label,
+  menuLabel = "Menu",
   portal,
   children,
   className,
@@ -241,6 +247,7 @@ export function AppShell({
     navigation,
     sections,
     footer,
+    label,
   };
   // Escape hides the rail's labels until the pointer or focus moves on (WCAG 1.4.13).
   useEffect(() => {
@@ -330,7 +337,7 @@ export function AppShell({
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
-            Menu
+            {menuLabel}
           </Button>
           <div className="m-header-context">{header || workspace || brand}</div>
           <div className="m-actions">{actions}</div>
