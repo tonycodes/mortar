@@ -74,6 +74,13 @@ test("a contained modal stays inside the widget and leaves host controls usable"
   const widget = page.getByTestId("widget");
   const hostAction = page.locator("#host-action");
   await expect(hostAction).toBeVisible();
+  // A live region beside the widget's content, as a toaster would be.
+  await page.getByRole("button", { name: "Customise item" }).evaluate((el) => {
+    const region = document.createElement("div");
+    region.id = "widget-live";
+    region.setAttribute("aria-live", "polite");
+    el.parentElement.append(region);
+  });
 
   await page.getByRole("button", { name: "Customise item" }).click();
   const dialog = page.getByRole("dialog");
@@ -105,6 +112,21 @@ test("a contained modal stays inside the widget and leaves host controls usable"
   expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(
     widgetBox.y + widgetBox.height + 1,
   );
+
+  // The widget's own content leaves the accessibility tree while the modal
+  // is open; the page outside the widget does not.
+  await expect(
+    page.getByRole("button", { name: "Customise item" }),
+  ).toHaveCount(0);
+  expect(
+    await hostAction.evaluate((el) => el.closest("[aria-hidden]") === null),
+  ).toBe(true);
+  // The live region inside the widget stays exposed, beside the hidden button.
+  expect(
+    await page
+      .locator("#widget-live")
+      .evaluate((el) => el.closest("[aria-hidden]") === null),
+  ).toBe(true);
 
   // Host controls outside the widget stay clickable while the modal is open.
   await hostAction.click();

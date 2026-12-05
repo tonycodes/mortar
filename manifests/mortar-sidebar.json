@@ -16,6 +16,7 @@
       "logo": "ReactNode",
       "workspace": "string",
       "homeHref": "string",
+      "switcher": "ReactNode (a control under the brand, such as a workspace or location switcher)",
       "navigation": "NavigationItem[] ({ label; href; current?; count?; icon?; children?: NavigationItem[] }; a parent with children is a disclosure whose own href is its first link)",
       "sections": "{ label: string; items: NavigationItem[] }[]",
       "footer": "ReactNode",
