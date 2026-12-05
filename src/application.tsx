@@ -10,7 +10,7 @@ import {
 import { Button, EmptyState, Input, Notice, type Tone } from "./primitives.js";
 import { BrandMark, Divider } from "./layout.js";
 import { AuthHeader, ProviderButtons, type SignInProvider } from "./auth.js";
-import { ArrowDown, ArrowUp, Check, SortArrows } from "./icons.js";
+import { ArrowDown, ArrowUp, Check, ChevronLeft, SortArrows } from "./icons.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import {
@@ -26,6 +26,7 @@ import {
   sectionTone,
   useDomId,
   type FlyoutItem,
+  type OverlayPortal,
 } from "./internal.js";
 /**
  * A navigation link; `icon` replaces the default marker in the sidebar. With
@@ -43,31 +44,84 @@ export interface AppShellProps {
   workspace?: string;
   /** Destination for the brand link; defaults to the first navigation item. */
   homeHref?: string;
+  /** A control under the brand, such as a workspace or location switcher. Hidden while the sidebar is collapsed. */
+  switcher?: ReactNode;
   /** Account menu or other content pinned to the bottom of the sidebar. */
   footer?: ReactNode;
   navigation: NavigationItem[];
   /** Labelled groups of links under the main navigation. */
   sections?: ItemGroup<NavigationItem>[];
+  /** Content across the top, above the sidebar and the page, such as a trial or support-access notice. */
+  banner?: ReactNode;
   header?: ReactNode;
   actions?: ReactNode;
   /** Secondary column beside the main content (multi-column layout). */
   aside?: ReactNode;
   /** Accessible name for the secondary column. */
   asideLabel?: string;
+  /** Adds a button at the bottom of the sidebar that collapses it to an icon rail. */
+  collapsible?: boolean;
+  /** Shows the sidebar as an icon rail (controlled); pair with onCollapsedChange. */
+  collapsed?: boolean;
+  /** The starting state when `collapsed` is not set. */
+  defaultCollapsed?: boolean;
+  /** Called with the new state when the collapse button is pressed. */
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Name of the collapse button while the sidebar is expanded. */
+  collapseLabel?: string;
+  /** Name of the collapse button while the sidebar is collapsed. */
+  expandLabel?: string;
+  /** Accessible name of the navigation landmark (default "Primary"). */
+  label?: string;
+  /** Text of the narrow-screen button that opens the navigation (default "Menu"). */
+  menuLabel?: string;
+  /**
+   * document (default) portals the narrow-screen navigation over the page.
+   * contained keeps it inside the nearest ThemeProvider scope="container".
+   */
+  portal?: OverlayPortal;
   children: ReactNode;
   className?: string;
+}
+/**
+ * In the rail a disclosure is its own link: the children are dropped and the
+ * parent is current when any page under it is.
+ */
+function railItems(items: NavigationItem[]): NavigationItem[] {
+  const holdsCurrent = (item: NavigationItem): boolean =>
+    !!item.current || !!item.children?.some(holdsCurrent);
+  return items.map(({ children, ...item }) =>
+    children?.length
+      ? { ...item, current: holdsCurrent({ ...item, children }) }
+      : item,
+  );
 }
 function SidebarContent({
   brand,
   logo,
   workspace,
   homeHref,
+  switcher,
   navigation,
   sections = [],
   footer,
   label = "Primary",
   onNavigate,
-}: Omit<SidebarProps, "className"> & { onNavigate?: () => void }) {
+  rail = false,
+  navId,
+  toggle,
+}: Omit<SidebarProps, "className"> & {
+  onNavigate?: () => void;
+  /** Icon rail: links keep their names as labels beside them. */
+  rail?: boolean;
+  navId?: string;
+  /** The collapse button, between the navigation and the footer. */
+  toggle?: ReactNode;
+}) {
+  const links = rail ? railItems(navigation) : navigation;
+  const groups = rail
+    ? sections.map((group) => ({ ...group, items: railItems(group.items) }))
+    : sections;
   return (
     <>
       {brand && (
@@ -82,10 +136,22 @@ function SidebarContent({
           </span>
         </KitLink>
       )}
-      <nav aria-label={label}>
-        <NavTreeLinks items={navigation} marker onNavigate={onNavigate} />
-        <NavGroups groups={sections} marker onNavigate={onNavigate} />
+      {switcher && <div className="m-switcher">{switcher}</div>}
+      <nav id={navId} aria-label={label}>
+        <NavTreeLinks
+          items={links}
+          marker
+          onNavigate={onNavigate}
+          labelled={rail}
+        />
+        <NavGroups
+          groups={groups}
+          marker
+          onNavigate={onNavigate}
+          labelled={rail}
+        />
       </nav>
+      {toggle}
       {footer && <div className="m-user">{footer}</div>}
     </>
   );
@@ -96,6 +162,8 @@ export interface SidebarProps {
   workspace?: string;
   /** Destination for the brand link; defaults to the first navigation item. */
   homeHref?: string;
+  /** A control under the brand, such as a workspace or location switcher. */
+  switcher?: ReactNode;
   navigation: NavigationItem[];
   /** Labelled groups of links under the main navigation. */
   sections?: ItemGroup<NavigationItem>[];
@@ -121,27 +189,117 @@ export function AppShell({
   logo,
   workspace,
   homeHref,
+  switcher,
   footer,
   navigation,
   sections = [],
+  banner,
   header,
   actions,
   aside,
   asideLabel = "Details",
+  collapsible = false,
+  collapsed: collapsedProp,
+  defaultCollapsed = false,
+  onCollapsedChange,
+  collapseLabel = "Collapse navigation",
+  expandLabel = "Expand navigation",
+  label,
+  menuLabel = "Menu",
+  portal,
   children,
   className,
 }: AppShellProps) {
   const [open, setOpen] = useState(false);
+  const [collapsedState, setCollapsedState] = useState(defaultCollapsed);
+  const collapsed = collapsedProp ?? collapsedState;
+  const [tipsHidden, setTipsHidden] = useState(false);
   const contentId = useDomId("m-content-");
+  const navId = useDomId("m-sidebar-nav-");
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  // Focus goes back to the menu button when the drawer closes, also where a
+  // click does not focus a button (Safari). After the dialog's own cleanup,
+  // which returns focus to what had it when the drawer opened.
+  const closeMenu = () => {
+    setOpen(false);
+    setTimeout(() => menuRef.current?.focus());
+  };
+  const shellRef = useRef<HTMLDivElement>(null);
+  const bannerRef = useRef<HTMLDivElement>(null);
+  // The banner stays at the top and the sidebar sits under it, so the
+  // sidebar's height follows the banner's.
+  const hasBanner = !!banner;
+  useEffect(() => {
+    const shell = shellRef.current;
+    const bannerEl = bannerRef.current;
+    if (!shell || !bannerEl || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() =>
+      shell.style.setProperty(
+        "--m-app-banner-size",
+        `${bannerEl.getBoundingClientRect().height}px`,
+      ),
+    );
+    observer.observe(bannerEl);
+    return () => {
+      observer.disconnect();
+      shell.style.removeProperty("--m-app-banner-size");
+    };
+  }, [hasBanner]);
   const sidebar = {
     brand,
     logo,
     workspace,
     homeHref,
+    switcher,
     navigation,
     sections,
     footer,
+    label,
   };
+  // Escape hides the rail's labels until the pointer or focus moves on (WCAG 1.4.13).
+  useEffect(() => {
+    if (!collapsed) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTipsHidden(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [collapsed]);
+  // A rail label is fixed beside its link, so the sidebar's scrolling does not clip it.
+  const placeLabel = (event: { target: EventTarget }) => {
+    const sidebarEl = sidebarRef.current;
+    const target = (event.target as Element).closest?.(
+      "a, summary, .m-rail-toggle",
+    );
+    if (!sidebarEl || !target || !sidebarEl.contains(target)) return;
+    const box = target.getBoundingClientRect();
+    sidebarEl.style.setProperty("--m-rail-label-x", `${box.right}px`);
+    sidebarEl.style.setProperty(
+      "--m-rail-label-y",
+      `${box.top + box.height / 2}px`,
+    );
+    setTipsHidden(false);
+  };
+  const toggle = collapsible ? (
+    <button
+      type="button"
+      className="m-rail-toggle"
+      aria-controls={navId}
+      onClick={() => {
+        const next = !collapsed;
+        if (collapsedProp === undefined) setCollapsedState(next);
+        onCollapsedChange?.(next);
+      }}
+    >
+      <span className="m-nav-icon" aria-hidden="true">
+        <ChevronLeft />
+      </span>
+      <span className="m-nav-label">
+        {collapsed ? expandLabel : collapseLabel}
+      </span>
+    </button>
+  ) : undefined;
   const main = (
     <main id={contentId} tabIndex={-1}>
       {children}
@@ -149,25 +307,46 @@ export function AppShell({
   );
   return (
     <div
+      ref={shellRef}
       {...componentRoot("AppShell")}
       className={cx("m-app-shell", className)}
+      data-collapsed={collapsed || undefined}
+      data-banner={banner ? "" : undefined}
     >
       <KitLink className="m-skip" href={`#${contentId}`}>
         Skip to content
       </KitLink>
-      <aside className="m-sidebar">
-        <SidebarContent {...sidebar} />
+      {banner && (
+        <div ref={bannerRef} className="m-app-banner">
+          {banner}
+        </div>
+      )}
+      <aside
+        ref={sidebarRef}
+        className="m-sidebar"
+        data-collapsed={collapsed || undefined}
+        data-labels-hidden={(collapsed && tipsHidden) || undefined}
+        onPointerOver={collapsed ? placeLabel : undefined}
+        onFocus={collapsed ? placeLabel : undefined}
+      >
+        <SidebarContent
+          {...sidebar}
+          rail={collapsed}
+          navId={navId}
+          toggle={toggle}
+        />
       </aside>
       <div className="m-app-main">
         <header className="m-app-header">
           <Button
+            ref={menuRef}
             variant="ghost"
             className="m-menu-trigger"
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
-            Menu
+            {menuLabel}
           </Button>
           <div className="m-header-context">{header || workspace || brand}</div>
           <div className="m-actions">{actions}</div>
@@ -183,8 +362,13 @@ export function AppShell({
           main
         )}
       </div>
-      <MobileNavDialog open={open} onClose={() => setOpen(false)} title={brand}>
-        <SidebarContent {...sidebar} onNavigate={() => setOpen(false)} />
+      <MobileNavDialog
+        open={open}
+        onClose={closeMenu}
+        title={brand}
+        portal={portal}
+      >
+        <SidebarContent {...sidebar} onNavigate={closeMenu} />
       </MobileNavDialog>
     </div>
   );

@@ -24,11 +24,22 @@
       "homeHref": "string",
       "sections": "{ label: string; items: NavigationItem[] }[] (labelled link groups, as on Sidebar)",
       "footer": "ReactNode (account menu pinned to the bottom of the sidebar)",
-      "className": "string"
+      "className": "string",
+      "switcher": "ReactNode (a control under the brand, such as a workspace or location switcher; hidden in the icon rail)",
+      "banner": "ReactNode (content across the top, above the sidebar and the page; the sidebar is sticky under it)",
+      "collapsible": "boolean (adds a button that collapses the sidebar to an icon rail)",
+      "collapsed": "boolean (controlled icon rail; link names show beside the icons on hover and focus)",
+      "defaultCollapsed": "boolean",
+      "onCollapsedChange": "(collapsed: boolean) => void",
+      "collapseLabel": "string (default \"Collapse navigation\")",
+      "expandLabel": "string (default \"Expand navigation\")",
+      "portal": "\"document\" | \"contained\" (contained keeps the narrow-screen navigation inside the nearest ThemeProvider scope=\"container\")",
+      "label": "string (accessible name of the navigation landmark; default \"Primary\")",
+      "menuLabel": "string (text of the narrow-screen button that opens the navigation; default \"Menu\")"
     },
     "usage": "Import { AppShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
-    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
+    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states. In the icon rail each link keeps its name as its accessible name; the visible label beside it appears on hover and keyboard focus, can be hovered, and Escape hides it.",
     "dependencies": ["mortar-button"]
   },
   "preview": {
