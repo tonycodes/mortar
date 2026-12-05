@@ -217,6 +217,14 @@ export function AppShell({
   const contentId = useDomId("m-content-");
   const navId = useDomId("m-sidebar-nav-");
   const sidebarRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  // Focus goes back to the menu button when the drawer closes, also where a
+  // click does not focus a button (Safari). After the dialog's own cleanup,
+  // which returns focus to what had it when the drawer opened.
+  const closeMenu = () => {
+    setOpen(false);
+    setTimeout(() => menuRef.current?.focus());
+  };
   const shellRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   // The banner stays at the top and the sidebar sits under it, so the
@@ -331,6 +339,7 @@ export function AppShell({
       <div className="m-app-main">
         <header className="m-app-header">
           <Button
+            ref={menuRef}
             variant="ghost"
             className="m-menu-trigger"
             aria-haspopup="dialog"
@@ -355,11 +364,11 @@ export function AppShell({
       </div>
       <MobileNavDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={closeMenu}
         title={brand}
         portal={portal}
       >
-        <SidebarContent {...sidebar} onNavigate={() => setOpen(false)} />
+        <SidebarContent {...sidebar} onNavigate={closeMenu} />
       </MobileNavDialog>
     </div>
   );
