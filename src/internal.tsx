@@ -467,6 +467,37 @@ function ContainedDialogFrame({
     };
   }, [leaving]);
 
+  // The rest of the container (its content, and any contained dialog under
+  // this one) leaves the accessibility tree while this dialog is open. The
+  // page outside the container stays as it is: an embedded widget's dialog is
+  // modal only within the widget.
+  useEffect(() => {
+    if (!open) return;
+    const root = dialogRef.current;
+    const container = portal.host?.parentElement;
+    if (!root || !container) return;
+    const hidden: Element[] = [];
+    for (
+      let node: Element = root;
+      node !== container && node.parentElement;
+      node = node.parentElement
+    )
+      for (const sibling of node.parentElement.children) {
+        if (
+          sibling === node ||
+          ["LINK", "STYLE", "SCRIPT"].includes(sibling.tagName) ||
+          sibling.hasAttribute("aria-hidden") ||
+          sibling.hasAttribute("aria-live")
+        )
+          continue;
+        sibling.setAttribute("aria-hidden", "true");
+        hidden.push(sibling);
+      }
+    return () => {
+      for (const element of hidden) element.removeAttribute("aria-hidden");
+    };
+  }, [open, portal.host]);
+
   useEffect(() => {
     if (!open) return;
     const root = dialogRef.current;

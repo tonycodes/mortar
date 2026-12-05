@@ -106,6 +106,15 @@ test("a contained modal stays inside the widget and leaves host controls usable"
     widgetBox.y + widgetBox.height + 1,
   );
 
+  // The widget's own content leaves the accessibility tree while the modal
+  // is open; the page outside the widget does not.
+  await expect(
+    page.getByRole("button", { name: "Customise item" }),
+  ).toHaveCount(0);
+  expect(
+    await hostAction.evaluate((el) => el.closest("[aria-hidden]") === null),
+  ).toBe(true);
+
   // Host controls outside the widget stay clickable while the modal is open.
   await hostAction.click();
   await expect(dialog).toBeVisible();

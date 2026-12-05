@@ -129,6 +129,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **A contained dialog hides the rest of its container from assistive technology** while it is open, as a document dialog hides the page. That covers Modal, SlideOver, ConfirmDialog and AppShell's narrow-screen drawer with `portal="contained"`. The container's content, and any contained dialog under the open one, get `aria-hidden` until it closes. The page outside the container is untouched, so an embedded widget's host page stays usable, and live regions (`aria-live`) stay exposed.
 - **SlideOver's close button shows its icon.** The × was passed as the button's content, outside an icon slot, so it had no size and the button looked empty. It now uses Button's `icon` slot with `iconOnly`; the accessible name is still "Close panel".
 - **Visual polish: inconsistencies found by screenshotting every preview** in light and dark, at 390 and 1280px, with every manifest state. Each fix is central and uses tokens.
   - A disabled Checkbox, Switch or described choice mutes its label and shows a not-allowed cursor, like a disabled field; a disabled Select shows not-allowed instead of a pointer.
