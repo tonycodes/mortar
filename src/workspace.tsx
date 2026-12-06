@@ -248,6 +248,12 @@ export interface CommandPaletteProps {
   footer?: ReactNode;
   /** Class on the palette panel. */
   className?: string;
+  /**
+   * document (default) portals over the page. contained keeps the palette
+   * inside the nearest ThemeProvider scope="container" host, for an app whose
+   * Mortar styles only apply inside its container.
+   */
+  portal?: OverlayPortal;
 }
 /** Controlled ⌘K palette. Filtering and ranking stay with the consumer. */
 export function CommandPalette({
@@ -261,100 +267,125 @@ export function CommandPalette({
   empty,
   footer,
   className,
+  portal = "document",
 }: CommandPaletteProps) {
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const component = useComponentName("CommandPalette");
-  return (
-    <DialogFrame open={open} onClose={onClose} component={component}>
-      <div className="m-dialog-position m-palette-position">
-        <DialogPanel transition className={cx("m-palette", className)}>
-          <DialogTitle className="m-sr-only">{label}</DialogTitle>
-          <Combobox<CommandItem | null>
-            value={null}
-            onChange={(item) => {
-              if (!item) return;
-              item.onSelect();
-              onClose();
+  const titleId = useId();
+  const contained = portal === "contained";
+  const body = (
+    <>
+      {contained ? (
+        <h2 id={titleId} className="m-sr-only">
+          {label}
+        </h2>
+      ) : (
+        <DialogTitle className="m-sr-only">{label}</DialogTitle>
+      )}
+      <Combobox<CommandItem | null>
+        value={null}
+        onChange={(item) => {
+          if (!item) return;
+          item.onSelect();
+          onClose();
+        }}
+      >
+        <div className="m-palette-input">
+          <ComboboxInput
+            // A contained frame focuses its first field itself, after noting
+            // where focus was so it can return there; autoFocus would move
+            // focus before that.
+            autoFocus={!contained}
+            aria-label={label}
+            placeholder={placeholder}
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDownCapture={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                onClose();
+              }
             }}
-          >
-            <div className="m-palette-input">
-              <ComboboxInput
-                autoFocus
-                aria-label={label}
-                placeholder={placeholder}
-                value={query}
-                onChange={(e) => onQueryChange(e.target.value)}
-                onKeyDownCapture={(e) => {
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onClose();
-                  }
-                }}
-              />
-              <Kbd keys={["esc"]} />
-            </div>
-            <ComboboxOptions static modal={false} className="m-palette-results">
-              {groups
-                .filter((g) => g.items.length)
-                .map((group) => (
-                  <div role="group" aria-label={group.label} key={group.label}>
-                    <div className="m-palette-group" aria-hidden="true">
-                      {group.label}
+          />
+          <Kbd keys={["esc"]} />
+        </div>
+        <ComboboxOptions static modal={false} className="m-palette-results">
+          {groups
+            .filter((g) => g.items.length)
+            .map((group) => (
+              <div role="group" aria-label={group.label} key={group.label}>
+                <div className="m-palette-group" aria-hidden="true">
+                  {group.label}
+                </div>
+                {group.items.map((item) => (
+                  <ComboboxOption key={item.id} value={item} as={Fragment}>
+                    <div className="m-palette-item">
+                      {item.icon && (
+                        <span className="m-palette-icon" aria-hidden="true">
+                          {item.icon}
+                        </span>
+                      )}
+                      <span>
+                        <span className="m-palette-label">
+                          <Highlight label={item.label} match={item.match} />
+                        </span>
+                        {item.description && <small>{item.description}</small>}
+                      </span>
+                      {item.shortcut ? (
+                        <Kbd keys={item.shortcut} />
+                      ) : (
+                        item.meta && (
+                          <span className="m-palette-meta">{item.meta}</span>
+                        )
+                      )}
                     </div>
-                    {group.items.map((item) => (
-                      <ComboboxOption key={item.id} value={item} as={Fragment}>
-                        <div className="m-palette-item">
-                          {item.icon && (
-                            <span className="m-palette-icon" aria-hidden="true">
-                              {item.icon}
-                            </span>
-                          )}
-                          <span>
-                            <span className="m-palette-label">
-                              <Highlight
-                                label={item.label}
-                                match={item.match}
-                              />
-                            </span>
-                            {item.description && (
-                              <small>{item.description}</small>
-                            )}
-                          </span>
-                          {item.shortcut ? (
-                            <Kbd keys={item.shortcut} />
-                          ) : (
-                            item.meta && (
-                              <span className="m-palette-meta">
-                                {item.meta}
-                              </span>
-                            )
-                          )}
-                        </div>
-                      </ComboboxOption>
-                    ))}
-                  </div>
+                  </ComboboxOption>
                 ))}
-            </ComboboxOptions>
-          </Combobox>
-          {/* Always mounted, so "no results" is announced when it appears.
+              </div>
+            ))}
+        </ComboboxOptions>
+      </Combobox>
+      {/* Always mounted, so "no results" is announced when it appears.
               It sits outside the listbox, which only allows options; the
               options are not modal so this stays exposed (the dialog already
               is). */}
-          <p className={total ? "m-sr-only" : "m-palette-empty"} role="status">
-            {total ? (
-              ""
-            ) : empty ? (
-              <>
-                {empty.title}
-                {empty.description && <span> {empty.description}</span>}
-              </>
-            ) : (
-              `No results for “${query}”.`
-            )}
-          </p>
-          {footer && <div className="m-palette-footer">{footer}</div>}
-        </DialogPanel>
+      <p className={total ? "m-sr-only" : "m-palette-empty"} role="status">
+        {total ? (
+          ""
+        ) : empty ? (
+          <>
+            {empty.title}
+            {empty.description && <span> {empty.description}</span>}
+          </>
+        ) : (
+          `No results for “${query}”.`
+        )}
+      </p>
+      {footer && <div className="m-palette-footer">{footer}</div>}
+    </>
+  );
+  return (
+    <DialogFrame
+      open={open}
+      onClose={onClose}
+      component={component}
+      portal={portal}
+      labelledBy={contained ? titleId : undefined}
+    >
+      <div className="m-dialog-position m-palette-position">
+        {contained ? (
+          <div
+            className={cx("m-palette", className)}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {body}
+          </div>
+        ) : (
+          <DialogPanel transition className={cx("m-palette", className)}>
+            {body}
+          </DialogPanel>
+        )}
       </div>
     </DialogFrame>
   );

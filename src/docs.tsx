@@ -15,6 +15,7 @@ import {
   cx,
   componentRoot,
   rovingIndex,
+  type OverlayPortal,
 } from "./internal.js";
 
 export interface DocsShellProps {
@@ -214,6 +215,8 @@ export function SearchDialog(props: {
   onQueryChange: (value: string) => void;
   groups: ItemGroup<CommandItem>[];
   attribution?: ReactNode;
+  /** document (default) portals over the page; contained stays in a ThemeProvider scope="container" host. */
+  portal?: OverlayPortal;
 }) {
   return (
     <AsComponentRoot name="SearchDialog" of="CommandPalette">

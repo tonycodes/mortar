@@ -5,6 +5,7 @@ import {
   AppShell,
   Button,
   Checkbox,
+  CommandPalette,
   ConfirmDialog,
   Dropdown,
   Input,
@@ -156,6 +157,40 @@ function ContainedModalCase() {
         <p>Widget-local options</p>
         <Button onClick={() => setOpen(false)}>Save</Button>
       </Modal>
+    </>
+  );
+}
+
+// A ⌘K palette kept inside the widget; the consumer filters, as documented.
+function ContainedPaletteCase() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [chosen, setChosen] = useState("nothing");
+  const pages = ["Orders", "Menu", "Hours"].filter((page) =>
+    page.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Search pages</Button>
+      <output aria-label="Chosen page">{chosen}</output>
+      <CommandPalette
+        open={open}
+        onClose={() => setOpen(false)}
+        query={query}
+        onQueryChange={setQuery}
+        label="Jump to a page"
+        portal="contained"
+        groups={[
+          {
+            label: "Pages",
+            items: pages.map((page) => ({
+              id: page,
+              label: page,
+              onSelect: () => setChosen(page),
+            })),
+          },
+        ]}
+      />
     </>
   );
 }
@@ -603,6 +638,33 @@ switch (scenario) {
   case "modal-description":
     content = <ModalDescriptionCase />;
     break;
+  case "contained-palette": {
+    content = (
+      <div style={{ padding: 24 }}>
+        <div
+          data-testid="widget"
+          style={{
+            width: 520,
+            height: 420,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            appearance="light"
+            className="contained-widget"
+          >
+            <div style={{ padding: 16 }}>
+              <ContainedPaletteCase />
+            </div>
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
   case "contained-modal": {
     // Embedded widget on a host page: the modal must stay inside the widget
     // and leave host controls outside it usable (#101).

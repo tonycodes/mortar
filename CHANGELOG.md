@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`CommandPalette` and `SearchDialog` `portal`**: `portal="contained"` keeps the palette inside the nearest `ThemeProvider scope="container"`, as on Modal and SlideOver, so an app whose Mortar styles apply only inside its container gets the palette in its own theme. The default stays `document`.
 - **AppShell `brandMenu`**: the brand row opens a menu instead of linking home, such as a list of locations with the current one ticked and an "Add a location" item. It shows up/down chevrons and keeps the brand's mark, name and workspace. The rail still shows only the mark, and the narrow-screen drawer gets the same menu.
 - **AppShell `search`**: a search field under the brand (`SearchTrigger` with a magnifier) that opens your search, also on Cmd/Ctrl+K. In the rail it is an icon whose name shows beside it on hover. On narrow screens it is an icon in the header.
 - **AppShell `callout`**: content between the search field and the links, such as a setup progress card. It is hidden in the rail and shown at the top of the narrow-screen drawer.

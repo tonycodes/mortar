@@ -67,6 +67,50 @@ for (const appearance of ["dark", "light"])
     expect(ring[1]).toBe(await tokenColor(page, "--m-focus", wrapper));
   });
 
+test('with portal="contained" a command palette opens inside the container and keeps its keyboard', async ({
+  page,
+}) => {
+  await open(page, "contained-palette");
+  const widget = page.getByTestId("widget");
+  const trigger = page.getByRole("button", { name: "Search pages" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Jump to a page" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("data-portal", "contained");
+  expect(
+    await dialog.evaluate(
+      (el) =>
+        !!el.closest(".m-overlay-host") && !!el.closest("[data-testid=widget]"),
+    ),
+  ).toBe(true);
+  // The field has focus and is styled by the kit, inside the widget.
+  const field = dialog.getByRole("combobox", { name: "Jump to a page" });
+  await expect(field).toBeFocused();
+  const panel = dialog.locator(".m-palette");
+  expect(await background(panel)).toBe(
+    await tokenColor(
+      page,
+      "--m-surface",
+      widget.locator("[data-mortar]").first(),
+    ),
+  );
+  // Typing narrows the list; Enter opens the first match and closes it.
+  await field.fill("ho");
+  await expect(dialog.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByLabel("Chosen page")).toHaveText("Hours");
+  await expect(trigger).toBeFocused();
+  // Escape closes it too, with focus back on the trigger.
+  await trigger.click();
+  await expect(
+    page.getByRole("dialog", { name: "Jump to a page" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
 test("a contained modal stays inside the widget and leaves host controls usable", async ({
   page,
 }) => {
