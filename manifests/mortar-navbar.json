@@ -15,16 +15,18 @@
       "brand": "string",
       "logo": "ReactNode",
       "homeHref": "string",
-      "items": "NavbarItem[] (LinkItem { label: string; href: string; current?: boolean; count?: number | string; icon?: ReactNode }, or a group { label: string; items: FlyoutItem[] } opens a dropdown panel of links ({ label; href; description?; icon?; current? }); a group holding the current page is marked current, and on narrow screens it opens inside the menu)",
+      "items": "NavbarItem[] (LinkItem { label: string; href: string; current?: boolean; count?: number | string; icon?: ReactNode }, or a group { label: string; items: FlyoutItem[] } opens a dropdown panel of links ({ label; href; description?; icon?; current? }); a group holding the current page is marked current, and on narrow screens it opens inside the menu; a group's items may set section: items sharing a section are listed under its heading, and the sections sit side by side as labelled columns)",
       "actions": "ReactNode",
       "label": "string",
       "className": "string",
-      "tone": "\"default\" | \"inverse\" | \"accent\" (default \"default\"; the bar's surface. inverse: the other appearance, through the inverse token remap. accent: the brand's accent fill, its gradient when it defines one, with on-accent links, focus and actions. Dropdown panels keep the page's colours)"
+      "tone": "\"default\" | \"inverse\" | \"accent\" (default \"default\"; the bar's surface. inverse: the other appearance, through the inverse token remap. accent: the brand's accent fill, its gradient when it defines one, with on-accent links, focus and actions. Dropdown panels keep the page's colours)",
+      "context": "ReactNode (content beside the brand, such as Breadcrumbs)",
+      "search": "{ label?: string (accessible name, and the field's text in a bar; default \"Search\"); onOpen: () => void (opens your search, also on Cmd/Ctrl+K); display?: \"icon\" | \"bar\" (icon, the default: a magnifier button before the actions, kept in the bar on narrow screens; bar: a wide field between the links and the actions, centred when there are no links, a magnifier on narrow screens) }"
     },
     "usage": "Import { Navbar } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
-    "dependencies": ["mortar-button"]
+    "dependencies": ["mortar-button", "mortar-search-trigger"]
   },
   "preview": {
     "source": "previews/NavbarPreview.tsx"

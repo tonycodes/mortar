@@ -484,6 +484,29 @@
     color: var(--m-on-primary);
     border-color: var(--m-primary);
   }
+  /* A count in a link button (ActionLink count): a pill in the button's
+     text colour, with its fill as the text. */
+  .m-button-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-ink);
+    color: var(--m-surface);
+    font-size: 12px;
+    font-weight: var(--m-weight-semibold);
+    line-height: 1;
+  }
+  .m-button-primary .m-button-count {
+    background: var(--m-on-primary);
+    color: var(--m-primary);
+  }
+  .m-button-accent .m-button-count {
+    background: var(--m-on-accent);
+    color: var(--m-accent);
+  }
   .m-button-secondary {
     background: var(--m-surface);
     color: var(--m-ink);
@@ -2135,6 +2158,21 @@
     font-weight: var(--m-weight-semibold);
     letter-spacing: var(--m-tracking-caps);
     text-transform: uppercase;
+  }
+  /* Dropdown columns: the sections side by side; stacked on narrow screens. */
+  .m-menu[data-columns] {
+    max-width: min(960px, calc(100vw - 32px));
+  }
+  .m-menu-columns {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(200px, 1fr);
+    gap: 4px 8px;
+  }
+  @media (max-width: 640px) {
+    .m-menu-columns {
+      grid-auto-flow: row;
+    }
   }
   .m-menu-separator {
     height: 1px;

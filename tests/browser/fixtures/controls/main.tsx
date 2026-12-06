@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import {
   ActionLink,
   AppShell,
+  Breadcrumbs,
   Button,
   Checkbox,
   CommandPalette,
@@ -159,6 +160,87 @@ function ContainedModalCase() {
         <Button onClick={() => setOpen(false)}>Save</Button>
       </Modal>
     </>
+  );
+}
+
+function TopBarToolsCase({ display }: { display: "icon" | "bar" }) {
+  const [searches, setSearches] = useState(0);
+  return (
+    <ThemeProvider appearance="light">
+      <StackedShell
+        brand="Kitchen"
+        context={
+          <Breadcrumbs
+            items={[
+              { label: "Operate", href: "#operate" },
+              { label: "Orders" },
+            ]}
+          />
+        }
+        search={{
+          label: display === "bar" ? "Jump to a page" : "Search",
+          onOpen: () => setSearches((n) => n + 1),
+          display,
+        }}
+        navigation={[
+          {
+            label: "Orders",
+            href: "#orders",
+            current: true,
+            count: 3,
+            countTone: "danger",
+          },
+          {
+            label: "More",
+            items: [
+              { label: "Hours", href: "#hours", section: "Storefront" },
+              { label: "Receipts", href: "#receipts", section: "Storefront" },
+              { label: "Settings", href: "#settings", section: "Setup" },
+              { label: "Billing", href: "#billing", section: "Setup" },
+            ],
+          },
+        ]}
+        sections={{
+          label: "Sections",
+          items: [
+            { label: "Operate", href: "#operate", current: true },
+            { label: "Storefront", href: "#storefront" },
+          ],
+        }}
+        tabs={{
+          label: "Operate pages",
+          items: [
+            { label: "Orders", href: "#orders", current: true },
+            { label: "Customers", href: "#customers" },
+          ],
+        }}
+        actions={
+          <>
+            <Dropdown
+              label="Browse"
+              columns
+              items={[
+                { label: "Orders", href: "#orders", section: "Operate" },
+                { label: "Customers", href: "#customers", section: "Operate" },
+                { label: "Menu", href: "#menu", section: "Storefront" },
+                { label: "Settings", href: "#settings", section: "Setup" },
+              ]}
+            />
+            <ActionLink
+              label="Go live"
+              href="#go-live"
+              variant="accent"
+              icon={<span>★</span>}
+              count={2}
+            />
+          </>
+        }
+      >
+        <p>
+          Searches: <output aria-label="Searches">{searches}</output>
+        </p>
+      </StackedShell>
+    </ThemeProvider>
   );
 }
 
@@ -958,6 +1040,14 @@ switch (scenario) {
     content = <AppShellToolsCase />;
     break;
   }
+  case "top-bar-tools":
+  case "top-bar-icon":
+    // Breadcrumbs, a search field or magnifier, a More menu in labelled
+    // columns, a sections row, a Browse menu in columns and a counted link.
+    content = (
+      <TopBarToolsCase display={scenario === "top-bar-icon" ? "icon" : "bar"} />
+    );
+    break;
   case "page-width-app":
   case "page-width-app-full":
   case "page-width-stacked": {

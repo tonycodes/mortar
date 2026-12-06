@@ -28,7 +28,7 @@ import {
   SearchGlyph,
   SortArrows,
 } from "./icons.js";
-import { SearchTrigger } from "./docs.js";
+import { SearchTrigger, useSearchShortcut } from "./docs.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import {
@@ -561,6 +561,15 @@ export interface StackedShellProps {
   tone?: NavbarTone;
   /** A second row of page tabs under the bar, rendered as a TabNav named by `label`. */
   tabs?: ItemGroup<TabNavItem>;
+  /**
+   * Links to the app's sections, as pills at the start of the row under the
+   * bar, before `tabs` (the open section's pages), such as a two-row header.
+   */
+  sections?: ItemGroup<TabNavItem>;
+  /** Content beside the brand, such as Breadcrumbs. */
+  context?: ReactNode;
+  /** A search in the bar: an icon before the actions, or a wide field. */
+  search?: NavbarSearch;
   children: ReactNode;
   className?: string;
 }
@@ -575,6 +584,9 @@ export function StackedShell({
   width = "lg",
   tone,
   tabs,
+  sections,
+  context,
+  search,
   children,
   className,
 }: StackedShellProps) {
@@ -594,10 +606,23 @@ export function StackedShell({
         items={navigation}
         actions={actions}
         tone={tone}
+        context={context}
+        search={search}
       />
-      {tabs && (
-        <div className="m-stacked-tabs">
-          <TabNav label={tabs.label} items={tabs.items} />
+      {(tabs || sections) && (
+        <div
+          className="m-stacked-tabs"
+          data-sections={sections ? "" : undefined}
+        >
+          {sections && (
+            <TabNav
+              label={sections.label}
+              items={sections.items}
+              variant="pills"
+              className="m-stacked-sections"
+            />
+          )}
+          {tabs && <TabNav label={tabs.label} items={tabs.items} />}
         </div>
       )}
       <main id={contentId} tabIndex={-1} data-width={width}>
@@ -623,7 +648,39 @@ export interface NavbarProps {
   tone?: NavbarTone;
   /** Accessible name of the navigation landmark. */
   label?: string;
+  /** Content beside the brand, such as Breadcrumbs. */
+  context?: ReactNode;
+  /** A search in the bar: an icon before the actions, or a wide field. */
+  search?: NavbarSearch;
   className?: string;
+}
+/** A Navbar's search: what it opens and how it shows. Cmd/Ctrl+K opens it too. */
+export interface NavbarSearch {
+  /** Its accessible name, and the field's text in a bar (default "Search"). */
+  label?: string;
+  /** Opens your search, such as a CommandPalette. */
+  onOpen: () => void;
+  /**
+   * icon (default): a magnifier button before the actions. bar: a wide field
+   * between the links and the actions, as in a command bar.
+   */
+  display?: "icon" | "bar";
+}
+/** The search as a magnifier button; Cmd/Ctrl+K opens it too. */
+function NavbarSearchButton({ search }: { search: NavbarSearch }) {
+  useSearchShortcut(search.onOpen);
+  return (
+    <Button
+      variant="ghost"
+      className="m-navbar-search-button"
+      icon={<SearchGlyph />}
+      iconOnly
+      aria-keyshortcuts="Meta+K Control+K"
+      onClick={search.onOpen}
+    >
+      {search.label ?? "Search"}
+    </Button>
+  );
 }
 /** Horizontal application navigation that collapses into a menu on narrow screens. */
 export function Navbar({
@@ -634,6 +691,8 @@ export function Navbar({
   actions,
   tone,
   label = "Primary",
+  context,
+  search,
   className,
 }: NavbarProps) {
   const [open, setOpen] = useState(false);
@@ -649,6 +708,7 @@ export function Navbar({
         <BrandMark logo={logo} />
         {brand}
       </KitLink>
+      {context && <div className="m-navbar-context">{context}</div>}
       <Button
         variant="ghost"
         className="m-navbar-toggle"
@@ -688,6 +748,19 @@ export function Navbar({
           ),
         )}
       </nav>
+      {search?.display === "bar" && (
+        <SearchTrigger
+          className="m-navbar-search"
+          label={search.label ?? "Search"}
+          icon={<SearchGlyph />}
+          onOpen={search.onOpen}
+        />
+      )}
+      {/* Outside the actions, which narrow screens fold into the menu: the
+          search stays in the bar beside the menu button. */}
+      {search && search.display !== "bar" && (
+        <NavbarSearchButton search={search} />
+      )}
       {actions && <div className="m-actions">{actions}</div>}
     </header>
   );

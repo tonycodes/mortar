@@ -1292,3 +1292,97 @@ test("--m-page-width and --m-page-gutter set one centred page column in both she
   expect(Math.round(box.x)).toBe(Math.round((1440 - 900) / 2));
   expect(gutter).toBe("40px");
 });
+
+test("a top bar takes breadcrumbs, a search field, menus in labelled columns, a sections row and a counted link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "top-bar-tools");
+  const bar = page.locator(".m-navbar");
+  const searches = page.getByLabel("Searches");
+  await expect(
+    bar.getByRole("navigation", { name: "Breadcrumb" }),
+  ).toBeVisible();
+
+  // A wide search field: a click or Cmd/Ctrl+K opens the search.
+  const field = bar.getByRole("button", { name: /^Jump to a page/ });
+  expect((await field.boundingBox()).width).toBeGreaterThan(300);
+  await field.click();
+  await expect(searches).toHaveText("1");
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(searches).toHaveText("2");
+
+  // More lists its sections side by side, each named by its heading.
+  await bar.getByRole("button", { name: "More" }).click();
+  const storefront = page.getByRole("group", { name: "Storefront" });
+  const setup = page.getByRole("group", { name: "Setup" });
+  await expect(storefront.getByRole("link", { name: "Hours" })).toBeVisible();
+  await expect(setup.getByRole("link", { name: "Billing" })).toBeVisible();
+  const [left, right] = [
+    await storefront.boundingBox(),
+    await setup.boundingBox(),
+  ];
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width - 1);
+  expect(Math.abs(right.y - left.y)).toBeLessThanOrEqual(1);
+  await page.keyboard.press("Escape");
+
+  // The row under the bar: the sections as pills, then the open section's tabs.
+  await expect(
+    page
+      .getByRole("navigation", { name: "Sections" })
+      .getByRole("link", { name: "Operate" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Operate pages" })
+      .getByRole("link", { name: "Orders" }),
+  ).toHaveAttribute("aria-current", "page");
+
+  // A link button with an icon and a count, named by both.
+  const goLive = page.getByRole("link", { name: "Go live 2" });
+  await expect(goLive.locator(".m-button-count")).toHaveText("2");
+  await expect(goLive.locator(".m-button-icon")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+
+  // Browse opens its sections as columns side by side, and keeps arrow keys.
+  await page.getByRole("button", { name: "Browse" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.locator(".m-menu-heading")).toHaveText([
+    "Operate",
+    "Storefront",
+    "Setup",
+  ]);
+  const columns = await menu.locator(".m-menu-column").all();
+  const [first, second] = [
+    await columns[0].boundingBox(),
+    await columns[1].boundingBox(),
+  ];
+  expect(second.x).toBeGreaterThan(first.x);
+  expect(Math.abs(second.y - first.y)).toBeLessThanOrEqual(1);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    menu.getByRole("menuitem", { name: "Customers" }),
+  ).toHaveAttribute("data-focus", "");
+});
+
+test("a top bar's search can be a magnifier that keeps Cmd/Ctrl+K and stays in the bar on narrow screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "top-bar-icon");
+  const searches = page.getByLabel("Searches");
+  const button = page.locator(".m-navbar").getByRole("button", {
+    name: "Search",
+  });
+  await button.click();
+  await expect(searches).toHaveText("1");
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(searches).toHaveText("2");
+  await page.setViewportSize({ width: 390, height: 800 });
+  // Not folded into the menu with the actions.
+  await expect(button).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go live 2" })).toBeHidden();
+});

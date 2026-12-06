@@ -150,6 +150,33 @@ function ownedKeyPress(target: EventTarget | null) {
   );
 }
 
+/**
+ * Cmd/Ctrl+K calls onOpen, unless the press belongs to a field or dialog, or
+ * another search on the page already took it. For SearchTrigger and the
+ * search button in a Navbar.
+ */
+export function useSearchShortcut(onOpen: () => void) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        !(e.metaKey || e.ctrlKey) ||
+        e.altKey ||
+        e.shiftKey ||
+        e.key.toLowerCase() !== "k" ||
+        e.repeat ||
+        // Another trigger on the page already handled this press.
+        e.defaultPrevented ||
+        ownedKeyPress(e.target)
+      )
+        return;
+      e.preventDefault();
+      onOpen();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onOpen]);
+}
+
 export function SearchTrigger({
   className,
   onOpen,
@@ -170,25 +197,7 @@ export function SearchTrigger({
       /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent),
     );
   }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        !(e.metaKey || e.ctrlKey) ||
-        e.altKey ||
-        e.shiftKey ||
-        e.key.toLowerCase() !== "k" ||
-        e.repeat ||
-        // Another trigger on the page already handled this press.
-        e.defaultPrevented ||
-        ownedKeyPress(e.target)
-      )
-        return;
-      e.preventDefault();
-      onOpen();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onOpen]);
+  useSearchShortcut(onOpen);
   return (
     <button
       type="button"

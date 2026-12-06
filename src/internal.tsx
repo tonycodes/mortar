@@ -1046,7 +1046,13 @@ export function focusAfterRemoval(element: HTMLElement) {
 export type FlyoutItem = Pick<
   LinkItem,
   "label" | "href" | "description" | "icon" | "current"
->;
+> & {
+  /**
+   * Items sharing a section are listed under its heading, and the sections
+   * sit side by side, such as a More menu with a column per area.
+   */
+  section?: string;
+};
 /**
  * A labelled group of links in a header that opens an anchored panel
  * (MarketingHeader and Navbar). The group is marked current when one of its
@@ -1070,6 +1076,34 @@ export function Flyout({
 }) {
   const dataLayout = layout === "list" ? undefined : layout;
   const current = items.some((item) => item.current);
+  const headingId = useDomId("m-flyout-heading-");
+  // Consecutive items with the same section form one column.
+  const sections: { section?: string; items: FlyoutItem[] }[] = [];
+  for (const item of items) {
+    const last = sections[sections.length - 1];
+    if (last && last.section === item.section) last.items.push(item);
+    else sections.push({ section: item.section, items: [item] });
+  }
+  const entry = (item: FlyoutItem, index: number) => (
+    <li key={`${item.label}:${item.href}:${index}`}>
+      <CloseButton
+        as={KitLink}
+        href={item.href}
+        aria-current={item.current ? "page" : undefined}
+        onClick={onNavigate}
+      >
+        {item.icon && (
+          <span className="m-flyout-icon" aria-hidden="true">
+            {item.icon}
+          </span>
+        )}
+        <span className="m-flyout-text">
+          <strong>{item.label}</strong>
+          {item.description && <span>{item.description}</span>}
+        </span>
+      </CloseButton>
+    </li>
+  );
   return (
     <Popover
       className="m-flyout"
@@ -1088,28 +1122,29 @@ export function Flyout({
         data-layout={dataLayout}
         data-compact={compact || undefined}
       >
-        <ul>
-          {items.map((item, index) => (
-            <li key={`${item.label}:${item.href}:${index}`}>
-              <CloseButton
-                as={KitLink}
-                href={item.href}
-                aria-current={item.current ? "page" : undefined}
-                onClick={onNavigate}
+        {sections.some((group) => group.section) ? (
+          <div className="m-flyout-sections">
+            {sections.map((group, index) => (
+              <div
+                key={`${group.section}:${index}`}
+                className="m-flyout-section"
+                role="group"
+                aria-labelledby={
+                  group.section ? `${headingId}-${index}` : undefined
+                }
               >
-                {item.icon && (
-                  <span className="m-flyout-icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
+                {group.section && (
+                  <p id={`${headingId}-${index}`} className="m-flyout-heading">
+                    {group.section}
+                  </p>
                 )}
-                <span className="m-flyout-text">
-                  <strong>{item.label}</strong>
-                  {item.description && <span>{item.description}</span>}
-                </span>
-              </CloseButton>
-            </li>
-          ))}
-        </ul>
+                <ul>{group.items.map(entry)}</ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ul>{items.map(entry)}</ul>
+        )}
         {footer.length > 0 && (
           <div className="m-flyout-footer">
             {footer.map((link, index) => (
