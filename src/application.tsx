@@ -10,7 +10,14 @@ import {
 import { Button, EmptyState, Input, Notice, type Tone } from "./primitives.js";
 import { BrandMark, Divider } from "./layout.js";
 import { AuthHeader, ProviderButtons, type SignInProvider } from "./auth.js";
-import { ArrowDown, ArrowUp, Check, ChevronLeft, SortArrows } from "./icons.js";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronLeft,
+  MenuLines,
+  SortArrows,
+} from "./icons.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import {
@@ -342,12 +349,24 @@ export function AppShell({
             ref={menuRef}
             variant="ghost"
             className="m-menu-trigger"
+            icon={<MenuLines />}
+            iconOnly
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
             {menuLabel}
           </Button>
+          {/* On narrow screens, where the sidebar is hidden, the brand rides in the header. */}
+          {brand && (
+            <KitLink
+              className="m-header-brand"
+              href={homeHref || navigation[0]?.href || "#"}
+              aria-label={brand}
+            >
+              <BrandMark logo={logo} />
+            </KitLink>
+          )}
           <div className="m-header-context">{header || workspace || brand}</div>
           <div className="m-actions">{actions}</div>
         </header>
@@ -478,6 +497,8 @@ export function Navbar({
       <Button
         variant="ghost"
         className="m-navbar-toggle"
+        icon={<MenuLines />}
+        iconOnly
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}

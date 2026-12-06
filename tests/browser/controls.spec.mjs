@@ -140,6 +140,78 @@ test("a contained modal stays inside the widget and leaves host controls usable"
   ).toBeFocused();
 });
 
+test('with portal="contained" a navigation flyout opens inside the container, under its button', async ({
+  page,
+}) => {
+  await open(page, "contained-flyout");
+  const trigger = page.getByRole("button", { name: "Storefront" });
+  await trigger.click();
+  const hours = page.getByRole("link", { name: "Hours" });
+  await expect(hours).toBeVisible();
+  // Inside the ThemeProvider wrapper, not in an element at the end of the body.
+  expect(
+    await hours.evaluate(
+      (link) => !!link.closest('[data-m-component="ThemeProvider"]'),
+    ),
+  ).toBe(true);
+  const [button, panel] = await Promise.all([
+    trigger.boundingBox(),
+    page.locator(".m-flyout-panel").boundingBox(),
+  ]);
+  expect(panel.y).toBeGreaterThanOrEqual(button.y + button.height - 1);
+  await page.keyboard.press("Escape");
+  await expect(hours).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("an AppShell's links scroll while its footer stays in view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await open(page, "app-shell-long");
+  const footer = page.locator(".m-sidebar .m-user");
+  await expect(footer).toBeVisible();
+  const box = await footer.boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(600);
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  expect(
+    await nav.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  ).toBe(true);
+  await page.getByRole("link", { name: "Page 28" }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("link", { name: "Page 28" })).toBeInViewport();
+  await expect(footer).toBeInViewport();
+});
+
+test("on a phone an AppShell shows a menu icon and its logo, and the drawer closes from an icon", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "app-shell-long");
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  await expect(menu).toBeVisible();
+  await expect(menu.locator("svg")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Kitchen" })).toBeVisible();
+  await menu.click();
+  const drawer = page.getByRole("dialog", { name: "Kitchen" });
+  await expect(drawer).toBeVisible();
+  const close = drawer.getByRole("button", { name: "Close navigation" });
+  await expect(close.locator("svg")).toHaveCount(1);
+  // The close button sits beside the brand card, which names the drawer.
+  const [card, closeBox] = await Promise.all([
+    drawer.locator(".m-workspace").boundingBox(),
+    close.boundingBox(),
+  ]);
+  expect(closeBox.x).toBeGreaterThanOrEqual(card.x + card.width);
+  expect(closeBox.y).toBeLessThan(card.y + card.height);
+  expect(closeBox.y + closeBox.height).toBeGreaterThan(card.y);
+  await expect(drawer.locator(".m-user")).toBeInViewport();
+  await close.click();
+  await expect(drawer).toBeHidden();
+  await expect(menu).toBeFocused();
+});
+
 test("a contained bottom sheet fills the widget's width and a confirmation opens over it", async ({
   page,
 }) => {

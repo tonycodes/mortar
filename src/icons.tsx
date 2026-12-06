@@ -146,6 +146,15 @@ export function Close() {
   );
 }
 
+/** Three lines: opens a navigation menu. */
+export function MenuLines() {
+  return (
+    <Icon>
+      <Stroke d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" width="1.75" join={false} />
+    </Icon>
+  );
+}
+
 /** Circled "i": more information about a row. */
 export function Info() {
   return (

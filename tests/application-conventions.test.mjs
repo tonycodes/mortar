@@ -220,7 +220,7 @@ test("AppShell: generated content id, footer and sections, and a Menu button nam
   assert.match(markup, /<p id="[^"]+" class="m-nav-group-title">Teams<\/p>/);
   assert.match(markup, /<div class="m-user">Signed in<\/div>/);
   const menu = markup.match(
-    /<button[^>]*m-menu-trigger[^>]*>Menu<\/button>/,
+    /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Menu<\/span><\/button>/,
   )?.[0];
   assert.ok(menu, markup);
   assert.doesNotMatch(menu, /aria-label/);
@@ -540,7 +540,7 @@ test("AppShell: label names the navigation landmark and menuLabel the menu butto
   );
   assert.match(
     markup,
-    /<button[^>]*m-menu-trigger[^>]*>Open navigation<\/button>/,
+    /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Open navigation<\/span><\/button>/,
   );
   const plain = html(UI.AppShell, {
     brand: "B",
@@ -548,5 +548,8 @@ test("AppShell: label names the navigation landmark and menuLabel the menu butto
     children: "x",
   });
   assert.match(plain, /aria-label="Primary"/);
-  assert.match(plain, /<button[^>]*m-menu-trigger[^>]*>Menu<\/button>/);
+  assert.match(
+    plain,
+    /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Menu<\/span><\/button>/,
+  );
 });

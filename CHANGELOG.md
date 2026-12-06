@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`ThemeProvider` `portal="contained"`** (container scope only): menus, listboxes, popovers and navigation flyouts open in the container's overlay host instead of an element at the end of the body. Use it when an app's Mortar styles apply only inside the container, such as a stylesheet scoped to the app's Mortar root. The default stays `document`, which never lets a clipped container cut an overlay off.
 - **AppShell for product dashboards**, all opt-in with default markup unchanged.
   - `banner` puts content across the top, above the sidebar and the page, such as a trial or support-access notice. The sidebar is now sticky in the shell's first grid column instead of fixed to the viewport, so a banner scrolls away rather than being covered; without a banner the shell looks the same.
   - `switcher` (also on `Sidebar`) is a slot under the brand for a workspace or location switcher.
@@ -130,6 +131,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **AppShell's sidebar keeps its footer in view.** The whole sidebar used to scroll, so with many links the collapse button and the footer (such as an account menu) were below the fold. Only the links scroll now, in the sidebar and in the narrow-screen drawer.
 - **A contained dialog hides the rest of its container from assistive technology** while it is open, as a document dialog hides the page. That covers Modal, SlideOver, ConfirmDialog and AppShell's narrow-screen drawer with `portal="contained"`. The container's content, and any contained dialog under the open one, get `aria-hidden` until it closes. The page outside the container is untouched, so an embedded widget's host page stays usable, and live regions (`aria-live`) stay exposed.
 - **SlideOver's close button shows its icon.** The × was passed as the button's content, outside an icon slot, so it had no size and the button looked empty. It now uses Button's `icon` slot with `iconOnly`; the accessible name is still "Close panel".
 - **Visual polish: inconsistencies found by screenshotting every preview** in light and dark, at 390 and 1280px, with every manifest state. Each fix is central and uses tokens.
@@ -159,6 +161,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Changed
 
+- **AppShell's narrow-screen header and drawer.** The menu button shows a menu icon, with `menuLabel` as its accessible name, and the brand's logo links home beside it. The drawer's close button shows an icon, named "Close navigation". In AppShell's drawer the brand card names the workspace, so the dialog's title is for screen readers only and the close button sits beside the card. Navbar's menu toggle shows the same icon, with "Menu" as its name.
 - **Brands under a strict Content Security Policy are documented** ([#82](https://github.com/tonycodes/mortar/issues/82)). `brandTokens` and `registerBrand` inject an inline `<style>`, which `style-src 'self'` blocks, silently dropping the brand. `docs/theming.md` now shows the CSP-safe path: generate the rule with `brandToCss` at build time, import it after Mortar's styles, and pass ThemeProvider the brand name only. It also covers the options for runtime tenant brands (`'unsafe-inline'`, a hash, or serving each tenant's rule as a stylesheet).
 - **`--m-line-strong` in light is `#8b8b90`** (was `#8e8e93`), and `--m-inv-line-strong` in dark with it. The old value was 2.99:1 on the default sunken surface, just under the 3:1 that control borders need.
 

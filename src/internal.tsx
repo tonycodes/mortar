@@ -27,7 +27,7 @@ import {
   PopoverPanel,
 } from "@headlessui/react";
 import { KitLink, type ItemGroup, type LinkItem } from "./navigation.js";
-import { ChevronDown } from "./icons.js";
+import { ChevronDown, Close } from "./icons.js";
 import { ActionLink, Button, type LinkAction } from "./primitives.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 
@@ -648,12 +648,15 @@ export function MobileNavDialog({
   open,
   onClose,
   title,
+  closeLabel = "Close navigation",
   portal = "document",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Accessible name of the close button, which shows only its icon. */
+  closeLabel?: string;
   /** contained keeps the drawer inside the nearest ThemeProvider scope="container". */
   portal?: OverlayPortal;
   children: ReactNode;
@@ -667,8 +670,14 @@ export function MobileNavDialog({
       ) : (
         <DialogTitle>{title}</DialogTitle>
       )}
-      <Button variant="ghost" onClick={onClose}>
-        Close navigation
+      <Button
+        variant="ghost"
+        className="m-drawer-close"
+        icon={<Close />}
+        iconOnly
+        onClick={onClose}
+      >
+        {closeLabel}
       </Button>
     </div>
   );
