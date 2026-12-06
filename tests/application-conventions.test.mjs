@@ -220,7 +220,7 @@ test("AppShell: generated content id, footer and sections, and a Menu button nam
   assert.match(markup, /<p id="[^"]+" class="m-nav-group-title">Teams<\/p>/);
   assert.match(markup, /<div class="m-user">Signed in<\/div>/);
   const menu = markup.match(
-    /<button[^>]*m-menu-trigger[^>]*>Menu<\/button>/,
+    /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Menu<\/span><\/button>/,
   )?.[0];
   assert.ok(menu, markup);
   assert.doesNotMatch(menu, /aria-label/);
@@ -526,6 +526,34 @@ test("AppShell: a controlled collapsed state wins over defaultCollapsed", () => 
   assert.doesNotMatch(markup, /m-rail-toggle/);
 });
 
+test("AppShell: title names the page on narrow screens and leaves wide screens headerless", () => {
+  const bare = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: nav,
+    title: "Orders",
+    children: "x",
+  });
+  // No header or actions: the header is only for narrow screens.
+  assert.match(bare, /<header class="m-app-header" data-bare="">/);
+  assert.match(bare, /<div class="m-header-context">Orders<\/div>/);
+  const crumbs = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: nav,
+    title: "Orders",
+    header: "Kitchen › Orders",
+    children: "x",
+  });
+  assert.match(crumbs, /<header class="m-app-header">/);
+  assert.match(crumbs, /<div class="m-header-context">Kitchen › Orders<\/div>/);
+  const withActions = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: nav,
+    actions: "Help",
+    children: "x",
+  });
+  assert.doesNotMatch(withActions, /data-bare/);
+});
+
 test("AppShell: label names the navigation landmark and menuLabel the menu button", () => {
   const markup = html(UI.AppShell, {
     brand: "B",
@@ -540,7 +568,7 @@ test("AppShell: label names the navigation landmark and menuLabel the menu butto
   );
   assert.match(
     markup,
-    /<button[^>]*m-menu-trigger[^>]*>Open navigation<\/button>/,
+    /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Open navigation<\/span><\/button>/,
   );
   const plain = html(UI.AppShell, {
     brand: "B",
@@ -548,5 +576,8 @@ test("AppShell: label names the navigation landmark and menuLabel the menu butto
     children: "x",
   });
   assert.match(plain, /aria-label="Primary"/);
-  assert.match(plain, /<button[^>]*m-menu-trigger[^>]*>Menu<\/button>/);
+  assert.match(
+    plain,
+    /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Menu<\/span><\/button>/,
+  );
 });

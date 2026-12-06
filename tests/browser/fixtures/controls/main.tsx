@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import {
   ActionLink,
+  AppShell,
   Button,
   Checkbox,
   ConfirmDialog,
@@ -11,6 +12,7 @@ import {
   MetricGroup,
   Modal,
   MenuList,
+  Navbar,
   Notice,
   SaveBar,
   SegmentedControl,
@@ -820,6 +822,70 @@ switch (scenario) {
         </div>
         <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
       </div>
+    );
+    break;
+  }
+  case "contained-flyout": {
+    // An app whose Mortar styles apply only inside the container keeps the
+    // navigation flyouts there too (ThemeProvider portal="contained").
+    content = (
+      <div style={{ padding: 24 }}>
+        <div
+          data-testid="app"
+          style={{
+            width: 900,
+            height: 420,
+            border: "1px solid #ccc",
+            position: "relative",
+          }}
+        >
+          <ThemeProvider
+            scope="container"
+            portal="contained"
+            appearance="light"
+            className="contained-widget"
+          >
+            <Navbar
+              brand="Kitchen"
+              items={[
+                { label: "Orders", href: "#orders", current: true },
+                {
+                  label: "Storefront",
+                  items: [
+                    { label: "Menu", href: "#menu" },
+                    { label: "Hours", href: "#hours" },
+                  ],
+                },
+              ]}
+            />
+          </ThemeProvider>
+        </div>
+        <style>{`.contained-widget{position:absolute;inset:0;overflow:hidden}`}</style>
+      </div>
+    );
+    break;
+  }
+  case "app-shell-long": {
+    // More links than fit: the links scroll and the footer stays in view.
+    const links = Array.from({ length: 28 }, (_, index) => ({
+      label: `Page ${index + 1}`,
+      href: `#page-${index + 1}`,
+      current: index === 0,
+    }));
+    content = (
+      <ThemeProvider appearance="light">
+        <AppShell
+          brand="Kitchen"
+          workspace="kitchen"
+          navigation={links.slice(0, 4)}
+          sections={[{ label: "More", items: links.slice(4) }]}
+          footer={<span>Signed in</span>}
+          collapsible
+          menuLabel="Open navigation"
+        >
+          <p>Body</p>
+        </AppShell>
+      </ThemeProvider>
     );
     break;
   }
