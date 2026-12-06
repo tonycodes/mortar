@@ -6,6 +6,13 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **Top bars for application layouts**, all opt-in with default markup unchanged.
+  - `Navbar` and `StackedShell` `search` (`{ label?, onOpen, display? }`): a magnifier button before the actions (`display="icon"`, the default), which stays in the bar on narrow screens, or a wide field between the links and the actions (`display="bar"`), centred when there are no links. Both open your search on Cmd/Ctrl+K too.
+  - `Navbar` and `StackedShell` `context`: content beside the brand, such as `Breadcrumbs`, for a command bar.
+  - `StackedShell` `sections`: the app's sections as pills at the start of the row under the bar, then a rule and `tabs`, the open section's pages, as in a two-row header.
+  - A Navbar group's items can set `section`: the menu then lists them under their headings in columns side by side, such as a More menu with a column per area. Sections stack on narrow screens.
+  - `Dropdown` `columns`: the sections side by side, each under its heading, such as a Browse menu of every page. They stack on narrow screens.
+  - `ActionLink` `icon` and `count`: a decorative icon before the label and a small count after it, such as "Go live" with its steps left. The count is part of the accessible name ("Go live 2").
 - **One page column for both application shells.** `AppShell` `width` (`md`, `lg`, `xl` or `full`, default `full`, so nothing changes until you set it) centres the page at StackedShell's widths, so an app can switch between a sidebar and a top bar without its pages changing width or alignment. Two tokens an app can set: `--m-page-width` is the `lg` width of AppShell, StackedShell and `Container` (default 1280px), and `--m-page-gutter` is the page's side padding in both shells at every width (by default 28px in AppShell, 20px on narrow screens, and 24px in StackedShell, as before).
 - **`CommandPalette` and `SearchDialog` `portal`**: `portal="contained"` keeps the palette inside the nearest `ThemeProvider scope="container"`, as on Modal and SlideOver, so an app whose Mortar styles apply only inside its container gets the palette in its own theme. The default stays `document`.
 - **AppShell `brandMenu`**: the brand row opens a menu instead of linking home, such as a list of locations with the current one ticked and an "Add a location" item. It shows up/down chevrons and keeps the brand's mark, name and workspace. The rail still shows only the mark, and the narrow-screen drawer gets the same menu.

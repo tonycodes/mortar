@@ -21,7 +21,8 @@
       "side": "\"bottom\" | \"top\" (where the menu opens; top for a trigger in a sidebar's footer)",
       "trigger": "ReactNode (your own trigger content, such as an avatar with a name, in a plain full-width row; label stays the accessible name)",
       "header": "ReactNode",
-      "className": "string (on the trigger button)"
+      "className": "string (on the trigger button)",
+      "columns": "boolean (lay the sections out side by side, each under its heading, such as a Browse menu of every page by area; they stack on narrow screens)"
     },
     "usage": "Import { Dropdown } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

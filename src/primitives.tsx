@@ -123,15 +123,36 @@ export function ActionLink({
   label,
   href,
   variant = "primary",
+  icon,
+  count,
   className,
-}: LinkAction & { variant?: ButtonProps["variant"]; className?: string }) {
+}: LinkAction & {
+  variant?: ButtonProps["variant"];
+  /** Decorative icon before the label; the label stays the accessible name. */
+  icon?: ReactNode;
+  /** A small count after the label, such as steps left. */
+  count?: number | string;
+  className?: string;
+}) {
   return (
     <KitLink
       {...componentRoot("ActionLink")}
       className={cx("m-button", `m-button-${variant}`, className)}
       href={href}
     >
+      {icon && (
+        <span className="m-button-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       {label}
+      {/* The space keeps the accessible name readable: "Go live 2". */}
+      {count !== undefined && (
+        <>
+          {" "}
+          <span className="m-button-count">{count}</span>
+        </>
+      )}
     </KitLink>
   );
 }
@@ -931,6 +952,7 @@ export function Dropdown({
   side = "bottom",
   header,
   trigger,
+  columns = false,
   className,
 }: {
   /** Trigger text, and its accessible name when iconOnly or when `trigger` is set. */
@@ -952,6 +974,11 @@ export function Dropdown({
    * row; `label` stays its accessible name.
    */
   trigger?: ReactNode;
+  /**
+   * Lay the sections out side by side, each under its heading, such as a
+   * Browse menu of every page by area. They stack on narrow screens.
+   */
+  columns?: boolean;
   /** On the trigger button. */
   className?: string;
 }) {
@@ -1030,25 +1057,49 @@ export function Dropdown({
           )}
         </MenuButton>
       )}
-      <MenuItems anchor={`${side} ${align}`} transition className="m-menu">
+      <MenuItems
+        anchor={`${side} ${align}`}
+        transition
+        className="m-menu"
+        data-columns={columns || undefined}
+      >
         {header && <div className="m-menu-header">{header}</div>}
-        {groups.map((group, index) =>
-          group.section ? (
-            <Fragment key={`${group.section}:${index}`}>
-              {index > 0 && <MenuSeparator className="m-menu-separator" />}
-              <MenuSection>
-                <MenuHeading className="m-menu-heading">
-                  {group.section}
-                </MenuHeading>
+        {columns ? (
+          // Side by side: each section is a column; no dividers between them.
+          <div className="m-menu-columns">
+            {groups.map((group, index) => (
+              <MenuSection
+                key={`${group.section}:${index}`}
+                className="m-menu-column"
+              >
+                {group.section && (
+                  <MenuHeading className="m-menu-heading">
+                    {group.section}
+                  </MenuHeading>
+                )}
                 {group.items.map(entry)}
               </MenuSection>
-            </Fragment>
-          ) : (
-            <Fragment key={`items:${index}`}>
-              {index > 0 && <MenuSeparator className="m-menu-separator" />}
-              {group.items.map(entry)}
-            </Fragment>
-          ),
+            ))}
+          </div>
+        ) : (
+          groups.map((group, index) =>
+            group.section ? (
+              <Fragment key={`${group.section}:${index}`}>
+                {index > 0 && <MenuSeparator className="m-menu-separator" />}
+                <MenuSection>
+                  <MenuHeading className="m-menu-heading">
+                    {group.section}
+                  </MenuHeading>
+                  {group.items.map(entry)}
+                </MenuSection>
+              </Fragment>
+            ) : (
+              <Fragment key={`items:${index}`}>
+                {index > 0 && <MenuSeparator className="m-menu-separator" />}
+                {group.items.map(entry)}
+              </Fragment>
+            ),
+          )
         )}
       </MenuItems>
     </Menu>

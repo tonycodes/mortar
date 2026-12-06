@@ -15,7 +15,9 @@
       "label": "string",
       "href": "string",
       "variant": "primary | secondary | ghost | danger | accent (the brand's accent fill, its accent gradient when it defines one, with on-accent text)",
-      "className": "string (on the root element)"
+      "className": "string (on the root element)",
+      "icon": "ReactNode (decorative icon before the label; the label stays the accessible name)",
+      "count": "string | number (a small count after the label, such as steps left, in a pill of the button's text colour; part of the accessible name, e.g. \"Go live 2\")"
     },
     "usage": "Import { ActionLink } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

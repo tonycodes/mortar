@@ -294,6 +294,35 @@
   .m-flyout-panel[data-compact] li > a[aria-current="page"] {
     background: var(--m-sunken);
   }
+  /* Flyout sections (FlyoutItem section): side by side, each under its
+     heading, as in an application's More menu. They stack on narrow screens. */
+  .m-flyout-sections {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(180px, 1fr);
+    gap: 4px 8px;
+    padding: 6px;
+  }
+  .m-flyout-sections ul {
+    padding: 0;
+  }
+  .m-flyout-panel[data-compact]:has(.m-flyout-sections) {
+    max-width: min(720px, calc(100vw - 32px));
+  }
+  .m-flyout-heading {
+    margin: 0;
+    padding: 8px 10px 4px;
+    color: var(--m-muted);
+    font-size: 11px;
+    font-weight: var(--m-weight-semibold);
+    letter-spacing: var(--m-tracking-caps);
+    text-transform: uppercase;
+  }
+  @media (max-width: 640px) {
+    .m-flyout-sections {
+      grid-auto-flow: row;
+    }
+  }
   @media (max-width: 900px) {
     .m-marketing-header {
       flex-wrap: wrap;
