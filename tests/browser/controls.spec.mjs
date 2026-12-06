@@ -1477,3 +1477,121 @@ test("AppShell pins and filter: pinned links first, the rest under a disclosure,
   await expect(field).toHaveValue("");
   await expect(nav.getByRole("status")).toHaveText("");
 });
+
+test("on a phone an AppShell's tab bar sticks to the bottom, keeps the page's end clear and opens the navigation from More", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "app-shell-tab-bar");
+  const bar = page.getByRole("navigation", { name: "Quick links" });
+  await expect(bar.getByRole("link")).toHaveText([
+    "Orders3",
+    "Menu",
+    "Go live2",
+    "Analytics",
+  ]);
+  const orders = bar.getByRole("link", { name: /^Orders/ });
+  await expect(orders).toHaveAttribute("aria-current", "page");
+  // The count rides on the icon's corner, in its tone.
+  const count = orders.locator(".m-nav-count");
+  expect(await background(count)).toBe(
+    await tokenColor(page, "--m-danger", bar),
+  );
+  const [countBox, iconBox] = await Promise.all([
+    count.boundingBox(),
+    orders.locator(".m-nav-icon").boundingBox(),
+  ]);
+  expect(countBox.x).toBeGreaterThan(iconBox.x);
+  expect(countBox.y).toBeLessThan(iconBox.y + iconBox.height / 2);
+  // Four links and More share the width, each a comfortable touch target.
+  const boxes = await bar
+    .locator(":scope > :is(a, button)")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+  expect(boxes).toHaveLength(5);
+  for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44);
+  // It sticks to the bottom of the screen while the page scrolls...
+  let box = await bar.boundingBox();
+  expect(Math.round(box.y + box.height)).toBe(700);
+  // ...and at the end of the page the last row sits above it, not under it.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const row = await page.getByText("Row 40", { exact: true }).boundingBox();
+  box = await bar.boundingBox();
+  expect(Math.round(box.y + box.height)).toBe(700);
+  expect(row.y + row.height).toBeLessThanOrEqual(box.y);
+  // More opens the navigation drawer, and focus comes back to it.
+  const more = bar.getByRole("button", { name: "More" });
+  await expect(more).toHaveAttribute("aria-haspopup", "dialog");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  const drawer = page.getByRole("dialog", { name: "Kitchen" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Customers" })).toBeVisible();
+  await drawer.getByRole("button", { name: "Close navigation" }).click();
+  await expect(drawer).toBeHidden();
+  await expect(more).toBeFocused();
+  // Wide screens never show it.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(bar).toBeHidden();
+});
+
+test("on a short page the tab bar still sits at the bottom of the screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "app-shell-tab-bar-short");
+  const box = await page
+    .getByRole("navigation", { name: "Quick links" })
+    .boundingBox();
+  expect(Math.round(box.y + box.height)).toBe(700);
+});
+
+test("RadioGroup cards with a picture put the radio in its corner and line up their foot lines", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await open(page, "radio-cards");
+  const group = page.getByRole("group", { name: "Navigation layout" });
+  const cards = group.locator(".m-radio-card");
+  await expect(cards).toHaveCount(3);
+  const grouped = group.getByRole("radio", { name: /^Grouped/ });
+  await expect(grouped).toBeChecked();
+  // The picture spans the card's top, with the radio in its top corner.
+  const [card, media, radio] = await Promise.all([
+    cards.nth(1).boundingBox(),
+    cards.nth(1).locator(".m-radio-media").boundingBox(),
+    grouped.boundingBox(),
+  ]);
+  expect(media.width).toBeGreaterThan(card.width - 24);
+  expect(radio.x).toBeGreaterThan(media.x + media.width / 2);
+  expect(radio.x + radio.width).toBeLessThanOrEqual(media.x + media.width);
+  expect(radio.y).toBeGreaterThanOrEqual(media.y);
+  expect(radio.y + radio.height).toBeLessThan(media.y + media.height / 2);
+  // One row of cards, whose foot lines line up however long the description.
+  const tops = await cards.evaluateAll((els) =>
+    els.map((el) => Math.round(el.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+  const feet = await group
+    .locator(".m-radio-meta")
+    .evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().bottom)),
+    );
+  expect(new Set(feet).size).toBe(1);
+  // The tag sits beside the label; the accent tag takes the accent colour.
+  const tag = cards.nth(1).locator(".m-radio-badge");
+  await expect(tag).toHaveText("Recommended");
+  expect(await background(tag)).toBe(
+    await tokenColor(page, "--m-accent", group),
+  );
+  const [label, tagBox] = await Promise.all([
+    cards.nth(1).locator("strong").boundingBox(),
+    tag.boundingBox(),
+  ]);
+  expect(tagBox.x).toBeGreaterThan(label.x + label.width);
+  expect(
+    Math.abs(tagBox.y + tagBox.height / 2 - (label.y + label.height / 2)),
+  ).toBeLessThan(4);
+  // Any part of a card picks its option.
+  await cards.first().locator(".m-radio-media").click();
+  await expect(group.getByRole("radio", { name: /^Classic/ })).toBeChecked();
+});

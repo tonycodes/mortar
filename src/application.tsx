@@ -149,6 +149,12 @@ export interface AppShellProps {
   /** Text of the narrow-screen button that opens the navigation (default "Menu"). */
   menuLabel?: string;
   /**
+   * Narrow screens only: the busiest links along the bottom of the screen,
+   * each an icon over its name with its count, then a button that opens the
+   * navigation. Four links fit on a phone.
+   */
+  tabBar?: AppShellTabBar;
+  /**
    * document (default) portals the narrow-screen navigation over the page.
    * contained keeps it inside the nearest ThemeProvider scope="container".
    */
@@ -201,6 +207,15 @@ export interface AppShellSearch {
   label?: string;
   /** Opens your search, such as a CommandPalette. */
   onOpen: () => void;
+}
+/** AppShell's tab bar: the links along the bottom of a narrow screen. */
+export interface AppShellTabBar {
+  /** Up to four links, each with an icon and a short name. */
+  items: NavigationItem[];
+  /** Accessible name of the bar's navigation landmark (default "Quick links"). */
+  label?: string;
+  /** The last button, which opens the navigation (default "More"). */
+  moreLabel?: string;
 }
 /**
  * In the rail a disclosure is its own link: the children are dropped and the
@@ -734,6 +749,7 @@ export function AppShell({
   expandLabel = "Expand navigation",
   label,
   menuLabel = "Menu",
+  tabBar,
   portal,
   children,
   className,
@@ -759,12 +775,18 @@ export function AppShell({
   const navId = useDomId("m-sidebar-nav-");
   const sidebarRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
-  // Focus goes back to the menu button when the drawer closes, also where a
-  // click does not focus a button (Safari). After the dialog's own cleanup,
-  // which returns focus to what had it when the drawer opened.
+  // The header's menu button or the tab bar's More button, whichever opened the drawer.
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  const openMenu = (opener: HTMLButtonElement | null) => {
+    openerRef.current = opener;
+    setOpen(true);
+  };
+  // Focus goes back to the button that opened the drawer when it closes, also
+  // where a click does not focus a button (Safari). After the dialog's own
+  // cleanup, which returns focus to what had it when the drawer opened.
   const closeMenu = () => {
     setOpen(false);
-    setTimeout(() => menuRef.current?.focus());
+    setTimeout(() => (openerRef.current ?? menuRef.current)?.focus());
   };
   const shellRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
@@ -860,6 +882,7 @@ export function AppShell({
       data-collapsed={collapsed || undefined}
       data-banner={banner ? "" : undefined}
       data-sidebar={panel ? "panel" : undefined}
+      data-tab-bar={tabBar ? "" : undefined}
     >
       <KitLink className="m-skip" href={`#${contentId}`}>
         Skip to content
@@ -919,7 +942,7 @@ export function AppShell({
             iconOnly
             aria-haspopup="dialog"
             aria-expanded={open}
-            onClick={() => setOpen(true)}
+            onClick={() => openMenu(menuRef.current)}
           >
             {menuLabel}
           </Button>
@@ -959,6 +982,37 @@ export function AppShell({
           </div>
         ) : (
           main
+        )}
+        {tabBar && (
+          <nav className="m-tab-bar" aria-label={tabBar.label ?? "Quick links"}>
+            {tabBar.items.map((item, index) => (
+              <KitLink
+                key={`${item.label}:${item.href}:${index}`}
+                href={item.href}
+                aria-current={item.current ? "page" : undefined}
+              >
+                <LinkContent
+                  prefix="nav"
+                  icon={item.icon}
+                  label={item.label}
+                  count={item.count}
+                  countTone={item.countTone}
+                  labelled
+                />
+              </KitLink>
+            ))}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              onClick={(event) => openMenu(event.currentTarget)}
+            >
+              <span className="m-nav-icon" aria-hidden="true">
+                <MenuLines />
+              </span>
+              <span className="m-nav-label">{tabBar.moreLabel ?? "More"}</span>
+            </button>
+          </nav>
         )}
       </div>
       <MobileNavDialog

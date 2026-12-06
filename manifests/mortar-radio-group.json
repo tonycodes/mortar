@@ -16,7 +16,7 @@
       "name": "string",
       "value": "string",
       "onChange": "(value: string) => void",
-      "options": "{ value: string; label: string; description?: string; swatch?: string; disabled?: boolean }[]",
+      "options": "{ value: string; label: string; description?: string; media?: ReactNode (a picture across the top of the card, such as a thumbnail of the option, an img or svg; decorative, as the label names the option); badge?: string (a short tag beside the label, such as Recommended); badgeTone?: \"accent\" (marks the tag out; neutral by default); meta?: string (a line at the foot of the card, such as who the option suits); swatch?: string; disabled?: boolean }[]",
       "layout": "\"list\" | \"grid\" | \"swatches\"",
       "hint": "string (under the legend, linked by aria-describedby)",
       "error": "string (announced when it appears; describes the group and marks each radio aria-invalid)",

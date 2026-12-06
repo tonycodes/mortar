@@ -649,6 +649,17 @@ export function RadioGroup({
     value: string;
     label: string;
     description?: string;
+    /**
+     * A picture across the top of the card, such as a thumbnail of what the
+     * option looks like (an img or svg). Decorative: the label names the option.
+     */
+    media?: ReactNode;
+    /** A short tag beside the label, such as Recommended. */
+    badge?: string;
+    /** The tag's colour: accent marks it out, such as the recommended option. Neutral by default. */
+    badgeTone?: "accent";
+    /** A line at the foot of the card, such as who the option suits. */
+    meta?: string;
     /** CSS colour for the swatches layout; the label stays the accessible name. */
     swatch?: string;
     disabled?: boolean;
@@ -698,10 +709,27 @@ export function RadioGroup({
           {layout === "swatches" ? (
             <Swatch color={o.swatch} label={o.label} />
           ) : (
-            <span>
-              <strong>{o.label}</strong>
-              {o.description && <span>{o.description}</span>}
-            </span>
+            <>
+              {o.media && (
+                <span className="m-radio-media" aria-hidden="true">
+                  {o.media}
+                </span>
+              )}
+              <span>
+                {o.badge ? (
+                  <span className="m-radio-title">
+                    <strong>{o.label}</strong>
+                    <span className="m-radio-badge" data-tone={o.badgeTone}>
+                      {o.badge}
+                    </span>
+                  </span>
+                ) : (
+                  <strong>{o.label}</strong>
+                )}
+                {o.description && <span>{o.description}</span>}
+                {o.meta && <span className="m-radio-meta">{o.meta}</span>}
+              </span>
+            </>
           )}
         </label>
       ))}
