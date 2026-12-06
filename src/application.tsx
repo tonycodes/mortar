@@ -22,12 +22,15 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronUpDown,
   MenuLines,
   SearchGlyph,
   SortArrows,
+  Star,
 } from "./icons.js";
+import { Kbd } from "./display.js";
 import { SearchTrigger, useSearchShortcut } from "./docs.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
@@ -73,7 +76,26 @@ export interface AppShellProps {
   footer?: ReactNode;
   navigation: NavigationItem[];
   /** Labelled groups of links under the main navigation. */
-  sections?: ItemGroup<NavigationItem>[];
+  sections?: NavigationSection[];
+  /**
+   * list (default): the links and labelled groups down the sidebar. panel: a
+   * rail of the sections, each with its icon, beside a panel of the open
+   * section's links with their descriptions, as in a two-panel sidebar.
+   * Narrow screens list every section in the drawer either way.
+   */
+  sidebar?: "list" | "panel";
+  /** Panel sidebar only: content at the foot of the rail, such as theme and account buttons. */
+  railFooter?: ReactNode;
+  /**
+   * Pinned links first, then every other link under a disclosure, each with
+   * a star that pins or unpins it. Not in the rail.
+   */
+  pins?: AppShellPins;
+  /**
+   * A field under the brand that narrows the links in place as you type, in
+   * place of the search field; "/" focuses it. Not in the rail.
+   */
+  filter?: AppShellFilter;
   /**
    * A search field under the brand that opens your search, also on Cmd/Ctrl+K.
    * The rail and the narrow-screen header show it as an icon.
@@ -142,6 +164,37 @@ export interface AppShellBrandMenu {
   header?: ReactNode;
   items: DropdownItem[];
 }
+/** A labelled group of AppShell links, with what the panel sidebar shows for it. */
+export interface NavigationSection extends ItemGroup<NavigationItem> {
+  /** Its icon, on the panel sidebar's rail. */
+  icon?: ReactNode;
+  /** A line on what it is for, under its name in the panel. */
+  description?: string;
+  /** Content after its links in the panel, such as a setup checklist. */
+  content?: ReactNode;
+}
+/** AppShell pins: which links are pinned, and what to call things. */
+export interface AppShellPins {
+  /** The pinned links' hrefs, in order. */
+  pinned: string[];
+  /** Called with the new list when a link is pinned or unpinned. */
+  onChange: (pinned: string[]) => void;
+  /** The pinned links' heading (default "Pinned"). */
+  label?: string;
+  /** A line beside the heading (default "Star a page to pin it"). */
+  hint?: string;
+  /** Shown when nothing is pinned (default "Nothing pinned yet."). */
+  empty?: string;
+  /** The disclosure holding every other link (default "All tools"). */
+  restLabel?: string;
+}
+/** AppShell filter: a field that narrows the sidebar's links as you type. */
+export interface AppShellFilter {
+  /** The field's placeholder and accessible name (default "Find a page"). */
+  label?: string;
+  /** Announced and shown when nothing matches (default "No page matches that."). */
+  empty?: string;
+}
 /** AppShell's search field: what it is called and what it opens. */
 export interface AppShellSearch {
   /** The field's text and accessible name (default "Search"). */
@@ -182,7 +235,12 @@ function SidebarContent({
   collapsedSections,
   onToggleSection,
   brandMenu,
-}: Omit<SidebarProps, "className"> & {
+  pins,
+  filter,
+}: Omit<SidebarProps, "className" | "sections"> & {
+  sections?: NavigationSection[];
+  pins?: AppShellPins;
+  filter?: AppShellFilter;
   onNavigate?: () => void;
   /** Icon rail: links keep their names as labels beside them. */
   rail?: boolean;
@@ -196,10 +254,52 @@ function SidebarContent({
   onToggleSection?: (label: string) => void;
   brandMenu?: AppShellBrandMenu;
 }) {
-  const links = rail ? railItems(navigation) : navigation;
+  const [query, setQuery] = useState("");
+  const filterRef = useRef<HTMLInputElement>(null);
+  const typed = filter && !rail ? query.trim().toLowerCase() : "";
+  const matches = (item: NavigationItem) =>
+    !typed || item.label.toLowerCase().includes(typed);
+  // "/" focuses the filter, unless the press belongs to a field or dialog.
+  useEffect(() => {
+    if (!filter || rail) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.defaultPrevented
+      )
+        return;
+      const target = event.target as Element | null;
+      if (
+        target?.closest?.(
+          'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"]',
+        )
+      )
+        return;
+      const input = filterRef.current;
+      // Hidden with the sidebar on narrow screens.
+      if (!input || !input.getClientRects().length) return;
+      event.preventDefault();
+      input.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [filter, rail]);
+  const links = rail
+    ? railItems(navigation)
+    : typed
+      ? navigation.filter(matches)
+      : navigation;
   const groups = rail
     ? sections.map((group) => ({ ...group, items: railItems(group.items) }))
-    : sections;
+    : typed
+      ? sections
+          .map((group) => ({ ...group, items: group.items.filter(matches) }))
+          .filter((group) => group.items.length)
+      : sections;
+  const nothing = !!typed && !links.length && !groups.length;
   return (
     <>
       {brand &&
@@ -236,34 +336,338 @@ function SidebarContent({
           </KitLink>
         ))}
       {switcher && <div className="m-switcher">{switcher}</div>}
-      {search && (
-        <SearchTrigger
-          className="m-sidebar-search"
-          label={search.label ?? "Search"}
-          icon={<SearchGlyph />}
-          onOpen={search.onOpen}
-        />
+      {filter && !rail ? (
+        <>
+          <label className="m-sidebar-filter">
+            <span className="m-sidebar-filter-icon" aria-hidden="true">
+              <SearchGlyph />
+            </span>
+            <input
+              ref={filterRef}
+              type="search"
+              placeholder={filter.label ?? "Find a page"}
+              aria-label={filter.label ?? "Find a page"}
+              aria-keyshortcuts="/"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  setQuery("");
+                }
+              }}
+            />
+            <Kbd keys={["/"]} />
+          </label>
+          {/* The filter takes the search field's place; Cmd/Ctrl+K still opens the search. */}
+          {search && <SearchShortcut onOpen={search.onOpen} />}
+        </>
+      ) : (
+        search && (
+          <SearchTrigger
+            className="m-sidebar-search"
+            label={search.label ?? "Search"}
+            icon={<SearchGlyph />}
+            onOpen={search.onOpen}
+          />
+        )
       )}
       {callout && <div className="m-sidebar-callout">{callout}</div>}
       <nav id={navId} aria-label={label}>
-        <NavTreeLinks
-          items={links}
-          marker
-          onNavigate={onNavigate}
-          labelled={rail}
-        />
-        <NavGroups
-          groups={groups}
-          marker
-          onNavigate={onNavigate}
-          labelled={rail}
-          collapsible={collapsibleSections && !rail}
-          collapsed={collapsedSections}
-          onToggle={onToggleSection}
-        />
+        {pins && !rail ? (
+          <PinnedLinks
+            navigation={navigation}
+            sections={sections}
+            pins={pins}
+            matches={matches}
+            filtering={!!typed}
+            onNavigate={onNavigate}
+          />
+        ) : (
+          <>
+            <NavTreeLinks
+              items={links}
+              marker
+              onNavigate={onNavigate}
+              labelled={rail}
+            />
+            <NavGroups
+              groups={groups}
+              marker
+              onNavigate={onNavigate}
+              labelled={rail}
+              collapsible={collapsibleSections && !rail}
+              collapsed={collapsedSections}
+              onToggle={onToggleSection}
+            />
+          </>
+        )}
+        {filter && !rail && (
+          // Always mounted, so "nothing matches" is announced when it appears.
+          <p className="m-sidebar-empty" role="status">
+            {nothing ? (filter.empty ?? "No page matches that.") : ""}
+          </p>
+        )}
       </nav>
       {toggle}
       {footer && <div className="m-user">{footer}</div>}
+    </>
+  );
+}
+/** Cmd/Ctrl+K opens the search, without a field of its own (AppShell filter). */
+function SearchShortcut({ onOpen }: { onOpen: () => void }) {
+  useSearchShortcut(onOpen);
+  return null;
+}
+
+/**
+ * AppShell pins: the pinned links, then every other link under a disclosure
+ * with a count, by group. Each link has a star that pins or unpins it. While
+ * the filter has text, only matching links show and the disclosure is open.
+ */
+function PinnedLinks({
+  navigation,
+  sections,
+  pins,
+  matches,
+  filtering,
+  onNavigate,
+}: {
+  navigation: NavigationItem[];
+  sections: NavigationSection[];
+  pins: AppShellPins;
+  matches: (item: NavigationItem) => boolean;
+  filtering: boolean;
+  onNavigate?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const headingId = useDomId("m-pins-heading-");
+  const restId = useDomId("m-pins-rest-");
+  const all = [...navigation, ...sections.flatMap((group) => group.items)];
+  const isPinned = (href: string) => pins.pinned.includes(href);
+  const pinned = pins.pinned
+    .map((href) => all.find((item) => item.href === href))
+    .filter((item): item is NavigationItem => !!item);
+  const rest = [
+    { label: "", items: navigation.filter((item) => !isPinned(item.href)) },
+    ...sections.map((group) => ({
+      label: group.label,
+      items: group.items.filter((item) => !isPinned(item.href)),
+    })),
+  ].filter((group) => group.items.length);
+  const restCount = rest.reduce((sum, group) => sum + group.items.length, 0);
+  const shown = open || filtering;
+  const toggle = (href: string) =>
+    pins.onChange(
+      isPinned(href)
+        ? pins.pinned.filter((entry) => entry !== href)
+        : [...pins.pinned, href],
+    );
+  const row = (item: NavigationItem, on: boolean) => (
+    <div key={item.href} className="m-pin-row">
+      <KitLink
+        href={item.href}
+        aria-current={item.current ? "page" : undefined}
+        onClick={onNavigate}
+      >
+        <LinkContent
+          prefix="nav"
+          marker
+          icon={item.icon}
+          label={item.label}
+          count={item.count}
+          countTone={item.countTone}
+        />
+      </KitLink>
+      <button
+        type="button"
+        className="m-pin"
+        aria-pressed={on}
+        aria-label={`${on ? "Unpin" : "Pin"} ${item.label}`}
+        onClick={() => toggle(item.href)}
+      >
+        <Star />
+      </button>
+    </div>
+  );
+  return (
+    <>
+      <div className="m-pins-head">
+        <p id={headingId} className="m-nav-group-title">
+          {pins.label ?? "Pinned"}
+        </p>
+        {!filtering && (
+          <span className="m-pins-hint">
+            {pins.hint ?? "Star a page to pin it"}
+          </span>
+        )}
+      </div>
+      <div role="group" aria-labelledby={headingId}>
+        {pinned.filter(matches).map((item) => row(item, true))}
+        {!pinned.length && !filtering && (
+          <p className="m-pins-empty">{pins.empty ?? "Nothing pinned yet."}</p>
+        )}
+      </div>
+      <button
+        type="button"
+        className="m-nav-group-title m-pins-toggle"
+        aria-expanded={shown}
+        aria-controls={restId}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{pins.restLabel ?? "All tools"}</span>
+        <span className="m-nav-count">{restCount}</span>
+        <ChevronDown />
+      </button>
+      <div id={restId} hidden={!shown}>
+        {rest.map((group, index) => {
+          const visible = group.items.filter(matches);
+          if (!visible.length) return null;
+          const subId = `${restId}-${index}`;
+          return (
+            <div
+              key={`${group.label}:${index}`}
+              role="group"
+              aria-labelledby={group.label ? subId : undefined}
+            >
+              {group.label && (
+                <p id={subId} className="m-pins-sub">
+                  {group.label}
+                </p>
+              )}
+              {visible.map((item) => row(item, false))}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/**
+ * AppShell sidebar="panel": a rail of the sections beside a panel of the open
+ * one's links, each with its description. The section holding the current
+ * page opens, and opens again whenever the current page moves to another.
+ */
+function PanelSidebar({
+  brand,
+  logo,
+  homeHref,
+  navigation,
+  sections,
+  footer,
+  railFooter,
+  label = "Primary",
+  search,
+}: {
+  brand?: string;
+  logo?: ReactNode;
+  homeHref?: string;
+  navigation: NavigationItem[];
+  sections: NavigationSection[];
+  footer?: ReactNode;
+  railFooter?: ReactNode;
+  label?: string;
+  search?: AppShellSearch;
+}) {
+  const holdsCurrent = (item: NavigationItem): boolean =>
+    !!item.current || !!item.children?.some(holdsCurrent);
+  const currentIndex = sections.findIndex((section) =>
+    section.items.some(holdsCurrent),
+  );
+  const [open, setOpen] = useState(Math.max(0, currentIndex));
+  const [shownFor, setShownFor] = useState(currentIndex);
+  if (currentIndex !== shownFor) {
+    setShownFor(currentIndex);
+    if (currentIndex >= 0) setOpen(currentIndex);
+  }
+  const section = sections[Math.min(open, sections.length - 1)];
+  const panelId = useDomId("m-section-panel-");
+  const headingId = useDomId("m-section-heading-");
+  const links = [...navigation, ...(section?.items ?? [])];
+  return (
+    <>
+      <div className="m-section-rail">
+        {brand && (
+          <KitLink
+            className="m-section-brand"
+            href={
+              homeHref ||
+              navigation[0]?.href ||
+              sections[0]?.items[0]?.href ||
+              "#"
+            }
+            aria-label={brand}
+          >
+            <BrandMark logo={logo} />
+          </KitLink>
+        )}
+        {search && (
+          <NavbarSearchButton search={search} className="m-section-search" />
+        )}
+        <div className="m-section-tabs" role="group" aria-label="Sections">
+          {sections.map((entry, index) => (
+            <button
+              key={`${entry.label}:${index}`}
+              type="button"
+              className="m-section-tab"
+              aria-pressed={index === open}
+              aria-controls={panelId}
+              onClick={() => setOpen(index)}
+            >
+              {entry.icon && (
+                <span className="m-nav-icon" aria-hidden="true">
+                  {entry.icon}
+                </span>
+              )}
+              <span>{entry.label}</span>
+            </button>
+          ))}
+        </div>
+        {railFooter && <div className="m-section-rail-foot">{railFooter}</div>}
+      </div>
+      <div
+        className="m-section-panel"
+        id={panelId}
+        role="region"
+        aria-labelledby={section ? headingId : undefined}
+      >
+        {section && (
+          <div className="m-section-head">
+            <h2 id={headingId}>{section.label}</h2>
+            {section.description && <p>{section.description}</p>}
+          </div>
+        )}
+        <nav aria-label={label}>
+          {links.map((item, index) => (
+            <KitLink
+              key={`${item.href}:${index}`}
+              className="m-section-link"
+              href={item.href}
+              aria-current={item.current ? "page" : undefined}
+            >
+              {item.icon && (
+                <span className="m-nav-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+              )}
+              <span className="m-section-link-text">
+                <strong>{item.label}</strong>
+                {item.description && <small>{item.description}</small>}
+              </span>
+              {item.count !== undefined && (
+                <span className="m-nav-count" data-tone={item.countTone}>
+                  {item.count}
+                </span>
+              )}
+            </KitLink>
+          ))}
+          {section?.content && (
+            <div className="m-section-content">{section.content}</div>
+          )}
+        </nav>
+        {footer && <div className="m-user">{footer}</div>}
+      </div>
     </>
   );
 }
@@ -318,6 +722,10 @@ export function AppShell({
   aside,
   asideLabel = "Details",
   width = "full",
+  sidebar: sidebarMode = "list",
+  railFooter,
+  pins,
+  filter,
   collapsible = false,
   collapsed: collapsedProp,
   defaultCollapsed = false,
@@ -332,7 +740,9 @@ export function AppShell({
 }: AppShellProps) {
   const [open, setOpen] = useState(false);
   const [collapsedState, setCollapsedState] = useState(defaultCollapsed);
-  const collapsed = collapsedProp ?? collapsedState;
+  // The panel sidebar has its own rail, so it never collapses to the icon rail.
+  const panel = sidebarMode === "panel";
+  const collapsed = !panel && (collapsedProp ?? collapsedState);
   const [collapsedSectionsState, setCollapsedSectionsState] = useState(
     defaultCollapsedSections,
   );
@@ -413,25 +823,26 @@ export function AppShell({
     );
     setTipsHidden(false);
   };
-  const toggle = collapsible ? (
-    <button
-      type="button"
-      className="m-rail-toggle"
-      aria-controls={navId}
-      onClick={() => {
-        const next = !collapsed;
-        if (collapsedProp === undefined) setCollapsedState(next);
-        onCollapsedChange?.(next);
-      }}
-    >
-      <span className="m-nav-icon" aria-hidden="true">
-        <ChevronLeft />
-      </span>
-      <span className="m-nav-label">
-        {collapsed ? expandLabel : collapseLabel}
-      </span>
-    </button>
-  ) : undefined;
+  const toggle =
+    collapsible && !panel ? (
+      <button
+        type="button"
+        className="m-rail-toggle"
+        aria-controls={navId}
+        onClick={() => {
+          const next = !collapsed;
+          if (collapsedProp === undefined) setCollapsedState(next);
+          onCollapsedChange?.(next);
+        }}
+      >
+        <span className="m-nav-icon" aria-hidden="true">
+          <ChevronLeft />
+        </span>
+        <span className="m-nav-label">
+          {collapsed ? expandLabel : collapseLabel}
+        </span>
+      </button>
+    ) : undefined;
   const main = (
     <main
       id={contentId}
@@ -448,6 +859,7 @@ export function AppShell({
       className={cx("m-app-shell", className)}
       data-collapsed={collapsed || undefined}
       data-banner={banner ? "" : undefined}
+      data-sidebar={panel ? "panel" : undefined}
     >
       <KitLink className="m-skip" href={`#${contentId}`}>
         Skip to content
@@ -461,21 +873,38 @@ export function AppShell({
         ref={sidebarRef}
         className="m-sidebar"
         data-collapsed={collapsed || undefined}
+        data-sidebar={panel ? "panel" : undefined}
         data-labels-hidden={(collapsed && tipsHidden) || undefined}
         onPointerOver={collapsed ? placeLabel : undefined}
         onFocus={collapsed ? placeLabel : undefined}
       >
-        <SidebarContent
-          {...sidebar}
-          rail={collapsed}
-          navId={navId}
-          toggle={toggle}
-          search={search}
-          callout={callout}
-          collapsibleSections={collapsibleSections}
-          collapsedSections={collapsedSections}
-          onToggleSection={toggleSection}
-        />
+        {panel ? (
+          <PanelSidebar
+            brand={brand}
+            logo={logo}
+            homeHref={homeHref}
+            navigation={navigation}
+            sections={sections}
+            footer={footer}
+            railFooter={railFooter}
+            label={label}
+            search={search}
+          />
+        ) : (
+          <SidebarContent
+            {...sidebar}
+            rail={collapsed}
+            navId={navId}
+            toggle={toggle}
+            search={search}
+            callout={callout}
+            collapsibleSections={collapsibleSections}
+            collapsedSections={collapsedSections}
+            onToggleSection={toggleSection}
+            pins={pins}
+            filter={filter}
+          />
+        )}
       </aside>
       <div className="m-app-main">
         <header
@@ -538,7 +967,13 @@ export function AppShell({
         title={brand}
         portal={portal}
       >
-        <SidebarContent {...sidebar} callout={callout} onNavigate={closeMenu} />
+        <SidebarContent
+          {...sidebar}
+          callout={callout}
+          pins={pins}
+          filter={filter}
+          onNavigate={closeMenu}
+        />
       </MobileNavDialog>
     </div>
   );
@@ -667,12 +1102,18 @@ export interface NavbarSearch {
   display?: "icon" | "bar";
 }
 /** The search as a magnifier button; Cmd/Ctrl+K opens it too. */
-function NavbarSearchButton({ search }: { search: NavbarSearch }) {
+function NavbarSearchButton({
+  search,
+  className = "m-navbar-search-button",
+}: {
+  search: NavbarSearch;
+  className?: string;
+}) {
   useSearchShortcut(search.onOpen);
   return (
     <Button
       variant="ghost"
-      className="m-navbar-search-button"
+      className={className}
       icon={<SearchGlyph />}
       iconOnly
       aria-keyshortcuts="Meta+K Control+K"

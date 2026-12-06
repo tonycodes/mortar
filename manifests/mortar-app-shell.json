@@ -23,7 +23,7 @@
       "aside": "ReactNode",
       "asideLabel": "string",
       "homeHref": "string",
-      "sections": "{ label: string; items: NavigationItem[] }[] (labelled link groups, as on Sidebar)",
+      "sections": "NavigationSection[] ({ label: string; items: NavigationItem[]; icon?: ReactNode (its icon on the panel sidebar's rail); description?: string (a line under its name in the panel); content?: ReactNode (after its links in the panel, such as a setup checklist) })",
       "search": "{ label?: string; onOpen: () => void } (a search field under the brand that opens your search, also on Cmd/Ctrl+K; an icon in the rail and in the narrow-screen header)",
       "callout": "ReactNode (between the search field and the links, such as a setup progress card; hidden in the rail)",
       "collapsibleSections": "boolean (group titles become buttons that show or hide their links; not in the rail or the narrow-screen drawer)",
@@ -44,7 +44,11 @@
       "portal": "\"document\" | \"contained\" (contained keeps the narrow-screen navigation inside the nearest ThemeProvider scope=\"container\")",
       "label": "string (accessible name of the navigation landmark; default \"Primary\")",
       "menuLabel": "string (text of the narrow-screen button that opens the navigation; default \"Menu\")",
-      "width": "\"md\" | \"lg\" | \"xl\" | \"full\" (default full: the page column fills the space beside the sidebar; md, lg and xl centre it at StackedShell's widths, lg being --m-page-width, default 1280px; not with aside). An app's --m-page-gutter sets the page's side padding in both shells."
+      "width": "\"md\" | \"lg\" | \"xl\" | \"full\" (default full: the page column fills the space beside the sidebar; md, lg and xl centre it at StackedShell's widths, lg being --m-page-width, default 1280px; not with aside). An app's --m-page-gutter sets the page's side padding in both shells.",
+      "sidebar": "\"list\" | \"panel\" (list, the default: the links and labelled groups down the sidebar; panel: a rail of the sections, each with its icon, beside a panel of the open section's links with their descriptions; the section holding the current page opens; narrow screens list every section in the drawer)",
+      "railFooter": "ReactNode (panel sidebar only: content at the foot of the rail, such as theme and account buttons)",
+      "pins": "{ pinned: string[] (the pinned links' hrefs, in order); onChange: (pinned: string[]) => void; label?: string (default \"Pinned\"); hint?: string (default \"Star a page to pin it\"); empty?: string (default \"Nothing pinned yet.\"); restLabel?: string (the disclosure holding every other link, with a count; default \"All tools\") } (each link has a star that pins or unpins it; not in the rail)",
+      "filter": "{ label?: string (placeholder and accessible name; default \"Find a page\"); empty?: string (announced when nothing matches; default \"No page matches that.\") } (a field under the brand that narrows the links in place, in place of the search field; \"/\" focuses it, Escape clears it; Cmd/Ctrl+K still opens search; not in the rail)"
     },
     "usage": "Import { AppShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
@@ -52,7 +56,8 @@
     "dependencies": [
       "mortar-button",
       "mortar-dropdown",
-      "mortar-search-trigger"
+      "mortar-search-trigger",
+      "mortar-kbd"
     ]
   },
   "preview": {

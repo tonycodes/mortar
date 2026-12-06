@@ -244,6 +244,108 @@ function TopBarToolsCase({ display }: { display: "icon" | "bar" }) {
   );
 }
 
+function AppShellPanelCase() {
+  return (
+    <ThemeProvider appearance="light">
+      <AppShell
+        brand="Kitchen"
+        sidebar="panel"
+        label="Workspace navigation"
+        menuLabel="Open navigation"
+        navigation={[]}
+        sections={[
+          {
+            label: "Launch",
+            icon: <span>L</span>,
+            description: "2 steps before customers can order",
+            items: [
+              {
+                label: "Go live",
+                href: "#go-live",
+                description: "Finish the last setup steps",
+                count: 2,
+                countTone: "accent",
+              },
+            ],
+            content: <p>Checklist</p>,
+          },
+          {
+            label: "Operate",
+            icon: <span>O</span>,
+            description: "Run today's service",
+            items: [
+              {
+                label: "Orders",
+                href: "#orders",
+                description: "Live and past orders",
+                current: true,
+                count: 3,
+                countTone: "danger",
+              },
+              {
+                label: "Customers",
+                href: "#customers",
+                description: "Profiles and order history",
+              },
+            ],
+          },
+          {
+            label: "Storefront",
+            icon: <span>S</span>,
+            description: "What customers see and order",
+            items: [
+              {
+                label: "Menu",
+                href: "#menu",
+                description: "Items, options and prices",
+              },
+            ],
+          },
+        ]}
+        railFooter={<button type="button">Theme</button>}
+        footer={<a href="#public">View public page</a>}
+      >
+        <p>Body</p>
+      </AppShell>
+    </ThemeProvider>
+  );
+}
+
+function AppShellPinsCase() {
+  const [pinned, setPinned] = useState(["#orders", "#menu"]);
+  return (
+    <ThemeProvider appearance="light">
+      <AppShell
+        brand="Kitchen"
+        menuLabel="Open navigation"
+        navigation={[]}
+        sections={[
+          {
+            label: "Operate",
+            items: [
+              { label: "Orders", href: "#orders", current: true },
+              { label: "Customers", href: "#customers" },
+            ],
+          },
+          {
+            label: "Storefront",
+            items: [
+              { label: "Menu", href: "#menu" },
+              { label: "Hours", href: "#hours" },
+            ],
+          },
+        ]}
+        pins={{ pinned, onChange: setPinned }}
+        filter={{}}
+      >
+        <p>
+          Pinned: <output aria-label="Pinned pages">{pinned.join(",")}</output>
+        </p>
+      </AppShell>
+    </ThemeProvider>
+  );
+}
+
 // A ⌘K palette kept inside the widget; the consumer filters, as documented.
 function ContainedPaletteCase() {
   const [open, setOpen] = useState(false);
@@ -1047,6 +1149,14 @@ switch (scenario) {
     content = (
       <TopBarToolsCase display={scenario === "top-bar-icon" ? "icon" : "bar"} />
     );
+    break;
+  case "app-shell-panel":
+    // A rail of sections beside the open section's links (sidebar="panel").
+    content = <AppShellPanelCase />;
+    break;
+  case "app-shell-pins":
+    // Pinned links first, the rest under All tools, and a filter on "/".
+    content = <AppShellPinsCase />;
     break;
   case "page-width-app":
   case "page-width-app-full":
