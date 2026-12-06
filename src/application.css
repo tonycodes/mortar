@@ -276,6 +276,276 @@
   .m-sidebar[data-collapsed] .m-sidebar-callout {
     display: none;
   }
+  /* AppShell filter: a field that narrows the links in place ("/" focuses it). */
+  .m-sidebar-filter {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    height: var(--m-control);
+    padding: 0 10px;
+    border: 1px solid var(--m-line);
+    border-radius: calc(var(--m-radius) * 1.25);
+    background: var(--m-surface);
+    color: var(--m-muted);
+    --m-icon-size: 16px;
+  }
+  .m-sidebar-filter:focus-within {
+    border-color: var(--m-ink);
+  }
+  .m-sidebar-filter input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: var(--m-ink);
+    font: inherit;
+    font-size: var(--m-font-size);
+  }
+  /* The field's border shows its focus, so the input draws no ring; the
+     :focus-visible matches the kit-wide ring's specificity to win over it. */
+  .m-sidebar-filter input:focus-visible {
+    outline: none;
+  }
+  .m-sidebar-filter-icon {
+    display: inline-flex;
+    --m-icon-size: 16px;
+  }
+  .m-sidebar-empty {
+    margin: 8px 12px;
+    color: var(--m-muted);
+    font-size: 13px;
+  }
+  /* Empty, it takes no room but stays a live region, so a message is announced. */
+  .m-sidebar-empty:empty {
+    margin: 0;
+  }
+  /* AppShell pins: the pinned links, then the rest under a disclosure. */
+  .m-pins-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 18px 12px 6px;
+  }
+  :is(.m-sidebar, .m-mobile-sidebar) nav .m-pins-head .m-nav-group-title {
+    margin: 0;
+  }
+  .m-pins-hint {
+    color: var(--m-muted);
+    font-size: 11.5px;
+  }
+  .m-pins-empty {
+    margin: 4px 12px;
+    color: var(--m-muted);
+    font-size: 13px;
+  }
+  .m-pin-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  :is(.m-sidebar, .m-mobile-sidebar) nav .m-pin-row > a {
+    flex: 1;
+    min-width: 0;
+    padding-right: 40px;
+  }
+  .m-pin {
+    position: absolute;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: var(--m-muted);
+    cursor: pointer;
+    opacity: 0;
+    --m-icon-size: 15px;
+  }
+  .m-pin:hover {
+    background: color-mix(in oklab, var(--m-ink) 8%, transparent);
+    color: var(--m-ink);
+  }
+  .m-pin-row:hover .m-pin,
+  .m-pin:focus-visible,
+  .m-pin[aria-pressed="true"] {
+    opacity: 1;
+  }
+  .m-pin[aria-pressed="true"] {
+    color: var(--m-warning);
+  }
+  .m-pin-row:has(> a[aria-current="page"]) .m-pin {
+    color: var(--m-on-primary);
+  }
+  @media (hover: none) {
+    .m-pin {
+      opacity: 1;
+    }
+  }
+  :is(.m-sidebar, .m-mobile-sidebar) nav button.m-pins-toggle {
+    justify-content: flex-start;
+    width: calc(100% - 24px);
+  }
+  .m-pins-toggle > .m-nav-count {
+    margin-left: 0;
+  }
+  .m-pins-toggle > svg {
+    margin-left: auto;
+  }
+  .m-pins-sub {
+    margin: 10px 12px 4px;
+    color: var(--m-muted);
+    font-size: 11.5px;
+    font-weight: var(--m-weight-semibold);
+  }
+  /* AppShell sidebar="panel": a rail of the sections beside a panel of the
+     open one's links. Wide screens only; the drawer lists every section. */
+  @media (min-width: 901px) {
+    .m-app-shell[data-sidebar="panel"] {
+      grid-template-columns: 312px minmax(0, 1fr);
+    }
+    .m-sidebar[data-sidebar="panel"] {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      padding: 0;
+    }
+  }
+  .m-section-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 0;
+    padding: 14px 0 12px;
+    border-right: 1px solid var(--m-line);
+    background: var(--m-paper);
+    overflow-y: auto;
+  }
+  .m-section-brand {
+    display: inline-flex;
+    margin-bottom: 10px;
+  }
+  .m-section-brand :is(.m-mark, .m-logo) {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--m-radius);
+  }
+  .m-section-brand .m-logo:has(> svg) {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+  }
+  .m-section-tabs {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .m-section-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 56px;
+    padding: 9px 0 7px;
+    border: 0;
+    border-radius: calc(var(--m-radius) * 1.375);
+    background: none;
+    color: var(--m-muted);
+    font-size: 10.5px;
+    font-weight: var(--m-weight-semibold);
+    cursor: pointer;
+    --m-icon-size: 18px;
+  }
+  .m-section-tab:hover {
+    background: var(--m-sunken);
+    color: var(--m-ink);
+  }
+  .m-section-tab[aria-pressed="true"] {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+  }
+  .m-section-rail-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .m-section-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--m-surface);
+  }
+  .m-section-head {
+    padding: 20px 18px 12px;
+  }
+  .m-section-head h2 {
+    margin: 0;
+    color: var(--m-ink);
+    font-size: 17px;
+    font-weight: var(--m-weight-bold);
+    letter-spacing: -0.01em;
+  }
+  .m-section-head p {
+    margin: 3px 0 0;
+    color: var(--m-muted);
+    font-size: 12.5px;
+  }
+  .m-sidebar .m-section-panel > nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 10px 10px;
+    overflow-y: auto;
+  }
+  .m-sidebar .m-section-panel > nav a.m-section-link {
+    align-items: flex-start;
+    gap: 11px;
+    min-height: 0;
+    padding: 9px 10px;
+    color: var(--m-ink);
+  }
+  .m-sidebar .m-section-panel > nav a.m-section-link[aria-current="page"] {
+    color: var(--m-on-primary);
+  }
+  .m-section-link > .m-nav-icon {
+    margin-top: 1px;
+    color: var(--m-muted);
+  }
+  .m-section-link[aria-current="page"] > .m-nav-icon {
+    color: inherit;
+  }
+  .m-section-link-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .m-section-link-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-section-link-text small {
+    display: block;
+    color: var(--m-muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .m-section-link[aria-current="page"] .m-section-link-text small {
+    color: color-mix(in oklab, var(--m-on-primary) 75%, transparent);
+  }
+  .m-section-content {
+    padding: 8px 10px;
+  }
+  .m-section-panel > .m-user {
+    padding: 8px 10px 12px;
+    border-top: 1px solid var(--m-line);
+  }
   /* A collapsible group's title is a button with a chevron. */
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
     nav

@@ -6,6 +6,11 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **AppShell sidebars: a panel, pins and a filter**, all opt-in with default markup unchanged.
+  - `sidebar="panel"`: a rail of the sections, each with its icon, beside a panel of the open section's links with their descriptions, as in a two-panel sidebar. A rail button opens its section; the section holding the current page opens, and opens again when the current page moves to another. `railFooter` goes at the foot of the rail, `footer` at the foot of the panel. Narrow screens list every section in the drawer.
+  - Sections take `icon`, `description` and `content` (`NavigationSection`), for the panel's rail and heading, and content after its links, such as a setup checklist.
+  - `pins` (`{ pinned, onChange, label?, hint?, empty?, restLabel? }`): the pinned links first, then every other link by group under a disclosure with a count ("All tools"). Each link has a star button (`aria-pressed`) that pins or unpins it; the star shows on hover and focus, and always when pinned or on touch screens.
+  - `filter` (`{ label?, empty? }`): a "Find a page" field under the brand that narrows the links in place as you type, in place of the search field. "/" focuses it, Escape clears it, and a status announces when nothing matches. With `search` too, Cmd/Ctrl+K still opens the search.
 - **Top bars for application layouts**, all opt-in with default markup unchanged.
   - `Navbar` and `StackedShell` `search` (`{ label?, onOpen, display? }`): a magnifier button before the actions (`display="icon"`, the default), which stays in the bar on narrow screens, or a wide field between the links and the actions (`display="bar"`), centred when there are no links. Both open your search on Cmd/Ctrl+K too.
   - `Navbar` and `StackedShell` `context`: content beside the brand, such as `Breadcrumbs`, for a command bar.

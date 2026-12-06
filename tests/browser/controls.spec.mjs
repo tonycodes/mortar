@@ -1386,3 +1386,94 @@ test("a top bar's search can be a magnifier that keeps Cmd/Ctrl+K and stays in t
   await expect(button).toBeVisible();
   await expect(page.getByRole("link", { name: "Go live 2" })).toBeHidden();
 });
+
+test('AppShell sidebar="panel": a rail of the sections beside the open section\'s links', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-panel");
+  const sidebar = page.locator(".m-sidebar");
+  const tabs = sidebar.getByRole("group", { name: "Sections" });
+  await expect(tabs.getByRole("button")).toHaveText([
+    "LLaunch",
+    "OOperate",
+    "SStorefront",
+  ]);
+  // The section holding the current page is open.
+  const operate = tabs.getByRole("button", { name: "Operate" });
+  await expect(operate).toHaveAttribute("aria-pressed", "true");
+  const panel = sidebar.getByRole("region", { name: "Operate" });
+  await expect(panel.getByText("Run today's service")).toBeVisible();
+  const nav = panel.getByRole("navigation", { name: "Workspace navigation" });
+  await expect(nav.getByRole("link", { name: /^Orders/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(nav.getByRole("link", { name: /^Customers/ })).toContainText(
+    "Profiles and order history",
+  );
+  // Another section opens in the panel, with its content after its links.
+  await tabs.getByRole("button", { name: "Launch" }).click();
+  await expect(tabs.getByRole("button", { name: "Launch" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const launch = sidebar.getByRole("region", { name: "Launch" });
+  await expect(launch.getByRole("link", { name: /^Go live/ })).toBeVisible();
+  await expect(launch.getByText("Checklist")).toBeVisible();
+  // The rail's foot, the panel's foot, and a rail and panel side by side.
+  await expect(sidebar.getByRole("button", { name: "Theme" })).toBeVisible();
+  await expect(
+    sidebar.getByRole("link", { name: "View public page" }),
+  ).toBeVisible();
+  expect(Math.round((await sidebar.boundingBox()).width)).toBe(312);
+  // Narrow screens list every section in the drawer.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByRole("group", { name: "Storefront" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: /^Menu/ })).toBeVisible();
+});
+
+test("AppShell pins and filter: pinned links first, the rest under a disclosure, stars, and a filter on /", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-pins");
+  const nav = page.locator(".m-sidebar").getByRole("navigation");
+  const pinned = nav.getByRole("group", { name: "Pinned" });
+  await expect(pinned.getByRole("link")).toHaveText(["Orders", "Menu"]);
+  await expect(
+    nav.getByRole("button", { name: "Unpin Orders" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const toggle = nav.getByRole("button", { name: /^All tools/ });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toContainText("2");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    nav.getByRole("group", { name: "Storefront" }).getByRole("link"),
+  ).toHaveText(["Hours"]);
+  await nav.getByRole("button", { name: "Pin Hours" }).click();
+  await expect(page.getByLabel("Pinned pages")).toHaveText(
+    "#orders,#menu,#hours",
+  );
+  await expect(pinned.getByRole("link")).toHaveText([
+    "Orders",
+    "Menu",
+    "Hours",
+  ]);
+
+  // "/" focuses the filter; typing narrows the links, opening All tools.
+  await page.getByText("Pinned:").click();
+  await page.keyboard.press("/");
+  const field = page.getByRole("searchbox", { name: "Find a page" });
+  await expect(field).toBeFocused();
+  await field.fill("cust");
+  await expect(nav.getByRole("link")).toHaveText(["Customers"]);
+  await field.fill("zzz");
+  await expect(nav.getByRole("status")).toHaveText("No page matches that.");
+  await page.keyboard.press("Escape");
+  await expect(field).toHaveValue("");
+  await expect(nav.getByRole("status")).toHaveText("");
+});
