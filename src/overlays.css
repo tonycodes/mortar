@@ -489,6 +489,11 @@
     outline: 2px solid var(--m-focus);
     outline-offset: -2px;
   }
+  /* The row shows the ring, so the field draws none. Matching the kit-wide
+     :focus-visible ring's specificity lets this win over it. */
+  .m-palette-input input:focus-visible {
+    outline: none;
+  }
   .m-palette-item[data-focus] {
     background: var(--m-selected);
   }

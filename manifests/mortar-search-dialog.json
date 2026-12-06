@@ -17,7 +17,8 @@
       "query": "string",
       "onQueryChange": "(value: string) => void",
       "groups": "{ label: string; items: CommandItem[] }[]",
-      "attribution": "ReactNode"
+      "attribution": "ReactNode",
+      "portal": "\"document\" | \"contained\" (contained keeps the overlay inside ThemeProvider scope=\"container\")"
     },
     "usage": "Import { SearchDialog } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

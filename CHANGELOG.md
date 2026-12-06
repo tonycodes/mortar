@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`CommandPalette` and `SearchDialog` `portal`**: `portal="contained"` keeps the palette inside the nearest `ThemeProvider scope="container"`, as on Modal and SlideOver, so an app whose Mortar styles apply only inside its container gets the palette in its own theme. The default stays `document`.
 - **AppShell `brandMenu`**: the brand row opens a menu instead of linking home, such as a list of locations with the current one ticked and an "Add a location" item. It shows up/down chevrons and keeps the brand's mark, name and workspace. The rail still shows only the mark, and the narrow-screen drawer gets the same menu.
 - **AppShell `search`**: a search field under the brand (`SearchTrigger` with a magnifier) that opens your search, also on Cmd/Ctrl+K. In the rail it is an icon whose name shows beside it on hover. On narrow screens it is an icon in the header.
 - **AppShell `callout`**: content between the search field and the links, such as a setup progress card. It is hidden in the rail and shown at the top of the narrow-screen drawer.
@@ -139,6 +140,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.
 - **DocsShell's drawer styles no longer reach AppShell's drawer.** Both drawers used `.m-mobile-sidebar`, so DocsShell's link, group and current-page rules restyled AppShell's narrow-screen navigation, which then lost its current-page fill. DocsShell's drawer now carries its own `m-docs-drawer` class.
 - **AppShell's sidebar keeps its footer in view.** The whole sidebar used to scroll, so with many links the collapse button and the footer (such as an account menu) were below the fold. Only the links scroll now, in the sidebar and in the narrow-screen drawer.
 - **A contained dialog hides the rest of its container from assistive technology** while it is open, as a document dialog hides the page. That covers Modal, SlideOver, ConfirmDialog and AppShell's narrow-screen drawer with `portal="contained"`. The container's content, and any contained dialog under the open one, get `aria-hidden` until it closes. The page outside the container is untouched, so an embedded widget's host page stays usable, and live regions (`aria-live`) stay exposed.

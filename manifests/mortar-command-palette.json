@@ -21,7 +21,8 @@
       "placeholder": "string",
       "footer": "ReactNode",
       "empty": "{ title: string; description?: string } (announced when no group has items; default \"No results for “query”.\")",
-      "className": "string"
+      "className": "string",
+      "portal": "\"document\" | \"contained\" (contained keeps the overlay inside ThemeProvider scope=\"container\")"
     },
     "usage": "Import { CommandPalette } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
