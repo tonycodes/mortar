@@ -153,10 +153,13 @@ export function SearchTrigger({
   className,
   onOpen,
   label = "Search docs",
+  icon,
 }: {
   className?: string;
   onOpen: () => void;
   label?: string;
+  /** Decorative icon before the label, such as a magnifier (AppShell's search field). */
+  icon?: ReactNode;
 }) {
   // The shortcut hint is platform-specific; it renders after mount so server
   // and client markup agree.
@@ -193,7 +196,12 @@ export function SearchTrigger({
       onClick={onOpen}
       aria-keyshortcuts="Meta+K Control+K"
     >
-      <span>{label}</span>
+      {icon && (
+        <span className="m-search-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span className="m-search-label">{label}</span>
       {apple !== undefined && <Kbd keys={[apple ? "⌘K" : "Ctrl K"]} />}
     </button>
   );

@@ -889,7 +889,83 @@ switch (scenario) {
     );
     break;
   }
+  case "app-shell-tools": {
+    // Search (Cmd/Ctrl+K), a callout, collapsible groups, toned counts and an
+    // account menu that opens above its footer trigger.
+    content = <AppShellToolsCase />;
+    break;
+  }
   default:
     content = <p>Unknown case</p>;
 }
 if (scenario !== "hydrate") createRoot(root).render(content);
+
+function AppShellToolsCase() {
+  const [searches, setSearches] = useState(0);
+  const [rail, setRail] = useState(false);
+  const [account, setAccount] = useState("");
+  return (
+    <ThemeProvider appearance="light">
+      <AppShell
+        brand="Kitchen"
+        workspace="kitchen"
+        brandMenu={{
+          label: "Switch location",
+          header: "Locations",
+          items: [
+            { label: "Kitchen", description: "kitchen", href: "#kitchen" },
+            {
+              label: "Kitchen West",
+              description: "kitchen-west",
+              href: "#kitchen-west",
+            },
+            { label: "Add a location", href: "#add-location" },
+          ],
+        }}
+        navigation={[
+          {
+            label: "Orders",
+            href: "#orders",
+            current: true,
+            count: 3,
+            countTone: "danger",
+          },
+        ]}
+        sections={[
+          {
+            label: "Storefront",
+            items: [
+              { label: "Menu", href: "#menu" },
+              { label: "Hours", href: "#hours" },
+            ],
+          },
+          {
+            label: "Setup",
+            items: [{ label: "Settings", href: "#settings" }],
+          },
+        ]}
+        collapsibleSections
+        search={{ label: "Search", onOpen: () => setSearches((n) => n + 1) }}
+        callout={<p className="tools-callout">Go live · 3 of 5 done</p>}
+        collapsible
+        collapsed={rail}
+        onCollapsedChange={setRail}
+        footer={
+          <Dropdown
+            label="Account"
+            side="top"
+            align="start"
+            trigger={<span>Owner</span>}
+            items={[
+              { label: "Help & Docs", onSelect: () => setAccount("help") },
+              { label: "Sign out", onSelect: () => setAccount("signed out") },
+            ]}
+          />
+        }
+      >
+        <output aria-label="Searches opened">{searches}</output>
+        <output aria-label="Account choice">{account}</output>
+      </AppShell>
+    </ThemeProvider>
+  );
+}

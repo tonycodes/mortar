@@ -18,6 +18,8 @@
       "iconOnly": "boolean (label becomes the accessible name)",
       "variant": "secondary | ghost",
       "align": "start | end",
+      "side": "\"bottom\" | \"top\" (where the menu opens; top for a trigger in a sidebar's footer)",
+      "trigger": "ReactNode (your own trigger content, such as an avatar with a name, in a plain full-width row; label stays the accessible name)",
       "header": "ReactNode",
       "className": "string (on the trigger button)"
     },

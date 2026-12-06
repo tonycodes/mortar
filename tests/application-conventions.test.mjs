@@ -526,6 +526,91 @@ test("AppShell: a controlled collapsed state wins over defaultCollapsed", () => 
   assert.doesNotMatch(markup, /m-rail-toggle/);
 });
 
+test("AppShell: collapsible groups, toned counts, search and a callout", () => {
+  const markup = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: [
+      { label: "Orders", href: "/orders", count: 3, countTone: "danger" },
+    ],
+    sections: [
+      { label: "Operate", items: [{ label: "Customers", href: "/c" }] },
+      { label: "Setup", items: [{ label: "Settings", href: "/s" }] },
+    ],
+    collapsibleSections: true,
+    defaultCollapsedSections: ["Setup"],
+    search: { label: "Find a page", onOpen() {} },
+    callout: h("p", null, "Go live"),
+    children: "x",
+  });
+  // Each title is a button; a collapsed group's links are hidden.
+  assert.match(
+    markup,
+    /<button type="button" id="([^"]+)" class="m-nav-group-title" aria-expanded="true" aria-controls="\1-links">Operate<svg/,
+  );
+  assert.match(
+    markup,
+    /class="m-nav-group-title" aria-expanded="false" aria-controls="([^"]+)">Setup<svg[\s\S]*?<div id="\1" class="m-nav-group-links" hidden="">/,
+  );
+  assert.match(
+    markup,
+    /<span class="m-nav-count" data-tone="danger">3<\/span>/,
+  );
+  assert.match(
+    markup,
+    /class="m-search-trigger m-sidebar-search"[^>]*><span class="m-search-icon" aria-hidden="true"><svg[\s\S]*?<\/span><span class="m-search-label">Find a page<\/span>/,
+  );
+  assert.match(
+    markup,
+    /<button[^>]*m-header-search[^>]*>[\s\S]*?<span class="m-sr-only">Find a page<\/span><\/button>/,
+  );
+  // The callout shows in the sidebar and in the drawer (rendered only when open).
+  assert.match(markup, /<div class="m-sidebar-callout"><p>Go live<\/p><\/div>/);
+  // Without the option, titles stay plain text.
+  const plain = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: [],
+    sections: [{ label: "Setup", items: [{ label: "Settings", href: "/s" }] }],
+    children: "x",
+  });
+  assert.match(plain, /<p id="[^"]+" class="m-nav-group-title">Setup<\/p>/);
+  assert.doesNotMatch(
+    plain,
+    /m-sidebar-search|m-header-search|m-sidebar-callout/,
+  );
+});
+
+test("AppShell: brandMenu turns the brand row into a menu button", () => {
+  const markup = html(UI.AppShell, {
+    brand: "Kitchen",
+    workspace: "kitchen",
+    brandMenu: {
+      label: "Switch location",
+      items: [{ label: "Kitchen West", href: "/kitchen-west" }],
+    },
+    navigation: [],
+    children: "x",
+  });
+  assert.match(
+    markup,
+    /<button[^>]*class="m-dropdown-trigger m-workspace"[^>]*aria-label="Switch location"[^>]*><span class="m-mark" aria-hidden="true"><\/span><span><strong>Kitchen<\/strong><small>kitchen<\/small><\/span><span class="m-workspace-switch" aria-hidden="true"><svg/,
+  );
+  assert.doesNotMatch(markup, /<a class="m-workspace"/);
+});
+
+test("Dropdown: your own trigger content in a plain row, named by label", () => {
+  const markup = html(UI.Dropdown, {
+    label: "Account",
+    trigger: h("span", { className: "who" }, "Owner"),
+    side: "top",
+    items: [{ label: "Sign out", onSelect() {} }],
+  });
+  assert.match(
+    markup,
+    /<button[^>]*class="m-dropdown-trigger"[^>]*aria-label="Account"[^>]*><span class="who">Owner<\/span><\/button>/,
+  );
+  assert.doesNotMatch(markup, /m-button-secondary/);
+});
+
 test("AppShell: title names the page on narrow screens and leaves wide screens headerless", () => {
   const bare = html(UI.AppShell, {
     brand: "Kitchen",

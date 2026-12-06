@@ -212,6 +212,107 @@ test("on a phone an AppShell shows a menu icon and its logo, and the drawer clos
   await expect(menu).toBeFocused();
 });
 
+test("AppShell groups collapse from their titles and toned counts keep their colour", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-tools");
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  const title = nav.getByRole("button", { name: "Storefront" });
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: "Hours" })).toBeVisible();
+  await title.click();
+  await expect(title).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("link", { name: "Hours" })).toBeHidden();
+  await expect(nav.getByRole("group", { name: "Storefront" })).toBeVisible();
+  await title.press("Enter");
+  await expect(nav.getByRole("link", { name: "Hours" })).toBeVisible();
+  // The danger count stays red on the current link, not the current pill's colours.
+  const count = nav
+    .getByRole("link", { name: /Orders/ })
+    .locator(".m-nav-count");
+  const [badge, danger] = await count.evaluate((el) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--m-danger)";
+    el.append(probe);
+    const out = [
+      getComputedStyle(el).backgroundColor,
+      getComputedStyle(probe).backgroundColor,
+    ];
+    probe.remove();
+    return out;
+  });
+  expect(badge).toBe(danger);
+});
+
+test("AppShell search opens from its field and from Cmd/Ctrl+K, and shows its name in the rail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-tools");
+  const opened = page
+    .getByRole("status", { name: "Searches opened" })
+    .or(page.getByLabel("Searches opened"));
+  const field = page.locator(".m-sidebar-search");
+  await expect(field).toHaveAccessibleName(/Search/);
+  await expect(page.locator(".tools-callout")).toBeVisible();
+  await field.click();
+  await expect(opened).toHaveText("1");
+  await page.locator("main").click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(opened).toHaveText("2");
+  // The rail: an icon whose name shows beside it on hover; the callout is hidden.
+  await page.getByRole("button", { name: "Collapse navigation" }).click();
+  await expect(page.locator(".tools-callout")).toBeHidden();
+  await field.hover();
+  const label = field.locator(".m-search-label");
+  await expect(label).toBeVisible();
+  const [box, tip] = await Promise.all([
+    field.boundingBox(),
+    label.boundingBox(),
+  ]);
+  expect(tip.x).toBeGreaterThanOrEqual(box.x + box.width - 1);
+});
+
+test("AppShell's brand row opens its menu, and the rail keeps only the mark", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-tools");
+  const brand = page.getByRole("button", { name: "Switch location" });
+  await expect(brand).toContainText("Kitchen");
+  await brand.click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toContainText("Locations");
+  await page.getByRole("menuitem", { name: /Kitchen West/ }).click();
+  await expect(page).toHaveURL(/#kitchen-west$/);
+  await page.getByRole("button", { name: "Collapse navigation" }).click();
+  const [box, mark] = await Promise.all([
+    brand.boundingBox(),
+    brand.locator(":is(.m-mark, .m-logo)").boundingBox(),
+  ]);
+  expect(box.width).toBeLessThanOrEqual(52);
+  expect(mark.width).toBeGreaterThan(0);
+  await expect(brand.locator(".m-workspace-switch")).toBeHidden();
+});
+
+test("a Dropdown with its own trigger opens above a sidebar footer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-tools");
+  const trigger = page.getByRole("button", { name: "Account" });
+  await expect(trigger).toContainText("Owner");
+  await trigger.click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  const [t, m] = await Promise.all([trigger.boundingBox(), menu.boundingBox()]);
+  expect(m.y + m.height).toBeLessThanOrEqual(t.y + 1);
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Account choice")).toHaveText("signed out");
+  await expect(menu).toBeHidden();
+});
+
 test("a contained bottom sheet fills the widget's width and a confirmation opens over it", async ({
   page,
 }) => {

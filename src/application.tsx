@@ -7,7 +7,15 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { Button, EmptyState, Input, Notice, type Tone } from "./primitives.js";
+import {
+  Button,
+  Dropdown,
+  EmptyState,
+  Input,
+  Notice,
+  type DropdownItem,
+  type Tone,
+} from "./primitives.js";
 import { BrandMark, Divider } from "./layout.js";
 import { AuthHeader, ProviderButtons, type SignInProvider } from "./auth.js";
 import {
@@ -15,9 +23,12 @@ import {
   ArrowUp,
   Check,
   ChevronLeft,
+  ChevronUpDown,
   MenuLines,
+  SearchGlyph,
   SortArrows,
 } from "./icons.js";
+import { SearchTrigger } from "./docs.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import {
@@ -53,11 +64,31 @@ export interface AppShellProps {
   homeHref?: string;
   /** A control under the brand, such as a workspace or location switcher. Hidden while the sidebar is collapsed. */
   switcher?: ReactNode;
+  /**
+   * The brand row opens this menu instead of linking home, such as a list of
+   * workspaces or locations. The rail still shows only the mark.
+   */
+  brandMenu?: AppShellBrandMenu;
   /** Account menu or other content pinned to the bottom of the sidebar. */
   footer?: ReactNode;
   navigation: NavigationItem[];
   /** Labelled groups of links under the main navigation. */
   sections?: ItemGroup<NavigationItem>[];
+  /**
+   * A search field under the brand that opens your search, also on Cmd/Ctrl+K.
+   * The rail and the narrow-screen header show it as an icon.
+   */
+  search?: AppShellSearch;
+  /** Content between the search field and the links, such as a setup progress card. Hidden in the rail. */
+  callout?: ReactNode;
+  /** Group titles become buttons that show or hide their links (not in the rail or the narrow-screen drawer). */
+  collapsibleSections?: boolean;
+  /** Labels of the collapsed groups (controlled); pair with onCollapsedSectionsChange. */
+  collapsedSections?: string[];
+  /** The groups collapsed at the start when `collapsedSections` is not set. */
+  defaultCollapsedSections?: string[];
+  /** Called with the collapsed groups' labels when a group title is pressed. */
+  onCollapsedSectionsChange?: (labels: string[]) => void;
   /** Content across the top, above the sidebar and the page, such as a trial or support-access notice. */
   banner?: ReactNode;
   /** Header content at every width, such as breadcrumbs. Without it or `actions`, wide screens show no header. */
@@ -97,6 +128,21 @@ export interface AppShellProps {
   children: ReactNode;
   className?: string;
 }
+/** A menu on AppShell's brand row (brandMenu). */
+export interface AppShellBrandMenu {
+  /** Accessible name of the brand row, e.g. "Switch location". */
+  label: string;
+  /** Content above the items, e.g. a "Locations" heading. */
+  header?: ReactNode;
+  items: DropdownItem[];
+}
+/** AppShell's search field: what it is called and what it opens. */
+export interface AppShellSearch {
+  /** The field's text and accessible name (default "Search"). */
+  label?: string;
+  /** Opens your search, such as a CommandPalette. */
+  onOpen: () => void;
+}
 /**
  * In the rail a disclosure is its own link: the children are dropped and the
  * parent is current when any page under it is.
@@ -124,6 +170,12 @@ function SidebarContent({
   rail = false,
   navId,
   toggle,
+  search,
+  callout,
+  collapsibleSections = false,
+  collapsedSections,
+  onToggleSection,
+  brandMenu,
 }: Omit<SidebarProps, "className"> & {
   onNavigate?: () => void;
   /** Icon rail: links keep their names as labels beside them. */
@@ -131,6 +183,12 @@ function SidebarContent({
   navId?: string;
   /** The collapse button, between the navigation and the footer. */
   toggle?: ReactNode;
+  search?: AppShellSearch;
+  callout?: ReactNode;
+  collapsibleSections?: boolean;
+  collapsedSections?: readonly string[];
+  onToggleSection?: (label: string) => void;
+  brandMenu?: AppShellBrandMenu;
 }) {
   const links = rail ? railItems(navigation) : navigation;
   const groups = rail
@@ -138,19 +196,49 @@ function SidebarContent({
     : sections;
   return (
     <>
-      {brand && (
-        <KitLink
-          className="m-workspace"
-          href={homeHref || navigation[0]?.href || "#"}
-        >
-          <BrandMark logo={logo} />
-          <span>
-            <strong>{brand}</strong>
-            {workspace && <small>{workspace}</small>}
-          </span>
-        </KitLink>
-      )}
+      {brand &&
+        (brandMenu ? (
+          <Dropdown
+            className="m-workspace"
+            label={brandMenu.label}
+            header={brandMenu.header}
+            items={brandMenu.items}
+            align="start"
+            trigger={
+              <>
+                <BrandMark logo={logo} />
+                <span>
+                  <strong>{brand}</strong>
+                  {workspace && <small>{workspace}</small>}
+                </span>
+                <span className="m-workspace-switch" aria-hidden="true">
+                  <ChevronUpDown />
+                </span>
+              </>
+            }
+          />
+        ) : (
+          <KitLink
+            className="m-workspace"
+            href={homeHref || navigation[0]?.href || "#"}
+          >
+            <BrandMark logo={logo} />
+            <span>
+              <strong>{brand}</strong>
+              {workspace && <small>{workspace}</small>}
+            </span>
+          </KitLink>
+        ))}
       {switcher && <div className="m-switcher">{switcher}</div>}
+      {search && (
+        <SearchTrigger
+          className="m-sidebar-search"
+          label={search.label ?? "Search"}
+          icon={<SearchGlyph />}
+          onOpen={search.onOpen}
+        />
+      )}
+      {callout && <div className="m-sidebar-callout">{callout}</div>}
       <nav id={navId} aria-label={label}>
         <NavTreeLinks
           items={links}
@@ -163,6 +251,9 @@ function SidebarContent({
           marker
           onNavigate={onNavigate}
           labelled={rail}
+          collapsible={collapsibleSections && !rail}
+          collapsed={collapsedSections}
+          onToggle={onToggleSection}
         />
       </nav>
       {toggle}
@@ -204,9 +295,16 @@ export function AppShell({
   workspace,
   homeHref,
   switcher,
+  brandMenu,
   footer,
   navigation,
   sections = [],
+  search,
+  callout,
+  collapsibleSections = false,
+  collapsedSections: collapsedSectionsProp,
+  defaultCollapsedSections = [],
+  onCollapsedSectionsChange,
   banner,
   header,
   title,
@@ -228,6 +326,17 @@ export function AppShell({
   const [open, setOpen] = useState(false);
   const [collapsedState, setCollapsedState] = useState(defaultCollapsed);
   const collapsed = collapsedProp ?? collapsedState;
+  const [collapsedSectionsState, setCollapsedSectionsState] = useState(
+    defaultCollapsedSections,
+  );
+  const collapsedSections = collapsedSectionsProp ?? collapsedSectionsState;
+  const toggleSection = (sectionLabel: string) => {
+    const next = collapsedSections.includes(sectionLabel)
+      ? collapsedSections.filter((name) => name !== sectionLabel)
+      : [...collapsedSections, sectionLabel];
+    if (collapsedSectionsProp === undefined) setCollapsedSectionsState(next);
+    onCollapsedSectionsChange?.(next);
+  };
   const [tipsHidden, setTipsHidden] = useState(false);
   const contentId = useDomId("m-content-");
   const navId = useDomId("m-sidebar-nav-");
@@ -262,6 +371,7 @@ export function AppShell({
     };
   }, [hasBanner]);
   const sidebar = {
+    brandMenu,
     brand,
     logo,
     workspace,
@@ -285,7 +395,7 @@ export function AppShell({
   const placeLabel = (event: { target: EventTarget }) => {
     const sidebarEl = sidebarRef.current;
     const target = (event.target as Element).closest?.(
-      "a, summary, .m-rail-toggle",
+      "a, summary, .m-rail-toggle, .m-sidebar-search",
     );
     if (!sidebarEl || !target || !sidebarEl.contains(target)) return;
     const box = target.getBoundingClientRect();
@@ -349,6 +459,11 @@ export function AppShell({
           rail={collapsed}
           navId={navId}
           toggle={toggle}
+          search={search}
+          callout={callout}
+          collapsibleSections={collapsibleSections}
+          collapsedSections={collapsedSections}
+          onToggleSection={toggleSection}
         />
       </aside>
       <div className="m-app-main">
@@ -381,6 +496,18 @@ export function AppShell({
           <div className="m-header-context">
             {header || title || workspace || brand}
           </div>
+          {/* The sidebar's search field, as an icon on narrow screens. */}
+          {search && (
+            <Button
+              variant="ghost"
+              className="m-header-search"
+              icon={<SearchGlyph />}
+              iconOnly
+              onClick={search.onOpen}
+            >
+              {search.label ?? "Search"}
+            </Button>
+          )}
           <div className="m-actions">{actions}</div>
         </header>
         {aside ? (
@@ -400,7 +527,7 @@ export function AppShell({
         title={brand}
         portal={portal}
       >
-        <SidebarContent {...sidebar} onNavigate={closeMenu} />
+        <SidebarContent {...sidebar} callout={callout} onNavigate={closeMenu} />
       </MobileNavDialog>
     </div>
   );
@@ -540,6 +667,7 @@ export function Navbar({
                 icon={item.icon}
                 label={item.label}
                 count={item.count}
+                countTone={item.countTone}
               />
             </KitLink>
           ),
@@ -625,6 +753,7 @@ export function TabNav({
                 icon={item.icon}
                 label={item.label}
                 count={item.count}
+                countTone={item.countTone}
               />
             </KitLink>
           </li>
