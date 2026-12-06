@@ -6,6 +6,9 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **AppShell `tabBar` and RadioGroup cards with a picture**, both opt-in with default markup unchanged.
+  - AppShell `tabBar` (`{ items, label?, moreLabel? }`): on narrow screens, the busiest links along the bottom of the screen, each an icon over its name with its count on the icon's corner, then a More button that opens the navigation drawer. It sits at the foot of the main column and sticks to the bottom while the page scrolls, so it never covers the end of the page, and it clears the home indicator (`safe-area-inset-bottom`). Wide screens never show it. The drawer returns focus to whichever button opened it.
+  - RadioGroup options take `media` (a picture across the top of the card, such as a thumbnail of the option; decorative), `badge` (a short tag beside the label, such as Recommended) with `badgeTone="accent"`, and `meta` (a line at the foot of the card, such as who the option suits). With `media` the radio sits in the card's corner and cards in a row line up their foot lines.
 - **AppShell sidebars: a panel, pins and a filter**, all opt-in with default markup unchanged.
   - `sidebar="panel"`: a rail of the sections, each with its icon, beside a panel of the open section's links with their descriptions, as in a two-panel sidebar. A rail button opens its section; the section holding the current page opens, and opens again when the current page moves to another. `railFooter` goes at the foot of the rail, `footer` at the foot of the panel. Narrow screens list every section in the drawer.
   - Sections take `icon`, `description` and `content` (`NavigationSection`), for the panel's rail and heading, and content after its links, such as a setup checklist.

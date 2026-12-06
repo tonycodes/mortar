@@ -16,6 +16,7 @@ import {
   MenuList,
   Navbar,
   Notice,
+  RadioGroup,
   SaveBar,
   SegmentedControl,
   ShoppingCart,
@@ -342,6 +343,122 @@ function AppShellPinsCase() {
           Pinned: <output aria-label="Pinned pages">{pinned.join(",")}</output>
         </p>
       </AppShell>
+    </ThemeProvider>
+  );
+}
+
+/** A plain glyph for icon slots, so link text is only the label (and count). */
+const dot = (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="12" cy="12" r="7" />
+  </svg>
+);
+
+function AppShellTabBarCase({ short }: { short: boolean }) {
+  return (
+    <ThemeProvider appearance="light">
+      <AppShell
+        brand="Kitchen"
+        label="Workspace navigation"
+        menuLabel="Open navigation"
+        title="Orders"
+        navigation={[]}
+        sections={[
+          {
+            label: "Operate",
+            items: [
+              { label: "Orders", href: "#orders", current: true },
+              { label: "Customers", href: "#customers" },
+            ],
+          },
+          {
+            label: "Storefront",
+            items: [
+              { label: "Menu", href: "#menu" },
+              { label: "Hours", href: "#hours" },
+            ],
+          },
+        ]}
+        tabBar={{
+          items: [
+            {
+              label: "Orders",
+              href: "#orders",
+              icon: dot,
+              current: true,
+              count: 3,
+              countTone: "danger",
+            },
+            { label: "Menu", href: "#menu", icon: dot },
+            {
+              label: "Go live",
+              href: "#go-live",
+              icon: dot,
+              count: 2,
+              countTone: "accent",
+            },
+            { label: "Analytics", href: "#analytics", icon: dot },
+          ],
+        }}
+      >
+        {short ? (
+          <p>Short page</p>
+        ) : (
+          Array.from({ length: 40 }, (_, index) => (
+            <p key={index}>Row {index + 1}</p>
+          ))
+        )}
+      </AppShell>
+    </ThemeProvider>
+  );
+}
+
+function RadioCardsCase() {
+  const [value, setValue] = useState("grouped");
+  const picture = (width: number) => (
+    <svg viewBox="0 0 160 100">
+      <rect width="160" height="100" fill="var(--m-sunken)" />
+      <rect width={width} height="100" fill="var(--m-line-strong)" />
+    </svg>
+  );
+  return (
+    <ThemeProvider appearance="light">
+      <div style={{ maxWidth: 720, padding: 24 }}>
+        <RadioGroup
+          label="Navigation layout"
+          name="layout"
+          layout="grid"
+          value={value}
+          onChange={setValue}
+          options={[
+            {
+              value: "classic",
+              label: "Classic",
+              badge: "Current",
+              description: "One flat list of links.",
+              meta: "Best for: no change",
+              media: picture(48),
+            },
+            {
+              value: "grouped",
+              label: "Grouped",
+              badge: "Recommended",
+              badgeTone: "accent",
+              description:
+                "Links sorted into groups, with setup progress at the top, so this description runs over several lines.",
+              meta: "Best for: most stores",
+              media: picture(40),
+            },
+            {
+              value: "rail",
+              label: "Slim rail",
+              description: "Icons only.",
+              meta: "Best for: laptops",
+              media: picture(14),
+            },
+          ]}
+        />
+      </div>
     </ThemeProvider>
   );
 }
@@ -1157,6 +1274,17 @@ switch (scenario) {
   case "app-shell-pins":
     // Pinned links first, the rest under All tools, and a filter on "/".
     content = <AppShellPinsCase />;
+    break;
+  case "app-shell-tab-bar":
+  case "app-shell-tab-bar-short":
+    // A phone's tab bar: four links with counts, then More for the drawer.
+    content = (
+      <AppShellTabBarCase short={scenario === "app-shell-tab-bar-short"} />
+    );
+    break;
+  case "radio-cards":
+    // RadioGroup cards with a picture, a tag and a foot line.
+    content = <RadioCardsCase />;
     break;
   case "page-width-app":
   case "page-width-app-full":

@@ -251,6 +251,10 @@
   .m-header-search {
     display: none;
   }
+  /* AppShell tabBar: narrow screens only (see the max-width: 900px query). */
+  .m-tab-bar {
+    display: none;
+  }
   /* The search field under the brand (AppShell search). */
   .m-sidebar-search.m-search-trigger {
     width: 100%;
@@ -905,6 +909,72 @@
     .m-app-main > main,
     .m-app-columns > main {
       padding: 24px var(--m-page-gutter, 20px);
+    }
+    /* The tab bar sits at the foot of the main column and sticks to the
+       bottom of the screen while the page scrolls, so it never covers the
+       end of the page. On a short page the column still fills the screen. */
+    .m-app-shell[data-tab-bar] .m-app-main {
+      display: flex;
+      flex-direction: column;
+    }
+    .m-tab-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: var(--m-z-sticky);
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 2px;
+      margin-top: auto;
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--m-line);
+      background: var(--m-surface);
+    }
+    .m-tab-bar > :is(a, button) {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      min-height: 48px;
+      padding: 6px 2px;
+      border: 0;
+      border-radius: calc(var(--m-radius) * 1.25);
+      background: none;
+      color: var(--m-muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: var(--m-weight-semibold);
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .m-tab-bar > :is(a, button):hover,
+    .m-tab-bar > a[aria-current="page"] {
+      color: var(--m-ink);
+    }
+    .m-tab-bar .m-nav-icon {
+      color: inherit;
+      --m-icon-size: 20px;
+    }
+    .m-tab-bar .m-nav-label {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* A count rides on the icon's corner, as on a phone's app icons. */
+    .m-tab-bar .m-nav-count {
+      position: absolute;
+      top: 2px;
+      left: calc(50% + 4px);
+      min-width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0 4px;
+      font-size: 10px;
     }
   }
   @media (max-width: 1200px) {

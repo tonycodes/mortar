@@ -1351,6 +1351,71 @@
   .m-radio-group[data-layout="grid"] {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   }
+  /* An option with a picture (media): the picture across the top, the radio
+     in the card's corner and the foot line (meta) at the bottom, so cards in
+     a row line up. */
+  .m-radio-card:has(> .m-radio-media) {
+    position: relative;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 10px 14px;
+  }
+  .m-radio-card:has(> .m-radio-media) > input {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: 18px;
+    margin: 0;
+  }
+  .m-radio-media {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    background: var(--m-paper);
+  }
+  .m-radio-media > :is(img, svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .m-radio-card:has(> .m-radio-media) > span:last-child {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-inline: 4px;
+  }
+  /* The label and its tag (badge). These win over the description's rule. */
+  .m-radio-card .m-radio-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 0;
+    color: inherit;
+  }
+  .m-radio-card .m-radio-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0;
+    padding: 2px 7px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-sunken);
+    color: var(--m-secondary);
+    font-size: 11px;
+    font-weight: var(--m-weight-semibold);
+    line-height: 1.3;
+  }
+  .m-radio-card .m-radio-badge[data-tone="accent"] {
+    background: var(--m-accent);
+    color: var(--m-on-accent);
+  }
+  .m-radio-card .m-radio-meta {
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--m-ink);
+    font-size: 12px;
+  }
   .m-radio-group[data-layout="swatches"] {
     display: flex;
     flex-wrap: wrap;
