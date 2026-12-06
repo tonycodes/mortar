@@ -146,6 +146,28 @@ export function Close() {
   );
 }
 
+/** Chevrons up and down: a switcher that opens a list. */
+export function ChevronUpDown() {
+  return (
+    <Icon>
+      <Stroke d="m6.5 8 3.5-3.5L13.5 8M6.5 12l3.5 3.5 3.5-3.5" width="1.75" />
+    </Icon>
+  );
+}
+
+/** A magnifier: opens search. */
+export function SearchGlyph() {
+  return (
+    <Icon>
+      <Stroke
+        d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM13 13l3.5 3.5"
+        width="1.75"
+        join={false}
+      />
+    </Icon>
+  );
+}
+
 /** Three lines: opens a navigation menu. */
 export function MenuLines() {
   return (

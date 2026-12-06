@@ -54,6 +54,17 @@
   .m-workspace:hover {
     background: var(--m-sunken);
   }
+  /* brandMenu: the row opens a menu, marked by up/down chevrons. */
+  .m-workspace-switch {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--m-muted);
+  }
+  .m-workspace-switch > svg {
+    width: 16px;
+    height: 16px;
+  }
   .m-workspace > span:not(.m-mark, .m-logo) {
     min-width: 0;
   }
@@ -148,6 +159,15 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
+  /* A count's tone keeps its colour on the current link and in the rail. */
+  .m-nav-count[data-tone="accent"] {
+    background: var(--m-accent);
+    color: var(--m-on-accent);
+  }
+  .m-nav-count[data-tone="danger"] {
+    background: var(--m-danger);
+    color: var(--m-on-feedback);
+  }
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
     nav
     :is(h2, .m-nav-group-title) {
@@ -211,8 +231,62 @@
     padding: 28px;
   }
   .m-menu-trigger,
-  .m-header-brand {
+  .m-header-brand,
+  .m-header-search {
     display: none;
+  }
+  /* The search field under the brand (AppShell search). */
+  .m-sidebar-search.m-search-trigger {
+    width: 100%;
+    min-height: var(--m-control);
+    margin-top: 10px;
+    gap: 10px;
+    border-radius: calc(var(--m-radius) * 1.25);
+    background: var(--m-surface);
+    font-size: var(--m-font-size);
+  }
+  .m-sidebar-search.m-search-trigger:hover {
+    border-color: var(--m-line-strong);
+  }
+  .m-search-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    --m-icon-size: 18px;
+  }
+  /* Between the search field and the links, e.g. a setup progress card. */
+  .m-sidebar-callout {
+    margin-top: 12px;
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-callout {
+    display: none;
+  }
+  /* A collapsible group's title is a button with a chevron. */
+  :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
+    nav
+    button.m-nav-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+  }
+  :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
+    nav
+    button.m-nav-group-title:hover {
+    color: var(--m-secondary);
+  }
+  button.m-nav-group-title > svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: rotate var(--m-duration-fast) var(--m-ease);
+  }
+  button.m-nav-group-title[aria-expanded="false"] > svg {
+    rotate: -90deg;
   }
   .m-header-brand :is(.m-mark, .m-logo) {
     width: 30px;
@@ -347,7 +421,7 @@
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
     nav
     a[aria-current="page"]
-    .m-nav-count {
+    .m-nav-count:not([data-tone]) {
     background: color-mix(in oklab, var(--m-on-primary) 20%, transparent);
     color: var(--m-on-primary);
   }
@@ -414,8 +488,29 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .m-sidebar[data-collapsed] .m-switcher {
+  .m-sidebar[data-collapsed] :is(.m-switcher, .m-workspace-switch) {
     display: none;
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-search.m-search-trigger {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-search.m-search-trigger:hover {
+    background: var(--m-sunken);
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-search > .m-search-label,
+  .m-sidebar[data-collapsed]
+    .m-sidebar-search
+    > :not(.m-search-icon, .m-search-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .m-sidebar[data-collapsed] nav [role="group"] {
     margin-top: 12px;
@@ -438,17 +533,23 @@
     min-width: 16px;
     padding: 0 4px;
     border-radius: var(--m-radius-full);
-    background: var(--m-primary);
-    color: var(--m-on-primary);
+    box-shadow: 0 0 0 2px var(--m-surface);
     font-size: 10px;
     line-height: 16px;
     text-align: center;
+  }
+  .m-sidebar[data-collapsed] .m-nav-count:not([data-tone]) {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
   }
   /* The transparent left border is a bridge, so the pointer can move onto
      the label (WCAG 1.4.13). */
   .m-sidebar[data-collapsed]:not([data-labels-hidden])
     :is(nav a, .m-rail-toggle):is(:hover, :focus-visible)
-    > .m-nav-label {
+    > .m-nav-label,
+  .m-sidebar[data-collapsed]:not([data-labels-hidden])
+    .m-sidebar-search:is(:hover, :focus-visible)
+    > .m-search-label {
     position: fixed;
     left: var(--m-rail-label-x, 64px);
     top: var(--m-rail-label-y, 0);
@@ -497,7 +598,8 @@
       display: none;
     }
     .m-menu-trigger,
-    .m-header-brand {
+    .m-header-brand,
+    .m-header-search {
       display: inline-flex;
     }
     .m-header-brand {

@@ -204,6 +204,7 @@ export function LinkContent({
   label,
   icon,
   count,
+  countTone,
   marker = false,
   labelled = false,
 }: {
@@ -211,6 +212,7 @@ export function LinkContent({
   label: ReactNode;
   icon?: ReactNode;
   count?: number | string;
+  countTone?: "accent" | "danger";
   /** Show the dot marker when there is no icon (sidebar links). */
   marker?: boolean;
   /** Wrap the label in its own element (the sidebar's icon rail shows it beside the link). */
@@ -236,7 +238,11 @@ export function LinkContent({
       icon && glyph
     ),
     labelled ? <span className={`m-${prefix}-label`}>{label}</span> : label,
-    count !== undefined && <span className={`m-${prefix}-count`}>{count}</span>,
+    count !== undefined && (
+      <span className={`m-${prefix}-count`} data-tone={countTone}>
+        {count}
+      </span>
+    ),
   );
 }
 
@@ -727,6 +733,7 @@ export interface NavTreeItem {
   current?: boolean;
   icon?: ReactNode;
   count?: number | string;
+  countTone?: "accent" | "danger";
   children?: NavTreeItem[];
 }
 /**
@@ -760,6 +767,7 @@ export function NavTreeLinks({
         icon={item.icon}
         label={item.label}
         count={item.count}
+        countTone={item.countTone}
         labelled={labelled}
       />
     </KitLink>
@@ -811,33 +819,72 @@ export function NavGroups({
   marker,
   onNavigate,
   labelled,
+  collapsible = false,
+  collapsed = [],
+  onToggle,
 }: {
   groups: ItemGroup<NavTreeItem>[];
   marker?: boolean;
   onNavigate?: () => void;
   /** Wrap each label in its own element (the sidebar's icon rail). */
   labelled?: boolean;
+  /** Titles become buttons that show or hide their group's links. */
+  collapsible?: boolean;
+  /** Labels of the groups whose links are hidden. */
+  collapsed?: readonly string[];
+  onToggle?: (label: string) => void;
 }) {
   const groupId = useDomId("m-nav-group-");
   return (
     <>
-      {groups.map((group, index) => (
-        <div
-          key={group.label}
-          role="group"
-          aria-labelledby={`${groupId}-${index}`}
-        >
-          <p id={`${groupId}-${index}`} className="m-nav-group-title">
-            {group.label}
-          </p>
+      {groups.map((group, index) => {
+        const titleId = `${groupId}-${index}`;
+        const links = (
           <NavTreeLinks
             items={group.items}
             marker={marker}
             onNavigate={onNavigate}
             labelled={labelled}
           />
-        </div>
-      ))}
+        );
+        if (!collapsible)
+          return (
+            <div key={group.label} role="group" aria-labelledby={titleId}>
+              <p id={titleId} className="m-nav-group-title">
+                {group.label}
+              </p>
+              {links}
+            </div>
+          );
+        const open = !collapsed.includes(group.label);
+        return (
+          <div
+            key={group.label}
+            role="group"
+            aria-labelledby={titleId}
+            data-collapsed={open ? undefined : ""}
+          >
+            <button
+              type="button"
+              id={titleId}
+              className="m-nav-group-title"
+              aria-expanded={open}
+              aria-controls={`${titleId}-links`}
+              onClick={() => onToggle?.(group.label)}
+            >
+              {group.label}
+              <ChevronDown />
+            </button>
+            <div
+              id={`${titleId}-links`}
+              className="m-nav-group-links"
+              hidden={!open}
+            >
+              {links}
+            </div>
+          </div>
+        );
+      })}
     </>
   );
 }

@@ -6,6 +6,13 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **AppShell `brandMenu`**: the brand row opens a menu instead of linking home, such as a list of locations with the current one ticked and an "Add a location" item. It shows up/down chevrons and keeps the brand's mark, name and workspace. The rail still shows only the mark, and the narrow-screen drawer gets the same menu.
+- **AppShell `search`**: a search field under the brand (`SearchTrigger` with a magnifier) that opens your search, also on Cmd/Ctrl+K. In the rail it is an icon whose name shows beside it on hover. On narrow screens it is an icon in the header.
+- **AppShell `callout`**: content between the search field and the links, such as a setup progress card. It is hidden in the rail and shown at the top of the narrow-screen drawer.
+- **AppShell `collapsibleSections`**: group titles become buttons (`aria-expanded`) that show or hide their links. `collapsedSections` with `onCollapsedSectionsChange` controls them, or `defaultCollapsedSections` sets where they start. Groups don't collapse in the rail or the drawer.
+- **`countTone`** on navigation links (`accent` or `danger`), for AppShell, Sidebar, Navbar and TabNav counts: accent for something to do, such as setup steps left, and danger for something waiting on you, such as new orders. A toned count keeps its colour on the current link and in the rail.
+- **`Dropdown` `trigger` and `side`**: `trigger` puts your own content, such as an avatar with a name, in a plain full-width row, with `label` as its accessible name. `side="top"` opens the menu above the trigger, as from a sidebar's footer.
+- **`SearchTrigger` `icon`**: a decorative icon before the label. The label now has its own `m-search-label` class.
 - **`AppShell` `title`**: the current page's name for the narrow-screen header, which then reads like an app's title bar. Unlike `header`, it never shows a header on wide screens, so an app without breadcrumbs gets no header bar there.
 - **`ThemeProvider` `portal="contained"`** (container scope only): menus, listboxes, popovers and navigation flyouts open in the container's overlay host instead of an element at the end of the body. Use it when an app's Mortar styles apply only inside the container, such as a stylesheet scoped to the app's Mortar root. The default stays `document`, which never lets a clipped container cut an overlay off.
 - **AppShell for product dashboards**, all opt-in with default markup unchanged.

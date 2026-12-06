@@ -77,6 +77,11 @@ export interface LinkItem {
   icon?: ReactNode;
   /** Shown after the label, e.g. a number of items. */
   count?: number | string;
+  /**
+   * The count's colour: accent for something to do (setup steps left),
+   * danger for something waiting on you (new orders). Neutral by default.
+   */
+  countTone?: "accent" | "danger";
   description?: string;
 }
 

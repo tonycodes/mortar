@@ -136,6 +136,7 @@
     .m-stars,
     .m-button-icon,
     .m-menu-icon,
+    .m-search-icon,
     .m-notice-dismiss,
     .m-empty-icon,
     .m-tab-icon,
@@ -170,6 +171,7 @@
       .m-stars,
       .m-button-icon,
       .m-menu-icon,
+      .m-search-icon,
       .m-notice-dismiss,
       .m-empty-icon,
       .m-tab-icon,
@@ -2066,6 +2068,27 @@
   }
 
   /* == Dropdown == */
+  /* Dropdown's own trigger content (trigger): a plain full-width row, such as
+     an avatar with a name in a sidebar's footer. */
+  .m-dropdown-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: calc(var(--m-radius) * 1.25);
+    background: none;
+    color: var(--m-ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .m-dropdown-trigger:hover,
+  .m-dropdown-trigger[data-open] {
+    background: var(--m-sunken);
+  }
   .m-menu {
     z-index: var(--m-z-popover);
     min-width: 200px;

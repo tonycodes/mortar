@@ -928,10 +928,12 @@ export function Dropdown({
   iconOnly = false,
   variant = "secondary",
   align = "end",
+  side = "bottom",
   header,
+  trigger,
   className,
 }: {
-  /** Trigger text, and its accessible name when iconOnly. */
+  /** Trigger text, and its accessible name when iconOnly or when `trigger` is set. */
   label: string;
   items: DropdownItem[];
   /** Trigger icon, e.g. an avatar. Icon-only triggers default to a "more" ellipsis. */
@@ -940,8 +942,16 @@ export function Dropdown({
   iconOnly?: boolean;
   variant?: "secondary" | "ghost";
   align?: "start" | "end";
+  /** Where the menu opens: below the trigger (default), or above it, e.g. from a sidebar's footer. */
+  side?: "bottom" | "top";
   /** Content above the items, e.g. "Signed in as …". */
   header?: ReactNode;
+  /**
+   * Your own trigger content in place of the button's label, icon and
+   * chevron, such as an avatar with a name. The trigger is a plain full-width
+   * row; `label` stays its accessible name.
+   */
+  trigger?: ReactNode;
   /** On the trigger button. */
   className?: string;
 }) {
@@ -989,27 +999,38 @@ export function Dropdown({
       </MenuItem>
     );
   };
+  const button = trigger ? (
+    <MenuButton
+      {...componentRoot("Dropdown")}
+      className={cx("m-dropdown-trigger", className)}
+      aria-label={label}
+    >
+      {trigger}
+    </MenuButton>
+  ) : null;
   return (
     <Menu>
-      <MenuButton
-        {...componentRoot("Dropdown")}
-        className={cx("m-button", `m-button-${variant}`, className)}
-        aria-label={iconOnly ? label : undefined}
-        data-icon-only={iconOnly ? true : undefined}
-      >
-        {triggerIcon && (
-          <span className="m-button-icon" aria-hidden="true">
-            {triggerIcon}
-          </span>
-        )}
-        {!iconOnly && label}
-        {!iconOnly && (
-          <span className="m-button-icon" aria-hidden="true">
-            <ChevronDown />
-          </span>
-        )}
-      </MenuButton>
-      <MenuItems anchor={`bottom ${align}`} transition className="m-menu">
+      {button ?? (
+        <MenuButton
+          {...componentRoot("Dropdown")}
+          className={cx("m-button", `m-button-${variant}`, className)}
+          aria-label={iconOnly ? label : undefined}
+          data-icon-only={iconOnly ? true : undefined}
+        >
+          {triggerIcon && (
+            <span className="m-button-icon" aria-hidden="true">
+              {triggerIcon}
+            </span>
+          )}
+          {!iconOnly && label}
+          {!iconOnly && (
+            <span className="m-button-icon" aria-hidden="true">
+              <ChevronDown />
+            </span>
+          )}
+        </MenuButton>
+      )}
+      <MenuItems anchor={`${side} ${align}`} transition className="m-menu">
         {header && <div className="m-menu-header">{header}</div>}
         {groups.map((group, index) =>
           group.section ? (
