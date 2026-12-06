@@ -60,7 +60,14 @@ export interface AppShellProps {
   sections?: ItemGroup<NavigationItem>[];
   /** Content across the top, above the sidebar and the page, such as a trial or support-access notice. */
   banner?: ReactNode;
+  /** Header content at every width, such as breadcrumbs. Without it or `actions`, wide screens show no header. */
   header?: ReactNode;
+  /**
+   * The current page's name for the narrow-screen header, which then reads
+   * like an app's title bar. Unlike `header`, it never shows a header on wide
+   * screens.
+   */
+  title?: string;
   actions?: ReactNode;
   /** Secondary column beside the main content (multi-column layout). */
   aside?: ReactNode;
@@ -202,6 +209,7 @@ export function AppShell({
   sections = [],
   banner,
   header,
+  title,
   actions,
   aside,
   asideLabel = "Details",
@@ -344,7 +352,10 @@ export function AppShell({
         />
       </aside>
       <div className="m-app-main">
-        <header className="m-app-header">
+        <header
+          className="m-app-header"
+          data-bare={!header && !actions ? "" : undefined}
+        >
           <Button
             ref={menuRef}
             variant="ghost"
@@ -367,7 +378,9 @@ export function AppShell({
               <BrandMark logo={logo} />
             </KitLink>
           )}
-          <div className="m-header-context">{header || workspace || brand}</div>
+          <div className="m-header-context">
+            {header || title || workspace || brand}
+          </div>
           <div className="m-actions">{actions}</div>
         </header>
         {aside ? (
@@ -512,6 +525,7 @@ export function Navbar({
               key={`${item.label}:group:${index}`}
               label={item.label}
               items={item.items}
+              compact
               onNavigate={close}
             />
           ) : (

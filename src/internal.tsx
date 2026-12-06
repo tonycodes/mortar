@@ -650,6 +650,7 @@ export function MobileNavDialog({
   title,
   closeLabel = "Close navigation",
   portal = "document",
+  className,
   children,
 }: {
   open: boolean;
@@ -657,6 +658,8 @@ export function MobileNavDialog({
   title: string;
   /** Accessible name of the close button, which shows only its icon. */
   closeLabel?: string;
+  /** On the panel, so a shell can style its own drawer (DocsShell: m-docs-drawer). */
+  className?: string;
   /** contained keeps the drawer inside the nearest ThemeProvider scope="container". */
   portal?: OverlayPortal;
   children: ReactNode;
@@ -689,12 +692,12 @@ export function MobileNavDialog({
       labelledBy={contained ? titleId : undefined}
     >
       {contained ? (
-        <div className="m-mobile-sidebar">
+        <div className={cx("m-mobile-sidebar", className)}>
           {heading}
           {children}
         </div>
       ) : (
-        <DialogPanel transition className="m-mobile-sidebar">
+        <DialogPanel transition className={cx("m-mobile-sidebar", className)}>
           {heading}
           {children}
         </DialogPanel>
@@ -1007,12 +1010,15 @@ export function Flyout({
   items,
   footer = [],
   layout = "list",
+  compact = false,
   onNavigate,
 }: {
   label: string;
   items: FlyoutItem[];
   footer?: LinkAction[];
   layout?: "list" | "columns" | "full";
+  /** An application menu (Navbar): a narrow panel of plain rows, not tiles. */
+  compact?: boolean;
   onNavigate: () => void;
 }) {
   const dataLayout = layout === "list" ? undefined : layout;
@@ -1029,10 +1035,11 @@ export function Flyout({
       </PopoverButton>
       {/* Anchored panels render in a portal, so headers inside clipped containers never cut them off. */}
       <PopoverPanel
-        anchor="bottom"
+        anchor={compact ? "bottom start" : "bottom"}
         transition
         className="m-flyout-panel"
         data-layout={dataLayout}
+        data-compact={compact || undefined}
       >
         <ul>
           {items.map((item, index) => (

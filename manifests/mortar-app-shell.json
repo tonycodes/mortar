@@ -16,6 +16,7 @@
       "workspace": "string",
       "navigation": "NavigationItem[]",
       "header": "ReactNode",
+      "title": "string (the current page's name for the narrow-screen header; never shows a header on wide screens)",
       "actions": "ReactNode",
       "children": "ReactNode",
       "logo": "ReactNode",

@@ -13,7 +13,7 @@
     min-height: 100vh;
     background: var(--m-paper);
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
   }
   .m-app-shell[data-banner] {
     grid-template-rows: auto minmax(0, 1fr);
@@ -35,7 +35,7 @@
     min-width: 0;
     padding: 12px;
     border-right: 1px solid var(--m-line);
-    background: var(--m-sunken);
+    background: var(--m-surface);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -45,20 +45,51 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px;
-    border: 1px solid var(--m-line);
-    border-radius: calc(var(--m-radius) * 1.25);
-    background: var(--m-surface);
+    min-width: 0;
+    padding: 7px 8px;
+    border-radius: calc(var(--m-radius) * 1.5);
+    color: var(--m-ink);
     text-decoration: none;
   }
+  .m-workspace:hover {
+    background: var(--m-sunken);
+  }
+  .m-workspace > span:not(.m-mark, .m-logo) {
+    min-width: 0;
+  }
   .m-workspace strong {
-    font-size: var(--m-font-size);
     display: block;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: var(--m-weight-bold, 700);
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .m-workspace small {
     display: block;
+    overflow: hidden;
     color: var(--m-muted);
-    font-size: 11px;
+    font-size: 12px;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The brand's mark is a tile: a logo given as an icon sits on the primary
+     fill; an image logo keeps its own background. */
+  .m-workspace :is(.m-mark, .m-logo) {
+    width: 34px;
+    height: 34px;
+    border-radius: calc(var(--m-radius) * 1.125);
+  }
+  .m-workspace .m-logo:has(> svg) {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+    --m-icon-size: 17px;
+  }
+  .m-workspace .m-logo:has(> svg) > svg {
+    width: 17px;
+    height: 17px;
   }
   .m-mark {
     display: inline-block;
@@ -69,7 +100,7 @@
     background: var(--m-primary);
   }
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel) nav {
-    margin-top: 18px;
+    margin-top: 14px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -87,10 +118,10 @@
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel) nav a {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 10px;
+    gap: 12px;
+    padding: 0 12px;
     min-height: var(--m-control);
-    border-radius: var(--m-radius);
+    border-radius: calc(var(--m-radius) * 1.25);
     text-decoration: none;
     font-size: var(--m-font-size);
     font-weight: var(--m-weight-medium);
@@ -103,23 +134,50 @@
     background: var(--m-line-strong);
   }
   .m-nav-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 20px;
     margin-left: auto;
-    font: 11px var(--m-mono);
-    color: var(--m-muted);
+    padding: 0 6px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-sunken);
+    color: var(--m-ink);
+    font-size: 11.5px;
+    font-weight: var(--m-weight-bold, 700);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
     nav
     :is(h2, .m-nav-group-title) {
-    margin: 24px 10px 6px;
+    margin: 18px 12px 6px;
     text-transform: uppercase;
+    font-family: var(--m-mono);
     font-size: 11px;
-    letter-spacing: var(--m-tracking-caps);
+    font-weight: var(--m-weight-medium);
+    letter-spacing: 0.13em;
     color: var(--m-muted);
   }
   .m-user {
     margin-top: auto;
-    padding: 16px 8px 4px;
+    padding: 8px 0 2px;
     font-size: 13px;
+  }
+  /* A line across the sidebar above whatever ends it: the collapse button,
+     or the footer when there is none. */
+  :is(.m-sidebar, .m-mobile-sidebar) > nav + :is(.m-rail-toggle, .m-user) {
+    position: relative;
+    margin-top: 10px;
+  }
+  :is(.m-sidebar, .m-mobile-sidebar)
+    > nav
+    + :is(.m-rail-toggle, .m-user)::before {
+    content: "";
+    position: absolute;
+    inset-inline: -12px;
+    top: -6px;
+    border-top: 1px solid var(--m-line);
   }
   .m-app-main {
     min-width: 0;
@@ -143,6 +201,11 @@
     color: var(--m-muted);
     font-size: 13px;
   }
+  @media (min-width: 901px) {
+    .m-app-header[data-bare] {
+      display: none;
+    }
+  }
   .m-app-main > main,
   .m-app-columns > main {
     padding: 28px;
@@ -151,12 +214,25 @@
   .m-header-brand {
     display: none;
   }
+  .m-header-brand :is(.m-mark, .m-logo) {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--m-radius);
+  }
+  .m-header-brand .m-logo:has(> svg) {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+  }
+  .m-header-brand .m-logo:has(> svg) > svg {
+    width: 15px;
+    height: 15px;
+  }
   .m-mobile-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     width: min(320px, 90vw);
     padding: 16px;
-    background: var(--m-sunken);
+    background: var(--m-surface);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -194,7 +270,12 @@
   .m-nav-icon {
     display: inline-flex;
     flex-shrink: 0;
+    color: var(--m-muted);
     --m-icon-size: 18px;
+  }
+  :is(a:hover, a[aria-current="page"], summary:hover, .m-rail-toggle:hover)
+    > .m-nav-icon {
+    color: inherit;
   }
   .m-sidebar-panel {
     display: flex;
@@ -222,10 +303,10 @@
   .m-nav-group > summary {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     min-height: var(--m-control);
-    padding: 6px 10px;
-    border-radius: var(--m-radius);
+    padding: 0 12px;
+    border-radius: calc(var(--m-radius) * 1.25);
     color: var(--m-secondary);
     font-size: var(--m-font-size);
     font-weight: var(--m-weight-medium);
@@ -254,14 +335,21 @@
     border-left: 1px solid var(--m-line);
   }
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel) nav a:hover {
-    background: var(--m-surface);
+    background: var(--m-sunken);
+    color: var(--m-ink);
   }
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
     nav
     a[aria-current="page"] {
-    background: var(--m-surface);
-    color: var(--m-link);
-    font-weight: var(--m-weight-semibold);
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+  }
+  :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel)
+    nav
+    a[aria-current="page"]
+    .m-nav-count {
+    background: color-mix(in oklab, var(--m-on-primary) 20%, transparent);
+    color: var(--m-on-primary);
   }
   [aria-current="page"] .m-nav-marker {
     background: currentColor;
@@ -270,7 +358,8 @@
     transform: rotate(45deg);
   }
   .m-nav-group > summary:hover {
-    background: var(--m-surface);
+    background: var(--m-sunken);
+    color: var(--m-ink);
   }
   /* Collapse button and icon rail. In the rail each link keeps its name in
      .m-nav-label, visually hidden until hover or keyboard focus shows it as
@@ -279,12 +368,12 @@
   .m-rail-toggle {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     margin-top: auto;
-    padding: 6px 10px;
+    padding: 0 12px;
     min-height: var(--m-control);
     border: 0;
-    border-radius: var(--m-radius);
+    border-radius: calc(var(--m-radius) * 1.25);
     background: none;
     color: var(--m-muted);
     font: inherit;
@@ -294,8 +383,8 @@
     cursor: pointer;
   }
   .m-rail-toggle:hover {
-    background: var(--m-surface);
-    color: var(--m-secondary);
+    background: var(--m-sunken);
+    color: var(--m-ink);
   }
   .m-rail-toggle + .m-user {
     margin-top: 0;
@@ -304,7 +393,7 @@
     transition: rotate var(--m-duration-fast) var(--m-ease);
   }
   .m-app-shell[data-collapsed] {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 68px minmax(0, 1fr);
   }
   .m-sidebar[data-collapsed] {
     padding: 12px 8px;
@@ -345,6 +434,7 @@
     position: absolute;
     top: 2px;
     right: 4px;
+    height: 16px;
     min-width: 16px;
     padding: 0 4px;
     border-radius: var(--m-radius-full);
@@ -414,6 +504,12 @@
       align-items: center;
       flex: none;
     }
+    /* On a phone the header names the page, like an app's title bar. */
+    .m-header-context {
+      color: var(--m-ink);
+      font-size: 16px;
+      font-weight: var(--m-weight-semibold);
+    }
     .m-app-header {
       flex-wrap: wrap;
       padding: 12px 20px;
@@ -480,9 +576,9 @@
   .m-navbar {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 20px;
     min-height: 60px;
-    padding: 0 24px;
+    padding: 0 max(16px, 1.6vw);
     border-bottom: 1px solid var(--m-line);
     background: var(--m-surface);
     color: var(--m-ink);
@@ -524,26 +620,44 @@
     align-items: center;
     gap: 10px;
     color: var(--m-ink);
-    font-weight: var(--m-weight-semibold);
+    font-size: 15px;
+    font-weight: var(--m-weight-bold, 700);
     text-decoration: none;
+  }
+  .m-navbar > .m-brand :is(.m-mark, .m-logo) {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--m-radius);
+  }
+  .m-navbar > .m-brand .m-logo:has(> svg) {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+  }
+  .m-navbar > .m-brand .m-logo:has(> svg) > svg {
+    width: 16px;
+    height: 16px;
   }
   .m-navbar > nav {
     display: flex;
-    align-self: stretch;
-    gap: 4px;
+    align-items: center;
+    gap: 2px;
     flex: 1;
     min-width: 0;
   }
+  /* Links and group buttons are pills: sunken on hover, the primary fill
+     (ink in a neutral brand) for the current page and its group. */
   .m-navbar > nav a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 0 10px;
+    height: var(--m-control);
+    padding: 0 12px;
+    border-radius: calc(var(--m-radius) * 1.125);
     color: var(--m-secondary);
     font-size: var(--m-font-size);
     font-weight: var(--m-weight-medium);
     text-decoration: none;
-    box-shadow: inset 0 -2px 0 transparent;
+    white-space: nowrap;
   }
   .m-navbar > .m-actions {
     margin-left: auto;
@@ -552,13 +666,12 @@
     display: none;
   }
   .m-navbar > nav a:hover {
+    background: var(--m-sunken);
     color: var(--m-ink);
-    box-shadow: inset 0 -2px 0 var(--m-line-strong);
   }
   .m-navbar > nav a[aria-current="page"] {
-    color: var(--m-ink);
-    font-weight: var(--m-weight-semibold);
-    box-shadow: inset 0 -2px 0 var(--m-primary);
+    background: var(--m-primary);
+    color: var(--m-on-primary);
   }
   /* A group's trigger looks like the links beside it; its panel is the
      shared flyout (marketing.css). */
@@ -566,20 +679,22 @@
     display: flex;
   }
   .m-navbar .m-flyout-trigger {
-    padding: 0 10px;
+    gap: 6px;
+    height: var(--m-control);
+    padding: 0 12px;
+    border-radius: calc(var(--m-radius) * 1.125);
     color: var(--m-secondary);
     font-size: var(--m-font-size);
     font-weight: var(--m-weight-medium);
-    box-shadow: inset 0 -2px 0 transparent;
+    white-space: nowrap;
   }
   .m-navbar .m-flyout-trigger:hover {
+    background: var(--m-sunken);
     color: var(--m-ink);
-    box-shadow: inset 0 -2px 0 var(--m-line-strong);
   }
   .m-navbar .m-flyout[data-current] > .m-flyout-trigger {
-    color: var(--m-ink);
-    font-weight: var(--m-weight-semibold);
-    box-shadow: inset 0 -2px 0 var(--m-primary);
+    background: var(--m-primary);
+    color: var(--m-on-primary);
   }
   @media (max-width: 900px) {
     .m-navbar {
@@ -608,43 +723,26 @@
       order: 4;
       flex-basis: 100%;
       flex-direction: column;
+      align-items: stretch;
       padding-bottom: 6px;
     }
     .m-navbar > nav[data-open="true"] {
       display: flex;
     }
     .m-navbar > nav a {
+      height: auto;
       min-height: 44px;
       padding: 0 12px;
-      border-radius: var(--m-radius);
-      box-shadow: none;
-    }
-    .m-navbar > nav a:hover {
-      box-shadow: none;
-      background: var(--m-sunken);
-    }
-    .m-navbar > nav a[aria-current="page"] {
-      box-shadow: inset 3px 0 0 var(--m-primary);
-      background: var(--m-sunken);
     }
     .m-navbar > nav > .m-flyout {
       display: block;
     }
     .m-navbar .m-flyout-trigger {
       width: 100%;
+      height: auto;
       min-height: 44px;
       justify-content: space-between;
       padding: 0 12px;
-      border-radius: var(--m-radius);
-      box-shadow: none;
-    }
-    .m-navbar .m-flyout-trigger:hover {
-      box-shadow: none;
-      background: var(--m-sunken);
-    }
-    .m-navbar .m-flyout[data-current] > .m-flyout-trigger {
-      box-shadow: inset 3px 0 0 var(--m-primary);
-      background: var(--m-sunken);
     }
   }
 

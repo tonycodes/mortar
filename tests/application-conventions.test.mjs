@@ -526,6 +526,34 @@ test("AppShell: a controlled collapsed state wins over defaultCollapsed", () => 
   assert.doesNotMatch(markup, /m-rail-toggle/);
 });
 
+test("AppShell: title names the page on narrow screens and leaves wide screens headerless", () => {
+  const bare = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: nav,
+    title: "Orders",
+    children: "x",
+  });
+  // No header or actions: the header is only for narrow screens.
+  assert.match(bare, /<header class="m-app-header" data-bare="">/);
+  assert.match(bare, /<div class="m-header-context">Orders<\/div>/);
+  const crumbs = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: nav,
+    title: "Orders",
+    header: "Kitchen › Orders",
+    children: "x",
+  });
+  assert.match(crumbs, /<header class="m-app-header">/);
+  assert.match(crumbs, /<div class="m-header-context">Kitchen › Orders<\/div>/);
+  const withActions = html(UI.AppShell, {
+    brand: "Kitchen",
+    navigation: nav,
+    actions: "Help",
+    children: "x",
+  });
+  assert.doesNotMatch(withActions, /data-bare/);
+});
+
 test("AppShell: label names the navigation landmark and menuLabel the menu button", () => {
   const markup = html(UI.AppShell, {
     brand: "B",

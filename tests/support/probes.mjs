@@ -1791,18 +1791,24 @@ export const implementations = {
       "true",
     );
     // Accent: the accent fill with on-accent links, the same pair the brand
-    // contract guarantees at 4.5:1.
+    // contract guarantees at 4.5:1. The current page's pill reverses that
+    // pair: on-accent fill, accent text.
     const accent = root.locator('.m-navbar[data-tone="accent"]');
-    const [fill, onAccent, link] = await accent.evaluate((el) => {
+    const [fill, onAccent, link, current] = await accent.evaluate((el) => {
       const probe = document.createElement("span");
       probe.style.color = "var(--m-on-accent)";
       probe.style.backgroundColor = "var(--m-accent)";
       el.append(probe);
       const resolved = getComputedStyle(probe);
+      const pill = el.querySelector('nav a[aria-current="page"]');
       const out = [
         resolved.backgroundColor,
         resolved.color,
-        getComputedStyle(el.querySelector("nav a")).color,
+        getComputedStyle(el.querySelector("nav a:not([aria-current])")).color,
+        pill && {
+          background: getComputedStyle(pill).backgroundColor,
+          color: getComputedStyle(pill).color,
+        },
       ];
       probe.remove();
       return out;
@@ -1811,6 +1817,7 @@ export const implementations = {
       await accent.evaluate((el) => getComputedStyle(el).backgroundColor),
     ).toBe(fill);
     expect(link).toBe(onAccent);
+    if (current) expect(current).toEqual({ background: onAccent, color: fill });
   },
   async calendar({ page, root }) {
     const calendar = root.locator(".m-calendar").first();

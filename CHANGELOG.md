@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`AppShell` `title`**: the current page's name for the narrow-screen header, which then reads like an app's title bar. Unlike `header`, it never shows a header on wide screens, so an app without breadcrumbs gets no header bar there.
 - **`ThemeProvider` `portal="contained"`** (container scope only): menus, listboxes, popovers and navigation flyouts open in the container's overlay host instead of an element at the end of the body. Use it when an app's Mortar styles apply only inside the container, such as a stylesheet scoped to the app's Mortar root. The default stays `document`, which never lets a clipped container cut an overlay off.
 - **AppShell for product dashboards**, all opt-in with default markup unchanged.
   - `banner` puts content across the top, above the sidebar and the page, such as a trial or support-access notice. The sidebar is now sticky in the shell's first grid column instead of fixed to the viewport, so a banner scrolls away rather than being covered; without a banner the shell looks the same.
@@ -131,6 +132,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **DocsShell's drawer styles no longer reach AppShell's drawer.** Both drawers used `.m-mobile-sidebar`, so DocsShell's link, group and current-page rules restyled AppShell's narrow-screen navigation, which then lost its current-page fill. DocsShell's drawer now carries its own `m-docs-drawer` class.
 - **AppShell's sidebar keeps its footer in view.** The whole sidebar used to scroll, so with many links the collapse button and the footer (such as an account menu) were below the fold. Only the links scroll now, in the sidebar and in the narrow-screen drawer.
 - **A contained dialog hides the rest of its container from assistive technology** while it is open, as a document dialog hides the page. That covers Modal, SlideOver, ConfirmDialog and AppShell's narrow-screen drawer with `portal="contained"`. The container's content, and any contained dialog under the open one, get `aria-hidden` until it closes. The page outside the container is untouched, so an embedded widget's host page stays usable, and live regions (`aria-live`) stay exposed.
 - **SlideOver's close button shows its icon.** The × was passed as the button's content, outside an icon slot, so it had no size and the button looked empty. It now uses Button's `icon` slot with `iconOnly`; the accessible name is still "Close panel".
@@ -161,6 +163,15 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Changed
 
+- **AppShell and Navbar look like an application's navigation**, as order-now's navigation prototype drew it:
+  - The sidebar is 260px on the surface colour, lighter than the page, and the icon rail is 68px.
+  - The brand is a flat row instead of a raised card. The mark, or a logo given as an icon, sits in a 34px tile on the primary fill. The name is 15px bold, with the workspace under it.
+  - Links are 36px rows with a 10px radius and an 18px muted icon. Hover uses the sunken colour, and the current page has the primary fill (ink in a neutral brand) with on-primary text.
+  - Group titles are 11px mono capitals, and counts are pills.
+  - A line runs across the sidebar above the collapse button, or above the footer when there is none.
+  - Navbar's links and group buttons are 36px pills with the same hover and current fill. Its group menus are compact panels of rows (a 16px muted icon, the label and an optional line under it) that open under the start of their button. MarketingHeader keeps its large menus.
+  - On a phone, the header names the page in 16px semibold, beside the brand logo as a 30px tile.
+  - On wide screens AppShell hides its header when it has neither `header` nor `actions`, where it only repeated the brand.
 - **AppShell's narrow-screen header and drawer.** The menu button shows a menu icon, with `menuLabel` as its accessible name, and the brand's logo links home beside it. The drawer's close button shows an icon, named "Close navigation". In AppShell's drawer the brand card names the workspace, so the dialog's title is for screen readers only and the close button sits beside the card. Navbar's menu toggle shows the same icon, with "Menu" as its name.
 - **Brands under a strict Content Security Policy are documented** ([#82](https://github.com/tonycodes/mortar/issues/82)). `brandTokens` and `registerBrand` inject an inline `<style>`, which `style-src 'self'` blocks, silently dropping the brand. `docs/theming.md` now shows the CSP-safe path: generate the rule with `brandToCss` at build time, import it after Mortar's styles, and pass ThemeProvider the brand name only. It also covers the options for runtime tenant brands (`'unsafe-inline'`, a hash, or serving each tenant's rule as a stylesheet).
 - **`--m-line-strong` in light is `#8b8b90`** (was `#8e8e93`), and `--m-inv-line-strong` in dark with it. The old value was 2.99:1 on the default sunken surface, just under the 3:1 that control borders need.
