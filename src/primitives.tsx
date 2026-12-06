@@ -708,28 +708,47 @@ export function RadioGroup({
           />
           {layout === "swatches" ? (
             <Swatch color={o.swatch} label={o.label} />
-          ) : (
+          ) : o.media || o.badge || o.meta ? (
             <>
               {o.media && (
                 <span className="m-radio-media" aria-hidden="true">
                   {o.media}
                 </span>
               )}
+              {/* Spaces between the parts keep the radio's name readable
+                  ("Grouped Recommended Links sorted …") where names are not
+                  computed from layout; the card's layout drops them. */}
               <span>
-                {o.badge ? (
-                  <span className="m-radio-title">
-                    <strong>{o.label}</strong>
-                    <span className="m-radio-badge" data-tone={o.badgeTone}>
-                      {o.badge}
-                    </span>
-                  </span>
-                ) : (
+                <span className="m-radio-title">
                   <strong>{o.label}</strong>
+                  {o.badge && (
+                    <>
+                      {" "}
+                      <span className="m-radio-badge" data-tone={o.badgeTone}>
+                        {o.badge}
+                      </span>
+                    </>
+                  )}
+                </span>
+                {o.description && (
+                  <>
+                    {" "}
+                    <span>{o.description}</span>
+                  </>
                 )}
-                {o.description && <span>{o.description}</span>}
-                {o.meta && <span className="m-radio-meta">{o.meta}</span>}
+                {o.meta && (
+                  <>
+                    {" "}
+                    <span className="m-radio-meta">{o.meta}</span>
+                  </>
+                )}
               </span>
             </>
+          ) : (
+            <span>
+              <strong>{o.label}</strong>
+              {o.description && <span>{o.description}</span>}
+            </span>
           )}
         </label>
       ))}

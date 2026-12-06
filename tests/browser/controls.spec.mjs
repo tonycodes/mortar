@@ -1555,6 +1555,10 @@ test("RadioGroup cards with a picture put the radio in its corner and line up th
   await expect(cards).toHaveCount(3);
   const grouped = group.getByRole("radio", { name: /^Grouped/ });
   await expect(grouped).toBeChecked();
+  // Named by its label, tag, description and foot line, in that order.
+  await expect(grouped).toHaveAccessibleName(
+    /^Grouped Recommended Links sorted into groups.* Best for: most stores$/,
+  );
   // The picture spans the card's top, with the radio in its top corner.
   const [card, media, radio] = await Promise.all([
     cards.nth(1).boundingBox(),

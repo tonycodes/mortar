@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  h,
   html,
   Checkbox,
   Switch,
@@ -64,6 +65,87 @@ test("RadioGroup keeps its list markup and adds grid and swatch layouts", () => 
   assert.match(
     swatches,
     /<span class="m-swatch" aria-hidden="true" style="background:#f4a6c1"><\/span><span class="m-sr-only">Pink<\/span>/,
+  );
+});
+
+test("RadioGroup options take a picture, a tag and a foot line, spaced for their name; plain options are unchanged", () => {
+  const plain = html(RadioGroup, {
+    label: "Plan",
+    name: "plan",
+    value: "pro",
+    onChange() {},
+    options: [{ value: "pro", label: "Pro", description: "For teams" }],
+  });
+  assert.match(
+    plain,
+    /<span><strong>Pro<\/strong><span>For teams<\/span><\/span><\/label>/,
+  );
+  const rich = html(RadioGroup, {
+    label: "Layout",
+    name: "layout",
+    value: "grouped",
+    layout: "grid",
+    onChange() {},
+    options: [
+      {
+        value: "grouped",
+        label: "Grouped",
+        description: "Links in groups.",
+        media: h("svg", { viewBox: "0 0 16 10" }),
+        badge: "Recommended",
+        badgeTone: "accent",
+        meta: "Best for: most stores",
+      },
+    ],
+  });
+  assert.match(
+    rich,
+    /<span class="m-radio-media" aria-hidden="true"><svg viewBox="0 0 16 10"><\/svg><\/span>/,
+  );
+  assert.match(
+    rich,
+    /<span class="m-radio-title"><strong>Grouped<\/strong> <span class="m-radio-badge" data-tone="accent">Recommended<\/span><\/span> <span>Links in groups.<\/span> <span class="m-radio-meta">Best for: most stores<\/span>/,
+  );
+});
+
+test("AppShell tabBar: links over their names with counts, then More for the drawer", () => {
+  const markup = html(AppShell, {
+    brand: "Kitchen",
+    navigation: [{ label: "Orders", href: "#orders", current: true }],
+    tabBar: {
+      items: [
+        {
+          label: "Orders",
+          href: "#orders",
+          current: true,
+          count: 3,
+          countTone: "danger",
+        },
+        { label: "Menu", href: "#menu" },
+      ],
+    },
+    children: "Body",
+  });
+  assert.match(markup, /class="m-app-shell" data-tab-bar=""/);
+  assert.match(
+    markup,
+    /<nav class="m-tab-bar" aria-label="Quick links"><a href="#orders" aria-current="page"><span class="m-nav-label">Orders<\/span><span class="m-nav-count" data-tone="danger">3<\/span><\/a><a href="#menu"><span class="m-nav-label">Menu<\/span><\/a><button type="button" aria-haspopup="dialog" aria-expanded="false"><span class="m-nav-icon" aria-hidden="true">/,
+  );
+  assert.match(
+    markup,
+    /<span class="m-nav-label">More<\/span><\/button><\/nav>/,
+  );
+  const named = html(AppShell, {
+    brand: "Kitchen",
+    navigation: [],
+    tabBar: { items: [], label: "Shortcuts", moreLabel: "Everything" },
+    children: "Body",
+  });
+  assert.match(named, /<nav class="m-tab-bar" aria-label="Shortcuts">/);
+  assert.match(named, /<span class="m-nav-label">Everything<\/span>/);
+  assert.doesNotMatch(
+    html(AppShell, { brand: "Kitchen", navigation: [], children: "Body" }),
+    /m-tab-bar|data-tab-bar/,
   );
 });
 
