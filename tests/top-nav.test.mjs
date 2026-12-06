@@ -24,11 +24,12 @@ const group = {
 const css = await readSource("src/application.css");
 const navbarCss = section(css, "Navbar");
 
-// Default markup captured from the build before these variants were added.
+// Default markup captured from the build before these variants were added; the
+// menu toggle has shown an icon, with Menu as its screen-reader name, since 0.59.
 test("default markup of Navbar and StackedShell is unchanged", () => {
   assert.equal(
     markup(UI.Navbar, { brand: "Acme", items }),
-    '<header data-m-component="Navbar" class="m-navbar"><a class="m-brand" href="/"><span class="m-mark" aria-hidden="true"></span>Acme</a><button data-m-component="Button" aria-expanded="false" aria-controls="_R_0_" type="button" class="m-button m-button-ghost m-navbar-toggle">Menu</button><nav id="_R_0_" aria-label="Primary"><a href="/d" aria-current="page">Dashboard</a><a href="/t">Team<span class="m-nav-count">3</span></a></nav></header>',
+    '<header data-m-component="Navbar" class="m-navbar"><a class="m-brand" href="/"><span class="m-mark" aria-hidden="true"></span>Acme</a><button data-m-component="Button" aria-expanded="false" aria-controls="_R_0_" type="button" class="m-button m-button-ghost m-navbar-toggle" data-icon-only="true"><span class="m-button-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg></span><span class="m-sr-only">Menu</span></button><nav id="_R_0_" aria-label="Primary"><a href="/d" aria-current="page">Dashboard</a><a href="/t">Team<span class="m-nav-count">3</span></a></nav></header>',
   );
   assert.equal(
     markup(
@@ -36,7 +37,7 @@ test("default markup of Navbar and StackedShell is unchanged", () => {
       { brand: "Acme", navigation: items },
       h("p", null, "Body"),
     ),
-    '<div data-m-component="StackedShell" class="m-stacked-shell"><a class="m-skip" href="#m-stacked-R0">Skip to content</a><header data-m-component="Navbar" class="m-navbar"><a class="m-brand" href="/"><span class="m-mark" aria-hidden="true"></span>Acme</a><button data-m-component="Button" aria-expanded="false" aria-controls="_R_5_" type="button" class="m-button m-button-ghost m-navbar-toggle">Menu</button><nav id="_R_5_" aria-label="Primary"><a href="/d" aria-current="page">Dashboard</a><a href="/t">Team<span class="m-nav-count">3</span></a></nav></header><main id="m-stacked-R0" tabindex="-1" data-width="lg"><p>Body</p></main></div>',
+    '<div data-m-component="StackedShell" class="m-stacked-shell"><a class="m-skip" href="#m-stacked-R0">Skip to content</a><header data-m-component="Navbar" class="m-navbar"><a class="m-brand" href="/"><span class="m-mark" aria-hidden="true"></span>Acme</a><button data-m-component="Button" aria-expanded="false" aria-controls="_R_5_" type="button" class="m-button m-button-ghost m-navbar-toggle" data-icon-only="true"><span class="m-button-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg></span><span class="m-sr-only">Menu</span></button><nav id="_R_5_" aria-label="Primary"><a href="/d" aria-current="page">Dashboard</a><a href="/t">Team<span class="m-nav-count">3</span></a></nav></header><main id="m-stacked-R0" tabindex="-1" data-width="lg"><p>Body</p></main></div>',
   );
 });
 

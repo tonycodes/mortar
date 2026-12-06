@@ -10,7 +10,14 @@ import {
 import { Button, EmptyState, Input, Notice, type Tone } from "./primitives.js";
 import { BrandMark, Divider } from "./layout.js";
 import { AuthHeader, ProviderButtons, type SignInProvider } from "./auth.js";
-import { ArrowDown, ArrowUp, Check, ChevronLeft, SortArrows } from "./icons.js";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronLeft,
+  MenuLines,
+  SortArrows,
+} from "./icons.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import {
@@ -53,7 +60,14 @@ export interface AppShellProps {
   sections?: ItemGroup<NavigationItem>[];
   /** Content across the top, above the sidebar and the page, such as a trial or support-access notice. */
   banner?: ReactNode;
+  /** Header content at every width, such as breadcrumbs. Without it or `actions`, wide screens show no header. */
   header?: ReactNode;
+  /**
+   * The current page's name for the narrow-screen header, which then reads
+   * like an app's title bar. Unlike `header`, it never shows a header on wide
+   * screens.
+   */
+  title?: string;
   actions?: ReactNode;
   /** Secondary column beside the main content (multi-column layout). */
   aside?: ReactNode;
@@ -195,6 +209,7 @@ export function AppShell({
   sections = [],
   banner,
   header,
+  title,
   actions,
   aside,
   asideLabel = "Details",
@@ -337,18 +352,35 @@ export function AppShell({
         />
       </aside>
       <div className="m-app-main">
-        <header className="m-app-header">
+        <header
+          className="m-app-header"
+          data-bare={!header && !actions ? "" : undefined}
+        >
           <Button
             ref={menuRef}
             variant="ghost"
             className="m-menu-trigger"
+            icon={<MenuLines />}
+            iconOnly
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
             {menuLabel}
           </Button>
-          <div className="m-header-context">{header || workspace || brand}</div>
+          {/* On narrow screens, where the sidebar is hidden, the brand rides in the header. */}
+          {brand && (
+            <KitLink
+              className="m-header-brand"
+              href={homeHref || navigation[0]?.href || "#"}
+              aria-label={brand}
+            >
+              <BrandMark logo={logo} />
+            </KitLink>
+          )}
+          <div className="m-header-context">
+            {header || title || workspace || brand}
+          </div>
           <div className="m-actions">{actions}</div>
         </header>
         {aside ? (
@@ -478,6 +510,8 @@ export function Navbar({
       <Button
         variant="ghost"
         className="m-navbar-toggle"
+        icon={<MenuLines />}
+        iconOnly
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
@@ -491,6 +525,7 @@ export function Navbar({
               key={`${item.label}:group:${index}`}
               label={item.label}
               items={item.items}
+              compact
               onNavigate={close}
             />
           ) : (

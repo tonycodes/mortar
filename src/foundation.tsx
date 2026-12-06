@@ -97,6 +97,14 @@ export interface ThemeProviderProps {
    * the wrapper.
    */
   scope?: "document" | "container";
+  /**
+   * Container scope only: where menus, listboxes, popovers and navigation
+   * flyouts open. document (default) puts them in an element at the end of
+   * the body that carries the theme, so a clipped container never cuts them
+   * off. contained puts them in the container's overlay host, for an app
+   * whose Mortar styles only apply inside the container.
+   */
+  portal?: OverlayPortal;
   /** On the container wrapper (container scope only). */
   className?: string;
 }
@@ -153,6 +161,7 @@ export function ThemeProvider({
   headings: headingsProp,
   scale: scaleProp,
   scope = "document",
+  portal = "document",
   className,
 }: ThemeProviderProps) {
   // Validated like brand colours: a value from tenant data that isn't a
@@ -206,6 +215,12 @@ export function ThemeProvider({
   const host = usePortalHost(scope === "container", attributes);
   const [overlayHost, setOverlayHost] = useState<HTMLElement | null>(null);
   const containedPortal = useMemo(() => ({ host: overlayHost }), [overlayHost]);
+  // Headless UI reads a group target as a ref. Overlays open after mount, so
+  // the host is in place by then.
+  const overlayTarget = useMemo(
+    () => ({ current: overlayHost }),
+    [overlayHost],
+  );
   useEffect(() => {
     if (scope !== "document") return;
     const element = document.documentElement;
@@ -276,7 +291,11 @@ export function ThemeProvider({
       >
         <ThemeScopeContext.Provider value={attributes}>
           <ContainedPortalContext.Provider value={containedPortal}>
-            <Portal.Group target={host}>{theme}</Portal.Group>
+            <Portal.Group
+              target={portal === "contained" ? overlayTarget : host}
+            >
+              {theme}
+            </Portal.Group>
             <div ref={setOverlayHost} className="m-overlay-host" />
           </ContainedPortalContext.Provider>
         </ThemeScopeContext.Provider>

@@ -127,7 +127,12 @@ export function DocsShell({
           </aside>
         )}
       </div>
-      <MobileNavDialog open={open} onClose={() => setOpen(false)} title={brand}>
+      <MobileNavDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={brand}
+        className="m-docs-drawer"
+      >
         {tree}
       </MobileNavDialog>
     </div>
