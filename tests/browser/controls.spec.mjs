@@ -94,6 +94,11 @@ test('with portal="contained" a command palette opens inside the container and k
       widget.locator("[data-mortar]").first(),
     ),
   );
+  // One focus ring, on the field's row: the field itself draws none.
+  const outline = (locator) =>
+    locator.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(await outline(dialog.locator(".m-palette-input"))).toBe("solid");
+  expect(await outline(field)).toBe("none");
   // Typing narrows the list; Enter opens the first match and closes it.
   await field.fill("ho");
   await expect(dialog.getByRole("option")).toHaveCount(1);

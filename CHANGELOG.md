@@ -140,6 +140,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.
 - **DocsShell's drawer styles no longer reach AppShell's drawer.** Both drawers used `.m-mobile-sidebar`, so DocsShell's link, group and current-page rules restyled AppShell's narrow-screen navigation, which then lost its current-page fill. DocsShell's drawer now carries its own `m-docs-drawer` class.
 - **AppShell's sidebar keeps its footer in view.** The whole sidebar used to scroll, so with many links the collapse button and the footer (such as an account menu) were below the fold. Only the links scroll now, in the sidebar and in the narrow-screen drawer.
 - **A contained dialog hides the rest of its container from assistive technology** while it is open, as a document dialog hides the page. That covers Modal, SlideOver, ConfirmDialog and AppShell's narrow-screen drawer with `portal="contained"`. The container's content, and any contained dialog under the open one, get `aria-hidden` until it closes. The page outside the container is untouched, so an embedded widget's host page stays usable, and live regions (`aria-live`) stay exposed.
