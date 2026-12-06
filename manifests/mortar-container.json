@@ -13,7 +13,7 @@
   "contract": {
     "props": {
       "as": "ElementType",
-      "size": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+      "size": "\"sm\" | \"md\" | \"lg\" | \"xl\" (480, 768, --m-page-width (default 1280px), 1440)",
       "padded": "boolean",
       "children": "ReactNode",
       "className": "string"

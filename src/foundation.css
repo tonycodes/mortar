@@ -2236,7 +2236,7 @@
   }
   .m-container {
     width: 100%;
-    max-width: 1280px;
+    max-width: var(--m-page-width, 1280px);
     margin-inline: auto;
     min-width: 0;
   }

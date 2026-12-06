@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import {
   ActionLink,
@@ -19,6 +19,7 @@ import {
   SegmentedControl,
   ShoppingCart,
   SlideOver,
+  StackedShell,
   Switch,
   Tabs,
   ThemeProvider,
@@ -955,6 +956,39 @@ switch (scenario) {
     // Search (Cmd/Ctrl+K), a callout, collapsible groups, toned counts and an
     // account menu that opens above its footer trigger.
     content = <AppShellToolsCase />;
+    break;
+  }
+  case "page-width-app":
+  case "page-width-app-full":
+  case "page-width-stacked": {
+    // A page column set by the app's tokens, shared by both shells.
+    const tokens = {
+      "--m-page-width": "900px",
+      "--m-page-gutter": "40px",
+    } as CSSProperties;
+    const body = <p>Page body</p>;
+    content = (
+      <ThemeProvider appearance="light">
+        <div style={tokens}>
+          {scenario === "page-width-stacked" ? (
+            <StackedShell
+              brand="Kitchen"
+              navigation={[{ label: "Orders", href: "#orders", current: true }]}
+            >
+              {body}
+            </StackedShell>
+          ) : (
+            <AppShell
+              brand="Kitchen"
+              navigation={[{ label: "Orders", href: "#orders", current: true }]}
+              width={scenario === "page-width-app" ? "lg" : undefined}
+            >
+              {body}
+            </AppShell>
+          )}
+        </div>
+      </ThemeProvider>
+    );
     break;
   }
   default:

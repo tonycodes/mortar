@@ -1252,3 +1252,43 @@ test('descriptionPlacement="inline" puts the description on the title row', asyn
   await expect(description).toBeHidden();
   await expect(dialog).toHaveAccessibleDescription("Bella Napoli, Leeds");
 });
+
+test("--m-page-width and --m-page-gutter set one centred page column in both shells", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const column = async () => {
+    const main = page.locator("main");
+    await expect(main).toBeVisible();
+    const box = await main.boundingBox();
+    const gutter = await main.evaluate(
+      (el) => getComputedStyle(el).paddingLeft,
+    );
+    return { box, gutter };
+  };
+
+  // AppShell width="lg": the column is centred beside the sidebar.
+  await open(page, "page-width-app");
+  let { box, gutter } = await column();
+  const area = await page.locator(".m-app-main").boundingBox();
+  expect(Math.round(box.width)).toBe(900);
+  expect(
+    Math.abs(box.x - area.x - (area.x + area.width - (box.x + box.width))),
+  ).toBeLessThanOrEqual(1);
+  expect(gutter).toBe("40px");
+
+  // Without width it fills the space beside the sidebar, as before; the
+  // gutter still applies.
+  await open(page, "page-width-app-full");
+  ({ box, gutter } = await column());
+  const full = await page.locator(".m-app-main").boundingBox();
+  expect(Math.round(box.width)).toBe(Math.round(full.width));
+  expect(gutter).toBe("40px");
+
+  // StackedShell's default column reads the same tokens.
+  await open(page, "page-width-stacked");
+  ({ box, gutter } = await column());
+  expect(Math.round(box.width)).toBe(900);
+  expect(Math.round(box.x)).toBe(Math.round((1440 - 900) / 2));
+  expect(gutter).toBe("40px");
+});

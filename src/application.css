@@ -226,9 +226,25 @@
       display: none;
     }
   }
+  /* --m-page-gutter, when an app sets it, is the page's side padding at every
+     width, in both shells. */
   .m-app-main > main,
   .m-app-columns > main {
-    padding: 28px;
+    padding: 28px var(--m-page-gutter, 28px);
+  }
+  /* AppShell width: a centred page column, at StackedShell's widths. */
+  .m-app-main > main[data-width] {
+    width: 100%;
+    margin-inline: auto;
+  }
+  .m-app-main > main[data-width="md"] {
+    max-width: 768px;
+  }
+  .m-app-main > main[data-width="lg"] {
+    max-width: var(--m-page-width, 1280px);
+  }
+  .m-app-main > main[data-width="xl"] {
+    max-width: 1440px;
   }
   .m-menu-trigger,
   .m-header-brand,
@@ -618,7 +634,7 @@
     }
     .m-app-main > main,
     .m-app-columns > main {
-      padding: 24px 20px;
+      padding: 24px var(--m-page-gutter, 20px);
     }
   }
   @media (max-width: 1200px) {
@@ -638,9 +654,9 @@
   }
   .m-stacked-shell > main {
     width: 100%;
-    max-width: 1280px;
+    max-width: var(--m-page-width, 1280px);
     margin-inline: auto;
-    padding: 32px 24px 48px;
+    padding: 32px var(--m-page-gutter, 24px) 48px;
   }
   .m-stacked-header {
     margin-bottom: 28px;

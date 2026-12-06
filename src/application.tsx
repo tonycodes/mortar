@@ -104,6 +104,12 @@ export interface AppShellProps {
   aside?: ReactNode;
   /** Accessible name for the secondary column. */
   asideLabel?: string;
+  /**
+   * The page column. full (default) fills the space beside the sidebar; md,
+   * lg and xl centre it at StackedShell's widths, so both shells can share
+   * one column. lg is `--m-page-width` (default 1280px). Not with `aside`.
+   */
+  width?: "md" | "lg" | "xl" | "full";
   /** Adds a button at the bottom of the sidebar that collapses it to an icon rail. */
   collapsible?: boolean;
   /** Shows the sidebar as an icon rail (controlled); pair with onCollapsedChange. */
@@ -311,6 +317,7 @@ export function AppShell({
   actions,
   aside,
   asideLabel = "Details",
+  width = "full",
   collapsible = false,
   collapsed: collapsedProp,
   defaultCollapsed = false,
@@ -426,7 +433,11 @@ export function AppShell({
     </button>
   ) : undefined;
   const main = (
-    <main id={contentId} tabIndex={-1}>
+    <main
+      id={contentId}
+      tabIndex={-1}
+      data-width={width === "full" ? undefined : width}
+    >
       {children}
     </main>
   );
@@ -541,6 +552,10 @@ export interface StackedShellProps {
   actions?: ReactNode;
   /** Page heading shown above the content, e.g. a PageHeading. */
   header?: ReactNode;
+  /**
+   * The centred page column: md 768px, lg (default) `--m-page-width`
+   * (default 1280px), xl 1440px, or full. Its gutters are `--m-page-gutter`.
+   */
   width?: "md" | "lg" | "xl" | "full";
   /** The bar's surface: default, inverse (the other appearance) or accent (the brand's accent fill). */
   tone?: NavbarTone;
