@@ -135,14 +135,15 @@ Compose your own email from these:
 
 Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang`, `dir`, `buttonShape` and `cardShape`. Times and amounts are preformatted strings, so you choose the locale.
 
-| Template        | Use                                               | Props                                                                                                                   |
-| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `VerifyEmail`   | The [verify-email step](auth-flows.md#steps)      | A `code`, an `href` or both; optional `recipient`, `expiresIn`                                                          |
-| `MagicLink`     | A passwordless sign-in link, as SignInPanel sends | `href`; optional `expiresIn`, `requestedFrom` (e.g. "Chrome on macOS, near London")                                     |
-| `PasswordReset` | The [reset-password step](auth-flows.md#steps)    | `href`; optional `recipient`, `expiresIn`, `requestedFrom`                                                              |
-| `Invite`        | An invitation to a workspace                      | `inviterName`, `href`; optional `workspaceName`, `message` (the inviter's note, quoted), `expiresIn`                    |
-| `Receipt`       | An order confirmation or receipt                  | `orderNumber`, `date`, `items`, `total`; optional `lines`, `paymentMethod`, `href` ("View order"), `title`              |
-| `Notification`  | A product notification                            | `title`, `children` (a string becomes a paragraph); optional `action` (`{ label, href }`), `preview`, `preferencesHref` |
+| Template        | Use                                               | Props                                                                                                                                                         |
+| --------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VerifyEmail`   | The [verify-email step](auth-flows.md#steps)      | A `code`, an `href` or both; optional `recipient`, `expiresIn`                                                                                                |
+| `MagicLink`     | A passwordless sign-in link, as SignInPanel sends | `href`; optional `expiresIn`, `requestedFrom` (e.g. "Chrome on macOS, near London")                                                                           |
+| `PasswordReset` | The [reset-password step](auth-flows.md#steps)    | `href`; optional `recipient`, `expiresIn`, `requestedFrom`                                                                                                    |
+| `Invite`        | An invitation to a workspace                      | `inviterName`, `href`; optional `workspaceName`, `message` (the inviter's note, quoted), `expiresIn`                                                          |
+| `Receipt`       | An order confirmation or receipt                  | `orderNumber`, `date`, `items`, `total`; optional `lines`, `paymentMethod`, `href` ("View order"), `title`                                                    |
+| `Billing`       | An invoice that is still due                      | `invoiceNumber`, `total`, `dueDate`, `action` (`{ label, href }`); optional `period`, `items`, `lines`, `title`, `children` (a short note under the due date) |
+| `Notification`  | A product notification                            | `title`, `children` (a string becomes a paragraph); optional `action` (`{ label, href }`), `preview`, `preferencesHref`                                       |
 
 To see every template rendered, at phone and desktop widths and in three brands, with its plain-text part, open the playground's **Email preview** (`?page=email`).
 

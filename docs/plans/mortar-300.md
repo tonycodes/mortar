@@ -1,8 +1,8 @@
 # #300: Billing email template
 
-Status: tests and plan only, waiting for Ray's review. No implementation yet. Parent: #294.
+Status: plan approved and implemented. Parent: #294.
 
-Nothing on `main` does this today. `Receipt` is the nearest template, but it is for an order that is already paid.
+Nothing on `main` did this before. `Receipt` is the nearest template, but it is for an order that is already paid.
 
 ## Approach
 
@@ -29,7 +29,7 @@ Add `Billing` to `src/email-templates.tsx`, built only from the existing email c
 2. **Title:** `title`, or "Your {productName} invoice".
 3. **Invoice line:** "Invoice INV-1042, November 2026", or just the number without a period.
 4. **Summary:** `items`, `lines` and `total`, in `EmailSummary`.
-5. **Due date:** "Payment due by 8 December 2026", in a callout, with the note (`children`) after it.
+5. **Due date:** "Payment due by 8 December 2026", in a callout, with the note (`children`) under it.
 6. **Action:** the button, then its URL to paste.
 7. **Footer:** "You received invoice INV-1042 because this address gets billing emails from {productName}."
 
@@ -63,7 +63,7 @@ No existing template, component or theme value changes.
 
 ## Tests
 
-All of these are red because `Billing` does not exist.
+All of these were red before the implementation, because `Billing` did not exist.
 
 **`tests/email.test.mjs`, 9 new tests:**
 
@@ -77,7 +77,7 @@ All of these are red because `Billing` does not exist.
 8. `every value Billing shows is text, never markup`: the `<script>`, `<img onerror>`, `<a href>` and `\r\nBcc:` payloads, in all 15 places that show text.
 9. `Billing's props type is exported`
 
-**`Billing` joins the shared fixtures**, which turns five more tests red:
+**`Billing` joins the shared fixtures**, which turned five more tests red:
 
 - `Billing renders self-contained HTML and a complete plain-text part` (new from the fixture; checks that every HTML link is in the text)
 - `a square card changes only the card's radius in Billing` (new from the fixture)
@@ -99,17 +99,10 @@ All of these are red because `Billing` does not exist.
 - #299 (Welcome, draft PR #316) adds to the same files. The tests here sit in different places to limit conflicts. Merge one at a time.
 - ordernow.dev #930 uses this template.
 
-## For Ray to decide
+## Ray's decisions (7 December 2026)
 
-1. **Where the note goes.** The issue says "a note under the summary".
-   - **A (recommended):** inside the callout, under the due date, as in today's invoice. A note with a value in it (`Pay within {days} days`) is then styled correctly, so #316's open question about such messages doesn't arise here.
-   - **B:** its own paragraph below the callout. This needs the answer to #316's question.
-
-   The tests pass with either.
-
-2. **The neutral callout (for UX to confirm).** It is quieter than the blue box: a grey fill and a grey edge, with the due date in bold.
-   - **A (recommended):** keep it neutral.
-   - **B:** an edge in the `accent` token. That needs a new `EmailCallout` option, so its own issue, and a change to the callout test here.
+1. **The note goes inside the callout**, under the due date, as in today's invoice. A note with a value in it (`Pay within {days} days`) is styled correctly there.
+2. **The callout stays neutral**, with existing tokens only. An `accent` edge would be its own issue.
 
 ## Rules that don't apply here
 

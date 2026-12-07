@@ -306,6 +306,62 @@ export function Receipt({
   );
 }
 
+export interface BillingProps extends EmailTemplateProps {
+  invoiceNumber: string;
+  /** What the invoice covers, preformatted, e.g. "November 2026". */
+  period?: string;
+  items?: EmailSummaryItem[];
+  /** Subtotal, tax, discounts, or a count such as orders in the period. */
+  lines?: { label: string; value: string }[];
+  /** The amount due. */
+  total: { label: string; value: string };
+  /** Preformatted, e.g. "8 December 2026". */
+  dueDate: string;
+  /** Where to pay, e.g. "Pay now". */
+  action: { label: string; href: string };
+  /** Defaults to "Your {productName} invoice". */
+  title?: string;
+  /** A short note under the due date, in the same callout. */
+  children?: ReactNode;
+}
+/** An invoice that is still due. For one already paid, use Receipt. */
+export function Billing({
+  productName,
+  invoiceNumber,
+  period,
+  items,
+  lines,
+  total,
+  dueDate,
+  action,
+  title = `Your ${productName} invoice`,
+  children,
+  footer,
+  ...shell
+}: BillingProps) {
+  return (
+    <EmailShell
+      {...shell}
+      preview={`Invoice ${invoiceNumber}: ${total.value} due by ${dueDate}`}
+      footer={
+        footer ??
+        `You received invoice ${invoiceNumber} because this address gets billing emails from ${productName}.`
+      }
+    >
+      <EmailHeading>{title}</EmailHeading>
+      <Detail>
+        Invoice {invoiceNumber}
+        {period && `, ${period}`}
+      </Detail>
+      <EmailSummary items={items} lines={lines} total={total} />
+      <EmailCallout title={`Payment due by ${dueDate}`}>
+        {children}
+      </EmailCallout>
+      <Action href={action.href} label={action.label} />
+    </EmailShell>
+  );
+}
+
 export interface NotificationProps extends EmailTemplateProps {
   title: string;
   /** The inbox preview line; the title when omitted. */

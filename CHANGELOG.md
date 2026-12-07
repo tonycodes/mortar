@@ -10,6 +10,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`Billing` email template**: an invoice that is still due, with its number, period, summary, due date and a pay button. `Receipt` stays the template for a paid order.
 - **Email `cardShape`**: `cardShape="square"` on `EmailShell` and every email template gives the message card square corners. The default stays `rounded`, with its HTML and plain text unchanged.
 - **Email palette**: `emailTheme(brand?, palette?)` takes an app's named email colours (`primary`, `primaryHover`, `onPrimary`, `link`, `heading`, `text`, `mutedText`, `border`, `background`, `surface`, `accent`), which win over the brand. `primaryHover` shows only in web previews, such as the playground's email preview. See [Transactional email](https://github.com/tonycodes/mortar/blob/main/docs/email.md#an-apps-palette).
 - **Square email buttons**: `EmailButton` `shape="square"`, or `buttonShape="square"` on `EmailShell` and every email template. A button's own `shape` wins, and `rounded` stays the default.
