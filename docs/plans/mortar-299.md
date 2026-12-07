@@ -1,8 +1,8 @@
 # #299: Welcome email template
 
-Status: tests and plan only, waiting for Ray's review. No implementation yet. Parent: #294.
+Status: tests and plan approved by Ray on 7 December 2026, then implemented. Parent: #294.
 
-Nothing on `main` does this today. `Notification` is the nearest template, but its footer says the email came from notification settings.
+Nothing on `main` did this before. `Notification` is the nearest template, but its footer says the email came from notification settings.
 
 ## Approach
 
@@ -23,7 +23,7 @@ Add `Welcome` to `src/email-templates.tsx`, built only from the existing email c
 In order, the email shows:
 
 1. **Title:** `title`, or `Welcome to {productName}`. `preview` defaults to the title.
-2. **Message:** `children`. A string becomes a paragraph, as in `Notification`.
+2. **Message:** `children`. Text alone becomes a paragraph, with or without values in it (`Hi {name}.`). Anything else is kept as it is.
 3. **Action:** the button, then its URL to paste.
 4. **Expiry:** "This link expires in {expiresIn}." It comes straight after the action, so it doesn't seem to cover the links below.
 5. **Links:** one line each, `{label}: {URL}`, in normal body text.
@@ -57,9 +57,9 @@ No existing template, component or theme value changes.
 
 ## Tests
 
-All of these are red because `Welcome` does not exist.
+All of these were red before the implementation, because `Welcome` did not exist.
 
-**`tests/email.test.mjs`, 8 new tests:**
+**`tests/email.test.mjs`, 9 new tests:**
 
 1. `Welcome greets by product and lists its links`: runs with two product names, so neither can be hard-coded.
 2. `Welcome needs only a product, a message and an action`
@@ -69,8 +69,9 @@ All of these are red because `Welcome` does not exist.
 6. `Welcome rejects relative and javascript: links`: for `action` and `links`.
 7. `every value Welcome shows is text, never markup`: the `<script>`, `<img onerror>`, `<a href>` and `\r\nBcc:` payloads, in all eight places that show text.
 8. `Welcome's props type is exported`
+9. `Welcome makes a paragraph of text with values in it`: added after the review, and red with the string-only rule.
 
-**`Welcome` joins the shared fixtures**, which turns five more tests red:
+**`Welcome` joins the shared fixtures**, which turned five more tests red:
 
 - `Welcome renders self-contained HTML and a complete plain-text part` (new from the fixture; checks that every HTML link is in the text)
 - `a square card changes only the card's radius in Welcome` (new from the fixture)
@@ -78,7 +79,7 @@ All of these are red because `Welcome` does not exist.
 - `buttons stay rounded by default` (existing)
 - `every email paints only palette colours` in `tests/email-palette.test.mjs` (existing)
 
-The existing three still cover the other templates and go green again with `Welcome`. #295's test that bans hex colours already reads `src/email-templates.tsx`.
+The existing three still cover the other templates and are green again with `Welcome`. #295's test that bans hex colours already reads `src/email-templates.tsx`.
 
 **Playwright**, because the playground preview changes:
 
@@ -92,17 +93,11 @@ The existing three still cover the other templates and go green again with `Welc
 - #300 (Billing) will add to the same files and test fixtures. Merge one at a time.
 - ordernow.dev #928 uses this template.
 
-## For Ray to decide
+## Ray's decisions (7 December 2026)
 
-1. **A message with a name in it.** `<Welcome>Hi {name}.</Welcome>` gives React a list, not a string, so under the issue's rule it gets no paragraph: no text size, line height or space before the button. `Notification` does this today (checked by rendering it). A welcome message will often include a name.
-   - **A (recommended):** `Welcome` also wraps a list made only of strings and numbers. This adds one test. `Notification` could get the same fix in its own issue, because that changes existing emails.
-   - **B:** keep the issue's rule, and document that such a message needs an `EmailText` or a template string.
-
-   The tests pass with either.
-
-2. **Where `productName` lives.** The decisions file calls it a theme token, but #295 did not add it to `EmailTheme`, and every template takes it as a prop.
-   - **A (recommended):** keep the prop. Ordernow exports `productName` next to its theme and passes it in. The tests assume this.
-   - **B:** add it to `EmailTheme`. That changes every template, so it needs its own issue.
+1. **A message with a name in it gets paragraph styling.** `<Welcome>Hi {name}.</Welcome>` gives React a list, not a string. `Welcome` wraps a list made only of text and numbers. `Notification` has the same problem, tracked in #317.
+2. **`productName` stays a prop.** Ordernow passes it from its own theme file. It is not added to `EmailTheme` here.
+3. **The 28px title is `headingSize="lg"`**, once #297 (PR #305) is merged.
 
 ## Rules that don't apply here
 

@@ -951,6 +951,20 @@ test("Welcome's expiry follows the action, before the links that don't expire", 
   );
 });
 
+test("Welcome makes a paragraph of text with values in it", async () => {
+  // JSX passes `Hi {name}, you have {3} seats.` as a list, not a string.
+  const { html, text } = await renderEmail(
+    welcome(null, "Hi ", "Ana <b>", ", you have ", 3, " seats.", null, false),
+  );
+  const paragraph = /<h1.*?<\/h1><p ([^>]*)>(.*?)<\/p>/s.exec(html);
+  assert.match(paragraph?.[1] ?? "", /font-size:16px;line-height:24px/);
+  assert.equal(
+    paragraph[2].replaceAll("<!-- -->", ""),
+    "Hi Ana &lt;b&gt;, you have 3 seats.",
+  );
+  assert.ok(text.split("\n").includes("Hi Ana <b>, you have 3 seats."), text);
+});
+
 test("Welcome keeps a message made of email components as it is", async () => {
   const { html, text } = await renderEmail(
     welcome(

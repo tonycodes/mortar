@@ -3,7 +3,7 @@
    docs/auth-flows.md: say why the email came and what to do if it wasn't
    expected, and never reveal more than the link or code needs. */
 
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import type { EmailTheme } from "./email-theme.js";
 import {
   EmailButton,
@@ -355,6 +355,63 @@ export function Notification({
         children
       )}
       {action && <EmailButton href={action.href}>{action.label}</EmailButton>}
+    </EmailShell>
+  );
+}
+
+/* Text alone: a string, or the list JSX makes of "Hi {name}.". */
+function isText(children: ReactNode) {
+  const parts = Children.toArray(children);
+  return (
+    parts.length > 0 &&
+    parts.every((part) => typeof part === "string" || typeof part === "number")
+  );
+}
+
+export interface WelcomeProps extends EmailTemplateProps {
+  /** Defaults to "Welcome to {productName}". */
+  title?: string;
+  /** The inbox preview line; the title when omitted. */
+  preview?: string;
+  /** The message. Text alone, with or without values in it, is a paragraph. */
+  children: ReactNode;
+  /** The main next step. */
+  action: { label: string; href: string };
+  /** When the action's link expires, preformatted, e.g. "30 minutes". */
+  expiresIn?: string;
+  /** Other useful links, each shown with its URL. */
+  links?: { label: string; href: string }[];
+}
+/** The first email to a new account: a message, the next step and links. */
+export function Welcome({
+  productName,
+  title = `Welcome to ${productName}`,
+  preview,
+  children,
+  action,
+  expiresIn,
+  links = [],
+  footer,
+  ...shell
+}: WelcomeProps) {
+  return (
+    <EmailShell
+      {...shell}
+      preview={preview ?? title}
+      footer={
+        footer ??
+        `You received this email because this address was used to sign up for ${productName}. If that wasn't you, you can ignore it.`
+      }
+    >
+      <EmailHeading>{title}</EmailHeading>
+      {isText(children) ? <EmailText>{children}</EmailText> : children}
+      <Action href={action.href} label={action.label} />
+      {expiresIn && <Detail>This link expires in {expiresIn}.</Detail>}
+      {links.map(({ label, href }, index) => (
+        <EmailText key={index}>
+          {label}: <EmailLink href={href} />
+        </EmailText>
+      ))}
     </EmailShell>
   );
 }

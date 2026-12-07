@@ -38,6 +38,7 @@ export {
   Invite,
   Receipt,
   Notification,
+  Welcome,
 } from "./email-templates.js";
 export type {
   EmailTemplateProps,
@@ -47,4 +48,5 @@ export type {
   InviteProps,
   ReceiptProps,
   NotificationProps,
+  WelcomeProps,
 } from "./email-templates.js";
