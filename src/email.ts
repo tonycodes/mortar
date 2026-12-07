@@ -2,7 +2,7 @@
    (the optional peer dependency @react-email/components). See docs/email.md. */
 
 export { emailTheme } from "./email-theme.js";
-export type { EmailTheme } from "./email-theme.js";
+export type { EmailPalette, EmailTheme } from "./email-theme.js";
 export {
   EmailShell,
   EmailHeading,
@@ -10,6 +10,7 @@ export {
   EmailButton,
   EmailLink,
   EmailCode,
+  EmailInlineCode,
   EmailCallout,
   EmailDivider,
   EmailSummary,
@@ -17,12 +18,14 @@ export {
 } from "./email-components.js";
 export type {
   EmailLogo,
+  EmailShape,
   EmailShellProps,
   EmailHeadingProps,
   EmailTextProps,
   EmailButtonProps,
   EmailLinkProps,
   EmailCodeProps,
+  EmailInlineCodeProps,
   EmailCalloutProps,
   EmailSummaryItem,
   EmailSummaryProps,

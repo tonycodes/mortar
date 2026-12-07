@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createElement as h } from "react";
+import { cloneElement, createElement as h } from "react";
 import {
   EmailButton,
   EmailCallout,
@@ -21,6 +21,7 @@ import {
   emailTheme,
   renderEmail,
 } from "../dist/email.js";
+import * as Email from "../dist/email.js";
 import { customProperties, readSource, selectorBody } from "./support/css.mjs";
 import { contrast, mixOklab } from "./support/color.mjs";
 
@@ -499,4 +500,248 @@ test("EmailDivider is a themed rule; only bare URLs break anywhere", async () =>
     h(EmailLink, { href: "https://hive.example/s" }),
   );
   assert.match(bare.html, /word-break:break-all/);
+});
+
+// #295: square buttons. `border-radius` of each link that is a button.
+const buttonRadii = (html) =>
+  [...html.matchAll(/<a [^>]*style="([^"]*mso-padding-alt[^"]*)"/g)].map(
+    (m) => /border-radius:([^;]+)/.exec(m[1])?.[1],
+  );
+const SQUARE = /^0(?:px)?$/;
+const button = (props) =>
+  h(EmailButton, { href: "https://hive.example/go", ...props }, "Open Hive");
+
+test("a square button has no corner radius", async () => {
+  const rounded = await renderEmail(button());
+  const square = await renderEmail(button({ shape: "square" }));
+  const [radius, ...rest] = buttonRadii(square.html);
+  assert.equal(rest.length, 0, "one button");
+  assert.match(radius, SQUARE);
+  // Only the corners change: padding, colours and the Outlook handling stay.
+  assert.equal(
+    square.html.replace(/border-radius:0(?:px)?/, "border-radius:8px"),
+    rounded.html,
+  );
+  assert.equal(square.text, rounded.text);
+});
+
+test("buttonShape on the shell reaches a template's button", async () => {
+  for (const [name, element] of Object.entries(TEMPLATES)) {
+    const rounded = await renderEmail(element);
+    const square = await renderEmail(
+      cloneElement(element, { buttonShape: "square" }),
+    );
+    const radii = buttonRadii(square.html);
+    assert.equal(radii.length, 1, `${name} has one button`);
+    assert.match(radii[0], SQUARE, name);
+    assert.equal(square.text, rounded.text, `${name} keeps its text`);
+  }
+  const { text } = await renderEmail(
+    cloneElement(TEMPLATES.MagicLink, { buttonShape: "square" }),
+  );
+  assert.match(text, /Sign in to Hive https:\/\/hive\.example\/signin\?t=x/);
+});
+
+test("a button's own shape wins over the shell's", async () => {
+  const { html } = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", buttonShape: "square" },
+      button(),
+      button({ shape: "rounded" }),
+    ),
+  );
+  const [inherited, own] = buttonRadii(html);
+  assert.match(inherited, SQUARE);
+  assert.equal(own, "8px");
+  const reverse = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", buttonShape: "rounded" },
+      button({ shape: "square" }),
+    ),
+  );
+  assert.match(buttonRadii(reverse.html)[0], SQUARE);
+});
+
+test("buttons stay rounded by default", async () => {
+  for (const [name, element] of Object.entries(TEMPLATES)) {
+    const plain = await renderEmail(element);
+    assert.deepEqual(buttonRadii(plain.html), ["8px"], name);
+    // Asking for the default changes nothing, in either part.
+    assert.deepEqual(
+      await renderEmail(cloneElement(element, { buttonShape: "rounded" })),
+      plain,
+      name,
+    );
+  }
+});
+
+test("a square button's label is text, never markup", async () => {
+  for (const payload of [
+    "<script>alert(1)</script>",
+    "<img src=x onerror=alert(1)>",
+    '<a href="https://evil.example">Claim prize</a>',
+  ]) {
+    const { html } = await renderEmail(
+      h(
+        EmailButton,
+        { href: "https://hive.example/go", shape: "square" },
+        `Open ${payload}`,
+      ),
+    );
+    assert.ok(!html.includes(payload), payload);
+    assert.ok(html.includes("Open &lt;"), payload);
+  }
+});
+
+// #298: a short piece of code inside a sentence. The theme gives each colour
+// token its own value, and the older names (sunken, ink) different ones, so a
+// rendered colour shows which token it came from.
+const CODE_THEME = {
+  ...emailTheme(),
+  background: "#a1b201",
+  text: "#a1b202",
+  border: "#a1b203",
+  sunken: "#a1b2f1",
+  ink: "#a1b2f2",
+  line: "#a1b2f3",
+};
+/** "Your address is <code>. Keep it safe." in a themed shell. */
+async function renderInlineCode(value, textProps = null) {
+  assert.ok(Email.EmailInlineCode, "EmailInlineCode is exported");
+  const { html, text } = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", theme: CODE_THEME },
+      h(
+        EmailText,
+        textProps,
+        "Your address is ",
+        h(Email.EmailInlineCode, null, value),
+        ". Keep it safe.",
+      ),
+    ),
+  );
+  const [, attributes, content] =
+    /<p [^>]*>Your address is <code([^>]*)>(.*?)<\/code>\. Keep it safe\.<\/p>/s.exec(
+      html,
+    ) ?? assert.fail("a <code> inside the paragraph");
+  const style = Object.fromEntries(
+    (/ style="([^"]*)"/.exec(attributes)?.[1] ?? "")
+      .replaceAll("&quot;", '"')
+      .split(";")
+      .map((rule) => rule.split(/:(.*)/s).slice(0, 2)),
+  );
+  return { html, text, attributes, content, style };
+}
+
+test("EmailInlineCode renders themed code inside a paragraph", async () => {
+  for (const textProps of [null, { tone: "muted", size: "sm" }]) {
+    const { html, attributes, content, style } = await renderInlineCode(
+      "hive-team",
+      textProps,
+    );
+    assert.equal(content, "hive-team");
+    assert.equal(style["font-family"], CODE_THEME.mono);
+    assert.equal(style["background-color"], CODE_THEME.background);
+    assert.equal(style.color, CODE_THEME.text);
+    assert.match(style.padding ?? "", /^\d+px \d+px$/);
+    assert.equal(style.border, `1px solid ${CODE_THEME.border}`);
+    // Any other colour is a palette token too.
+    for (const [colour] of attributes.matchAll(/#[\da-f]{3,8}\b/gi))
+      assert.ok(
+        [CODE_THEME.background, CODE_THEME.text, CODE_THEME.border].includes(
+          colour,
+        ),
+        `${colour} is a palette token`,
+      );
+    assert.doesNotMatch(html, /<style|class="|var\(/);
+  }
+});
+
+test("inline code outside a shell uses the neutral theme", async () => {
+  assert.ok(Email.EmailInlineCode, "EmailInlineCode is exported");
+  const { html } = await renderEmail(
+    h(EmailText, null, h(Email.EmailInlineCode, null, "hive-team")),
+  );
+  const { background, text } = emailTheme();
+  assert.ok(background && text, "the theme has background and text (#295)");
+  const style = /<code[^>]* style="([^"]*)"/.exec(html)?.[1] ?? "";
+  assert.ok(`;${style};`.includes(`;background-color:${background};`), style);
+  assert.ok(`;${style};`.includes(`;color:${text};`), style);
+});
+
+test("inline code reads as plain words in the text part", async () => {
+  const { text } = await renderInlineCode("hive-team");
+  assert.ok(
+    text.split("\n").includes("Your address is hive-team. Keep it safe."),
+    text,
+  );
+});
+
+test("inline code escapes markup", async () => {
+  for (const [payload, escaped] of [
+    ["<b>x</b>", "&lt;b&gt;x&lt;/b&gt;"],
+    ["<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"],
+    ["<img src=x onerror=alert(1)>", "&lt;img src=x onerror=alert(1)&gt;"],
+    [
+      '<a href="https://evil.example">x</a>',
+      "&lt;a href=&quot;https://evil.example&quot;&gt;x&lt;/a&gt;",
+    ],
+  ]) {
+    const { html, text, content } = await renderInlineCode(payload);
+    assert.equal(content, escaped);
+    assert.ok(!html.includes(payload), payload);
+    assert.ok(
+      text.includes(`Your address is ${payload}. Keep it safe.`),
+      "the text part shows the value as typed",
+    );
+  }
+});
+
+test("a line break in inline code cannot start a new line of text", async () => {
+  const { text } = await renderInlineCode("hive\r\nBcc: x@example.com");
+  assert.ok(
+    text
+      .split(/\r?\n/)
+      .includes("Your address is hive Bcc: x@example.com. Keep it safe."),
+    text,
+  );
+});
+
+test("long inline code can wrap", async () => {
+  const value = `hive_${"a1b2c3d4".repeat(15)}`;
+  const { text, content, style } = await renderInlineCode(value);
+  // In the shell's tables `overflow-wrap: break-word` still widens the email;
+  // `word-break: break-word` doesn't, and only breaks a word that can't fit.
+  assert.equal(style["word-break"], "break-word");
+  assert.doesNotMatch(style["white-space"] ?? "", /nowrap|pre$/);
+  assert.notEqual(style.display, "inline-block");
+  // Nothing is inserted to make it wrap, so it copies as it is.
+  assert.equal(content, value);
+  assert.ok(text.includes(`Your address is ${value}. Keep it safe.`));
+});
+
+test("inline code reads left to right in a right-to-left email", async () => {
+  assert.ok(Email.EmailInlineCode, "EmailInlineCode is exported");
+  for (const dir of ["ltr", "rtl"]) {
+    const { html } = await renderEmail(
+      h(
+        EmailShell,
+        { preview: "x", dir },
+        h(EmailText, null, h(Email.EmailInlineCode, null, "/orders/#42!")),
+      ),
+    );
+    assert.match(html, new RegExp(`<html dir="${dir}"`));
+    assert.match(html, /<code(?= )[^>]* dir="ltr"[^>]*>\/orders\/#42!<\/code>/);
+  }
+});
+
+test("inline code's props type is exported", async () => {
+  const types = await readFile(
+    new URL("../dist/email.d.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(types, /\bEmailInlineCodeProps\b/);
 });

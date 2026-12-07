@@ -54,21 +54,59 @@ await mailer.send({ to, subject: "Confirm your email address", html, text });
 - Brand fonts drop `var()` entries (from `next/font` and similar loaders) and end in a stack every client has: sans-serif, or serif or monospace when that is the brand's generic family. Web fonts load only in some clients, so the fallback is what most people see.
 - Without a brand, you get Mortar's neutral theme.
 
+### An app's palette
+
+`emailTheme(brand?, palette?)` takes the email's named colours as a second argument. They win over the brand, and any you leave out keep the brand's value or the default. Define them in one file in your app and use that theme for every email:
+
+```ts
+// email-theme.ts
+export const theme = emailTheme(undefined, {
+  primary: "#1d4ed8",
+  primaryHover: "#1e40af",
+  onPrimary: "#ffffff",
+  link: "#1d4ed8",
+  heading: "#111827",
+  text: "#374151",
+  mutedText: "#5b6472",
+  border: "#e5e7eb",
+  background: "#f3f4f6",
+  surface: "#ffffff",
+  accent: "#f59e0b",
+});
+```
+
+| Token                          | Use                                                         |
+| ------------------------------ | ----------------------------------------------------------- |
+| `primary`, `onPrimary`         | The button and its label                                    |
+| `primaryHover`                 | The button's hover and pressed colour, in web previews only |
+| `link`                         | Links, always underlined                                    |
+| `heading`, `text`, `mutedText` | Titles; body text; details and the footer                   |
+| `border`                       | The card's border and lines between rows                    |
+| `background`, `surface`        | The page, with code and callout fills; the message card     |
+| `accent`                       | Decoration only, such as a bar or a logo mark. Never text   |
+
+`heading`, `text`, `mutedText` and `link` each need 4.5:1 contrast on both `background` and `surface`: the footer sits on the background, not on the card. Callout edges use the theme's status colours (`info`, `success`, `warning`, `danger`).
+
+In your own email components, read colours from the theme by these names and never write a colour value.
+
 Emails render light. Most clients either ignore a dark design or recolour it themselves, so the shell marks the email `color-scheme: light`.
 
 ## Components
 
-| Component      | Use                                                                                                                                                                              |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EmailShell`   | The whole email: the inbox `preview` line, an optional `logo`, a card up to 600px wide and a `footer`. It sets the theme for the components inside it.                           |
-| `EmailHeading` | `level={1}` is the email's title (once per email); `level={2}` is a section.                                                                                                     |
-| `EmailText`    | A paragraph, 16px. `tone="muted"` and `size="sm"` are for details such as an expiry time.                                                                                        |
-| `EmailButton`  | The main action. It keeps its padding in Outlook for Windows. Follow it with the URL as an `EmailLink`, for clients that block buttons.                                          |
-| `EmailLink`    | An inline link. Without children it shows the URL itself.                                                                                                                        |
-| `EmailCode`    | A one-time code, large and spaced.                                                                                                                                               |
-| `EmailCallout` | A highlighted block with an optional `title`. `tone` (`info`, `success`, `warning`, `danger`) colours its edge; `neutral`, the default, is an aside such as a quoted message.    |
-| `EmailDivider` | A rule between sections.                                                                                                                                                         |
-| `EmailSummary` | A receipt's `items` (name, preformatted `price`, optional `quantity` and `meta`), cost `lines` and `total`, as OrderSummary takes them. In the plain-text part it reads as rows. |
+| Component         | Use                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EmailShell`      | The whole email: the inbox `preview` line, an optional `logo`, a card up to 600px wide and a `footer`. It sets the theme for the components inside it.                                |
+| `EmailHeading`    | `level={1}` is the email's title (once per email); `level={2}` is a section.                                                                                                          |
+| `EmailText`       | A paragraph, 16px. `tone="muted"` and `size="sm"` are for details such as an expiry time.                                                                                             |
+| `EmailButton`     | The main action. It keeps its padding in Outlook for Windows. Follow it with the URL as an `EmailLink`, for clients that block buttons. `shape="square"` removes its rounded corners. |
+| `EmailLink`       | An inline link. Without children it shows the URL itself.                                                                                                                             |
+| `EmailCode`       | A one-time code, large and spaced.                                                                                                                                                    |
+| `EmailInlineCode` | A slug, an ID or a command inside an `EmailText` sentence. A long value wraps, and it reads left to right in every email.                                                             |
+| `EmailCallout`    | A highlighted block with an optional `title`. `tone` (`info`, `success`, `warning`, `danger`) colours its edge; `neutral`, the default, is an aside such as a quoted message.         |
+| `EmailDivider`    | A rule between sections.                                                                                                                                                              |
+| `EmailSummary`    | A receipt's `items` (name, preformatted `price`, optional `quantity` and `meta`), cost `lines` and `total`, as OrderSummary takes them. In the plain-text part it reads as rows.      |
+
+`EmailShell` takes `buttonShape="square"` to square every button in the email. A button's own `shape` wins.
 
 `EmailShell` takes `dir="rtl"`, and the components that place things at the start or end follow it: the callout's edge and the summary's amounts.
 
@@ -93,7 +131,7 @@ Compose your own email from these:
 
 ## Templates
 
-Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang` and `dir`. Times and amounts are preformatted strings, so you choose the locale.
+Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang`, `dir` and `buttonShape`. Times and amounts are preformatted strings, so you choose the locale.
 
 | Template        | Use                                               | Props                                                                                                                   |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
