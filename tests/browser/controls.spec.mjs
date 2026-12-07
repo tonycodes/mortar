@@ -1722,3 +1722,24 @@ test("segmented sections sit in a sunken track with the open one raised, and the
   expect(actions.x + actions.width).toBeGreaterThan(bar.x + bar.width - 48);
   await page.screenshot({ path: "test-results/top-bar-menus.png" });
 });
+
+test("the panel sidebar's rail shows an icon logo at 16px, centred in its 32px tile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-panel-logo");
+  const tile = page.locator(".m-section-brand .m-logo");
+  const [box, glyph] = await Promise.all([
+    tile.boundingBox(),
+    tile.locator("svg").boundingBox(),
+  ]);
+  expect(Math.round(box.width)).toBe(32);
+  expect(Math.round(glyph.width)).toBe(16);
+  expect(Math.round(glyph.height)).toBe(16);
+  expect(
+    Math.abs(glyph.x + glyph.width / 2 - (box.x + box.width / 2)),
+  ).toBeLessThan(1);
+  expect(
+    Math.abs(glyph.y + glyph.height / 2 - (box.y + box.height / 2)),
+  ).toBeLessThan(1);
+});
