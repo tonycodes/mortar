@@ -349,11 +349,12 @@ function TopBarToolsCase({ display }: { display: "icon" | "bar" }) {
   );
 }
 
-function AppShellPanelCase() {
+function AppShellPanelCase({ logo }: { logo?: ReactNode } = {}) {
   return (
     <ThemeProvider appearance="light">
       <AppShell
         brand="Kitchen"
+        logo={logo}
         sidebar="panel"
         label="Workspace navigation"
         menuLabel="Open navigation"
@@ -1374,6 +1375,25 @@ switch (scenario) {
   case "app-shell-panel":
     // A rail of sections beside the open section's links (sidebar="panel").
     content = <AppShellPanelCase />;
+    break;
+  case "app-shell-panel-logo":
+    // An icon logo, as apps pass one (an 18px Lucide icon), on the panel's rail.
+    content = (
+      <AppShellPanelCase
+        logo={
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M4 4l16 16M20 4 4 20" />
+          </svg>
+        }
+      />
+    );
     break;
   case "app-shell-pins":
     // Pinned links first, the rest under All tools, and a filter on "/".

@@ -441,6 +441,12 @@
   .m-section-brand .m-logo:has(> svg) {
     background: var(--m-primary);
     color: var(--m-on-primary);
+    --m-icon-size: 16px;
+  }
+  /* An icon logo sits at 16px in the 32px tile, as in the Navbar's brand. */
+  .m-section-brand .m-logo:has(> svg) > svg {
+    width: 16px;
+    height: 16px;
   }
   .m-section-tabs {
     display: flex;
