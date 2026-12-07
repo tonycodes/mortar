@@ -433,6 +433,101 @@ test("template links must be absolute web addresses too", async () => {
     await assert.rejects(renderEmail(element), /needs an absolute/);
 });
 
+// The message card is the one cell with a full border and 32px padding.
+function cardStyle(html) {
+  const cards = [...html.matchAll(/<td style="([^"]*)"/g)]
+    .map((match) => match[1])
+    .filter((style) => /(?:^|;)border:1px solid /.test(style))
+    .filter((style) => /(?:^|;)padding:32px(?:;|$)/.test(style));
+  assert.equal(cards.length, 1, "one message card");
+  return cards[0];
+}
+const SQUARE_CARD = /(?:^|;)border-radius:0(?:;|$)/;
+const ROUNDED_CARD = /(?:^|;)border-radius:12px(?:;|$)/;
+
+test("a square card has no corner radius", async () => {
+  const shell = (props) =>
+    renderEmail(
+      h(
+        EmailShell,
+        { preview: "Hello", footer: "Sent by Hive.", ...props },
+        h(EmailText, null, "Body"),
+      ),
+    );
+  const rounded = await shell();
+  const square = await shell({ cardShape: "square" });
+  assert.match(cardStyle(square.html), SQUARE_CARD);
+  assert.match(square.text, /Body\s+Sent by Hive\./);
+  assert.equal(square.text, rounded.text);
+});
+
+test("cardShape reaches a template's card", async () => {
+  const { html, text } = await renderEmail(
+    cloneElement(TEMPLATES.Notification, { cardShape: "square" }),
+  );
+  assert.match(cardStyle(html), SQUARE_CARD);
+  assert.match(text, /DEPLOY FAILED ON PRODUCTION/);
+  assert.match(text, /View deploy https:\/\/hive\.example\/d\/9/);
+});
+
+test("cards stay rounded by default", async () => {
+  const byDefault = await renderEmail(TEMPLATES.Notification);
+  assert.match(cardStyle(byDefault.html), ROUNDED_CARD);
+  assert.deepEqual(
+    await renderEmail(
+      cloneElement(TEMPLATES.Notification, { cardShape: "rounded" }),
+    ),
+    byDefault,
+  );
+});
+
+// VerifyEmail's code box and Invite's callout keep their own shape.
+for (const [name, element] of Object.entries({
+  ...TEMPLATES,
+  VerifyEmail: h(VerifyEmail, { productName: "Hive", code: "482913" }),
+}))
+  test(`a square card changes only the card's radius in ${name}`, async () => {
+    const rounded = await renderEmail(element);
+    const square = await renderEmail(
+      cloneElement(element, { cardShape: "square" }),
+    );
+    const card = cardStyle(rounded.html);
+    assert.equal(
+      square.html,
+      rounded.html.replace(
+        card,
+        card.replace("border-radius:12px", "border-radius:0"),
+      ),
+    );
+    assert.equal(square.text, rounded.text);
+  });
+
+test("a square card takes its border and fill from the theme", async () => {
+  // The palette tokens from #295. Distinct values, so no other token passes.
+  const theme = { ...emailTheme(), border: "#123456", surface: "#fedcba" };
+  const { html } = await renderEmail(
+    h(EmailShell, { preview: "Hello", theme, cardShape: "square" }, "Body"),
+  );
+  const card = cardStyle(html);
+  assert.match(card, SQUARE_CARD);
+  assert.match(card, /(?:^|;)background-color:#fedcba(?:;|$)/);
+  assert.match(card, /(?:^|;)border:1px solid #123456(?:;|$)/);
+});
+
+test("cardShape is typed on the shell and on every template", async () => {
+  for (const [file, name] of [
+    ["email-components", "EmailShellProps"],
+    ["email-templates", "EmailTemplateProps"],
+  ]) {
+    const types = await readFile(
+      new URL(`../dist/${file}.d.ts`, import.meta.url),
+      "utf8",
+    );
+    const body = types.split(`export interface ${name} {`)[1]?.split("\n}")[0];
+    assert.match(body ?? "", /cardShape\?: "rounded" \| "square";/, name);
+  }
+});
+
 test("EmailSummary lists items, cost lines and total, as rows in plain text", async () => {
   const { html, text } = await renderEmail(h(Receipt, RECEIPT));
   for (const row of [
