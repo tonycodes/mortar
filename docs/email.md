@@ -108,6 +108,8 @@ Emails render light. Most clients either ignore a dark design or recolour it the
 
 `EmailShell` takes `buttonShape="square"` to square every button in the email. A button's own `shape` wins.
 
+`EmailShell` takes `cardShape="square"` for a card with square corners; the default is `"rounded"`. Only the card changes: a code or callout inside it keeps its own shape.
+
 `EmailShell` takes `dir="rtl"`, and the components that place things at the start or end follow it: the callout's edge and the summary's amounts.
 
 Links and the logo need absolute `http://` or `https://` URLs (`EmailLink` also takes `mailto:`), because the email is read away from your site. Anything else, such as a relative or `javascript:` URL, throws.
@@ -131,7 +133,7 @@ Compose your own email from these:
 
 ## Templates
 
-Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang`, `dir` and `buttonShape`. Times and amounts are preformatted strings, so you choose the locale.
+Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang`, `dir`, `buttonShape` and `cardShape`. Times and amounts are preformatted strings, so you choose the locale.
 
 | Template        | Use                                               | Props                                                                                                                   |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
