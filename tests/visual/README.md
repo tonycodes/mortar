@@ -8,6 +8,8 @@ The nine components and two templates added later (Button, Tabs, TabNav, DataTab
 
 The twelve email images (`email-<template>-375` and `email-<template>-600`, [#91](https://github.com/tonycodes/mortar/issues/91)) render each template from `@tonycodes-ui/mortar/email` as a mail client shows it, light only. The images were rendered by [candidate run 42249173108](https://github.com/tonycodes/mortar/actions/runs/42249173108).
 
+The two `email-billing` images ([#300](https://github.com/tonycodes/mortar/issues/300)) were rendered by [candidate run 47836273222](https://github.com/tonycodes/mortar/actions/runs/47836273222).
+
 ### AppShell-dark-1280
 
 ![AppShell-dark-1280](baselines/linux/AppShell-dark-1280.png)

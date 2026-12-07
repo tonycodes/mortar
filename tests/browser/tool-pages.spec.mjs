@@ -103,6 +103,33 @@ test("the email preview shows a button's hover and pressed colour", async ({
   expect(errors).toEqual([]);
 });
 
+// #300
+test("the email preview shows the billing email, its due date and plain text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const errors = await open(page, "page=email&email=billing");
+  await expect(page.getByLabel("Template", { exact: true })).toHaveValue(
+    "billing",
+  );
+  const email = page
+    .frameLocator('iframe[title="Billing email, HTML"]')
+    .locator("body");
+  await expect(
+    email.getByRole("heading", { name: "Your Hive invoice", level: 1 }),
+  ).toBeVisible();
+  await expect(email.getByText(/^Payment due by /)).toBeVisible();
+  const pay = email.getByRole("link", { name: "Pay now" });
+  await expect(pay).toBeVisible();
+  const text = page.getByRole("figure", { name: "Plain text" });
+  await expect(text).toContainText("YOUR HIVE INVOICE");
+  await expect(text).toContainText("Payment due by ");
+  await expect(text).toContainText((await pay.getAttribute("href")) ?? "");
+  await accessibility(page);
+  await overflow(page);
+  expect(errors).toEqual([]);
+});
+
 test("the email preview is in the playground navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
