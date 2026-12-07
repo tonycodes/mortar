@@ -182,6 +182,19 @@ test("palette colours must be literal and opaque, like a brand's", () => {
     );
 });
 
+test("a very long invalid colour is rejected quickly", () => {
+  // Number patterns that backtrack take many seconds on this input.
+  const digits = "9".repeat(200_000);
+  for (const value of [`rgb(${digits}x 0 0)`, `hsl(${digits}x 0% 0%)`]) {
+    const start = performance.now();
+    assert.throws(
+      () => emailTheme(undefined, { text: value }),
+      /must be literal and opaque, for palette\.text/,
+    );
+    assert.ok(performance.now() - start < 1000, value.slice(0, 4));
+  }
+});
+
 test("every email paints only palette colours", async () => {
   const names = new Map(Object.entries(DISTINCT).map(([k, v]) => [v, k]));
   for (const [name, element] of Object.entries(
