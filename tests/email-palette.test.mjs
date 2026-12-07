@@ -63,6 +63,19 @@ const emails = (theme) => ({
     orderNumber: "1",
     date: "6 December 2026",
   }),
+  Billing: h(
+    Email.Billing,
+    {
+      productName: "Hive",
+      ...summary,
+      theme,
+      invoiceNumber: "1",
+      period: "November 2026",
+      dueDate: "8 December 2026",
+      action: { label: "Pay now", href: HREF },
+    },
+    "Note",
+  ),
   Notification: h(
     Email.Notification,
     {

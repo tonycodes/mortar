@@ -9,6 +9,7 @@ import {
   Select,
 } from "../src/index.js";
 import {
+  Billing,
   Invite,
   MagicLink,
   Notification,
@@ -120,6 +121,30 @@ const TEMPLATES: {
         paymentMethod="Visa ending 4242"
         href="https://hive.example/orders/HV-10482"
       />
+    ),
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    render: (theme) => (
+      <Billing
+        productName={product}
+        theme={theme}
+        invoiceNumber="INV-2048"
+        period="November 2026"
+        items={[
+          { name: "Team plan", price: "£96.00", quantity: 12, meta: "Monthly" },
+        ]}
+        lines={[{ label: "VAT (20%)", value: "£19.20" }]}
+        total={{ label: "Amount due", value: "£115.20" }}
+        dueDate="8 December 2026"
+        action={{
+          label: "Pay now",
+          href: "https://hive.example/billing/INV-2048",
+        }}
+      >
+        Pay by then to keep your team's access.
+      </Billing>
     ),
   },
   {

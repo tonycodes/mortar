@@ -37,6 +37,7 @@ export {
   PasswordReset,
   Invite,
   Receipt,
+  Billing,
   Notification,
   Welcome,
 } from "./email-templates.js";
@@ -47,6 +48,7 @@ export type {
   PasswordResetProps,
   InviteProps,
   ReceiptProps,
+  BillingProps,
   NotificationProps,
   WelcomeProps,
 } from "./email-templates.js";

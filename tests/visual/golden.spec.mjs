@@ -113,6 +113,27 @@ const emails = {
     paymentMethod: "Visa ending 4242",
     href: "https://hive.example/orders/1042",
   }),
+  // #300
+  billing: h(
+    Email.Billing,
+    {
+      ...base,
+      invoiceNumber: "INV-1042",
+      period: "November 2026",
+      items: [
+        { name: "Team plan", price: "£480.00", meta: "5 seats" },
+        { name: "Extra storage", quantity: 2, price: "£40.00" },
+      ],
+      lines: [
+        { label: "Subtotal", value: "£520.00" },
+        { label: "VAT (20%)", value: "£104.00" },
+      ],
+      total: { label: "Amount due", value: "£624.00" },
+      dueDate: "8 December 2026",
+      action: { label: "Pay now", href: "https://hive.example/billing" },
+    },
+    "Pay within 7 days to keep your team's access.",
+  ),
   notification: h(
     Email.Notification,
     {

@@ -312,6 +312,19 @@ const TEMPLATES = {
     expiresIn: "7 days",
   }),
   Receipt: h(Receipt, RECEIPT),
+  Billing: h(Email.Billing, {
+    productName: "Hive",
+    invoiceNumber: "INV-1042",
+    period: "November 2026",
+    items: [{ name: "Team plan", price: "£520.00", meta: "5 seats" }],
+    lines: [{ label: "VAT (20%)", value: "£104.00" }],
+    total: { label: "Amount due", value: "£624.00" },
+    dueDate: "8 December 2026",
+    action: {
+      label: "Pay now",
+      href: "https://hive.example/billing?invoice=1042&from=email",
+    },
+  }),
   Notification: h(
     Notification,
     {
@@ -560,6 +573,189 @@ test("EmailSummary lists items, cost lines and total, as rows in plain text", as
   // Amounts sit at the end and don't wrap; the total is bold.
   assert.match(html, /text-align:right;[^"]*white-space:nowrap[^"]*">£480\.00/);
   assert.match(html, /font-weight:600[^"]*">Total</);
+});
+
+// #300: an invoice that is still due.
+const INVOICE = {
+  productName: "Hive",
+  invoiceNumber: "INV-1042",
+  total: { label: "Amount due", value: "£624.00" },
+  dueDate: "8 December 2026",
+  action: { label: "Pay now", href: "https://hive.example/billing" },
+};
+/** Billing with only its required props, plus `props`. */
+async function renderBilling(props, ...children) {
+  assert.ok(Email.Billing, "Billing is exported");
+  const { html, text } = await renderEmail(
+    h(Email.Billing, { ...INVOICE, ...props }, ...children),
+  );
+  return {
+    // React separates neighbouring strings with empty comments.
+    html: html.replaceAll("<!-- -->", ""),
+    text,
+    lines: text.split("\n"),
+    preview: /data-skip-in-text="true">([^<]*)</.exec(html)?.[1],
+  };
+}
+
+test("Billing states the invoice, period, amount and due date", async () => {
+  // Two names, so neither can be written into the template.
+  for (const productName of ["Hive", "Two Words"]) {
+    const { html, text, lines, preview } = await renderBilling({
+      productName,
+      period: "November 2026",
+      items: [
+        { name: "Team plan", price: "£480.00", meta: "5 seats" },
+        { name: "Extra storage", quantity: 2, price: "£40.00" },
+      ],
+      lines: [{ label: "VAT (20%)", value: "£104.00" }],
+    });
+    assert.equal(preview, "Invoice INV-1042: £624.00 due by 8 December 2026");
+    assert.ok(html.includes(`>Your ${productName} invoice</h1>`), "title");
+    for (const content of [
+      "Invoice INV-1042, November 2026",
+      "Payment due by 8 December 2026",
+      "Team plan",
+      "£480.00",
+      "VAT (20%)",
+      "£104.00",
+      "Amount due",
+      "£624.00",
+    ])
+      assert.ok(html.includes(`>${content}<`), `${content} in the HTML`);
+    for (const line of [
+      `YOUR ${productName.toUpperCase()} INVOICE`,
+      "Invoice INV-1042, November 2026",
+      "Payment due by 8 December 2026",
+      "Pay now https://hive.example/billing",
+      "If the button doesn't work, paste this link into your browser: https://hive.example/billing",
+      `You received invoice INV-1042 because this address gets billing emails from ${productName}.`,
+    ])
+      assert.ok(lines.includes(line), `"${line}" in:\n${text}`);
+    for (const row of [
+      /^Team plan +£480\.00\n5 seats/m,
+      /^Extra storage × 2 +£40\.00/m,
+      /^VAT \(20%\) +£104\.00/m,
+      /^Amount due +£624\.00/m,
+    ])
+      assert.match(text, row);
+  }
+});
+
+test("Billing works without a period, items or lines", async () => {
+  const plain = await renderBilling();
+  assert.ok(plain.lines.includes("Invoice INV-1042"), plain.text);
+  assert.match(plain.text, /^Amount due +£624\.00/m);
+  assert.ok(plain.lines.includes("Payment due by 8 December 2026"));
+  assert.doesNotMatch(plain.html + plain.text, /undefined|null/);
+  assert.deepEqual(await renderBilling({ items: [], lines: [] }), plain);
+});
+
+test("Billing never says the invoice is paid", async () => {
+  for (const element of [TEMPLATES.Billing, h(Email.Billing, INVOICE)]) {
+    assert.ok(Email.Billing, "Billing is exported");
+    const { html, text } = await renderEmail(element);
+    assert.doesNotMatch(html + text, /\bpaid\b|receipt|thank/i);
+  }
+});
+
+test("Billing's due date is a neutral callout in palette colours", async () => {
+  const palette = { background: "#a1b201", border: "#a1b202", text: "#a1b203" };
+  const { html } = await renderBilling({
+    theme: emailTheme(undefined, palette),
+  });
+  const callouts = [
+    ...html.matchAll(
+      /<td style="([^"]*border-left:4px solid [^"]*)">(.*?)<\/td>/gs,
+    ),
+  ];
+  assert.equal(callouts.length, 1, "one callout");
+  const [, style, content] = callouts[0];
+  assert.match(content, />Payment due by 8 December 2026</);
+  for (const rule of [
+    `background-color:${palette.background}`,
+    `border-left:4px solid ${palette.border}`,
+    `color:${palette.text}`,
+  ])
+    assert.ok(`;${style};`.includes(`;${rule};`), `${rule}: ${style}`);
+});
+
+test("Billing's note comes after the due date, before the action", async () => {
+  // A value inside the note gives React a list, not a string.
+  for (const note of [["Pay within 7 days."], ["Pay within ", 7, " days."]]) {
+    const { text } = await renderBilling(null, ...note);
+    assert.match(
+      text,
+      /Amount due +£624\.00\s+Payment due by 8 December 2026\s+Pay within 7 days\.\s+Pay now https:/,
+    );
+  }
+});
+
+test("Billing takes its own title and footer", async () => {
+  const { html, text } = await renderBilling({
+    title: "Platform invoice for Design",
+    footer: "Sent by Hive.",
+  });
+  assert.match(html, /<h1[^>]*>Platform invoice for Design<\/h1>/);
+  assert.doesNotMatch(text, /your hive invoice|You received/i);
+  assert.match(text, /Sent by Hive\.$/);
+});
+
+test("Billing rejects a relative or javascript: action link", async () => {
+  for (const href of ["/billing", "//evil.example", "javascript:alert(1)"])
+    await assert.rejects(
+      renderBilling({ action: { label: "Pay now", href } }),
+      /needs an absolute/,
+      href,
+    );
+});
+
+test("every value Billing shows is text, never markup", async () => {
+  const { href } = INVOICE.action;
+  const places = {
+    productName: (value) => [{ productName: value }],
+    invoiceNumber: (value) => [{ invoiceNumber: value }],
+    period: (value) => [{ period: value }],
+    dueDate: (value) => [{ dueDate: value }],
+    title: (value) => [{ title: value }],
+    footer: (value) => [{ footer: value }],
+    action: (value) => [{ action: { label: value, href } }],
+    note: (value) => [null, value],
+    "item name": (value) => [{ items: [{ name: value, price: "£1" }] }],
+    "item price": (value) => [{ items: [{ name: "Plan", price: value }] }],
+    "item meta": (value) => [
+      { items: [{ name: "Plan", price: "£1", meta: value }] },
+    ],
+    "line label": (value) => [{ lines: [{ label: value, value: "£1" }] }],
+    "line value": (value) => [{ lines: [{ label: "VAT", value }] }],
+    "total label": (value) => [{ total: { label: value, value: "£1" } }],
+    "total value": (value) => [{ total: { label: "Total", value } }],
+  };
+  for (const [place, args] of Object.entries(places)) {
+    for (const [payload, escaped] of [
+      ["<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"],
+      ["<img src=x onerror=alert(1)>", "&lt;img src=x onerror=alert(1)&gt;"],
+      [
+        '<a href="https://evil.example">',
+        "&lt;a href=&quot;https://evil.example&quot;&gt;",
+      ],
+    ]) {
+      const { html } = await renderBilling(...args(`Ana ${payload}`));
+      assert.ok(!html.includes(payload), `${place}: ${payload}`);
+      assert.ok(html.includes(`Ana ${escaped}`), `${place} shows it as text`);
+    }
+    const { text } = await renderBilling(...args("Ana\r\nBcc: x@example.com"));
+    assert.match(text, /Ana Bcc: x@example\.com/i, place);
+    assert.doesNotMatch(text, /^\s*Bcc:/im, `${place} starts no new line`);
+  }
+});
+
+test("Billing's props type is exported", async () => {
+  const types = await readFile(
+    new URL("../dist/email.d.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(types, /\bBillingProps\b/);
 });
 
 test("right-to-left emails mirror the summary and callout", async () => {
