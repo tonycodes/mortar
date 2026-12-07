@@ -161,6 +161,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.
 - **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.
 - **DocsShell's drawer styles no longer reach AppShell's drawer.** Both drawers used `.m-mobile-sidebar`, so DocsShell's link, group and current-page rules restyled AppShell's narrow-screen navigation, which then lost its current-page fill. DocsShell's drawer now carries its own `m-docs-drawer` class.
 - **AppShell's sidebar keeps its footer in view.** The whole sidebar used to scroll, so with many links the collapse button and the footer (such as an account menu) were below the fold. Only the links scroll now, in the sidebar and in the narrow-screen drawer.
