@@ -6,26 +6,55 @@
    (color-mix(in oklab, …)) are computed in JS. tests/email.test.mjs checks
    the defaults against tokens.css. */
 
-import { isBrandFont, type BrandDefinition } from "./brand.js";
+import {
+  isBrandFont,
+  type BrandAppearanceTokens,
+  type BrandDefinition,
+} from "./brand.js";
 import { hex, mix, parseColour } from "./colour.js";
 
-/** Literal colours (#rrggbb) and font stacks for an email. */
-export interface EmailTheme {
-  /** The page behind the message. */
-  paper: string;
+/**
+ * An app's named email colours. The email components use these names, so an
+ * app's values live in one place: the palette it gives `emailTheme`.
+ */
+export interface EmailPalette {
+  /** The button's fill. */
+  primary: string;
+  /** The button's hover and pressed fill, in web previews only: mail clients get no hover styles. */
+  primaryHover: string;
+  /** The button's label. */
+  onPrimary: string;
+  /** Links, which are always underlined. */
+  link: string;
+  heading: string;
+  text: string;
+  /** Details and the footer. It needs 4.5:1 on both `surface` and `background`. */
+  mutedText: string;
+  /** The card's border and the lines between rows and sections. */
+  border: string;
+  /** The page behind the card, and the fill of codes and callouts. */
+  background: string;
   /** The message card. */
   surface: string;
-  /** Recessed areas such as a one-time code. */
-  sunken: string;
-  line: string;
-  ink: string;
-  secondary: string;
-  muted: string;
-  primary: string;
-  onPrimary: string;
+  /** Decoration only, such as a bar or a logo mark. Never text. */
   accent: string;
+}
+
+/** Literal colours (#rrggbb) and font stacks for an email. */
+export interface EmailTheme extends EmailPalette {
+  /** The brand's paper, which `selected` is mixed with. */
+  paper: string;
+  /** Recessed areas such as a one-time code; the same as `background`. */
+  sunken: string;
+  /** The same as `border`. */
+  line: string;
+  /** The same as `text`. */
+  ink: string;
+  /** Supporting text such as cost lines; the palette's `text` when it sets one. */
+  secondary: string;
+  /** The same as `mutedText`. */
+  muted: string;
   onAccent: string;
-  link: string;
   /** A tint of primary on the paper, for highlighted rows and callouts. */
   selected: string;
   success: string;
@@ -55,8 +84,9 @@ const DEFAULTS = {
   danger: "#c70014",
   info: "#0060c7",
 };
-/* The neutral brand's tuned selected tint (no brand at all). */
+/* The neutral brand's tuned tint and hover (no brand at all). */
 const NEUTRAL_SELECTED = "#f2f2f4";
+const NEUTRAL_HOVER = "#29292c";
 
 /* Mortar's system stack, plus the fonts Windows and Android mail apps have. */
 const SANS =
@@ -105,7 +135,7 @@ function colour(value: string | undefined, key: string): string | undefined {
     return hex(parseColour(text));
   } catch {
     throw new Error(
-      `Mortar email colours must be literal and opaque, for light.${key}: "${text}". Use a hex value, white, black, or rgb(), hsl(), oklab() or oklch().`,
+      `Mortar email colours must be literal and opaque, for ${key}: "${text}". Use a hex value, white, black, or rgb(), hsl(), oklab() or oklch().`,
     );
   }
 }
@@ -116,26 +146,59 @@ function colour(value: string | undefined, key: string): string | undefined {
  * neutral defaults. Brand colours must be literal (`var()`, `color-mix()`
  * and `light-dark()` need a browser) and opaque; the accent gradient is not
  * used, as most clients cannot paint one, so accents use the flat `accent`.
+ *
+ * `palette` sets the email's named colours directly, and wins over the brand.
+ * What it omits keeps the brand's value or the default.
  */
-export function emailTheme(brand?: BrandDefinition): EmailTheme {
+export function emailTheme(
+  brand?: BrandDefinition,
+  palette: Partial<EmailPalette> = {},
+): EmailTheme {
   const light = brand?.light ?? {};
-  const paper = colour(light.paper, "paper") ?? DEFAULTS.paper;
-  const primary = colour(light.primary, "primary") ?? DEFAULTS.primary;
-  const onPrimary = colour(light.onPrimary, "onPrimary") ?? DEFAULTS.onPrimary;
+  const fromBrand = (key: keyof BrandAppearanceTokens) =>
+    colour(light[key], `light.${key}`);
+  const fromPalette = (key: keyof EmailPalette) =>
+    colour(palette[key], `palette.${key}`);
+  const paper = fromBrand("paper") ?? DEFAULTS.paper;
+  const ownPrimary = fromPalette("primary") ?? fromBrand("primary");
+  const primary = ownPrimary ?? DEFAULTS.primary;
+  const onPrimary =
+    fromPalette("onPrimary") ?? fromBrand("onPrimary") ?? DEFAULTS.onPrimary;
+  const ownText = fromPalette("text");
+  const text = ownText ?? DEFAULTS.ink;
+  const mutedText = fromPalette("mutedText") ?? DEFAULTS.muted;
+  const border = fromPalette("border") ?? DEFAULTS.line;
+  const background =
+    fromPalette("background") ?? fromBrand("sunken") ?? DEFAULTS.sunken;
   const font = fontStack(brand?.fonts?.body, "body") ?? SANS;
+  // A brand, or a palette with its own primary, gets derived tints.
+  const branded = brand !== undefined || ownPrimary !== undefined;
   return {
     ...DEFAULTS,
-    paper,
-    surface: colour(light.surface, "surface") ?? DEFAULTS.surface,
-    sunken: colour(light.sunken, "sunken") ?? DEFAULTS.sunken,
     primary,
+    primaryHover:
+      fromPalette("primaryHover") ??
+      fromBrand("primaryHover") ??
+      (branded ? mix(primary, DEFAULTS.ink, 85) : NEUTRAL_HOVER),
     onPrimary,
-    accent: colour(light.accent, "accent") ?? primary,
-    onAccent: colour(light.onAccent, "onAccent") ?? onPrimary,
-    link: colour(light.link, "link") ?? primary,
+    link: fromPalette("link") ?? fromBrand("link") ?? primary,
+    heading: fromPalette("heading") ?? text,
+    text,
+    mutedText,
+    border,
+    background,
+    surface: fromPalette("surface") ?? fromBrand("surface") ?? DEFAULTS.surface,
+    accent: fromPalette("accent") ?? fromBrand("accent") ?? primary,
+    onAccent: fromBrand("onAccent") ?? onPrimary,
+    paper,
+    sunken: background,
+    line: border,
+    ink: text,
+    secondary: ownText ?? DEFAULTS.secondary,
+    muted: mutedText,
     selected:
-      colour(light.selected, "selected") ??
-      (brand ? mix(primary, paper, 8) : NEUTRAL_SELECTED),
+      fromBrand("selected") ??
+      (branded ? mix(primary, paper, 8) : NEUTRAL_SELECTED),
     font,
     fontHeading: fontStack(brand?.fonts?.heading, "heading") ?? font,
     mono: MONO,

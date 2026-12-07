@@ -21,12 +21,18 @@
       "className": "string",
       "tone": "\"default\" | \"inverse\" | \"accent\" (default \"default\"; the bar's surface. inverse: the other appearance, through the inverse token remap. accent: the brand's accent fill, its gradient when it defines one, with on-accent links, focus and actions. Dropdown panels keep the page's colours)",
       "context": "ReactNode (content beside the brand, such as Breadcrumbs)",
-      "search": "{ label?: string (accessible name, and the field's text in a bar; default \"Search\"); onOpen: () => void (opens your search, also on Cmd/Ctrl+K); display?: \"icon\" | \"bar\" (icon, the default: a magnifier button before the actions, kept in the bar on narrow screens; bar: a wide field between the links and the actions, centred when there are no links, a magnifier on narrow screens) }"
+      "search": "{ label?: string (accessible name, and the field's text in a bar; default \"Search\"); onOpen: () => void (opens your search, also on Cmd/Ctrl+K); display?: \"icon\" | \"bar\" (icon, the default: a magnifier button before the actions, kept in the bar on narrow screens; bar: a wide field between the links and the actions, centred when there are no links, a magnifier on narrow screens); align?: \"center\" | \"start\" (bar only: center, the default, centres the field between the links and the actions; start puts it straight after the brand, as in a two-row header) }",
+      "brandMenu": "{ label: string (the brand's accessible name, e.g. \"Switch location\"); header?: ReactNode (above the items, e.g. a \"Locations\" heading); items: DropdownItem[] } (the brand opens this menu instead of linking home, such as a list of locations, marked by up/down chevrons; as AppShell's brandMenu)",
+      "browse": "{ label?: string (the button's text and the panel's name; default \"Browse\"); icon?: ReactNode (before the button's text); sections: ItemGroup<FlyoutItem>[] (the pages, in labelled columns) } (a button before the actions that opens every page in a panel across the full width of the bar, under it, as in a command bar; Escape and a press outside close it; Tab moves from the button into the panel)"
     },
     "usage": "Import { Navbar } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
-    "dependencies": ["mortar-button", "mortar-search-trigger"]
+    "dependencies": [
+      "mortar-button",
+      "mortar-dropdown",
+      "mortar-search-trigger"
+    ]
   },
   "preview": {
     "source": "previews/NavbarPreview.tsx"
