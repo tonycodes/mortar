@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **Email `cardShape`**: `cardShape="square"` on `EmailShell` and every email template gives the message card square corners. The default stays `rounded`, with its HTML and plain text unchanged.
 - **AppShell `tabBar` and RadioGroup cards with a picture**, both opt-in with default markup unchanged.
   - AppShell `tabBar` (`{ items, label?, moreLabel? }`): on narrow screens, the busiest links along the bottom of the screen, each an icon over its name with its count on the icon's corner, then a More button that opens the navigation drawer. It sits at the foot of the main column and sticks to the bottom while the page scrolls, so it never covers the end of the page, and it clears the home indicator (`safe-area-inset-bottom`). Wide screens never show it. The drawer returns focus to whichever button opened it.
   - RadioGroup options take `media` (a picture across the top of the card, such as a thumbnail of the option; decorative), `badge` (a short tag beside the label, such as Recommended) with `badgeTone="accent"`, and `meta` (a line at the foot of the card, such as who the option suits). With `media` the radio sits in the card's corner and cards in a row line up their foot lines.

@@ -87,6 +87,9 @@ export interface EmailLogo {
   height: number;
 }
 
+/* The message card's corner radius for each `cardShape`. */
+const CARD_RADIUS = { rounded: "12px", square: 0 } as const;
+
 export interface EmailShellProps {
   /** The inbox preview line shown after the subject. */
   preview: string;
@@ -95,6 +98,8 @@ export interface EmailShellProps {
   logo?: EmailLogo;
   /** Why the person received the email, and what to do if it wasn't for them. */
   footer?: ReactNode;
+  /** The message card's corners; `rounded` by default. */
+  cardShape?: "rounded" | "square";
   lang?: string;
   dir?: "ltr" | "rtl";
   children: ReactNode;
@@ -110,6 +115,7 @@ export function EmailShell({
   theme: given,
   logo,
   footer,
+  cardShape = "rounded",
   lang = "en",
   dir = "ltr",
   children,
@@ -148,7 +154,7 @@ export function EmailShell({
               style={{
                 backgroundColor: theme.surface,
                 border: `1px solid ${theme.line}`,
-                borderRadius: "12px",
+                borderRadius: CARD_RADIUS[cardShape],
                 padding: "32px",
               }}
             >

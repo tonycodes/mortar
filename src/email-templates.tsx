@@ -27,6 +27,8 @@ export interface EmailTemplateProps {
   logo?: EmailLogo;
   /** Replaces the template's footer, which says why the email was sent. */
   footer?: ReactNode;
+  /** The message card's corners; `rounded` by default. */
+  cardShape?: "rounded" | "square";
   lang?: string;
   dir?: "ltr" | "rtl";
 }

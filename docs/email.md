@@ -70,6 +70,8 @@ Emails render light. Most clients either ignore a dark design or recolour it the
 | `EmailDivider` | A rule between sections.                                                                                                                                                         |
 | `EmailSummary` | A receipt's `items` (name, preformatted `price`, optional `quantity` and `meta`), cost `lines` and `total`, as OrderSummary takes them. In the plain-text part it reads as rows. |
 
+`EmailShell` takes `cardShape="square"` for a card with square corners; the default is `"rounded"`. Only the card changes: a code or callout inside it keeps its own shape.
+
 `EmailShell` takes `dir="rtl"`, and the components that place things at the start or end follow it: the callout's edge and the summary's amounts.
 
 Links and the logo need absolute `http://` or `https://` URLs (`EmailLink` also takes `mailto:`), because the email is read away from your site. Anything else, such as a relative or `javascript:` URL, throws.
@@ -93,7 +95,7 @@ Compose your own email from these:
 
 ## Templates
 
-Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang` and `dir`. Times and amounts are preformatted strings, so you choose the locale.
+Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `cardShape`, `lang` and `dir`. Times and amounts are preformatted strings, so you choose the locale.
 
 | Template        | Use                                               | Props                                                                                                                   |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |

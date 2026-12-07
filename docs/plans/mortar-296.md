@@ -1,6 +1,6 @@
 # #296 Email: square card variant
 
-Status: tests and plan only. No implementation until Ray has reviewed this.
+Status: reviewed and approved by Ray, and implemented. The `border` token test stays red until #295 is on `main`.
 
 ## Approach
 
@@ -45,10 +45,10 @@ No Playwright tests: this is email markup, with no front-end change.
 
 Product name, diner branding, Reply-To and feature flags belong to the Ordernow issues. `cardShape` is set by the developer and prints no customer text, so it adds no escaping risk.
 
-## For Ray to decide
+## Decided by Ray
 
-1. **Merge order.** I recommend #295 first, then this. The issue says this has no dependencies, but the `border` token makes it depend on #295. To merge this first, the theme test would have to use `line`, and #295 would then change it.
-2. **The square look.** I took "square" as a radius of exactly 0, with the same 1px border, fill and 32px padding. There is no StarSling reference to check against. Outlook for Windows ignores `border-radius`, so its cards are already square.
+1. **Merge order:** #295 merges first. This branch does not rename the token.
+2. **The square look:** only the corner radius changes, to 0. Border, fill, padding and shadow stay as they are on the rounded card. The radius values live in the shell, not in templates.
 
 ## Hive
 
