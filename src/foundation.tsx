@@ -296,7 +296,13 @@ export function ThemeProvider({
             >
               {theme}
             </Portal.Group>
-            <div ref={setOverlayHost} className="m-overlay-host" />
+            {/* Headless UI removes a portal target once its last portal
+                closes, and the next portal appends it to <body>, outside
+                this container and its theme. A permanent child keeps the
+                host from emptying, so it stays here. */}
+            <div ref={setOverlayHost} className="m-overlay-host">
+              <span hidden />
+            </div>
           </ContainedPortalContext.Provider>
         </ThemeScopeContext.Provider>
       </div>

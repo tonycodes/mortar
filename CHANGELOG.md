@@ -170,6 +170,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **ThemeProvider `portal="contained"`: menus and flyouts opened a second time stay inside the container.** Headless UI removes a portal target once its last portal closes, and the next portal appended Mortar's overlay host to `<body>`, outside the container and its scoped styles, so a menu opened again rendered unstyled. The host now keeps a permanent hidden child, so it never empties. Its markup gains `<span hidden>`.
 - **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.
 - **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.
 - **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.
