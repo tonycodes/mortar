@@ -21,6 +21,7 @@ import {
   emailTheme,
   renderEmail,
 } from "../dist/email.js";
+import * as Email from "../dist/email.js";
 import { customProperties, readSource, selectorBody } from "./support/css.mjs";
 import { contrast, mixOklab } from "./support/color.mjs";
 
@@ -499,4 +500,139 @@ test("EmailDivider is a themed rule; only bare URLs break anywhere", async () =>
     h(EmailLink, { href: "https://hive.example/s" }),
   );
   assert.match(bare.html, /word-break:break-all/);
+});
+
+// #298: a short piece of code inside a sentence. The theme gives each colour
+// token its own value, and the older names (sunken, ink) different ones, so a
+// rendered colour shows which token it came from.
+const CODE_THEME = {
+  ...emailTheme(),
+  background: "#a1b201",
+  text: "#a1b202",
+  border: "#a1b203",
+  sunken: "#a1b2f1",
+  ink: "#a1b2f2",
+  line: "#a1b2f3",
+};
+/** "Your address is <code>. Keep it safe." in a themed shell. */
+async function renderInlineCode(value, textProps = null) {
+  assert.ok(Email.EmailInlineCode, "EmailInlineCode is exported");
+  const { html, text } = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", theme: CODE_THEME },
+      h(
+        EmailText,
+        textProps,
+        "Your address is ",
+        h(Email.EmailInlineCode, null, value),
+        ". Keep it safe.",
+      ),
+    ),
+  );
+  const [, attributes, content] =
+    /<p [^>]*>Your address is <code([^>]*)>(.*?)<\/code>\. Keep it safe\.<\/p>/s.exec(
+      html,
+    ) ?? assert.fail("a <code> inside the paragraph");
+  const style = Object.fromEntries(
+    (/ style="([^"]*)"/.exec(attributes)?.[1] ?? "")
+      .replaceAll("&quot;", '"')
+      .split(";")
+      .map((rule) => rule.split(/:(.*)/s).slice(0, 2)),
+  );
+  return { html, text, attributes, content, style };
+}
+
+test("EmailInlineCode renders themed code inside a paragraph", async () => {
+  for (const textProps of [null, { tone: "muted", size: "sm" }]) {
+    const { html, attributes, content, style } = await renderInlineCode(
+      "hive-team",
+      textProps,
+    );
+    assert.equal(content, "hive-team");
+    assert.equal(style["font-family"], CODE_THEME.mono);
+    assert.equal(style["background-color"], CODE_THEME.background);
+    assert.equal(style.color, CODE_THEME.text);
+    assert.match(style.padding ?? "", /^\d+px \d+px$/);
+    // Any other colour, such as a border, is a palette token too.
+    for (const [colour] of attributes.matchAll(/#[\da-f]{3,8}\b/gi))
+      assert.ok(
+        [CODE_THEME.background, CODE_THEME.text, CODE_THEME.border].includes(
+          colour,
+        ),
+        `${colour} is a palette token`,
+      );
+    assert.doesNotMatch(html, /<style|class="|var\(/);
+  }
+});
+
+test("inline code outside a shell uses the neutral theme", async () => {
+  assert.ok(Email.EmailInlineCode, "EmailInlineCode is exported");
+  const { html } = await renderEmail(
+    h(EmailText, null, h(Email.EmailInlineCode, null, "hive-team")),
+  );
+  const { background, text } = emailTheme();
+  assert.ok(background && text, "the theme has background and text (#295)");
+  const style = /<code[^>]* style="([^"]*)"/.exec(html)?.[1] ?? "";
+  assert.ok(`;${style};`.includes(`;background-color:${background};`), style);
+  assert.ok(`;${style};`.includes(`;color:${text};`), style);
+});
+
+test("inline code reads as plain words in the text part", async () => {
+  const { text } = await renderInlineCode("hive-team");
+  assert.ok(
+    text.split("\n").includes("Your address is hive-team. Keep it safe."),
+    text,
+  );
+});
+
+test("inline code escapes markup", async () => {
+  for (const [payload, escaped] of [
+    ["<b>x</b>", "&lt;b&gt;x&lt;/b&gt;"],
+    ["<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"],
+    ["<img src=x onerror=alert(1)>", "&lt;img src=x onerror=alert(1)&gt;"],
+    [
+      '<a href="https://evil.example">x</a>',
+      "&lt;a href=&quot;https://evil.example&quot;&gt;x&lt;/a&gt;",
+    ],
+  ]) {
+    const { html, text, content } = await renderInlineCode(payload);
+    assert.equal(content, escaped);
+    assert.ok(!html.includes(payload), payload);
+    assert.ok(
+      text.includes(`Your address is ${payload}. Keep it safe.`),
+      "the text part shows the value as typed",
+    );
+  }
+});
+
+test("a line break in inline code cannot start a new line of text", async () => {
+  const { text } = await renderInlineCode("hive\r\nBcc: x@example.com");
+  assert.ok(
+    text
+      .split(/\r?\n/)
+      .includes("Your address is hive Bcc: x@example.com. Keep it safe."),
+    text,
+  );
+});
+
+test("long inline code can wrap", async () => {
+  const value = `hive_${"a1b2c3d4".repeat(15)}`;
+  const { text, content, style } = await renderInlineCode(value);
+  // In the shell's tables `overflow-wrap: break-word` still widens the email;
+  // `word-break: break-word` doesn't, and only breaks a word that can't fit.
+  assert.equal(style["word-break"], "break-word");
+  assert.doesNotMatch(style["white-space"] ?? "", /nowrap|pre$/);
+  assert.notEqual(style.display, "inline-block");
+  // Nothing is inserted to make it wrap, so it copies as it is.
+  assert.equal(content, value);
+  assert.ok(text.includes(`Your address is ${value}. Keep it safe.`));
+});
+
+test("inline code's props type is exported", async () => {
+  const types = await readFile(
+    new URL("../dist/email.d.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(types, /\bEmailInlineCodeProps\b/);
 });
