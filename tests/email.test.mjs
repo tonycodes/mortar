@@ -322,6 +322,22 @@ const TEMPLATES = {
     },
     "The deploy of main failed at the migrate step.",
   ),
+  Welcome: h(
+    Email.Welcome,
+    {
+      productName: "Hive",
+      action: {
+        label: "Open your dashboard",
+        href: "https://hive.example/signin?t=x&next=setup",
+      },
+      links: [
+        { label: "Your team page", href: "https://hive.example/ana?a=1&b=2" },
+        { label: "Guides", href: "https://hive.example/guides" },
+      ],
+      expiresIn: "30 minutes",
+    },
+    "Your account is ready.",
+  ),
 };
 
 for (const [name, element] of Object.entries(TEMPLATES))
@@ -839,4 +855,168 @@ test("inline code's props type is exported", async () => {
     "utf8",
   );
   assert.match(types, /\bEmailInlineCodeProps\b/);
+});
+
+// #299: the first email to a new account.
+const WELCOME_ACTION = {
+  label: "Open your dashboard",
+  href: "https://hive.example/start",
+};
+/** Welcome with only its required props, plus `props`. */
+function welcome(props, ...children) {
+  assert.ok(Email.Welcome, "Welcome is exported");
+  return h(
+    Email.Welcome,
+    { productName: "Hive", action: WELCOME_ACTION, ...props },
+    ...(children.length ? children : ["Your account is ready."]),
+  );
+}
+const previewLine = (html) =>
+  /data-skip-in-text="true">([^<]*)</.exec(html)?.[1];
+
+test("Welcome greets by product and lists its links", async () => {
+  // Two names, so neither can be written into the template.
+  for (const productName of ["Hive", "Two Words"]) {
+    const { html, text } = await renderEmail(
+      welcome({
+        productName,
+        links: [
+          { label: "Your team page", href: "https://hive.example/ana" },
+          { label: "Guides", href: "https://hive.example/guides" },
+        ],
+      }),
+    );
+    const title = `Welcome to ${productName}`;
+    assert.equal(previewLine(html), title);
+    const titles = [...html.matchAll(/<h1[^>]*>(.*?)<\/h1>/gs)];
+    assert.equal(titles.length, 1, "one title");
+    assert.equal(titles[0][1].replaceAll("<!-- -->", ""), title);
+    assert.match(html, /<p [^>]*>Your account is ready\.<\/p>/);
+    const lines = text.split("\n");
+    for (const line of [
+      title.toUpperCase(),
+      "Your account is ready.",
+      "Open your dashboard https://hive.example/start",
+      "If the button doesn't work, paste this link into your browser: https://hive.example/start",
+      "Your team page: https://hive.example/ana",
+      "Guides: https://hive.example/guides",
+      `You received this email because this address was used to sign up for ${productName}. If that wasn't you, you can ignore it.`,
+    ])
+      assert.ok(lines.includes(line), `"${line}" in:\n${text}`);
+    assert.doesNotMatch(text, /notification settings/);
+  }
+});
+
+test("Welcome needs only a product, a message and an action", async () => {
+  const plain = await renderEmail(welcome());
+  // The button, then its URL.
+  assert.deepEqual(
+    [...plain.html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]),
+    [WELCOME_ACTION.href, WELCOME_ACTION.href],
+  );
+  assert.doesNotMatch(plain.text, /expires|undefined/);
+  assert.deepEqual(await renderEmail(welcome({ links: [] })), plain);
+});
+
+test("Welcome takes its own title, preview and footer", async () => {
+  const titled = await renderEmail(welcome({ title: "Your page is live" }));
+  assert.match(titled.html, /<h1[^>]*>Your page is live<\/h1>/);
+  assert.equal(previewLine(titled.html), "Your page is live");
+  assert.match(titled.text, /YOUR PAGE IS LIVE/);
+  assert.doesNotMatch(titled.text, /welcome to/i);
+
+  const custom = await renderEmail(
+    welcome({
+      title: "Your page is live",
+      preview: "Three steps to your first order",
+      footer: "Sent by Hive.",
+    }),
+  );
+  assert.equal(previewLine(custom.html), "Three steps to your first order");
+  assert.match(custom.html, /<h1[^>]*>Your page is live<\/h1>/);
+  assert.match(custom.text, /Sent by Hive\.$/);
+  assert.doesNotMatch(custom.text, /used to sign up/);
+});
+
+test("Welcome's expiry follows the action, before the links that don't expire", async () => {
+  const { text } = await renderEmail(
+    welcome({
+      expiresIn: "30 minutes",
+      links: [{ label: "Guides", href: "https://hive.example/guides" }],
+    }),
+  );
+  assert.match(
+    text,
+    /browser: https:\/\/hive\.example\/start\s+This link expires in 30 minutes\.\s+Guides: https:/,
+  );
+});
+
+test("Welcome keeps a message made of email components as it is", async () => {
+  const { html, text } = await renderEmail(
+    welcome(
+      null,
+      h(EmailText, { key: 1 }, "First."),
+      h(
+        EmailText,
+        { key: 2 },
+        "Your address is ",
+        h(Email.EmailInlineCode, null, "hive-team"),
+        ".",
+      ),
+    ),
+  );
+  assert.match(html, /<p [^>]*>First\.<\/p><p [^>]*>Your address is <code/);
+  assert.doesNotMatch(html, /<p [^>]*><p /);
+  assert.match(text, /First\.\s+Your address is hive-team\./);
+});
+
+test("Welcome rejects relative and javascript: links", async () => {
+  for (const href of ["/start", "//evil.example", "javascript:alert(1)"])
+    for (const props of [
+      { action: { label: "Go", href } },
+      { links: [{ label: "Go", href }] },
+    ])
+      await assert.rejects(
+        renderEmail(welcome(props)),
+        /needs an absolute/,
+        JSON.stringify(props),
+      );
+});
+
+test("every value Welcome shows is text, never markup", async () => {
+  const href = "https://hive.example/a";
+  const places = {
+    productName: (value) => welcome({ productName: value }),
+    title: (value) => welcome({ title: value }),
+    preview: (value) => welcome({ preview: value }),
+    footer: (value) => welcome({ footer: value }),
+    expiresIn: (value) => welcome({ expiresIn: value }),
+    message: (value) => welcome(null, value),
+    action: (value) => welcome({ action: { label: value, href } }),
+    link: (value) => welcome({ links: [{ label: value, href }] }),
+  };
+  for (const [place, element] of Object.entries(places)) {
+    for (const [payload, escaped] of [
+      ["<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"],
+      ["<img src=x onerror=alert(1)>", "&lt;img src=x onerror=alert(1)&gt;"],
+      [
+        '<a href="https://evil.example">',
+        "&lt;a href=&quot;https://evil.example&quot;&gt;",
+      ],
+    ]) {
+      const { html } = await renderEmail(element(`Ana ${payload}`));
+      assert.ok(!html.includes(payload), `${place}: ${payload}`);
+      assert.ok(html.includes(`Ana ${escaped}`), `${place} shows it as text`);
+    }
+    const { text } = await renderEmail(element("Ana\r\nBcc: x@example.com"));
+    assert.doesNotMatch(text, /^\s*Bcc:/im, `${place} starts no new line`);
+  }
+});
+
+test("Welcome's props type is exported", async () => {
+  const types = await readFile(
+    new URL("../dist/email.d.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(types, /\bWelcomeProps\b/);
 });

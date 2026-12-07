@@ -128,6 +128,23 @@ const emails = {
       "Relation already exists",
     ),
   ),
+  // #299
+  welcome: h(
+    Email.Welcome,
+    {
+      ...base,
+      action: {
+        label: "Open your dashboard",
+        href: "https://hive.example/signin?t=abc",
+      },
+      expiresIn: "30 minutes",
+      links: [
+        { label: "Your team page", href: "https://hive.example/design" },
+        { label: "Guides", href: "https://hive.example/guides" },
+      ],
+    },
+    "Your account is ready. Invite your team, then plan your first sprint.",
+  ),
 };
 
 for (const [id, element] of Object.entries(emails))
