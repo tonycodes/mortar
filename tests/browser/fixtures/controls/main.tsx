@@ -164,6 +164,110 @@ function ContainedModalCase() {
   );
 }
 
+/** A top bar with a locations menu, segmented sections, a search after the brand and a Browse panel. */
+function TopBarMenusCase() {
+  return (
+    <ThemeProvider appearance="light">
+      <StackedShell
+        brand="Kitchen"
+        brandMenu={{
+          label: "Switch location",
+          header: "Locations",
+          items: [
+            {
+              label: "Kitchen",
+              href: "#kitchen",
+              description: "kitchen · live",
+            },
+            {
+              label: "Harbour",
+              href: "#harbour",
+              description: "harbour · not live yet",
+            },
+            { label: "Add a location", href: "#new", section: "" },
+          ],
+        }}
+        search={{
+          label: "Jump to a page",
+          onOpen: () => {},
+          display: "bar",
+          align: "start",
+        }}
+        navigation={[]}
+        sections={{
+          label: "Sections",
+          variant: "segmented",
+          items: [
+            { label: "Operate", href: "#operate", current: true },
+            { label: "Storefront", href: "#storefront" },
+            { label: "Setup", href: "#setup" },
+          ],
+        }}
+        tabs={{
+          label: "Operate pages",
+          items: [
+            { label: "Orders", href: "#orders", current: true },
+            { label: "Customers", href: "#customers" },
+          ],
+        }}
+        browse={{
+          label: "Browse",
+          icon: dot,
+          sections: [
+            {
+              label: "Operate",
+              items: [
+                {
+                  label: "Orders",
+                  href: "#orders",
+                  description: "Live and past orders",
+                  current: true,
+                },
+                {
+                  label: "Customers",
+                  href: "#customers",
+                  description: "Profiles and order history",
+                },
+              ],
+            },
+            {
+              label: "Storefront",
+              items: [
+                {
+                  label: "Menu",
+                  href: "#menu",
+                  description: "Items, options and prices",
+                },
+              ],
+            },
+            {
+              label: "Setup",
+              items: [
+                {
+                  label: "Settings",
+                  href: "#settings",
+                  description: "Store details and layout",
+                },
+              ],
+            },
+          ],
+        }}
+        actions={
+          <ActionLink
+            label="Go live"
+            href="#go-live"
+            variant="accent"
+            icon={dot}
+            count={2}
+          />
+        }
+      >
+        <p>Body</p>
+      </StackedShell>
+    </ThemeProvider>
+  );
+}
+
 function TopBarToolsCase({ display }: { display: "icon" | "bar" }) {
   const [searches, setSearches] = useState(0);
   return (
@@ -245,11 +349,12 @@ function TopBarToolsCase({ display }: { display: "icon" | "bar" }) {
   );
 }
 
-function AppShellPanelCase() {
+function AppShellPanelCase({ logo }: { logo?: ReactNode } = {}) {
   return (
     <ThemeProvider appearance="light">
       <AppShell
         brand="Kitchen"
+        logo={logo}
         sidebar="panel"
         label="Workspace navigation"
         menuLabel="Open navigation"
@@ -1271,9 +1376,32 @@ switch (scenario) {
     // A rail of sections beside the open section's links (sidebar="panel").
     content = <AppShellPanelCase />;
     break;
+  case "app-shell-panel-logo":
+    // An icon logo, as apps pass one (an 18px Lucide icon), on the panel's rail.
+    content = (
+      <AppShellPanelCase
+        logo={
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M4 4l16 16M20 4 4 20" />
+          </svg>
+        }
+      />
+    );
+    break;
   case "app-shell-pins":
     // Pinned links first, the rest under All tools, and a filter on "/".
     content = <AppShellPinsCase />;
+    break;
+  case "top-bar-menus":
+    // The brand's locations menu, segmented sections, a search after the brand and Browse.
+    content = <TopBarMenusCase />;
     break;
   case "app-shell-tab-bar":
   case "app-shell-tab-bar-short":

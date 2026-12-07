@@ -12,6 +12,11 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 - **Email palette**: `emailTheme(brand?, palette?)` takes an app's named email colours (`primary`, `primaryHover`, `onPrimary`, `link`, `heading`, `text`, `mutedText`, `border`, `background`, `surface`, `accent`), which win over the brand. `primaryHover` shows only in web previews, such as the playground's email preview. See [Transactional email](https://github.com/tonycodes/mortar/blob/main/docs/email.md#an-apps-palette).
 - **Square email buttons**: `EmailButton` `shape="square"`, or `buttonShape="square"` on `EmailShell` and every email template. A button's own `shape` wins, and `rounded` stays the default.
+- **Top bars: a brand menu, a Browse panel, segmented sections and a search after the brand**, all opt-in with default markup unchanged.
+  - `Navbar` and `StackedShell` `brandMenu` (`{ label, header?, items }`, as AppShell's): the brand opens a menu instead of linking home, such as a list of locations, marked by up/down chevrons.
+  - `Navbar` and `StackedShell` `browse` (`{ label?, icon?, sections }`): a button before the actions that opens every page in labelled columns, in a panel across the full width of the bar, under it, as in a command bar. Tab moves from the button into the panel; Escape (focus back on the button), a press outside the bar or a link close it.
+  - `TabNav` `variant="segmented"`: the links in a sunken track with the current one raised, like a SegmentedControl. `StackedShell` `sections` take `variant` (`"pills"`, the default, or `"segmented"`).
+  - `search.align="start"` (bar only): the field follows the brand, as in a two-row header, instead of sitting centred.
 - **AppShell `tabBar` and RadioGroup cards with a picture**, both opt-in with default markup unchanged.
   - AppShell `tabBar` (`{ items, label?, moreLabel? }`): on narrow screens, the busiest links along the bottom of the screen, each an icon over its name with its count on the icon's corner, then a More button that opens the navigation drawer. It sits at the foot of the main column and sticks to the bottom while the page scrolls, so it never covers the end of the page, and it clears the home indicator (`safe-area-inset-bottom`). Wide screens never show it. The drawer returns focus to whichever button opened it.
   - RadioGroup options take `media` (a picture across the top of the card, such as a thumbnail of the option; decorative), `badge` (a short tag beside the label, such as Recommended) with `badgeTone="accent"`, and `meta` (a line at the foot of the card, such as who the option suits). With `media` the radio sits in the card's corner and cards in a row line up their foot lines.
@@ -163,6 +168,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 ### Fixed
 
 - **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.
+- **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.
 - **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.
 - **DocsShell's drawer styles no longer reach AppShell's drawer.** Both drawers used `.m-mobile-sidebar`, so DocsShell's link, group and current-page rules restyled AppShell's narrow-screen navigation, which then lost its current-page fill. DocsShell's drawer now carries its own `m-docs-drawer` class.
 - **AppShell's sidebar keeps its footer in view.** The whole sidebar used to scroll, so with many links the collapse button and the footer (such as an account menu) were below the fold. Only the links scroll now, in the sidebar and in the narrow-screen drawer.
