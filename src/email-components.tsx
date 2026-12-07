@@ -31,7 +31,13 @@ import { emailTheme, type EmailTheme } from "./email-theme.js";
 export type EmailShape = "rounded" | "square";
 
 const ShellContext = createContext<
-  { theme: EmailTheme; dir: "ltr" | "rtl"; buttonShape: EmailShape } | undefined
+  | {
+      theme: EmailTheme;
+      dir: "ltr" | "rtl";
+      buttonShape: EmailShape;
+      headingSize: "md" | "lg";
+    }
+  | undefined
 >(undefined);
 let neutral: EmailTheme | undefined;
 /** The theme from the enclosing EmailShell, or Mortar's neutral theme. */
@@ -107,6 +113,8 @@ export interface EmailShellProps {
   dir?: "ltr" | "rtl";
   /** The corners of the email's buttons; a button's own `shape` wins. */
   buttonShape?: EmailShape;
+  /** The title's size; a heading's own `size` wins. */
+  headingSize?: "md" | "lg";
   children: ReactNode;
 }
 /**
@@ -124,12 +132,13 @@ export function EmailShell({
   lang = "en",
   dir = "ltr",
   buttonShape = "rounded",
+  headingSize = "md",
   children,
 }: EmailShellProps) {
   const theme = given ?? emailTheme();
   if (logo) assertHref(logo.src, "EmailShell logo");
   return (
-    <ShellContext.Provider value={{ theme, dir, buttonShape }}>
+    <ShellContext.Provider value={{ theme, dir, buttonShape, headingSize }}>
       <Html lang={lang} dir={dir}>
         <Head>
           <meta name="color-scheme" content="light" />
@@ -188,21 +197,31 @@ export function EmailShell({
   );
 }
 
+/* A long word, such as a name, would make a large title wider than a phone,
+   so it may break. Only `word-break` does that inside a table layout. */
+const HEADING_SIZE = {
+  md: { fontSize: "24px", lineHeight: "32px" },
+  lg: { fontSize: "28px", lineHeight: "34px", wordBreak: "break-word" },
+  section: { fontSize: "18px", lineHeight: "26px" },
+} as const;
+
 export interface EmailHeadingProps {
   /** 1 for the email's title (once per email), 2 for a section. */
   level?: 1 | 2;
+  /** `lg` for a bigger title. Level 1 only; the shell's `headingSize` by default. */
+  size?: "md" | "lg";
   children: ReactNode;
 }
-export function EmailHeading({ level = 1, children }: EmailHeadingProps) {
+export function EmailHeading({ level = 1, size, children }: EmailHeadingProps) {
   const theme = useTheme();
+  const shellSize = useContext(ShellContext)?.headingSize ?? "md";
   return (
     <Heading
       as={level === 1 ? "h1" : "h2"}
       style={{
         margin: "0 0 16px",
         fontFamily: theme.fontHeading,
-        fontSize: level === 1 ? "24px" : "18px",
-        lineHeight: level === 1 ? "32px" : "26px",
+        ...HEADING_SIZE[level === 1 ? (size ?? shellSize) : "section"],
         fontWeight: 600,
         letterSpacing: "-0.02em",
         color: theme.heading,
