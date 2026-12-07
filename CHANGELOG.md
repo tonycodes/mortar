@@ -14,6 +14,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 - **Email palette**: `emailTheme(brand?, palette?)` takes an app's named email colours (`primary`, `primaryHover`, `onPrimary`, `link`, `heading`, `text`, `mutedText`, `border`, `background`, `surface`, `accent`), which win over the brand. `primaryHover` shows only in web previews, such as the playground's email preview. See [Transactional email](https://github.com/tonycodes/mortar/blob/main/docs/email.md#an-apps-palette).
 - **Square email buttons**: `EmailButton` `shape="square"`, or `buttonShape="square"` on `EmailShell` and every email template. A button's own `shape` wins, and `rounded` stays the default.
 - **`Welcome` email template**: the first email to a new account, with a message, the main next step, an optional expiry and other links with their URLs shown. Its footer says the address was used to sign up.
+- **Bigger email titles**: `EmailHeading` `size="lg"`, or `headingSize="lg"` on `EmailShell` and every email template, makes the title 28px. A heading's own `size` wins, 24px stays the default, and section headings don't change.
 - **`EmailInlineCode`**: a short piece of code inside an `EmailText` sentence, such as a slug, an ID or a command. Long values wrap, and it reads left to right in right-to-left emails too.
 - **Top bars: a brand menu, a Browse panel, segmented sections and a search after the brand**, all opt-in with default markup unchanged.
   - `Navbar` and `StackedShell` `brandMenu` (`{ label, header?, items }`, as AppShell's): the brand opens a menu instead of linking home, such as a list of locations, marked by up/down chevrons.
@@ -170,6 +171,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **ThemeProvider `portal="contained"`: menus and flyouts opened a second time stay inside the container.** Headless UI removes a portal target once its last portal closes, and the next portal appended Mortar's overlay host to `<body>`, outside the container and its scoped styles, so a menu opened again rendered unstyled. The host now keeps a permanent hidden child, so it never empties. Its markup gains `<span hidden>`.
 - **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.
 - **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.
 - **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.

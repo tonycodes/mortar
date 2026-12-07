@@ -213,6 +213,30 @@ test('with portal="contained" a navigation flyout opens inside the container, un
   await expect(trigger).toBeFocused();
 });
 
+test('with portal="contained" a flyout opened again after it closed still opens inside the container', async ({
+  page,
+}) => {
+  await open(page, "contained-flyout");
+  const trigger = page.getByRole("button", { name: "Storefront" });
+  const hours = page.getByRole("link", { name: "Hours" });
+  // Headless UI removes an emptied portal target; the host must stay put.
+  for (const round of [1, 2, 3]) {
+    await trigger.click();
+    await expect(hours).toBeVisible();
+    expect(
+      await hours.evaluate(
+        (link) => !!link.closest('[data-m-component="ThemeProvider"]'),
+      ),
+      `open ${round}`,
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(hours).toBeHidden();
+  }
+  await expect(
+    page.locator('[data-m-component="ThemeProvider"] > .m-overlay-host'),
+  ).toHaveCount(1);
+});
+
 test("an AppShell's links scroll while its footer stays in view", async ({
   page,
 }) => {
