@@ -87,6 +87,17 @@ const emails = (theme) => ({
     },
     "Body",
   ),
+  Welcome: h(
+    Email.Welcome,
+    {
+      productName: "Hive",
+      theme,
+      action: { label: "Open", href: HREF },
+      links: [{ label: "Guides", href: HREF }],
+      expiresIn: "30 minutes",
+    },
+    "Body",
+  ),
   components: h(
     Email.EmailShell,
     { preview: "x", theme, footer: "Footer copy" },

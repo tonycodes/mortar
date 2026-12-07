@@ -39,6 +39,7 @@ export {
   Receipt,
   Billing,
   Notification,
+  Welcome,
 } from "./email-templates.js";
 export type {
   EmailTemplateProps,
@@ -49,4 +50,5 @@ export type {
   ReceiptProps,
   BillingProps,
   NotificationProps,
+  WelcomeProps,
 } from "./email-templates.js";

@@ -16,6 +16,7 @@ import {
   PasswordReset,
   Receipt,
   VerifyEmail,
+  Welcome,
   emailTheme,
   renderEmail,
   type EmailTheme,
@@ -162,6 +163,27 @@ const TEMPLATES: {
       >
         “Ada, can you check the estimates for the compiler work before Friday?”
       </Notification>
+    ),
+  },
+  {
+    id: "welcome",
+    label: "Welcome",
+    render: (theme) => (
+      <Welcome
+        productName={product}
+        theme={theme}
+        action={{
+          label: "Open your workspace",
+          href: "https://hive.example/sign-in?token=abc",
+        }}
+        expiresIn="30 minutes"
+        links={[
+          { label: "Your team page", href: "https://hive.example/compilers" },
+          { label: "Guides", href: "https://hive.example/guides" },
+        ]}
+      >
+        Your workspace is ready. Invite your team, then add your first project.
+      </Welcome>
     ),
   },
 ];

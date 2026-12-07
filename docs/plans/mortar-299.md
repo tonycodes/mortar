@@ -1,0 +1,116 @@
+# #299: Welcome email template
+
+Status: tests and plan approved by Ray on 7 December 2026, then implemented. Parent: #294.
+
+Nothing on `main` did this before. `Notification` is the nearest template, but its footer says the email came from notification settings.
+
+## Approach
+
+Add `Welcome` to `src/email-templates.tsx`, built only from the existing email components and the private `Action` and `Detail` helpers:
+
+```tsx
+<Welcome
+  productName={productName}
+  theme={theme}
+  action={{ label: "Open your dashboard", href: signinUrl }}
+  expiresIn="30 minutes"
+  links={[{ label: "Ordering page", href: pageUrl }]}
+>
+  Your ordering page is ready.
+</Welcome>
+```
+
+In order, the email shows:
+
+1. **Title:** `title`, or `Welcome to {productName}`. `preview` defaults to the title.
+2. **Message:** `children`. Text alone becomes a paragraph, with or without values in it (`Hi {name}.`). Anything else is kept as it is.
+3. **Action:** the button, then its URL to paste.
+4. **Expiry:** "This link expires in {expiresIn}." It comes straight after the action, so it doesn't seem to cover the links below.
+5. **Links:** one line each, `{label}: {URL}`, in normal body text.
+6. **Footer:** "You received this email because this address was used to sign up for {productName}. If that wasn't you, you can ignore it." This is `VerifyEmail`'s wording.
+
+Colours come only from #295's tokens, through the components. Corners stay rounded by default, as in every template. An app passes `buttonShape` and `cardShape` for the square look.
+
+### How the designer's proposal maps
+
+| Proposal                             | Here                                                                                   |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| Black square button                  | `primary` and `onPrimary` tokens, with `buttonShape="square"`                          |
+| Card with a 4px radius               | `cardShape="square"` (0), or the default 12px                                          |
+| 28px title                           | `headingSize="lg"`, passed by the app                                                  |
+| "Your ordering link is `…`" snippet  | An entry in `links`, also below the button. `EmailInlineCode` works inside the message |
+| Bold account name, two paragraphs    | The app's own `EmailText` elements in `children`                                       |
+| "Questions? Reply or contact …" line | The app's `footer`. It replaces the default, so it must also say why the email came    |
+| 560px wide, 15px text                | The shared 600px and 16px                                                              |
+| No URL under the button              | The URL is shown, as the issue asks                                                    |
+
+## Files for the implementation
+
+- `src/email-templates.tsx`: `Welcome` and `WelcomeProps`.
+- `src/email.ts`: both exports.
+- `playground/email-preview.tsx`: a `welcome` entry, labelled so its frame title is "Welcome email, HTML".
+- `docs/email.md`: a row in the templates table.
+- `CHANGELOG.md`: an entry under `## Unreleased`. No version bump.
+- `tests/visual/baselines/linux/email-welcome-{375,600}.png` and `tests/visual/README.md`: images from the `visual-candidates.yml` workflow, never from a Mac.
+
+No existing template, component or theme value changes.
+
+## Tests
+
+All of these were red before the implementation, because `Welcome` did not exist.
+
+**`tests/email.test.mjs`, 10 new tests:**
+
+1. `Welcome greets by product and lists its links`: runs with two product names, so neither can be hard-coded.
+2. `Welcome needs only a product, a message and an action`
+3. `Welcome takes its own title, preview and footer`
+4. `Welcome's expiry follows the action, before the links that don't expire`
+5. `Welcome keeps a message made of email components as it is`
+6. `Welcome rejects relative and javascript: links`: for `action` and `links`.
+7. `every value Welcome shows is text, never markup`: the `<script>`, `<img onerror>`, `<a href>` and `\r\nBcc:` payloads, in all eight places that show text.
+8. `Welcome's props type is exported`
+9. `Welcome makes a paragraph of text with values in it`: added after the review, and red with the string-only rule.
+10. `Welcome's title is 28px with headingSize lg, and 24px without`: added after #297 merged.
+
+**`Welcome` joins the shared fixtures**, which turned five more tests red:
+
+- `Welcome renders self-contained HTML and a complete plain-text part` (new from the fixture; checks that every HTML link is in the text)
+- `a square card changes only the card's radius in Welcome` (new from the fixture)
+- `buttonShape on the shell reaches a template's button` (existing)
+- `buttons stay rounded by default` (existing)
+- `every email paints only palette colours` in `tests/email-palette.test.mjs` (existing)
+
+The existing three still cover the other templates and are green again with `Welcome`. #295's test that bans hex colours already reads `src/email-templates.tsx`.
+
+**Playwright**, because the playground preview changes:
+
+- `tests/browser/tool-pages.spec.mjs`: `the email preview shows the welcome email, its links and plain text`, at 390px with axe and overflow checks. CI already runs this file when the email source changes.
+- `tests/visual/golden.spec.mjs`: `email welcome 375` and `email welcome 600`. Not run locally, because the baselines are Linux only.
+
+## Dependencies
+
+- #295 (PR #304), #296 (PR #303), #297 (PR #305) and #298 (PR #312) are merged.
+- #300 (Billing) will add to the same files and test fixtures. Merge one at a time.
+- ordernow.dev #928 uses this template.
+
+## Ray's decisions (7 December 2026)
+
+1. **A message with a name in it gets paragraph styling.** `<Welcome>Hi {name}.</Welcome>` gives React a list, not a string. `Welcome` wraps a list made only of text and numbers. `Notification` has the same problem, tracked in #317.
+2. **`productName` stays a prop.** Ordernow passes it from its own theme file. It is not added to `EmailTheme` here.
+3. **The 28px title is `headingSize="lg"`**, from #297 (PR #305). The app passes it, and the default stays 24px as in every template.
+
+## Rules that don't apply here
+
+- **Diner branding, provider footer and Reply-To:** a welcome email goes to the restaurant, so it carries the product's brand.
+- **Subject and From headers:** Mortar writes none. Keeping line breaks out of them is the sending app's job (ordernow.dev #926 and #928).
+- **Feature flag:** it belongs to ordernow.dev #927 and #928.
+
+## Hive
+
+Scope `tonycodes/mortar`, `main` indexed and current both times.
+
+- **Before planning** (`bfbedb3`): low risk for `src/email-templates.tsx`, `src/email.ts` and `playground/email-preview.tsx`. Two other files are affected: `playground/main.tsx` and `tests/visual/golden.spec.mjs`. No Mortar `Welcome` template exists. The only `WelcomeEmail` in any indexed repository is an unrelated PHP class in `tonycodes/cloud.tony.codes`.
+- **Before the PR** (`82aa7f3`), tests and plan: risk 0.50, no affected flows, one "test gap" (`visit`, a helper inside a test).
+- **Before the PR**, the three source files to change: risk 0.80, 7 affected flows, 20 "test gaps". The gaps it names are existing templates and helpers. The email tests import `dist`, which Hive does not link to `src`. `Action` is used by four templates and does not change.
+
+This branch was not indexed, so both ran against `main`'s graph.

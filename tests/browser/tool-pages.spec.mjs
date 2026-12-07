@@ -76,6 +76,33 @@ test("the email preview renders every template and its plain text", async ({
   expect(errors).toEqual([]);
 });
 
+// #299
+test("the email preview shows the welcome email, its links and plain text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const errors = await open(page, "page=email&email=welcome");
+  await expect(page.getByLabel("Template", { exact: true })).toHaveValue(
+    "welcome",
+  );
+  const email = page
+    .frameLocator('iframe[title="Welcome email, HTML"]')
+    .locator("body");
+  await expect(
+    email.getByRole("heading", { name: "Welcome to Hive", level: 1 }),
+  ).toBeVisible();
+  const links = email.getByRole("link");
+  // The button, its URL and at least one more link, all in the text too.
+  await expect(links.nth(2)).toBeVisible();
+  const text = page.getByRole("figure", { name: "Plain text" });
+  await expect(text).toContainText("WELCOME TO HIVE");
+  for (const link of await links.all())
+    await expect(text).toContainText((await link.getAttribute("href")) ?? "");
+  await accessibility(page);
+  await overflow(page);
+  expect(errors).toEqual([]);
+});
+
 // #295: mail clients get no hover styles, so only this web preview shows the
 // theme's primaryHover. Links keep their colour.
 test("the email preview shows a button's hover and pressed colour", async ({
