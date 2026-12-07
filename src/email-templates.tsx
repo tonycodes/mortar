@@ -15,6 +15,7 @@ import {
   EmailSummary,
   EmailText,
   type EmailLogo,
+  type EmailShape,
   type EmailSummaryItem,
 } from "./email-components.js";
 
@@ -31,6 +32,8 @@ export interface EmailTemplateProps {
   cardShape?: "rounded" | "square";
   lang?: string;
   dir?: "ltr" | "rtl";
+  /** The corners of the button; `rounded` by default. */
+  buttonShape?: EmailShape;
 }
 
 /* The main action, then its URL for clients that block buttons. */

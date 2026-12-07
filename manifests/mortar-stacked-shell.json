@@ -23,9 +23,11 @@
       "className": "string",
       "tone": "\"default\" | \"inverse\" | \"accent\" (default \"default\"; the bar's surface. inverse: the other appearance, through the inverse token remap. accent: the brand's accent fill, its gradient when it defines one, with on-accent links, focus and actions. Dropdown panels keep the page's colours); passed to the Navbar",
       "tabs": "ItemGroup<TabNavItem> ({ label: string; items: TabNavItem[] }; a second row of page tabs under the bar, rendered as a TabNav named by label)",
-      "sections": "ItemGroup<TabNavItem> ({ label: string; items: TabNavItem[] }; the app's sections as pills at the start of the row under the bar, then a rule and `tabs`, the open section's pages, as in a two-row header)",
+      "sections": "StackedShellSections ({ label: string; items: TabNavItem[]; variant?: \"pills\" | \"segmented\" (pills, the default; segmented: a sunken track with the open section raised) }; the app's sections at the start of the row under the bar, then a rule and `tabs`, the open section's pages, as in a two-row header)",
       "context": "ReactNode (content beside the brand, such as Breadcrumbs)",
-      "search": "NavbarSearch (see Navbar search: a magnifier before the actions, or a wide field)"
+      "search": "NavbarSearch (see Navbar search: a magnifier before the actions, or a wide field, centred or straight after the brand)",
+      "brandMenu": "{ label: string (the brand's accessible name, e.g. \"Switch location\"); header?: ReactNode (above the items, e.g. a \"Locations\" heading); items: DropdownItem[] } (the brand opens this menu instead of linking home, such as a list of locations, marked by up/down chevrons; as AppShell's brandMenu)",
+      "browse": "{ label?: string (the button's text and the panel's name; default \"Browse\"); icon?: ReactNode (before the button's text); sections: ItemGroup<FlyoutItem>[] (the pages, in labelled columns) } (a button before the actions that opens every page in a panel across the full width of the bar, under it, as in a command bar; Escape and a press outside close it; Tab moves from the button into the panel)"
     },
     "usage": "Import { StackedShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

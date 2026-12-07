@@ -441,8 +441,8 @@ function cardStyle(html) {
   assert.equal(cards.length, 1, "one message card");
   return cards[0];
 }
-const SQUARE = /(?:^|;)border-radius:0(?:;|$)/;
-const ROUNDED = /(?:^|;)border-radius:12px(?:;|$)/;
+const SQUARE_CARD = /(?:^|;)border-radius:0(?:;|$)/;
+const ROUNDED_CARD = /(?:^|;)border-radius:12px(?:;|$)/;
 
 test("a square card has no corner radius", async () => {
   const shell = (props) =>
@@ -455,7 +455,7 @@ test("a square card has no corner radius", async () => {
     );
   const rounded = await shell();
   const square = await shell({ cardShape: "square" });
-  assert.match(cardStyle(square.html), SQUARE);
+  assert.match(cardStyle(square.html), SQUARE_CARD);
   assert.match(square.text, /Body\s+Sent by Hive\./);
   assert.equal(square.text, rounded.text);
 });
@@ -464,14 +464,14 @@ test("cardShape reaches a template's card", async () => {
   const { html, text } = await renderEmail(
     cloneElement(TEMPLATES.Notification, { cardShape: "square" }),
   );
-  assert.match(cardStyle(html), SQUARE);
+  assert.match(cardStyle(html), SQUARE_CARD);
   assert.match(text, /DEPLOY FAILED ON PRODUCTION/);
   assert.match(text, /View deploy https:\/\/hive\.example\/d\/9/);
 });
 
 test("cards stay rounded by default", async () => {
   const byDefault = await renderEmail(TEMPLATES.Notification);
-  assert.match(cardStyle(byDefault.html), ROUNDED);
+  assert.match(cardStyle(byDefault.html), ROUNDED_CARD);
   assert.deepEqual(
     await renderEmail(
       cloneElement(TEMPLATES.Notification, { cardShape: "rounded" }),
@@ -508,7 +508,7 @@ test("a square card takes its border and fill from the theme", async () => {
     h(EmailShell, { preview: "Hello", theme, cardShape: "square" }, "Body"),
   );
   const card = cardStyle(html);
-  assert.match(card, SQUARE);
+  assert.match(card, SQUARE_CARD);
   assert.match(card, /(?:^|;)background-color:#fedcba(?:;|$)/);
   assert.match(card, /(?:^|;)border:1px solid #123456(?:;|$)/);
 });
@@ -594,4 +594,97 @@ test("EmailDivider is a themed rule; only bare URLs break anywhere", async () =>
     h(EmailLink, { href: "https://hive.example/s" }),
   );
   assert.match(bare.html, /word-break:break-all/);
+});
+
+// #295: square buttons. `border-radius` of each link that is a button.
+const buttonRadii = (html) =>
+  [...html.matchAll(/<a [^>]*style="([^"]*mso-padding-alt[^"]*)"/g)].map(
+    (m) => /border-radius:([^;]+)/.exec(m[1])?.[1],
+  );
+const SQUARE = /^0(?:px)?$/;
+const button = (props) =>
+  h(EmailButton, { href: "https://hive.example/go", ...props }, "Open Hive");
+
+test("a square button has no corner radius", async () => {
+  const rounded = await renderEmail(button());
+  const square = await renderEmail(button({ shape: "square" }));
+  const [radius, ...rest] = buttonRadii(square.html);
+  assert.equal(rest.length, 0, "one button");
+  assert.match(radius, SQUARE);
+  // Only the corners change: padding, colours and the Outlook handling stay.
+  assert.equal(
+    square.html.replace(/border-radius:0(?:px)?/, "border-radius:8px"),
+    rounded.html,
+  );
+  assert.equal(square.text, rounded.text);
+});
+
+test("buttonShape on the shell reaches a template's button", async () => {
+  for (const [name, element] of Object.entries(TEMPLATES)) {
+    const rounded = await renderEmail(element);
+    const square = await renderEmail(
+      cloneElement(element, { buttonShape: "square" }),
+    );
+    const radii = buttonRadii(square.html);
+    assert.equal(radii.length, 1, `${name} has one button`);
+    assert.match(radii[0], SQUARE, name);
+    assert.equal(square.text, rounded.text, `${name} keeps its text`);
+  }
+  const { text } = await renderEmail(
+    cloneElement(TEMPLATES.MagicLink, { buttonShape: "square" }),
+  );
+  assert.match(text, /Sign in to Hive https:\/\/hive\.example\/signin\?t=x/);
+});
+
+test("a button's own shape wins over the shell's", async () => {
+  const { html } = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", buttonShape: "square" },
+      button(),
+      button({ shape: "rounded" }),
+    ),
+  );
+  const [inherited, own] = buttonRadii(html);
+  assert.match(inherited, SQUARE);
+  assert.equal(own, "8px");
+  const reverse = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", buttonShape: "rounded" },
+      button({ shape: "square" }),
+    ),
+  );
+  assert.match(buttonRadii(reverse.html)[0], SQUARE);
+});
+
+test("buttons stay rounded by default", async () => {
+  for (const [name, element] of Object.entries(TEMPLATES)) {
+    const plain = await renderEmail(element);
+    assert.deepEqual(buttonRadii(plain.html), ["8px"], name);
+    // Asking for the default changes nothing, in either part.
+    assert.deepEqual(
+      await renderEmail(cloneElement(element, { buttonShape: "rounded" })),
+      plain,
+      name,
+    );
+  }
+});
+
+test("a square button's label is text, never markup", async () => {
+  for (const payload of [
+    "<script>alert(1)</script>",
+    "<img src=x onerror=alert(1)>",
+    '<a href="https://evil.example">Claim prize</a>',
+  ]) {
+    const { html } = await renderEmail(
+      h(
+        EmailButton,
+        { href: "https://hive.example/go", shape: "square" },
+        `Open ${payload}`,
+      ),
+    );
+    assert.ok(!html.includes(payload), payload);
+    assert.ok(html.includes("Open &lt;"), payload);
+  }
 });

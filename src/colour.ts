@@ -52,12 +52,12 @@ export function hex(rgb: Rgb): string {
 /** A number, or a percentage of `whole`. */
 function amount(value: string, whole: number): number {
   const n = parseFloat(value);
-  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)%?$/.test(value) || Number.isNaN(n))
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)%?$/.test(value) || Number.isNaN(n))
     throw new Error();
   return value.endsWith("%") ? (n / 100) * whole : n;
 }
 function hue(value: string): number {
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|turn|rad)?$/.exec(value);
+  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(deg|turn|rad)?$/.exec(value);
   if (!m) throw new Error();
   const n = parseFloat(m[1]);
   return m[2] === "turn" ? n * 360 : m[2] === "rad" ? (n * 180) / Math.PI : n;

@@ -139,6 +139,7 @@
     .m-search-icon,
     .m-sidebar-filter-icon,
     .m-pin,
+    .m-navbar-browse-icon,
     .m-notice-dismiss,
     .m-empty-icon,
     .m-tab-icon,
@@ -176,6 +177,7 @@
       .m-search-icon,
       .m-sidebar-filter-icon,
       .m-pin,
+      .m-navbar-browse-icon,
       .m-notice-dismiss,
       .m-empty-icon,
       .m-tab-icon,
@@ -414,6 +416,36 @@
     .m-tab-nav[data-variant="pills"] a[aria-current="page"]
   ) {
     background: var(--m-selected);
+  }
+  /* Segmented TabNav: the links in a sunken track, the current one raised,
+     like a SegmentedControl. */
+  .m-tab-nav[data-variant="segmented"] ul {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    gap: 2px;
+    padding: 3px;
+    border-bottom: 0;
+    border-radius: var(--m-radius-control, var(--m-radius));
+    background: var(--m-sunken);
+  }
+  .m-tab-nav[data-variant="segmented"] a {
+    min-height: 32px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: max(
+      0px,
+      calc(var(--m-radius-control, var(--m-radius)) - 2px)
+    );
+  }
+  .m-tab-nav[data-variant="segmented"] a:hover:not([aria-current="page"]) {
+    border-color: transparent;
+    color: var(--m-ink);
+  }
+  .m-tab-nav[data-variant="segmented"] a[aria-current="page"] {
+    border-color: var(--m-line);
+    background: var(--m-surface);
+    color: var(--m-ink);
   }
   :is(
     .m-tabs[data-full-width]:not([data-variant]),

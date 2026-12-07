@@ -1599,3 +1599,123 @@ test("RadioGroup cards with a picture put the radio in its corner and line up th
   await cards.first().locator(".m-radio-media").click();
   await expect(group.getByRole("radio", { name: /^Classic/ })).toBeChecked();
 });
+
+test("a top bar's brand opens its locations menu, marked by up/down chevrons", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "top-bar-menus");
+  const brand = page.getByRole("button", { name: "Switch location" });
+  await expect(brand).toContainText("Kitchen");
+  await expect(brand.locator(".m-brand-switch svg")).toHaveCount(1);
+  await brand.click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toContainText("Locations");
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    /^Kitchen/,
+    /^Harbour/,
+    /^Add a location/,
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(brand).toBeFocused();
+});
+
+test("Browse opens every page across the full width of the bar; Tab moves into it, and Escape, a press outside or a link closes it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "top-bar-menus");
+  const button = page.getByRole("button", { name: "Browse" });
+  const panel = page.getByRole("navigation", { name: "Browse" });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeVisible();
+  // Under the bar, across its full width.
+  const [bar, box] = await Promise.all([
+    page.locator(".m-navbar").boundingBox(),
+    page.locator(".m-navbar-browse").boundingBox(),
+  ]);
+  expect(Math.round(box.x)).toBe(Math.round(bar.x));
+  expect(Math.round(box.width)).toBe(Math.round(bar.width));
+  // Over the bar's bottom rule, as the panel draws its own.
+  expect(Math.abs(box.y - (bar.y + bar.height))).toBeLessThanOrEqual(1);
+  // Labelled columns, side by side.
+  await expect(
+    panel.getByRole("list", { name: "Operate" }).getByRole("link"),
+  ).toHaveText([/^Orders/, /^Customers/]);
+  const columns = await panel
+    .locator(".m-navbar-browse-section")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+  expect(new Set(columns.map(Math.round)).size).toBe(1);
+  // Tab moves from the button into the panel.
+  await button.focus();
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("link").first()).toBeFocused();
+  // Escape closes it and puts focus back on the button.
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(button).toBeFocused();
+  // A press outside the bar closes it.
+  await button.click();
+  await expect(panel).toBeVisible();
+  // Below the panel, which covers the top of the page while it is open.
+  await page.mouse.click(640, 760);
+  await expect(panel).toBeHidden();
+  // So does choosing a page.
+  await button.click();
+  await panel.getByRole("link", { name: /^Customers/ }).click();
+  await expect(panel).toBeHidden();
+});
+
+test("segmented sections sit in a sunken track with the open one raised, and the search can follow the brand", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "top-bar-menus");
+  const sections = page.getByRole("navigation", { name: "Sections" });
+  expect(await background(sections.locator("ul"))).toBe(
+    await tokenColor(page, "--m-sunken", sections),
+  );
+  const open_ = sections.getByRole("link", { name: "Operate" });
+  await expect(open_).toHaveAttribute("aria-current", "page");
+  expect(await background(open_)).toBe(
+    await tokenColor(page, "--m-surface", sections),
+  );
+  expect(
+    await background(sections.getByRole("link", { name: "Storefront" })),
+  ).toBe("rgba(0, 0, 0, 0)");
+  // The search follows the brand; the actions keep to the end of the bar.
+  const [brand, search, actions, bar] = await Promise.all([
+    page.getByRole("button", { name: "Switch location" }).boundingBox(),
+    page.locator(".m-navbar-search").boundingBox(),
+    page.locator(".m-navbar > .m-actions").boundingBox(),
+    page.locator(".m-navbar").boundingBox(),
+  ]);
+  expect(search.x - (brand.x + brand.width)).toBeLessThan(28);
+  expect(actions.x + actions.width).toBeGreaterThan(bar.x + bar.width - 48);
+  await page.screenshot({ path: "test-results/top-bar-menus.png" });
+});
+
+test("the panel sidebar's rail shows an icon logo at 16px, centred in its 32px tile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "app-shell-panel-logo");
+  const tile = page.locator(".m-section-brand .m-logo");
+  const [box, glyph] = await Promise.all([
+    tile.boundingBox(),
+    tile.locator("svg").boundingBox(),
+  ]);
+  expect(Math.round(box.width)).toBe(32);
+  expect(Math.round(glyph.width)).toBe(16);
+  expect(Math.round(glyph.height)).toBe(16);
+  expect(
+    Math.abs(glyph.x + glyph.width / 2 - (box.x + box.width / 2)),
+  ).toBeLessThan(1);
+  expect(
+    Math.abs(glyph.y + glyph.height / 2 - (box.y + box.height / 2)),
+  ).toBeLessThan(1);
+});

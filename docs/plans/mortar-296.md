@@ -1,6 +1,6 @@
 # #296 Email: square card variant
 
-Status: reviewed and approved by Ray, and implemented. The `border` token test stays red until #295 is on `main`.
+Status: reviewed and approved by Ray, and implemented. #295 is on `main` and merged into this branch, so every test passes.
 
 ## Approach
 

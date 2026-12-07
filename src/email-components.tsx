@@ -27,8 +27,11 @@ import {
 import type { Tone } from "./primitives.js";
 import { emailTheme, type EmailTheme } from "./email-theme.js";
 
+/** `square` has no corner radius. */
+export type EmailShape = "rounded" | "square";
+
 const ShellContext = createContext<
-  { theme: EmailTheme; dir: "ltr" | "rtl" } | undefined
+  { theme: EmailTheme; dir: "ltr" | "rtl"; buttonShape: EmailShape } | undefined
 >(undefined);
 let neutral: EmailTheme | undefined;
 /** The theme from the enclosing EmailShell, or Mortar's neutral theme. */
@@ -102,10 +105,12 @@ export interface EmailShellProps {
   cardShape?: "rounded" | "square";
   lang?: string;
   dir?: "ltr" | "rtl";
+  /** The corners of the email's buttons; a button's own `shape` wins. */
+  buttonShape?: EmailShape;
   children: ReactNode;
 }
 /**
- * The whole email: a card up to 600px wide on the sunken backdrop, with an
+ * The whole email: a card up to 600px wide on the theme's background, with an
  * optional logo above it and footer below. It sets the theme for the email
  * components inside, and marks the email light-only so mail apps don't
  * recolour the brand.
@@ -118,12 +123,13 @@ export function EmailShell({
   cardShape = "rounded",
   lang = "en",
   dir = "ltr",
+  buttonShape = "rounded",
   children,
 }: EmailShellProps) {
   const theme = given ?? emailTheme();
   if (logo) assertHref(logo.src, "EmailShell logo");
   return (
-    <ShellContext.Provider value={{ theme, dir }}>
+    <ShellContext.Provider value={{ theme, dir, buttonShape }}>
       <Html lang={lang} dir={dir}>
         <Head>
           <meta name="color-scheme" content="light" />
@@ -134,8 +140,8 @@ export function EmailShell({
           style={{
             margin: 0,
             padding: "32px 12px",
-            backgroundColor: theme.sunken,
-            color: theme.ink,
+            backgroundColor: theme.background,
+            color: theme.text,
             fontFamily: theme.font,
           }}
         >
@@ -153,7 +159,7 @@ export function EmailShell({
             <Cell
               style={{
                 backgroundColor: theme.surface,
-                border: `1px solid ${theme.line}`,
+                border: `1px solid ${theme.border}`,
                 borderRadius: CARD_RADIUS[cardShape],
                 padding: "32px",
               }}
@@ -168,7 +174,7 @@ export function EmailShell({
                     fontFamily: theme.font,
                     fontSize: "12px",
                     lineHeight: "18px",
-                    color: theme.muted,
+                    color: theme.mutedText,
                   }}
                 >
                   {footer}
@@ -199,7 +205,7 @@ export function EmailHeading({ level = 1, children }: EmailHeadingProps) {
         lineHeight: level === 1 ? "32px" : "26px",
         fontWeight: 600,
         letterSpacing: "-0.02em",
-        color: theme.ink,
+        color: theme.heading,
       }}
     >
       {children}
@@ -227,7 +233,7 @@ export function EmailText({
         fontFamily: theme.font,
         fontSize: size === "md" ? "16px" : "14px",
         lineHeight: size === "md" ? "24px" : "20px",
-        color: tone === "muted" ? theme.muted : theme.ink,
+        color: tone === "muted" ? theme.mutedText : theme.text,
       }}
     >
       {children}
@@ -238,6 +244,8 @@ export function EmailText({
 export interface EmailButtonProps {
   /** An absolute http(s) URL. */
   href: string;
+  /** The button's corners: the shell's `buttonShape` by default, or `rounded`. */
+  shape?: EmailShape;
   children: ReactNode;
 }
 /**
@@ -245,8 +253,9 @@ export interface EmailButtonProps {
  * Outlook for Windows keeps, so the whole button is clickable there too.
  * Follow it with the URL as an EmailLink for clients that block buttons.
  */
-export function EmailButton({ href, children }: EmailButtonProps) {
+export function EmailButton({ href, shape, children }: EmailButtonProps) {
   const theme = useTheme();
+  const inherited = useContext(ShellContext)?.buttonShape;
   assertHref(href, "EmailButton");
   return (
     <Cell style={{ padding: "8px 0 24px" }}>
@@ -262,7 +271,7 @@ export function EmailButton({ href, children }: EmailButtonProps) {
           fontWeight: 600,
           textDecoration: "none",
           padding: "12px 24px",
-          borderRadius: "8px",
+          borderRadius: (shape ?? inherited) === "square" ? 0 : "8px",
         }}
       >
         {children}
@@ -319,7 +328,7 @@ export function EmailCode({ code }: EmailCodeProps) {
             lineHeight: "36px",
             fontWeight: 600,
             letterSpacing: "0.2em",
-            color: theme.ink,
+            color: theme.text,
           }}
         >
           {code}
@@ -343,7 +352,7 @@ export function EmailCallout({
 }: EmailCalloutProps) {
   const theme = useTheme();
   const { start } = useSides();
-  const edge = tone === "neutral" ? theme.line : theme[tone];
+  const edge = tone === "neutral" ? theme.border : theme[tone];
   return (
     <Cell style={{ padding: "8px 0 24px" }}>
       <Cell
@@ -355,7 +364,7 @@ export function EmailCallout({
           fontFamily: theme.font,
           fontSize: "15px",
           lineHeight: "22px",
-          color: theme.ink,
+          color: theme.text,
         }}
       >
         {title && (
@@ -366,7 +375,7 @@ export function EmailCallout({
               fontSize: "15px",
               lineHeight: "22px",
               fontWeight: 600,
-              color: theme.ink,
+              color: theme.text,
             }}
           >
             {title}
@@ -386,7 +395,7 @@ export function EmailDivider() {
       style={{
         margin: "8px 0 24px",
         border: "none",
-        borderTop: `1px solid ${theme.line}`,
+        borderTop: `1px solid ${theme.border}`,
       }}
     />
   );
@@ -426,10 +435,10 @@ export function EmailSummary({
     fontFamily: theme.font,
     fontSize: "15px",
     lineHeight: "22px",
-    color: theme.ink,
+    color: theme.text,
     ...extra,
   });
-  const rule = `1px solid ${theme.line}`;
+  const rule = `1px solid ${theme.border}`;
   return (
     <Cell style={{ padding: "8px 0 24px" }}>
       <table
@@ -446,12 +455,15 @@ export function EmailSummary({
               <td style={cell("start", { borderBottom: rule })}>
                 {item.name}
                 {item.quantity !== undefined && item.quantity !== 1 && (
-                  <span style={{ color: theme.muted }}> × {item.quantity}</span>
+                  <span style={{ color: theme.mutedText }}>
+                    {" × "}
+                    {item.quantity}
+                  </span>
                 )}
                 {item.meta && (
                   <>
                     <br />
-                    <span style={{ fontSize: "13px", color: theme.muted }}>
+                    <span style={{ fontSize: "13px", color: theme.mutedText }}>
                       {item.meta}
                     </span>
                   </>
