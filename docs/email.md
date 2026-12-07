@@ -93,17 +93,18 @@ Emails render light. Most clients either ignore a dark design or recolour it the
 
 ## Components
 
-| Component      | Use                                                                                                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EmailShell`   | The whole email: the inbox `preview` line, an optional `logo`, a card up to 600px wide and a `footer`. It sets the theme for the components inside it.                                |
-| `EmailHeading` | `level={1}` is the email's title (once per email); `level={2}` is a section. `size="lg"` makes the title bigger.                                                                      |
-| `EmailText`    | A paragraph, 16px. `tone="muted"` and `size="sm"` are for details such as an expiry time.                                                                                             |
-| `EmailButton`  | The main action. It keeps its padding in Outlook for Windows. Follow it with the URL as an `EmailLink`, for clients that block buttons. `shape="square"` removes its rounded corners. |
-| `EmailLink`    | An inline link. Without children it shows the URL itself.                                                                                                                             |
-| `EmailCode`    | A one-time code, large and spaced.                                                                                                                                                    |
-| `EmailCallout` | A highlighted block with an optional `title`. `tone` (`info`, `success`, `warning`, `danger`) colours its edge; `neutral`, the default, is an aside such as a quoted message.         |
-| `EmailDivider` | A rule between sections.                                                                                                                                                              |
-| `EmailSummary` | A receipt's `items` (name, preformatted `price`, optional `quantity` and `meta`), cost `lines` and `total`, as OrderSummary takes them. In the plain-text part it reads as rows.      |
+| Component         | Use                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EmailShell`      | The whole email: the inbox `preview` line, an optional `logo`, a card up to 600px wide and a `footer`. It sets the theme for the components inside it.                                |
+| `EmailHeading`    | `level={1}` is the email's title (once per email); `level={2}` is a section. `size="lg"` makes the title bigger.                                                                      |
+| `EmailText`       | A paragraph, 16px. `tone="muted"` and `size="sm"` are for details such as an expiry time.                                                                                             |
+| `EmailButton`     | The main action. It keeps its padding in Outlook for Windows. Follow it with the URL as an `EmailLink`, for clients that block buttons. `shape="square"` removes its rounded corners. |
+| `EmailLink`       | An inline link. Without children it shows the URL itself.                                                                                                                             |
+| `EmailCode`       | A one-time code, large and spaced.                                                                                                                                                    |
+| `EmailInlineCode` | A slug, an ID or a command inside an `EmailText` sentence. A long value wraps, and it reads left to right in every email.                                                             |
+| `EmailCallout`    | A highlighted block with an optional `title`. `tone` (`info`, `success`, `warning`, `danger`) colours its edge; `neutral`, the default, is an aside such as a quoted message.         |
+| `EmailDivider`    | A rule between sections.                                                                                                                                                              |
+| `EmailSummary`    | A receipt's `items` (name, preformatted `price`, optional `quantity` and `meta`), cost `lines` and `total`, as OrderSummary takes them. In the plain-text part it reads as rows.      |
 
 `EmailShell` takes `buttonShape="square"` to square every button in the email. A button's own `shape` wins.
 
