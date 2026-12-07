@@ -1,6 +1,6 @@
 # #295: square email buttons and the named colour palette
 
-Status: tests and plan only, waiting for Ray's review. No production code is written yet.
+Status: plan approved and implemented.
 
 ## What changes
 
@@ -10,18 +10,17 @@ Status: tests and plan only, waiting for Ray's review. No production code is wri
 
 Emails that use neither option stay byte-for-byte the same.
 
-## Decisions for Ray
+## Decisions (Ray, 7 December 2026)
 
-1. **Footer contrast (UX).** `mutedText` `#71717a` on `background` `#f4f4f5` is 4.40:1, below the 4.5:1 minimum. That pair is the footer of every email, including the provider line in diner emails. It passes on the white card (4.83:1). Recommendation: darken `mutedText` slightly, for example to `#6b6b74` (4.80:1 on the background). The alternative is to use `text` for the footer. The contrast test leaves this pair out until it is decided.
-2. **How an app passes its palette.** Recommendation: the second argument above, because it uses the agreed names as they are. The alternative is to map them onto the existing brand names (`ink`, `muted`, `line`, `sunken`) and add `heading` to the brand type, which also changes the app theme. The tests assume the second argument.
-3. **Where Order Now's values live.** Recommendation: in ordernow.dev, in one theme file added by the first of #928 to #934 to land. Mortar is a public kit, so here the values are only test data.
-4. **`productName` as a theme token.** No Mortar issue owns this. Recommendation: no Mortar change. Templates already take a `productName` prop, so ordernow.dev keeps the name in that same theme file and passes it in. If it should be a field on `EmailTheme`, decide before #299 and #300 are implemented.
-5. **Colours outside the 11 tokens.**
-   - Cost lines in `EmailSummary` (`secondary`) use `text` when a palette sets it.
-   - Code and callout fills (`sunken`) use `background`.
-   - Callout edges for `info`, `success`, `warning` and `danger` keep Mortar's status colours, which are theme tokens but not in the list. Recommendation: accept this. It also gives #929 and #930 a possible answer for their highlight boxes.
+1. **Footer contrast.** The approved `mutedText` `#71717a` was 4.40:1 on `background` `#f4f4f5`, and that pair is every email's footer. It is now `#6b6b74` (4.80:1). A test requires `heading`, `text`, `mutedText` and `link` to reach 4.5:1 on both `background` and `surface`.
+2. **How an app passes its palette:** `emailTheme(brand?, palette?)`.
+3. **Where Order Now's values live:** one theme file in ordernow.dev, not Mortar. Here they are only test data.
+4. **`productName`:** stays a template prop. Its value goes in that same ordernow.dev file. No Mortar theme token.
+5. **Colours outside the 11 tokens:** callout status colours stay as theme tokens. `secondary` follows `text` when a palette sets it, and `sunken` follows `background`.
 
-## Files to change after approval
+The change of token names is listed as breaking in the changelog, for code that spreads a theme and overrides `ink`.
+
+## Files changed
 
 | File                                              | Change                                                                 |
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -44,7 +43,7 @@ One compatibility point: components will read the new names, so code that spread
 
 ## Tests
 
-Red now, 12:
+Red before the implementation, 12:
 
 - `tests/email.test.mjs` (3)
   - a square button has no corner radius
@@ -58,11 +57,11 @@ Red now, 12:
   - palette colours must be literal and opaque, like a brand's
   - every email paints only palette colours
   - each part of an email uses its own token
-  - the approved palette is readable where emails use it
+  - every text token reaches 4.5:1 on both the background and the surface
 - `tests/browser/tool-pages.spec.mjs` (1, Playwright)
   - the email preview shows a button's hover and pressed colour
 
-Green now, as guards, 4:
+Green from the start, as guards, 4:
 
 - buttons stay rounded by default
 - a square button's label is text, never markup (the #936 HTML payloads)

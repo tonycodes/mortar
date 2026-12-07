@@ -24,7 +24,7 @@ const APPROVED = {
   link: "#c2410c",
   heading: "#111827",
   text: "#3f3f46",
-  mutedText: "#71717a",
+  mutedText: "#6b6b74",
   border: "#e4e4e7",
   background: "#f4f4f5",
   surface: "#ffffff",
@@ -231,23 +231,25 @@ test("each part of an email uses its own token", async () => {
   );
 });
 
-test("the approved palette is readable where emails use it", () => {
-  const theme = emailTheme(undefined, APPROVED);
-  // mutedText on background (the footer) is 4.40:1 and is waiting on a
-  // decision: see docs/plans/mortar-295.md.
-  for (const [text, fill] of [
-    ["onPrimary", "primary"],
-    ["onPrimary", "primaryHover"],
-    ["link", "surface"],
-    ["link", "background"],
-    ["heading", "surface"],
-    ["text", "surface"],
-    ["text", "background"],
-    ["mutedText", "surface"],
-  ]) {
-    assert.ok(theme[text] && theme[fill], `the theme has ${text} and ${fill}`);
-    const ratio = contrast(theme[text], theme[fill]);
-    assert.ok(ratio >= 4.5, `${text} on ${fill} is ${ratio.toFixed(2)}:1`);
+test("every text token reaches 4.5:1 on both the background and the surface", () => {
+  for (const [name, theme] of Object.entries({
+    approved: emailTheme(undefined, APPROVED),
+    neutral: emailTheme(),
+  })) {
+    const pairs = ["heading", "text", "mutedText", "link"].flatMap((text) => [
+      [text, "background"],
+      [text, "surface"],
+    ]);
+    // A button's label sits on the button, not on the page.
+    pairs.push(["onPrimary", "primary"], ["onPrimary", "primaryHover"]);
+    for (const [text, fill] of pairs) {
+      assert.ok(theme[text] && theme[fill], `${name} has ${text} and ${fill}`);
+      const ratio = contrast(theme[text], theme[fill]);
+      assert.ok(
+        ratio >= 4.5,
+        `${name}: ${text} on ${fill} is ${ratio.toFixed(2)}:1`,
+      );
+    }
   }
 });
 

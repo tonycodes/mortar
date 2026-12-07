@@ -4,8 +4,14 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ## Unreleased
 
+### Breaking
+
+- **Email components read new theme token names.** This affects you only if you spread an email theme and override a colour by hand, such as `{ ...emailTheme(brand), ink: "#222" }`: overrides of `ink`, `muted` and `line` no longer change the email, and `sunken` no longer changes the page behind the card. Pass the colour in the palette instead: `emailTheme(brand, { text: "#222" })`. The new names are `heading` and `text` (were `ink`), `mutedText` (`muted`), `border` (`line`) and `background` (`sunken`). The old names are still on the theme, with the same values. TypeScript code that builds an `EmailTheme` object by hand must add the new fields. Emails themed with `emailTheme(brand)` are unchanged.
+
 ### Added
 
+- **Email palette**: `emailTheme(brand?, palette?)` takes an app's named email colours (`primary`, `primaryHover`, `onPrimary`, `link`, `heading`, `text`, `mutedText`, `border`, `background`, `surface`, `accent`), which win over the brand. `primaryHover` shows only in web previews, such as the playground's email preview. See [Transactional email](https://github.com/tonycodes/mortar/blob/main/docs/email.md#an-apps-palette).
+- **Square email buttons**: `EmailButton` `shape="square"`, or `buttonShape="square"` on `EmailShell` and every email template. A button's own `shape` wins, and `rounded` stays the default.
 - **AppShell `tabBar` and RadioGroup cards with a picture**, both opt-in with default markup unchanged.
   - AppShell `tabBar` (`{ items, label?, moreLabel? }`): on narrow screens, the busiest links along the bottom of the screen, each an icon over its name with its count on the icon's corner, then a More button that opens the navigation drawer. It sits at the foot of the main column and sticks to the bottom while the page scrolls, so it never covers the end of the page, and it clears the home indicator (`safe-area-inset-bottom`). Wide screens never show it. The drawer returns focus to whichever button opened it.
   - RadioGroup options take `media` (a picture across the top of the card, such as a thumbnail of the option; decorative), `badge` (a short tag beside the label, such as Recommended) with `badgeTone="accent"`, and `meta` (a line at the foot of the card, such as who the option suits). With `media` the radio sits in the card's corner and cards in a row line up their foot lines.
