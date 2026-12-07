@@ -338,6 +338,37 @@ export function EmailCode({ code }: EmailCodeProps) {
   );
 }
 
+export interface EmailInlineCodeProps {
+  /** A slug, an ID or a command. */
+  children: ReactNode;
+}
+/**
+ * A short piece of code inside a sentence, within EmailText. It reads left to
+ * right in right-to-left emails too, so punctuation stays in order.
+ */
+export function EmailInlineCode({ children }: EmailInlineCodeProps) {
+  const theme = useTheme();
+  return (
+    <code
+      dir="ltr"
+      style={{
+        backgroundColor: theme.background,
+        border: `1px solid ${theme.border}`,
+        borderRadius: "4px",
+        padding: "2px 4px",
+        fontFamily: theme.mono,
+        fontSize: "0.875em",
+        color: theme.text,
+        // A long value breaks so it can't widen the email. In the shell's
+        // tables, `overflow-wrap: break-word` doesn't prevent that.
+        wordBreak: "break-word",
+      }}
+    >
+      {children}
+    </code>
+  );
+}
+
 export interface EmailCalloutProps {
   /** Colours the edge: a status, or `neutral` for an aside such as a quoted message. */
   tone?: Tone;
