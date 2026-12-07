@@ -164,6 +164,110 @@ function ContainedModalCase() {
   );
 }
 
+/** A top bar with a locations menu, segmented sections, a search after the brand and a Browse panel. */
+function TopBarMenusCase() {
+  return (
+    <ThemeProvider appearance="light">
+      <StackedShell
+        brand="Kitchen"
+        brandMenu={{
+          label: "Switch location",
+          header: "Locations",
+          items: [
+            {
+              label: "Kitchen",
+              href: "#kitchen",
+              description: "kitchen · live",
+            },
+            {
+              label: "Harbour",
+              href: "#harbour",
+              description: "harbour · not live yet",
+            },
+            { label: "Add a location", href: "#new", section: "" },
+          ],
+        }}
+        search={{
+          label: "Jump to a page",
+          onOpen: () => {},
+          display: "bar",
+          align: "start",
+        }}
+        navigation={[]}
+        sections={{
+          label: "Sections",
+          variant: "segmented",
+          items: [
+            { label: "Operate", href: "#operate", current: true },
+            { label: "Storefront", href: "#storefront" },
+            { label: "Setup", href: "#setup" },
+          ],
+        }}
+        tabs={{
+          label: "Operate pages",
+          items: [
+            { label: "Orders", href: "#orders", current: true },
+            { label: "Customers", href: "#customers" },
+          ],
+        }}
+        browse={{
+          label: "Browse",
+          icon: dot,
+          sections: [
+            {
+              label: "Operate",
+              items: [
+                {
+                  label: "Orders",
+                  href: "#orders",
+                  description: "Live and past orders",
+                  current: true,
+                },
+                {
+                  label: "Customers",
+                  href: "#customers",
+                  description: "Profiles and order history",
+                },
+              ],
+            },
+            {
+              label: "Storefront",
+              items: [
+                {
+                  label: "Menu",
+                  href: "#menu",
+                  description: "Items, options and prices",
+                },
+              ],
+            },
+            {
+              label: "Setup",
+              items: [
+                {
+                  label: "Settings",
+                  href: "#settings",
+                  description: "Store details and layout",
+                },
+              ],
+            },
+          ],
+        }}
+        actions={
+          <ActionLink
+            label="Go live"
+            href="#go-live"
+            variant="accent"
+            icon={dot}
+            count={2}
+          />
+        }
+      >
+        <p>Body</p>
+      </StackedShell>
+    </ThemeProvider>
+  );
+}
+
 function TopBarToolsCase({ display }: { display: "icon" | "bar" }) {
   const [searches, setSearches] = useState(0);
   return (
@@ -1274,6 +1378,10 @@ switch (scenario) {
   case "app-shell-pins":
     // Pinned links first, the rest under All tools, and a filter on "/".
     content = <AppShellPinsCase />;
+    break;
+  case "top-bar-menus":
+    // The brand's locations menu, segmented sections, a search after the brand and Browse.
+    content = <TopBarMenusCase />;
     break;
   case "app-shell-tab-bar":
   case "app-shell-tab-bar-short":

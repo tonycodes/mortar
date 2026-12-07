@@ -14,7 +14,7 @@
     "props": {
       "label": "string",
       "items": "TabNavItem[] ({ label: string; href: string; current?: boolean; count?: number | string; icon?: ReactNode })",
-      "variant": "\"underline\" | \"pills\"",
+      "variant": "\"underline\" | \"pills\" | \"segmented\" (underline, the default; pills: filled pills; segmented: the links in a sunken track with the current one raised, like a SegmentedControl)",
       "fullWidth": "boolean",
       "className": "string"
     },

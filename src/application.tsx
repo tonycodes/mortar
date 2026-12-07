@@ -1036,6 +1036,11 @@ export interface StackedShellProps {
   brand: string;
   logo?: ReactNode;
   homeHref?: string;
+  /**
+   * The brand opens this menu instead of linking home, such as a list of
+   * locations, marked by up/down chevrons (as AppShell's brandMenu).
+   */
+  brandMenu?: AppShellBrandMenu;
   /** Top-level links, or labelled groups that open a dropdown panel. */
   navigation: NavbarItem[];
   actions?: ReactNode;
@@ -1051,22 +1056,30 @@ export interface StackedShellProps {
   /** A second row of page tabs under the bar, rendered as a TabNav named by `label`. */
   tabs?: ItemGroup<TabNavItem>;
   /**
-   * Links to the app's sections, as pills at the start of the row under the
-   * bar, before `tabs` (the open section's pages), such as a two-row header.
+   * Links to the app's sections, at the start of the row under the bar,
+   * before `tabs` (the open section's pages), such as a two-row header.
    */
-  sections?: ItemGroup<TabNavItem>;
+  sections?: StackedShellSections;
   /** Content beside the brand, such as Breadcrumbs. */
   context?: ReactNode;
   /** A search in the bar: an icon before the actions, or a wide field. */
   search?: NavbarSearch;
+  /** A button that opens every page in labelled columns across the bar (Navbar browse). */
+  browse?: NavbarBrowse;
   children: ReactNode;
   className?: string;
+}
+/** StackedShell's sections: the app's sections in the row under the bar. */
+export interface StackedShellSections extends ItemGroup<TabNavItem> {
+  /** pills (default), or segmented: a sunken track with the open section raised. */
+  variant?: "pills" | "segmented";
 }
 /** Top navigation with a centred page column: Tailwind's stacked application layout. */
 export function StackedShell({
   brand,
   logo,
   homeHref,
+  brandMenu,
   navigation,
   actions,
   header,
@@ -1076,6 +1089,7 @@ export function StackedShell({
   sections,
   context,
   search,
+  browse,
   children,
   className,
 }: StackedShellProps) {
@@ -1092,11 +1106,13 @@ export function StackedShell({
         brand={brand}
         logo={logo}
         homeHref={homeHref}
+        brandMenu={brandMenu}
         items={navigation}
         actions={actions}
         tone={tone}
         context={context}
         search={search}
+        browse={browse}
       />
       {(tabs || sections) && (
         <div
@@ -1107,7 +1123,7 @@ export function StackedShell({
             <TabNav
               label={sections.label}
               items={sections.items}
-              variant="pills"
+              variant={sections.variant ?? "pills"}
               className="m-stacked-sections"
             />
           )}
@@ -1130,6 +1146,11 @@ export interface NavbarProps {
   brand: string;
   logo?: ReactNode;
   homeHref?: string;
+  /**
+   * The brand opens this menu instead of linking home, such as a list of
+   * locations, marked by up/down chevrons (as AppShell's brandMenu).
+   */
+  brandMenu?: AppShellBrandMenu;
   /** Top-level links, or labelled groups that open a dropdown panel. */
   items: NavbarItem[];
   actions?: ReactNode;
@@ -1141,7 +1162,21 @@ export interface NavbarProps {
   context?: ReactNode;
   /** A search in the bar: an icon before the actions, or a wide field. */
   search?: NavbarSearch;
+  /**
+   * A button before the actions that opens every page in labelled columns,
+   * in a panel across the full width of the bar, under it, as in a command bar.
+   */
+  browse?: NavbarBrowse;
   className?: string;
+}
+/** A Navbar's Browse: a button that opens every page across the bar. */
+export interface NavbarBrowse {
+  /** The button's text and the panel's name (default "Browse"). */
+  label?: string;
+  /** An icon before the button's text. */
+  icon?: ReactNode;
+  /** The pages, in labelled columns. */
+  sections: ItemGroup<FlyoutItem>[];
 }
 /** A Navbar's search: what it opens and how it shows. Cmd/Ctrl+K opens it too. */
 export interface NavbarSearch {
@@ -1154,6 +1189,11 @@ export interface NavbarSearch {
    * between the links and the actions, as in a command bar.
    */
   display?: "icon" | "bar";
+  /**
+   * bar only: centred between the links and the actions (center, the
+   * default), or straight after the brand (start), as in a two-row header.
+   */
+  align?: "center" | "start";
 }
 /** The search as a magnifier button; Cmd/Ctrl+K opens it too. */
 function NavbarSearchButton({
@@ -1182,27 +1222,74 @@ export function Navbar({
   brand,
   logo,
   homeHref = "/",
+  brandMenu,
   items,
   actions,
   tone,
   label = "Primary",
   context,
   search,
+  browse,
   className,
 }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const close = () => setOpen(false);
+  const [browsing, setBrowsing] = useState(false);
+  const browseId = useDomId("m-navbar-browse-");
+  const browseButton = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  // Like a menu, the Browse panel closes on Escape (focus back on its
+  // button) and on a press outside the bar.
+  useEffect(() => {
+    if (!browsing) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setBrowsing(false);
+      browseButton.current?.focus();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node))
+        setBrowsing(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [browsing]);
   return (
     <header
+      ref={headerRef}
       {...componentRoot("Navbar")}
       className={cx("m-navbar", className)}
       data-tone={sectionTone(tone)}
+      data-browse={browse ? "" : undefined}
     >
-      <KitLink className="m-brand" href={homeHref}>
-        <BrandMark logo={logo} />
-        {brand}
-      </KitLink>
+      {brandMenu ? (
+        <Dropdown
+          className="m-brand"
+          label={brandMenu.label}
+          header={brandMenu.header}
+          items={brandMenu.items}
+          align="start"
+          trigger={
+            <>
+              <BrandMark logo={logo} />
+              <span className="m-brand-name">{brand}</span>
+              <span className="m-brand-switch" aria-hidden="true">
+                <ChevronUpDown />
+              </span>
+            </>
+          }
+        />
+      ) : (
+        <KitLink className="m-brand" href={homeHref}>
+          <BrandMark logo={logo} />
+          {brand}
+        </KitLink>
+      )}
       {context && <div className="m-navbar-context">{context}</div>}
       <Button
         variant="ghost"
@@ -1245,7 +1332,10 @@ export function Navbar({
       </nav>
       {search?.display === "bar" && (
         <SearchTrigger
-          className="m-navbar-search"
+          className={cx(
+            "m-navbar-search",
+            search.align === "start" && "m-navbar-search-start",
+          )}
           label={search.label ?? "Search"}
           icon={<SearchGlyph />}
           onOpen={search.onOpen}
@@ -1255,6 +1345,66 @@ export function Navbar({
           search stays in the bar beside the menu button. */}
       {search && search.display !== "bar" && (
         <NavbarSearchButton search={search} />
+      )}
+      {browse && (
+        <>
+          <Button
+            ref={browseButton}
+            variant="secondary"
+            className="m-navbar-browse-button"
+            icon={browse.icon}
+            aria-expanded={browsing}
+            aria-controls={browseId}
+            onClick={() => setBrowsing(!browsing)}
+          >
+            {browse.label ?? "Browse"}
+          </Button>
+          {/* Straight after its button, so Tab moves into the panel. The
+              panel sits under the bar, across its full width. */}
+          <div id={browseId} className="m-navbar-browse" hidden={!browsing}>
+            <nav aria-label={browse.label ?? "Browse"}>
+              {browse.sections.map((section, index) => (
+                <div
+                  key={`${section.label}:${index}`}
+                  className="m-navbar-browse-section"
+                >
+                  <p
+                    id={`${browseId}-${index}`}
+                    className="m-navbar-browse-heading"
+                  >
+                    {section.label}
+                  </p>
+                  <ul aria-labelledby={`${browseId}-${index}`}>
+                    {section.items.map((item, itemIndex) => (
+                      <li key={`${item.label}:${item.href}:${itemIndex}`}>
+                        <KitLink
+                          href={item.href}
+                          aria-current={item.current ? "page" : undefined}
+                          onClick={() => setBrowsing(false)}
+                        >
+                          {item.icon && (
+                            <span
+                              className="m-navbar-browse-icon"
+                              aria-hidden="true"
+                            >
+                              {item.icon}
+                            </span>
+                          )}
+                          <span className="m-navbar-browse-text">
+                            <strong>{item.label}</strong>
+                            {item.description && (
+                              <span>{item.description}</span>
+                            )}
+                          </span>
+                        </KitLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+        </>
       )}
       {actions && <div className="m-actions">{actions}</div>}
     </header>
@@ -1302,8 +1452,11 @@ export type TabNavItem = LinkItem;
 export interface TabNavProps {
   label: string;
   items: TabNavItem[];
-  /** Underlined tabs (default) or filled pills. */
-  variant?: "underline" | "pills";
+  /**
+   * Underlined tabs (default), filled pills, or segmented: the links in a
+   * sunken track with the current one raised, like a SegmentedControl.
+   */
+  variant?: "underline" | "pills" | "segmented";
   /** Stretch the tabs to share the full width. */
   fullWidth?: boolean;
   className?: string;
