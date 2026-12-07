@@ -1,6 +1,6 @@
 # #297 Email: bigger heading option
 
-Status: tests and plan only, waiting for Ray's review. No production code is written yet.
+Status: plan approved and implemented.
 
 ## Approach
 
@@ -10,10 +10,12 @@ Status: tests and plan only, waiting for Ray's review. No production code is wri
 - `lg` changes the font size and line height, and lets a long word break (decision 2). Weight, margin, font and colour stay the same.
 - The sizes live in `src/email-components.tsx`. No colour is added.
 
-## Decisions for Ray
+## Decisions (Ray, 7 December 2026)
 
-1. **The large size (UX).** Recommendation: **28px on a 34px line**, as in the designer's `WelcomeEmail.tsx`, which is the reference for #299. The issue suggests 32px on 40px, but says to confirm it here. On a phone, a long title (81 characters) takes 4 lines at 24px and at 28px, and 6 lines at 32px. The tests assume 28px; `LARGE_TITLE` in `tests/email.test.mjs` is the one place to change it.
-2. **Long words.** Recommendation: add `word-break: break-word` to `lg` titles only. Diner emails put the restaurant's name in the title, and one long word makes the whole email wider than the phone. The tests assume this. Page width in Chromium with a 375px screen:
+Ray accepted all three recommendations below: 28px on a 34px line, `word-break: break-word`, and no change to weight or spacing.
+
+1. **The large size (UX).** Recommendation: **28px on a 34px line**, as in the designer's `WelcomeEmail.tsx`, which is the reference for #299. The issue suggests 32px on 40px, but says to confirm it here. On a phone, a long title (81 characters) takes 4 lines at 24px and at 28px, and 6 lines at 32px.
+2. **Long words.** Recommendation: add `word-break: break-word` to `lg` titles only. Diner emails put the restaurant's name in the title, and one long word makes the whole email wider than the phone. Page width in Chromium with a 375px screen:
 
    | Longest word in the title | 24px (today) | 28px  | 32px  | 28px or 32px with `word-break` |
    | ------------------------- | ------------ | ----- | ----- | ------------------------------ |
@@ -37,16 +39,16 @@ Status: tests and plan only, waiting for Ray's review. No production code is wri
 
 All in `tests/email.test.mjs`, which runs against `dist`.
 
-Red on purpose (11):
+Red before the implementation (11):
 
 - `a large heading uses the bigger size`: the title's whole style, and the same plain text as the default.
 - `headingSize changes only the title in …`: one test for each of the six templates. Exactly one `h1`, the rest of the HTML identical, and the text identical.
 - `headingSize reaches a template's title and leaves level 2 alone`: also covers `size="lg"` on a level 2 heading.
 - `a heading's own size wins over the shell's`
-- `a large title takes its colour from the heading token`: **stays red until #295 is on `main`.**
+- `a large title takes its colour from the heading token`: needed #295.
 - `the heading size is typed on the heading, the shell and every template`: reads the built `.d.ts` files, because the other tests are plain JavaScript.
 
-Green today, as guards (2):
+Green from the start, as guards (2):
 
 - `headings keep 24px by default`: also checks that `headingSize="md"` gives the same output as leaving it out.
 - `a large title is text, never markup`: the HTML payloads from ordernow.dev #936.
@@ -57,8 +59,8 @@ No Playwright tests: this is email markup, with no front-end change.
 
 ## Dependencies and overlap
 
-- **#295 (#304, draft)** adds the `heading` token, moves `EmailHeading` onto it and adds the no-hex test. It should merge first. This issue uses the token and does not add it.
-- **#295 and #296 (#303, draft)** also edit `EmailShellProps` and `EmailTemplateProps`, and #295 edits `ShellContext`. #304 also adds its tests at the end of `tests/email.test.mjs`. Expect small merge conflicts. Merge `main` into this branch; no force push.
+- **#295 (#304)** added the `heading` token and the no-hex test. It is merged, and `main` was merged into this branch before the implementation.
+- **#296 (#303)** also edits `EmailShellProps` and `EmailTemplateProps`. Whichever merges second may have a small conflict.
 - **#299 and #300** can use `headingSize` once this lands, and should add their templates to `TITLED` in the tests.
 
 ## Stage 2 rules that don't apply here

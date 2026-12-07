@@ -594,8 +594,7 @@ test("a square button's label is text, never markup", async () => {
   }
 });
 
-// #297: a bigger title. The large size is waiting on Ray's review: see
-// docs/plans/mortar-297.md. Change it here if the review picks another.
+// #297: a bigger title.
 const LARGE_TITLE = { "font-size": "28px", "line-height": "34px" };
 const TITLED = {
   ...TEMPLATES,

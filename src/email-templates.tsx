@@ -32,6 +32,8 @@ export interface EmailTemplateProps {
   dir?: "ltr" | "rtl";
   /** The corners of the button; `rounded` by default. */
   buttonShape?: EmailShape;
+  /** The title's size; `md` by default. */
+  headingSize?: "md" | "lg";
 }
 
 /* The main action, then its URL for clients that block buttons. */

@@ -96,7 +96,7 @@ Emails render light. Most clients either ignore a dark design or recolour it the
 | Component      | Use                                                                                                                                                                                   |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `EmailShell`   | The whole email: the inbox `preview` line, an optional `logo`, a card up to 600px wide and a `footer`. It sets the theme for the components inside it.                                |
-| `EmailHeading` | `level={1}` is the email's title (once per email); `level={2}` is a section.                                                                                                          |
+| `EmailHeading` | `level={1}` is the email's title (once per email); `level={2}` is a section. `size="lg"` makes the title bigger.                                                                      |
 | `EmailText`    | A paragraph, 16px. `tone="muted"` and `size="sm"` are for details such as an expiry time.                                                                                             |
 | `EmailButton`  | The main action. It keeps its padding in Outlook for Windows. Follow it with the URL as an `EmailLink`, for clients that block buttons. `shape="square"` removes its rounded corners. |
 | `EmailLink`    | An inline link. Without children it shows the URL itself.                                                                                                                             |
@@ -106,6 +106,8 @@ Emails render light. Most clients either ignore a dark design or recolour it the
 | `EmailSummary` | A receipt's `items` (name, preformatted `price`, optional `quantity` and `meta`), cost `lines` and `total`, as OrderSummary takes them. In the plain-text part it reads as rows.      |
 
 `EmailShell` takes `buttonShape="square"` to square every button in the email. A button's own `shape` wins.
+
+`EmailShell` takes `headingSize="lg"` for a bigger title: 28px instead of 24px. A heading's own `size` wins, and section headings don't change. A long word in a large title, such as a name, breaks instead of widening the email.
 
 `EmailShell` takes `dir="rtl"`, and the components that place things at the start or end follow it: the callout's edge and the summary's amounts.
 
@@ -130,7 +132,7 @@ Compose your own email from these:
 
 ## Templates
 
-Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang`, `dir` and `buttonShape`. Times and amounts are preformatted strings, so you choose the locale.
+Every template takes `productName`, and optionally `theme`, `logo`, `footer` (replacing its "why you got this" line), `lang`, `dir`, `buttonShape` and `headingSize`. Times and amounts are preformatted strings, so you choose the locale.
 
 | Template        | Use                                               | Props                                                                                                                   |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
