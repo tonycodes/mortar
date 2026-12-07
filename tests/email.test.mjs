@@ -501,6 +501,99 @@ test("EmailDivider is a themed rule; only bare URLs break anywhere", async () =>
   assert.match(bare.html, /word-break:break-all/);
 });
 
+// #295: square buttons. `border-radius` of each link that is a button.
+const buttonRadii = (html) =>
+  [...html.matchAll(/<a [^>]*style="([^"]*mso-padding-alt[^"]*)"/g)].map(
+    (m) => /border-radius:([^;]+)/.exec(m[1])?.[1],
+  );
+const SQUARE = /^0(?:px)?$/;
+const button = (props) =>
+  h(EmailButton, { href: "https://hive.example/go", ...props }, "Open Hive");
+
+test("a square button has no corner radius", async () => {
+  const rounded = await renderEmail(button());
+  const square = await renderEmail(button({ shape: "square" }));
+  const [radius, ...rest] = buttonRadii(square.html);
+  assert.equal(rest.length, 0, "one button");
+  assert.match(radius, SQUARE);
+  // Only the corners change: padding, colours and the Outlook handling stay.
+  assert.equal(
+    square.html.replace(/border-radius:0(?:px)?/, "border-radius:8px"),
+    rounded.html,
+  );
+  assert.equal(square.text, rounded.text);
+});
+
+test("buttonShape on the shell reaches a template's button", async () => {
+  for (const [name, element] of Object.entries(TEMPLATES)) {
+    const rounded = await renderEmail(element);
+    const square = await renderEmail(
+      cloneElement(element, { buttonShape: "square" }),
+    );
+    const radii = buttonRadii(square.html);
+    assert.equal(radii.length, 1, `${name} has one button`);
+    assert.match(radii[0], SQUARE, name);
+    assert.equal(square.text, rounded.text, `${name} keeps its text`);
+  }
+  const { text } = await renderEmail(
+    cloneElement(TEMPLATES.MagicLink, { buttonShape: "square" }),
+  );
+  assert.match(text, /Sign in to Hive https:\/\/hive\.example\/signin\?t=x/);
+});
+
+test("a button's own shape wins over the shell's", async () => {
+  const { html } = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", buttonShape: "square" },
+      button(),
+      button({ shape: "rounded" }),
+    ),
+  );
+  const [inherited, own] = buttonRadii(html);
+  assert.match(inherited, SQUARE);
+  assert.equal(own, "8px");
+  const reverse = await renderEmail(
+    h(
+      EmailShell,
+      { preview: "x", buttonShape: "rounded" },
+      button({ shape: "square" }),
+    ),
+  );
+  assert.match(buttonRadii(reverse.html)[0], SQUARE);
+});
+
+test("buttons stay rounded by default", async () => {
+  for (const [name, element] of Object.entries(TEMPLATES)) {
+    const plain = await renderEmail(element);
+    assert.deepEqual(buttonRadii(plain.html), ["8px"], name);
+    // Asking for the default changes nothing, in either part.
+    assert.deepEqual(
+      await renderEmail(cloneElement(element, { buttonShape: "rounded" })),
+      plain,
+      name,
+    );
+  }
+});
+
+test("a square button's label is text, never markup", async () => {
+  for (const payload of [
+    "<script>alert(1)</script>",
+    "<img src=x onerror=alert(1)>",
+    '<a href="https://evil.example">Claim prize</a>',
+  ]) {
+    const { html } = await renderEmail(
+      h(
+        EmailButton,
+        { href: "https://hive.example/go", shape: "square" },
+        `Open ${payload}`,
+      ),
+    );
+    assert.ok(!html.includes(payload), payload);
+    assert.ok(html.includes("Open &lt;"), payload);
+  }
+});
+
 // #297: a bigger title. The large size is waiting on Ray's review: see
 // docs/plans/mortar-297.md. Change it here if the review picks another.
 const LARGE_TITLE = { "font-size": "28px", "line-height": "34px" };

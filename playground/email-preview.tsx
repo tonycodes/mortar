@@ -141,6 +141,15 @@ const TEMPLATES: {
   },
 ];
 
+/* Mail clients get no hover styles, so the sent email has none. The preview
+   adds the theme's hover colour to the frame only. Buttons are found by the
+   Outlook padding React Email gives them, so the email needs no marker. */
+const withHover = (html: string, theme: EmailTheme = emailTheme()) =>
+  html.replace(
+    "</head>",
+    `<style>a[style*="mso-padding-alt"]:is(:hover,:active){background-color:${theme.primaryHover}!important}</style></head>`,
+  );
+
 const WIDTHS = { phone: 375, desktop: 600 } as const;
 type Width = keyof typeof WIDTHS;
 
@@ -235,7 +244,9 @@ export function EmailPreview() {
             </figcaption>
             <iframe
               title={`${template.label} email, HTML`}
-              srcDoc={rendered?.html ?? ""}
+              srcDoc={
+                rendered ? withHover(rendered.html, BRANDS[brand].theme) : ""
+              }
               style={{ width: WIDTHS[width] }}
             />
           </figure>

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { accessibility, overflow } from "../support/preview.mjs";
+import { channels, mixOklab } from "../support/color.mjs";
 
 // The playground's email preview (?page=email).
 async function open(page, query) {
@@ -72,6 +73,33 @@ test("the email preview renders every template and its plain text", async ({
   await expect(page.locator("iframe")).toHaveCSS("width", "600px");
   await expect(page).toHaveURL(/email=notification/);
   await expect(page).toHaveURL(/width=desktop/);
+  expect(errors).toEqual([]);
+});
+
+// #295: mail clients get no hover styles, so only this web preview shows the
+// theme's primaryHover. Links keep their colour.
+test("the email preview shows a button's hover and pressed colour", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const errors = await open(
+    page,
+    "page=email&email=magic-link&email-brand=blue&width=desktop",
+  );
+  const email = page.locator("iframe").contentFrame();
+  const button = email.getByRole("link", { name: "Sign in to Hive" });
+  await expect(button).toHaveCSS("background-color", "rgb(29, 78, 216)");
+  const link = email.getByRole("link", { name: /^https:/ });
+  await link.hover();
+  await expect(link).toHaveCSS("color", "rgb(29, 78, 216)");
+  await expect(link).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  // The blue brand sets no primaryHover, so it derives as in tokens.css.
+  const hover = `rgb(${channels(mixOklab("#1d4ed8", "#000000", 85)).join(", ")})`;
+  await button.hover();
+  await expect(button).toHaveCSS("background-color", hover);
+  // Pressed, and not released: that would open the link.
+  await page.mouse.down();
+  await expect(button).toHaveCSS("background-color", hover);
   expect(errors).toEqual([]);
 });
 

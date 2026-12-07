@@ -138,3 +138,66 @@ test("Navbar styles: text follows the tone, accent remaps like the accent bands"
     "var(--m-surface)",
   );
 });
+
+test("Navbar brandMenu, browse and a search after the brand, all opt-in", () => {
+  const html = markup(UI.Navbar, {
+    brand: "Acme",
+    items,
+    brandMenu: {
+      label: "Switch location",
+      header: "Locations",
+      items: [{ label: "Acme", href: "/a" }],
+    },
+    search: {
+      label: "Jump to a page",
+      onOpen() {},
+      display: "bar",
+      align: "start",
+    },
+    browse: {
+      label: "Browse",
+      sections: [{ label: "Reports", items: group.items }],
+    },
+  });
+  assert.match(
+    html,
+    /^<header data-m-component="Navbar" class="m-navbar" data-browse="">/,
+  );
+  // The brand is the menu's button, named by brandMenu.label, with up/down chevrons.
+  assert.match(
+    html,
+    /<button data-m-component="Dropdown" class="m-dropdown-trigger m-brand" aria-label="Switch location"[^>]*aria-haspopup="menu"[^>]*><span class="m-mark" aria-hidden="true"><\/span><span class="m-brand-name">Acme<\/span><span class="m-brand-switch" aria-hidden="true"><svg/,
+  );
+  assert.match(
+    html,
+    /class="m-search-trigger m-navbar-search m-navbar-search-start"/,
+  );
+  // Browse: a button controlling the panel straight after it, hidden until it opens.
+  const controls = html.match(
+    /aria-expanded="false" aria-controls="([^"]+)"[^>]*class="m-button m-button-secondary m-navbar-browse-button">Browse<\/button>/,
+  )?.[1];
+  assert.ok(controls, html);
+  assert.ok(
+    html.includes(
+      `m-navbar-browse-button">Browse</button><div id="${controls}" class="m-navbar-browse" hidden=""><nav aria-label="Browse"><div class="m-navbar-browse-section"><p id="${controls}-0" class="m-navbar-browse-heading">Reports</p><ul aria-labelledby="${controls}-0"><li><a href="/r"><span class="m-navbar-browse-text"><strong>Revenue</strong><span>Monthly totals</span></span></a></li><li><a href="/u" aria-current="page">`,
+    ),
+    html,
+  );
+});
+
+test("StackedShell sections can be segmented, and TabNav takes the segmented variant", () => {
+  const shell = (sections) =>
+    markup(
+      UI.StackedShell,
+      { brand: "Acme", navigation: [], sections },
+      h("p", null, "Body"),
+    );
+  assert.match(
+    shell({ label: "Sections", variant: "segmented", items }),
+    /<nav data-m-component="TabNav" class="m-tab-nav m-stacked-sections" aria-label="Sections" data-variant="segmented">/,
+  );
+  assert.match(
+    shell({ label: "Sections", items }),
+    /class="m-tab-nav m-stacked-sections" aria-label="Sections" data-variant="pills"/,
+  );
+});
