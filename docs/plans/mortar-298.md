@@ -1,6 +1,6 @@
 # #298: inline code for emails
 
-Status: tests and plan only, waiting for Ray's review. Parent: #294.
+Status: tests and plan approved by Ray on 7 December 2026. Implementation starts once #304 merges. Parent: #294.
 
 Nothing on `main` does this today. `EmailCode` is a large block for a one-time code, and Hive finds no `EmailInlineCode` in any indexed repository.
 
@@ -21,10 +21,12 @@ Add `EmailInlineCode`, a `<code>` element with inline styles, for a slug, an ID 
   | -------------- | ------------------ | -------- |
   | `theme.sunken` | `theme.background` | Fill     |
   | `theme.ink`    | `theme.text`       | Text     |
+  | (not in issue) | `theme.border`     | Border   |
 
 - **Font:** `theme.mono` at `0.875em`, so it follows both `EmailText` sizes. The tests do not fix the size.
-- **Shape:** `2px 4px` padding and a 4px radius. Outlook for Windows ignores padding on inline text, so the fill is tighter there.
+- **Shape:** a 1px border, `2px 4px` padding and a 4px radius. Outlook for Windows ignores padding on inline text, so the fill is tighter there.
 - **Wrapping:** `word-break: break-word`.
+- **Direction:** always `dir="ltr"`, so punctuation stays in order in right-to-left emails.
 - **Muted text:** the code keeps the `text` colour inside `tone="muted"`.
 
 ### Why `word-break`
@@ -55,15 +57,16 @@ No template, theme or playground file changes.
 
 ## Tests
 
-In `tests/email.test.mjs`. All 7 are red because `EmailInlineCode` does not exist.
+In `tests/email.test.mjs`. All 8 are red because `EmailInlineCode` does not exist.
 
-1. `EmailInlineCode renders themed code inside a paragraph`: mono font, `background` fill, `text` colour, no class or CSS variable, in default and muted text. Each token has its own colour in the test, so using `sunken` or `ink` fails.
+1. `EmailInlineCode renders themed code inside a paragraph`: mono font, `background` fill, `text` colour, `border` border, no class or CSS variable, in default and muted text. Each token has its own colour in the test, so using `sunken` or `ink` fails.
 2. `inline code outside a shell uses the neutral theme`
 3. `inline code reads as plain words in the text part`: the whole sentence stays on one line.
 4. `inline code escapes markup`: `<b>`, `<script>`, `<img onerror>` and `<a href>` payloads.
 5. `a line break in inline code cannot start a new line of text`: the `\r\nBcc:` payload. Mortar writes no headers, so subject and From safety stay with the sending app.
 6. `long inline code can wrap`: the rule above, and the value is unchanged in both parts.
-7. `inline code's props type is exported`
+7. `inline code reads left to right in a right-to-left email`
+8. `inline code's props type is exported`
 
 There are no Playwright tests, because this is email markup with no front-end change.
 
@@ -77,11 +80,11 @@ Before the implementation PR is ready, every existing template is also rendered 
 
 The branding, product name, Reply-To and feature flag rules do not apply here: this component has no copy and sends nothing.
 
-## Decisions for Ray
+## Ray's decisions (7 December 2026)
 
-1. **Wrap or stay on one line?** The designer's Welcome email (`WelcomeEmail.tsx`) sets `white-space: nowrap` on its code. The issue says long values wrap. I recommend wrapping, because a long restaurant address would otherwise widen the email on a phone. The tests assume wrapping.
-2. **A border?** The designer's code also has a 1px border; the issue has only a fill. I recommend adding it with the `border` token. Callouts and the footer have the same `background` colour as the code, so without a border the fill does not show there. The tests accept either. If you approve it, I add one assertion.
-3. **Right-to-left emails.** Punctuation in a command or path can appear in the wrong order inside Arabic or Hebrew text. I recommend `dir="ltr"` on the `<code>`, with one test. It is not in the issue, so the tests do not require it.
+1. **Long values wrap**, with `word-break: break-word`. The designer's Welcome email keeps its code on one line, which would widen the email on a phone.
+2. **The code has a border**, using the `border` token. Callouts and the footer have the same `background` colour as the code, so the fill alone does not show there.
+3. **The code has `dir="ltr"`.**
 
 ## Hive
 

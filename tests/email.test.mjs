@@ -554,7 +554,8 @@ test("EmailInlineCode renders themed code inside a paragraph", async () => {
     assert.equal(style["background-color"], CODE_THEME.background);
     assert.equal(style.color, CODE_THEME.text);
     assert.match(style.padding ?? "", /^\d+px \d+px$/);
-    // Any other colour, such as a border, is a palette token too.
+    assert.equal(style.border, `1px solid ${CODE_THEME.border}`);
+    // Any other colour is a palette token too.
     for (const [colour] of attributes.matchAll(/#[\da-f]{3,8}\b/gi))
       assert.ok(
         [CODE_THEME.background, CODE_THEME.text, CODE_THEME.border].includes(
@@ -627,6 +628,21 @@ test("long inline code can wrap", async () => {
   // Nothing is inserted to make it wrap, so it copies as it is.
   assert.equal(content, value);
   assert.ok(text.includes(`Your address is ${value}. Keep it safe.`));
+});
+
+test("inline code reads left to right in a right-to-left email", async () => {
+  assert.ok(Email.EmailInlineCode, "EmailInlineCode is exported");
+  for (const dir of ["ltr", "rtl"]) {
+    const { html } = await renderEmail(
+      h(
+        EmailShell,
+        { preview: "x", dir },
+        h(EmailText, null, h(Email.EmailInlineCode, null, "/orders/#42!")),
+      ),
+    );
+    assert.match(html, new RegExp(`<html dir="${dir}"`));
+    assert.match(html, /<code(?= )[^>]* dir="ltr"[^>]*>\/orders\/#42!<\/code>/);
+  }
 });
 
 test("inline code's props type is exported", async () => {
