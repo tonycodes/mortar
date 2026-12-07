@@ -37,7 +37,7 @@ Colours come only from #295's tokens, through the components. Corners stay round
 | ------------------------------------ | -------------------------------------------------------------------------------------- |
 | Black square button                  | `primary` and `onPrimary` tokens, with `buttonShape="square"`                          |
 | Card with a 4px radius               | `cardShape="square"` (0), or the default 12px                                          |
-| 28px title                           | `headingSize="lg"`, once #297 (PR #305) merges                                         |
+| 28px title                           | `headingSize="lg"`, passed by the app                                                  |
 | "Your ordering link is `…`" snippet  | An entry in `links`, also below the button. `EmailInlineCode` works inside the message |
 | Bold account name, two paragraphs    | The app's own `EmailText` elements in `children`                                       |
 | "Questions? Reply or contact …" line | The app's `footer`. It replaces the default, so it must also say why the email came    |
@@ -59,7 +59,7 @@ No existing template, component or theme value changes.
 
 All of these were red before the implementation, because `Welcome` did not exist.
 
-**`tests/email.test.mjs`, 9 new tests:**
+**`tests/email.test.mjs`, 10 new tests:**
 
 1. `Welcome greets by product and lists its links`: runs with two product names, so neither can be hard-coded.
 2. `Welcome needs only a product, a message and an action`
@@ -70,6 +70,7 @@ All of these were red before the implementation, because `Welcome` did not exist
 7. `every value Welcome shows is text, never markup`: the `<script>`, `<img onerror>`, `<a href>` and `\r\nBcc:` payloads, in all eight places that show text.
 8. `Welcome's props type is exported`
 9. `Welcome makes a paragraph of text with values in it`: added after the review, and red with the string-only rule.
+10. `Welcome's title is 28px with headingSize lg, and 24px without`: added after #297 merged.
 
 **`Welcome` joins the shared fixtures**, which turned five more tests red:
 
@@ -88,8 +89,7 @@ The existing three still cover the other templates and are green again with `Wel
 
 ## Dependencies
 
-- #295 (PR #304), #296 (PR #303) and #298 (PR #312) are merged.
-- #297 (PR #305) is open. Nothing here needs it, and `headingSize` will reach `Welcome` through `EmailTemplateProps`. Both edit `tests/email.test.mjs`, `docs/email.md` and `CHANGELOG.md`, so expect small conflicts.
+- #295 (PR #304), #296 (PR #303), #297 (PR #305) and #298 (PR #312) are merged.
 - #300 (Billing) will add to the same files and test fixtures. Merge one at a time.
 - ordernow.dev #928 uses this template.
 
@@ -97,7 +97,7 @@ The existing three still cover the other templates and are green again with `Wel
 
 1. **A message with a name in it gets paragraph styling.** `<Welcome>Hi {name}.</Welcome>` gives React a list, not a string. `Welcome` wraps a list made only of text and numbers. `Notification` has the same problem, tracked in #317.
 2. **`productName` stays a prop.** Ordernow passes it from its own theme file. It is not added to `EmailTheme` here.
-3. **The 28px title is `headingSize="lg"`**, once #297 (PR #305) is merged.
+3. **The 28px title is `headingSize="lg"`**, from #297 (PR #305). The app passes it, and the default stays 24px as in every template.
 
 ## Rules that don't apply here
 

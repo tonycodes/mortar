@@ -1192,6 +1192,17 @@ test("every value Welcome shows is text, never markup", async () => {
   }
 });
 
+test("Welcome's title is 28px with headingSize lg, and 24px without", async () => {
+  for (const [props, size] of [
+    [{ headingSize: "lg" }, "font-size:28px;line-height:34px"],
+    [null, "font-size:24px;line-height:32px"],
+  ]) {
+    const { html } = await renderEmail(welcome(props));
+    const style = /<h1 style="([^"]*)"/.exec(html)?.[1] ?? "";
+    assert.ok(style.includes(size), style);
+  }
+});
+
 test("Welcome's props type is exported", async () => {
   const types = await readFile(
     new URL("../dist/email.d.ts", import.meta.url),
