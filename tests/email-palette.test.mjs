@@ -84,6 +84,7 @@ const emails = (theme) => ({
     h(Email.EmailText, null, h(Email.EmailLink, { href: HREF }, "A link")),
     h(Email.EmailButton, { href: HREF }, "A button"),
     h(Email.EmailCode, { code: "482913" }),
+    h(Email.EmailText, null, h(Email.EmailInlineCode, null, "hive-team")),
     h(Email.EmailCallout, { title: "Aside" }, "Callout copy"),
     h(Email.EmailDivider),
     h(Email.EmailSummary, summary),

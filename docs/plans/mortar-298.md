@@ -1,6 +1,6 @@
 # #298: inline code for emails
 
-Status: tests and plan approved by Ray on 7 December 2026. Implementation starts once #304 merges. Parent: #294.
+Status: tests and plan approved by Ray on 7 December 2026. Implemented after #304 merged. Parent: #294.
 
 Nothing on `main` does this today. `EmailCode` is a large block for a one-time code, and Hive finds no `EmailInlineCode` in any indexed repository.
 
@@ -45,8 +45,6 @@ Measured in Chromium, with a 120-letter value in `EmailShell` on a 375px screen:
 
 ## Files
 
-After review:
-
 - `src/email-components.tsx`: the component and its props type.
 - `src/email.ts`: both exports.
 - `docs/email.md`: a row in the components table.
@@ -57,7 +55,7 @@ No template, theme or playground file changes.
 
 ## Tests
 
-In `tests/email.test.mjs`. All 8 are red because `EmailInlineCode` does not exist.
+In `tests/email.test.mjs`. All 8 were red before the implementation, because `EmailInlineCode` did not exist.
 
 1. `EmailInlineCode renders themed code inside a paragraph`: mono font, `background` fill, `text` colour, `border` border, no class or CSS variable, in default and muted text. Each token has its own colour in the test, so using `sunken` or `ink` fails.
 2. `inline code outside a shell uses the neutral theme`
@@ -74,7 +72,7 @@ Before the implementation PR is ready, every existing template is also rendered 
 
 ## Dependencies
 
-- **#295 (PR #304, open) must merge first.** It adds the `background` and `text` tokens, the test that bans hex colours and the 4.5:1 contrast test for `text` on `background`. Without it the component does not compile and test 2 stays red.
+- **#295 (PR #304) merged first.** It adds the `background` and `text` tokens, the test that bans hex colours and the 4.5:1 contrast test for `text` on `background`.
 - #296 (PR #303) and #297 (PR #305) edit the same files. Expect small merge conflicts.
 - #299 (Welcome) can use this component for its code snippet.
 

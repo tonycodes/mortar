@@ -12,6 +12,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 - **Email palette**: `emailTheme(brand?, palette?)` takes an app's named email colours (`primary`, `primaryHover`, `onPrimary`, `link`, `heading`, `text`, `mutedText`, `border`, `background`, `surface`, `accent`), which win over the brand. `primaryHover` shows only in web previews, such as the playground's email preview. See [Transactional email](https://github.com/tonycodes/mortar/blob/main/docs/email.md#an-apps-palette).
 - **Square email buttons**: `EmailButton` `shape="square"`, or `buttonShape="square"` on `EmailShell` and every email template. A button's own `shape` wins, and `rounded` stays the default.
+- **`EmailInlineCode`**: a short piece of code inside an `EmailText` sentence, such as a slug, an ID or a command. Long values wrap, and it reads left to right in right-to-left emails too.
 - **Top bars: a brand menu, a Browse panel, segmented sections and a search after the brand**, all opt-in with default markup unchanged.
   - `Navbar` and `StackedShell` `brandMenu` (`{ label, header?, items }`, as AppShell's): the brand opens a menu instead of linking home, such as a list of locations, marked by up/down chevrons.
   - `Navbar` and `StackedShell` `browse` (`{ label?, icon?, sections }`): a button before the actions that opens every page in labelled columns, in a panel across the full width of the bar, under it, as in a command bar. Tab moves from the button into the panel; Escape (focus back on the button), a press outside the bar or a link close it.
