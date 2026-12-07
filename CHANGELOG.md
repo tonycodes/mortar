@@ -4,8 +4,14 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ## Unreleased
 
+### Breaking
+
+- **Email components read new theme token names.** This affects you only if you spread an email theme and override a colour by hand, such as `{ ...emailTheme(brand), ink: "#222" }`: overrides of `ink`, `muted` and `line` no longer change the email, and `sunken` no longer changes the page behind the card. Pass the colour in the palette instead: `emailTheme(brand, { text: "#222" })`. The new names are `heading` and `text` (were `ink`), `mutedText` (`muted`), `border` (`line`) and `background` (`sunken`). The old names are still on the theme, with the same values. TypeScript code that builds an `EmailTheme` object by hand must add the new fields. Emails themed with `emailTheme(brand)` are unchanged.
+
 ### Added
 
+- **Email palette**: `emailTheme(brand?, palette?)` takes an app's named email colours (`primary`, `primaryHover`, `onPrimary`, `link`, `heading`, `text`, `mutedText`, `border`, `background`, `surface`, `accent`), which win over the brand. `primaryHover` shows only in web previews, such as the playground's email preview. See [Transactional email](https://github.com/tonycodes/mortar/blob/main/docs/email.md#an-apps-palette).
+- **Square email buttons**: `EmailButton` `shape="square"`, or `buttonShape="square"` on `EmailShell` and every email template. A button's own `shape` wins, and `rounded` stays the default.
 - **Top bars: a brand menu, a Browse panel, segmented sections and a search after the brand**, all opt-in with default markup unchanged.
   - `Navbar` and `StackedShell` `brandMenu` (`{ label, header?, items }`, as AppShell's): the brand opens a menu instead of linking home, such as a list of locations, marked by up/down chevrons.
   - `Navbar` and `StackedShell` `browse` (`{ label?, icon?, sections }`): a button before the actions that opens every page in labelled columns, in a panel across the full width of the bar, under it, as in a command bar. Tab moves from the button into the panel; Escape (focus back on the button), a press outside the bar or a link close it.
@@ -161,6 +167,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.
 - **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.
 - **CommandPalette shows one focus ring.** Its field's `outline: none` lost to the kit-wide `:focus-visible` ring, so a second ring was drawn inside the field's row. The row keeps the ring and the field draws none.
 - **DocsShell's drawer styles no longer reach AppShell's drawer.** Both drawers used `.m-mobile-sidebar`, so DocsShell's link, group and current-page rules restyled AppShell's narrow-screen navigation, which then lost its current-page fill. DocsShell's drawer now carries its own `m-docs-drawer` class.
