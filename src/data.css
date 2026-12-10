@@ -800,6 +800,163 @@
     }
   }
 
+  /* == Kanban == */
+  /* scroll: columns side by side, scrolling the board (never the page) when
+     they do not fit. stack, and scroll under 640px: one column under another. */
+  .m-kanban {
+    /* Contains absolutely positioned descendants, such as the toggle's
+       visually hidden column name, so they scroll with the board instead of
+       widening the page. */
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .m-kanban-column {
+    display: flex;
+    flex: 1 0 15rem;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 15rem;
+    padding: 12px;
+    border-radius: var(--m-radius-lg);
+    background: var(--m-sunken);
+  }
+  .m-kanban[data-layout="stack"] {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: visible;
+  }
+  .m-kanban[data-layout="stack"] > .m-kanban-column {
+    flex: none;
+    min-width: 0;
+  }
+  @media (max-width: 639.98px) {
+    .m-kanban[data-layout="scroll"] {
+      flex-direction: column;
+      align-items: stretch;
+      overflow-x: visible;
+    }
+    .m-kanban[data-layout="scroll"] > .m-kanban-column {
+      flex: none;
+      min-width: 0;
+    }
+  }
+  .m-kanban-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .m-kanban-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    color: var(--m-ink);
+    font-size: var(--m-font-size);
+    font-weight: var(--m-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+  .m-kanban-count {
+    display: inline-flex;
+    justify-content: center;
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-surface);
+    color: var(--m-muted);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-kanban-toggle {
+    flex-shrink: 0;
+  }
+  .m-kanban-column-description,
+  .m-kanban-summary,
+  .m-kanban-empty {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 13px;
+  }
+  .m-kanban-empty {
+    padding: 16px 8px;
+    border: 1px dashed var(--m-line);
+    border-radius: var(--m-radius);
+    text-align: center;
+  }
+  .m-kanban-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .m-kanban-list[hidden] {
+    display: none;
+  }
+  /* Each card follows the brand's surface preset, like Card (foundation.css). */
+  .m-kanban-list > li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px;
+  }
+  .m-kanban-eyebrow {
+    margin: 0;
+    color: var(--m-muted);
+    font-size: 12px;
+    font-weight: var(--m-weight-medium);
+  }
+  .m-kanban-title {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: var(--m-ink);
+    font-weight: var(--m-weight-semibold);
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  :is(a, button).m-kanban-title {
+    cursor: pointer;
+  }
+  :is(a, button).m-kanban-title:hover {
+    text-decoration: underline;
+  }
+  .m-kanban-description {
+    color: var(--m-muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .m-kanban-badges,
+  .m-kanban-meta,
+  .m-kanban-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .m-kanban-meta {
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+  .m-kanban-actions {
+    gap: 8px;
+    margin-top: 4px;
+  }
+
   /* == DescriptionList == */
   .m-description-list {
     container: m-description-list / inline-size;

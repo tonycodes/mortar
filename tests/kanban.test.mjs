@@ -137,6 +137,35 @@ test("onSelect makes the title a button, href a link, neither plain text", () =>
   assert.match(markup, />Plain item</);
 });
 
+test("href wins over onSelect: the title is a link and onSelect is ignored", async () => {
+  let selected = 0;
+  const markup = board({
+    columns: [
+      {
+        id: "ready",
+        title: "Ready",
+        items: [
+          {
+            id: "both",
+            title: "Both given",
+            href: "#both",
+            onSelect: () => selected++,
+          },
+        ],
+      },
+    ],
+  });
+  assert.match(markup, /<a [^>]*href="#both"[^>]*>Both given<\/a>/);
+  assert.doesNotMatch(markup, /<button[^>]*>Both given</);
+  const types = await readFile(
+    new URL("../dist/kanban.d.ts", import.meta.url),
+    "utf8",
+  );
+  // The types say so, where an app author reads them.
+  assert.match(types, /onSelect[\s\S]*ignored[\s\S]*href|href[\s\S]*wins/i);
+  assert.equal(selected, 0);
+});
+
 test("the title is the item's only button or link; actions sit beside it, never inside", () => {
   const markup = board({ columns: [ready] });
   const item = markup.slice(

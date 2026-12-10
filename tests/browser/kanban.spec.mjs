@@ -5,7 +5,8 @@
 //  1. "Agent board" (layout scroll) with four columns:
 //     - Ready to claim: "Add search to GitDocs" (onSelect, eyebrow
 //       "GD-61 · GitDocs", badge "Gates 2/3", a "Claim" action) and
-//       "Fix table export" (href "#gd-62").
+//       "Fix table export" (href "#gd-62" and an onSelect, which href
+//       overrides).
 //     - In progress: a long title starting "Migrate every legacy billing
 //       export" with six badges and meta "Ana · moved 10:40", then
 //       "Write release notes" (onSelect).
@@ -90,6 +91,10 @@ test("an item's title is its one button or link; actions sit beside it", async (
     name: "Fix table export",
   });
   await expect(link).toHaveAttribute("href", "#gd-62");
+  // The fixture also gives this item onSelect: href wins, so it is ignored.
+  await link.click();
+  await expect(page).toHaveURL(/#gd-62$/);
+  await expect(root.getByRole("status")).toHaveText("Claimed GD-61");
 });
 
 test("Tab reaches every item's title and then its actions, in reading order", async ({

@@ -1,6 +1,13 @@
 # #321: Kanban, a board of labelled columns of item cards
 
-Status: plan and red tests, waiting for Ray's review. No implementation yet.
+Status: plan approved by Ray on 10 Dec 2026, and implemented.
+
+## Ray's decisions
+
+1. A: every title stays in the tab order, and the arrow keys are an accelerator.
+   2–7. As recommended below.
+2. `href` wins and `onSelect` is ignored when `href` is set. A test covers it, and the JSDoc on `KanbanItem` says so.
+3. A viewport media query (`max-width: 639.98px`), not a container query, because `foundation.css` has none and the issue says "under 640px".
 
 ## Hive result (scope `tonycodes/mortar`, main @ 016b94f, index `ready`, not stale)
 
@@ -98,3 +105,11 @@ roles and names; title versus actions, with select and claim callbacks; Tab orde
 **`tests/visual/kanban.spec.mjs`: 8 screenshots** (board, phone, expanded, keyboard focus × light and dark). They skip until a Linux baseline is accepted, and still render in candidates mode for the PR's visual evidence.
 
 Local runs, as briefed: `node --test tests/kanban.test.mjs tests/component-marker.test.mjs tests/test-contract.test.mjs` and `npx playwright test tests/browser/kanban.spec.mjs --project browser --workers=2`.
+
+## What changed from the plan in implementation
+
+- The Kanban CSS is in `src/data.css`, next to GridList (the Lists and tables family). `foundation.css` only gains `.m-kanban-list` in the list reset and `.m-kanban-list > li` in the card surface list.
+- `.m-kanban` is `position: relative`. Without it, the toggle's visually hidden column name (absolutely positioned) escaped the board's scroller and widened the page by 217px at 800px. The browser test "scroll layout … scrolls the board, not the page" caught this.
+- The manifest declares no `testing.states`. The browser spec covers empty, long, inverse and surface directly, because the shared `empty` state looks for "No records".
+- An empty column's list is `hidden`, like a collapsed one, so it is not announced as an empty list. Its empty content sits after the list.
+- `scripts/browser-selection.mjs` maps `src/kanban.tsx` and `src/data.css` to `tests/browser/kanban.spec.mjs`.

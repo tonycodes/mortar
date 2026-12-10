@@ -96,6 +96,7 @@ const EXTRA = {
     "tests/browser/shadow-root.spec.mjs",
   ],
   "src/print.tsx": ["tests/browser/print-root.spec.mjs"],
+  "src/kanban.tsx": ["tests/browser/kanban.spec.mjs"],
   "src/inspection.tsx": [
     "tests/browser/controls.spec.mjs",
     "tests/browser/playground.spec.mjs",
@@ -115,7 +116,12 @@ const STYLE = {
     "tests/browser/application.spec.mjs",
     "tests/browser/navbar-accent-contrast.spec.mjs",
   ],
-  "src/data.css": [COMPONENTS, "tests/browser/application.spec.mjs", PERF],
+  "src/data.css": [
+    COMPONENTS,
+    "tests/browser/application.spec.mjs",
+    "tests/browser/kanban.spec.mjs",
+    PERF,
+  ],
   "src/charts.css": [COMPONENTS],
   "src/calendar.css": [COMPONENTS],
   "src/marketing.css": [
