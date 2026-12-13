@@ -10,6 +10,8 @@ The fourteen email images (`email-<template>-375` and `email-<template>-600`, [#
 
 The two `email-billing` images ([#300](https://github.com/tonycodes/mortar/issues/300)) were rendered by [candidate run 47836273222](https://github.com/tonycodes/mortar/actions/runs/47836273222).
 
+The eight `kanban` images ([#321](https://github.com/tonycodes/mortar/issues/321)) show the agent board in light and dark: the board at 1280px (Done collapsed, Blocked empty), the phone stack at 390px, Done expanded, and keyboard focus moved onto a long title. They were rendered by [candidate run 48630869096](https://github.com/tonycodes/mortar/actions/runs/48630869096).
+
 ### AppShell-dark-1280
 
 ![AppShell-dark-1280](baselines/linux/AppShell-dark-1280.png)
@@ -73,3 +75,35 @@ The two `email-billing` images ([#300](https://github.com/tonycodes/mortar/issue
 ### PlanComparison-light-390
 
 ![PlanComparison-light-390](baselines/linux/PlanComparison-light-390.png)
+
+### kanban-board-dark
+
+![kanban-board-dark](baselines/linux/kanban-board-dark.png)
+
+### kanban-board-light
+
+![kanban-board-light](baselines/linux/kanban-board-light.png)
+
+### kanban-expanded-dark
+
+![kanban-expanded-dark](baselines/linux/kanban-expanded-dark.png)
+
+### kanban-expanded-light
+
+![kanban-expanded-light](baselines/linux/kanban-expanded-light.png)
+
+### kanban-focus-dark
+
+![kanban-focus-dark](baselines/linux/kanban-focus-dark.png)
+
+### kanban-focus-light
+
+![kanban-focus-light](baselines/linux/kanban-focus-light.png)
+
+### kanban-phone-dark
+
+![kanban-phone-dark](baselines/linux/kanban-phone-dark.png)
+
+### kanban-phone-light
+
+![kanban-phone-light](baselines/linux/kanban-phone-light.png)

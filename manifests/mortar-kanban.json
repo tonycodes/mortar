@@ -1,0 +1,35 @@
+{
+  "id": "mortar-kanban",
+  "logicalId": "kanban",
+  "name": "Kanban",
+  "description": "Mortar Kanban board: labelled columns of item cards (Ready, In progress, Blocked, Done) with counts, an empty state per column, controlled collapsing with a summary, status badges, one title button or link per card and inline actions beside it; arrow keys move between cards and columns.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Kanban",
+  "source": "src/kanban.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "label": "string (accessible name of the board region)",
+      "columns": "KanbanColumn[] where KanbanColumn is { id: string; title: string; description?: string; count?: number (default items.length); collapsed?: boolean (controlled); collapsedSummary?: string (shown instead of the items while collapsed); onToggleCollapsed?: () => void (renders a Show / Collapse button with aria-expanded and aria-controls); items: KanbanItem[]; empty?: ReactNode (default: a quiet Nothing here) } and KanbanItem is { id: string; title: string; eyebrow?: string; description?: ReactNode; badges?: { label: string; tone?: Tone }[]; meta?: ReactNode (no links or buttons); actions?: ReactNode (rendered beside the title, never inside it); onSelect?: () => void (makes the title a button; ignored when href is set); href?: string (makes the title a link; wins over onSelect) }",
+      "layout": "\"scroll\" | \"stack\" (default \"scroll\": columns side by side, scrolling the board sideways when they do not fit and stacking under 640px; stack: columns stacked at any width)",
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (column titles; default 3)",
+      "className": "string (layout only)"
+    },
+    "usage": "Import { Kanban } from @tonycodes-ui/mortar. Pass columns of items; open an item from its title (onSelect or href) and put one small Button in actions for an inline action such as Claim. Collapse is controlled: keep collapsed in state and flip it in onToggleCollapsed. Moves between columns happen through the app's own actions; there is no drag and drop.",
+    "avoid": "Do not lay out your own columns of Cards, nest links or buttons in the title, put links or buttons in meta, convey status by colour alone, or style .m-kanban classes.",
+    "accessibility": "The board is a region named by label; each column is a section named by its heading (with the count) and holds one list. Every title is in the tab order and its actions follow it. On a title, Arrow Up and Down move within the column, Arrow Left and Right move to the same position in the nearest column with items (clamped to its last item, skipping empty and collapsed columns), and Home and End go to the column's first and last item; there is no wrapping. The Show / Collapse button is named with the column title and reports aria-expanded on the list it controls. Badges always carry text.",
+    "dependencies": ["mortar-badge", "mortar-button"]
+  },
+  "preview": {
+    "source": "previews/KanbanPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-kanban",
+    "probe": "kanban",
+    "states": []
+  }
+}

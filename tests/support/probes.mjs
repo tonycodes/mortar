@@ -1111,6 +1111,37 @@ export const implementations = {
     await expect(dishes).toContainText("Margherita");
     await expect(dishes).not.toContainText("Blood orange soda");
   },
+  async kanban({ page, root }) {
+    // Kanban (#321): titles move with the arrow keys and a collapsed column
+    // opens from its toggle. tests/browser/kanban.spec.mjs covers the rest.
+    const board = root.getByRole("region", {
+      name: "Agent board",
+      exact: true,
+    });
+    const column = (name) =>
+      board.getByRole("region", { name: new RegExp(`^${name}\\b`) });
+    const first = column("Ready to claim").getByRole("button", {
+      name: "Add search to GitDocs",
+    });
+    await first.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      column("Ready to claim").getByRole("link", { name: "Fix table export" }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      column("In progress").getByRole("button", {
+        name: "Write release notes",
+      }),
+    ).toBeFocused();
+    const show = column("Done").getByRole("button", { name: "Show Done" });
+    await expect(show).toHaveAttribute("aria-expanded", "false");
+    await show.click();
+    await expect(
+      column("Done").getByRole("button", { name: "Collapse Done" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(column("Done").getByRole("listitem")).toHaveCount(3);
+  },
   async accordion({ page, root }) {
     const settings = root.locator(".m-card .m-accordion");
     const header = (name) => settings.getByRole("button", { name });

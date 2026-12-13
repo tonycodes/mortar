@@ -367,6 +367,15 @@ const factories = {
   HeaderSection: [() => html(UI.HeaderSection, { title: "About" })],
   Hero: [() => html(UI.Hero, { title: "Example", actions: [action] })],
   Input: [() => html(UI.Input, { label: "Name" })],
+  Kanban: [
+    () =>
+      html(UI.Kanban, {
+        label: "Board",
+        columns: [
+          { id: "ready", title: "Ready", items: [{ id: "a", title: "A" }] },
+        ],
+      }),
+  ],
   Kbd: [() => html(UI.Kbd, { keys: ["⌘K"] })],
   LinkCards: [
     () => html(UI.LinkCards, { items: [{ label: "Guide", href: "/g" }] }),
