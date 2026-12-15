@@ -12,8 +12,11 @@ permissions:
   contents: read
 
 jobs:
+  # Branch protection requires "Mortar baseline and browser checks". That name
+  # belongs to the gate job at the end, which passes only when this job and the
+  # visual job both pass, so the two can run side by side.
   quality:
-    name: Mortar baseline and browser checks
+    name: Mortar kit and browser checks
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -30,20 +33,18 @@ jobs:
         id: kit-check
         run: npm run check
       - run: npx playwright install --with-deps chromium
-      # Both suites serve the playground-dist that npm run check built.
+      # The suite serves the playground-dist that npm run check built.
       # Pull requests and main pushes run the specs the change affects.
       # workflow_dispatch, the nightly schedule, shared files, and an
       # unresolved base run the full suite (npm run test:browser).
+      # Pull requests stop at the first failure; other runs report every one.
       - name: Browser tests affected by this change
         env:
           MORTAR_PLAYGROUND_PREBUILT: "1"
+          MORTAR_MAX_FAILURES: ${{ github.event_name == 'pull_request' && '1' || '0' }}
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
         run: node scripts/run-affected-browser.mjs
-      - name: Compare curated visual baselines
-        run: npm run test:visual
-        env:
-          MORTAR_PLAYGROUND_PREBUILT: "1"
       # The GitHub Pages site: site/index.html at the root and the playground
       # under playground/. A relative base keeps the build valid at
       # https://mortar.tony.codes/ and on any later custom domain.
@@ -80,8 +81,6 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            visual-results/
-            visual-report/
           if-no-files-found: warn
           retention-days: 14
       - name: Review instructions
@@ -90,5 +89,53 @@ jobs:
           echo '## Component review' >> "$GITHUB_STEP_SUMMARY"
           echo 'Review this exact commit in the pull request. Download the playground artifact, extract it, and serve it locally with `python3 -m http.server 4340 --bind 127.0.0.1`. Open http://127.0.0.1:4340. Inspect the browser-report artifact for both-theme screenshots and accessibility results.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Artifacts contain untrusted contribution code. Use a separate browser profile; do not serve them on the production origin. GitHub maintainer review is the only review gate.' >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs beside the browser suite instead of after it, so a baseline mismatch
+  # reports in a few minutes. The playground build takes seconds, so this job
+  # builds its own copy rather than waiting for the quality job's.
+  visual:
+    name: Mortar visual baselines
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts
+      - run: npm run build:playground
+      - run: npx playwright install --with-deps chromium
+      - name: Compare curated visual baselines
+        run: npm run test:visual
+        env:
+          MORTAR_PLAYGROUND_PREBUILT: "1"
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mortar-visual-evidence-${{ github.sha }}
+          path: |
+            visual-results/
+            visual-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+  gate:
+    name: Mortar baseline and browser checks
+    needs: [quality, visual]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Both check jobs passed
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          VISUAL: ${{ needs.visual.result }}
+        run: |
+          echo "kit and browser checks: $QUALITY"
+          echo "visual baselines: $VISUAL"
+          test "$QUALITY" = success && test "$VISUAL" = success
 
 # No package-publishing or deployment credentials belong in this workflow.

@@ -32,9 +32,10 @@ const violations = (results) =>
     nodes: v.nodes.map((n) => n.target),
   }));
 /**
- * WCAG 2.1 A/AA axe checks of the whole page. With a scope, the scoped region
- * is checked first; the whole-page pass then catches landmark and naming
- * problems outside the component.
+ * WCAG 2.1 A/AA axe checks of the whole page. The whole-page pass already
+ * covers the scoped region, so a passing page is scanned once. Only when it
+ * finds violations does a scoped pass run, so the failure still says whether
+ * the component itself or the page around it broke the rule.
  */
 export async function accessibility(page, scope, { exclude = [] } = {}) {
   const build = () => {
@@ -46,9 +47,16 @@ export async function accessibility(page, scope, { exclude = [] } = {}) {
     for (const selector of exclude) builder.exclude(selector);
     return builder;
   };
-  if (scope)
-    expect(violations(await build().include(scope).analyze())).toEqual([]);
-  expect(violations(await build().analyze())).toEqual([]);
+  const whole = violations(await build().analyze());
+  if (whole.length && scope)
+    expect(
+      violations(await build().include(scope).analyze()),
+      `axe violations inside ${scope}`,
+    ).toEqual([]);
+  expect(
+    whole,
+    scope ? `axe violations on the page around ${scope}` : "axe violations",
+  ).toEqual([]);
 }
 /**
  * WCAG contrast ratio of two computed `rgb()`/`rgba()` colours (alpha
