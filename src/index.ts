@@ -181,6 +181,12 @@ export { PrintRoot } from "./print.js";
 export type { PrintRootProps } from "./print.js";
 export { Kanban } from "./kanban.js";
 export type { KanbanProps, KanbanColumn, KanbanItem } from "./kanban.js";
+export { Workbench } from "./workbench.js";
+export type {
+  WorkbenchProps,
+  WorkbenchGroup,
+  WorkbenchItem,
+} from "./workbench.js";
 export { MockWindow, ChatPreview } from "./showcase.js";
 export { Carousel } from "./carousel.js";
 export type { ChatMessage } from "./showcase.js";
