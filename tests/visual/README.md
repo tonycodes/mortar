@@ -12,6 +12,8 @@ The two `email-billing` images ([#300](https://github.com/tonycodes/mortar/issue
 
 The eight `kanban` images ([#321](https://github.com/tonycodes/mortar/issues/321)) show the agent board in light and dark: the board at 1280px (Done collapsed, Blocked empty), the phone stack at 390px, Done expanded, and keyboard focus moved onto a long title. They were rendered by [candidate run 48630869096](https://github.com/tonycodes/mortar/actions/runs/48630869096).
 
+The six `workbench` images ([#334](https://github.com/tonycodes/mortar/pull/334)) show the support queue in light and dark: the list beside the detail at 1280px, the phone stack at 390px, and the detail reached by a keyboard pick on a phone. They were rendered by [candidate run 49559285335](https://github.com/tonycodes/mortar/actions/runs/49559285335).
+
 ### AppShell-dark-1280
 
 ![AppShell-dark-1280](baselines/linux/AppShell-dark-1280.png)
@@ -107,3 +109,27 @@ The eight `kanban` images ([#321](https://github.com/tonycodes/mortar/issues/321
 ### kanban-phone-light
 
 ![kanban-phone-light](baselines/linux/kanban-phone-light.png)
+
+### workbench-phone-dark
+
+![workbench-phone-dark](baselines/linux/workbench-phone-dark.png)
+
+### workbench-phone-light
+
+![workbench-phone-light](baselines/linux/workbench-phone-light.png)
+
+### workbench-picked-dark
+
+![workbench-picked-dark](baselines/linux/workbench-picked-dark.png)
+
+### workbench-picked-light
+
+![workbench-picked-light](baselines/linux/workbench-picked-light.png)
+
+### workbench-wide-dark
+
+![workbench-wide-dark](baselines/linux/workbench-wide-dark.png)
+
+### workbench-wide-light
+
+![workbench-wide-light](baselines/linux/workbench-wide-light.png)

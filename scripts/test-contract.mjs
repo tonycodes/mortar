@@ -40,6 +40,7 @@ export const probes = Object.freeze({
   Rating: "rating",
   Tabs: "tabs",
   Kanban: "kanban",
+  Workbench: "workbench",
   Accordion: "accordion",
   SegmentedControl: "segmented",
   AppearanceControl: "appearance",

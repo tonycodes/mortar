@@ -1,0 +1,42 @@
+{
+  "id": "mortar-workbench",
+  "logicalId": "workbench",
+  "name": "Workbench",
+  "description": "Mortar workbench: a list-and-detail (master-detail, split view) layout for queues, inboxes and review screens. A grouped list of rows with a second line, a trailing slot and optional links sits beside the picked item's detail, with its title, trailing slot, actions and content. The list stays in view and scrolls on its own when wide; when narrow the detail sits under it, with a button back to the list.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Workbench",
+  "source": "src/workbench.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "label": "string (accessible name of the list, a navigation landmark)",
+      "groups": "WorkbenchGroup[] where WorkbenchGroup is { label: string (visible heading); description?: string (a line under it); items: WorkbenchItem[] } and WorkbenchItem is { id: string (unique across groups); title: string; description?: string (one line, cut off when it does not fit); trailing?: ReactNode (no links or buttons); href?: string (makes the row a link; wins over onSelect) }",
+      "current": "string (id of the item whose detail is shown; its row is marked aria-current)",
+      "onSelect": "(id: string) => void (called for a picked row without an href)",
+      "title": "string (heading of the detail, which also names its region; without it there is no detail and the list takes the full width)",
+      "trailing": "ReactNode (beside the detail's title, e.g. a Badge)",
+      "actions": "ReactNode (Buttons or ActionLinks under the detail's title)",
+      "children": "ReactNode (the detail's content)",
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (group labels and the detail's title; default 2)",
+      "backLabel": "string (default \"Back to list\"; the button shown when the detail sits under the list)",
+      "id": "string",
+      "className": "string (layout only)"
+    },
+    "usage": "Import { Workbench } from @tonycodes-ui/mortar. Keep the picked id in state or the URL, pass it as current (default to the first item so the detail is never blank) and change it in onSelect. Pass the matching item's title, trailing, actions and children. Rows with an href navigate instead: use them when each item has its own route. Set --m-sticky-top on an ancestor to the height of a fixed app header. With nothing to list, show an EmptyState instead.",
+    "avoid": "Do not put links or buttons in a row's trailing slot, use it for site navigation (Sidebar, TabNav) or for choosing a form value (Listbox, RadioGroup), move focus yourself after a pick, or style .m-workbench classes.",
+    "accessibility": "The list is a navigation landmark named by label, with one list per group named by its heading and description. The current row has aria-current (page on a link, true on a button). The detail is a region named by its title. Below 1024px, picking a row scrolls to the detail and focuses it, and the back button returns focus to the current row; wider, focus stays on the row. Only a pick moves focus, never the first render or a change the app makes.",
+    "dependencies": ["mortar-button"]
+  },
+  "preview": {
+    "source": "previews/WorkbenchPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-workbench",
+    "probe": "workbench",
+    "states": []
+  }
+}

@@ -97,6 +97,7 @@ const EXTRA = {
   ],
   "src/print.tsx": ["tests/browser/print-root.spec.mjs"],
   "src/kanban.tsx": ["tests/browser/kanban.spec.mjs"],
+  "src/workbench.tsx": ["tests/browser/workbench.spec.mjs"],
   "src/inspection.tsx": [
     "tests/browser/controls.spec.mjs",
     "tests/browser/playground.spec.mjs",
@@ -120,6 +121,7 @@ const STYLE = {
     COMPONENTS,
     "tests/browser/application.spec.mjs",
     "tests/browser/kanban.spec.mjs",
+    "tests/browser/workbench.spec.mjs",
     PERF,
   ],
   "src/charts.css": [COMPONENTS],

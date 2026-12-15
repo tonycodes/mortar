@@ -1142,6 +1142,23 @@ export const implementations = {
     ).toHaveAttribute("aria-expanded", "true");
     await expect(column("Done").getByRole("listitem")).toHaveCount(3);
   },
+  async workbench({ page, root }) {
+    // Picking a row with the keyboard marks it current and shows its detail.
+    // tests/browser/workbench.spec.mjs covers the rest.
+    const list = root.getByRole("navigation", {
+      name: "Requests",
+      exact: true,
+    });
+    const row = list.getByRole("button", { name: /^Desk lamp/ });
+    await expect(row).not.toHaveAttribute("aria-current");
+    await row.focus();
+    await page.keyboard.press("Enter");
+    await expect(row).toHaveAttribute("aria-current", "true");
+    await expect(list.locator("[aria-current]")).toHaveCount(1);
+    await expect(
+      root.getByRole("region", { name: "Desk lamp, wrong colour" }),
+    ).toContainText("received the black one");
+  },
   async accordion({ page, root }) {
     const settings = root.locator(".m-card .m-accordion");
     const header = (name) => settings.getByRole("button", { name });

@@ -687,6 +687,9 @@ const factories = {
   ThemeProvider: [() => html(UI.ThemeProvider, { scope: "container" }, "Body")],
   Toast: [() => html(UI.Toast, { title: "Saved" })],
   Toaster: [() => html(UI.Toaster, { items: [], onDismiss: noop })],
+  Workbench: [
+    () => html(UI.Workbench, { label: "Requests", groups: [], title: "Desk" }),
+  ],
 };
 
 // Dialogs mark their portalled dialog root, which the server does not render;
