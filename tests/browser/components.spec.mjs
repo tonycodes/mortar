@@ -7,6 +7,10 @@ import { obligations } from "../../scripts/test-contract.mjs";
 const { components } = JSON.parse(
   await readFile(new URL("../../catalog.json", import.meta.url), "utf8"),
 );
+// Over half the browser suite lives in this file and every test mounts its own
+// page, so spread its tests across all workers. Run serially, this one file set
+// the wall clock while the other workers sat idle.
+test.describe.configure({ mode: "parallel" });
 for (const component of components) {
   for (const theme of ["light", "dark"]) {
     test(`${component.export} ${theme}`, async ({ page }, info) => {
