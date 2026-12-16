@@ -113,6 +113,7 @@ const STYLE = {
     "tests/browser/interactions.spec.mjs",
   ],
   "src/application.css": [
+    "tests/browser/stacked-sections.spec.mjs",
     COMPONENTS,
     "tests/browser/application.spec.mjs",
     "tests/browser/navbar-accent-contrast.spec.mjs",
