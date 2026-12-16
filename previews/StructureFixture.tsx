@@ -500,7 +500,14 @@ export function StructureCase({ name }: { name: string }) {
                 icon: icons.calendar,
                 children: [
                   { label: "Revenue", href: "#revenue" },
-                  { label: "Retention", href: "#retention" },
+                  {
+                    label: "Retention",
+                    href: "#retention",
+                    children: [
+                      { label: "Weekly", href: "#retention-weekly" },
+                      { label: "Monthly", href: "#retention-monthly" },
+                    ],
+                  },
                 ],
               },
               {

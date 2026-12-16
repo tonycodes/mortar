@@ -16,7 +16,11 @@
       "homeHref": "string",
       "version": "ReactNode",
       "sections": "(LinkAction & { current?: boolean })[]",
-      "navigation": "ItemGroup<NavigationItem>[] ({ label; items }; items show icon and count, children become disclosures)",
+      "navigation": "ItemGroup<NavigationItem>[] ({ label; items }; items show icon and count; items with children nest at any depth: the title links to the page, with a button that shows or hides the pages under it)",
+      "openItems": "string[] (controlled: exactly these parents show their pages; each is an item's id, or its href, or for a parent without a page its labels joined with \"/\")",
+      "defaultOpenItems": "string[] (open at the start when openItems is not set; default the first level; the current page's parents open either way)",
+      "onOpenItemsChange": "(items: string[]) => void (when a parent is opened or closed; with openItems, also when the current page's parents need opening)",
+      "rememberOpenItems": "string (localStorage key that remembers what people open and close; not with openItems)",
       "toc": "{ id; label; current? }[]",
       "tocLabel": "string",
       "tocFooter": "ReactNode",
@@ -30,7 +34,7 @@
     },
     "usage": "Import { DocsShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
-    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states. The Menu button keeps its visible name and declares aria-haspopup=\"dialog\".",
+    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states. The Menu button keeps its visible name and declares aria-haspopup=\"dialog\". In nested navigation only the current page has aria-current=\"page\"; a parent holding it is marked visually, and opens whenever the current page moves. Each parent's button is named \"<label> pages\" and has aria-expanded.",
     "dependencies": ["mortar-button"]
   },
   "preview": {

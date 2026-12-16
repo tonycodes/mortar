@@ -17,15 +17,19 @@
       "workspace": "string",
       "homeHref": "string",
       "switcher": "ReactNode (a control under the brand, such as a workspace or location switcher)",
-      "navigation": "NavigationItem[] ({ label; href; current?; count?; icon?; children?: NavigationItem[] }; a parent with children is a disclosure whose own href is its first link)",
+      "navigation": "NavigationItem[] ({ label; href; current?; count?; icon?; id?; children?: NavigationItem[] }, nested at any depth; a parent's title links to its page, with a button that shows or hides the pages under it; href \"\" or \"#\" means it has no page and its title is the button)",
       "sections": "{ label: string; items: NavigationItem[] }[]",
+      "openItems": "string[] (controlled: exactly these parents show their pages; each is an item's id, or its href, or for a parent without a page its labels joined with \"/\")",
+      "defaultOpenItems": "string[] (open at the start when openItems is not set; default the first level; the current page's parents open either way)",
+      "onOpenItemsChange": "(items: string[]) => void (when a parent is opened or closed; with openItems, also when the current page's parents need opening)",
+      "rememberOpenItems": "string (localStorage key that remembers what people open and close; not with openItems)",
       "footer": "ReactNode",
       "label": "string",
       "className": "string"
     },
-    "usage": "Import { Sidebar } from @tonycodes-ui/mortar. Compose with the public typed props.",
+    "usage": "Import { Sidebar } from @tonycodes-ui/mortar. Compose with the public typed props. Open state of nested navigation (the same in AppShell and DocsShell): the first level starts open, or the parents in defaultOpenItems. Every parent of the current page opens on the first render and each time the current page moves, at any depth; people can close it again. Set rememberOpenItems to keep what people open and close across visits in this browser, or hold the list yourself with openItems and onOpenItemsChange.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
-    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states.",
+    "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states. In nested navigation only the current page has aria-current=\"page\"; a parent holding it is marked visually, and opens whenever the current page moves. Each parent's button is named \"<label> pages\" and has aria-expanded.",
     "dependencies": ["mortar-dropdown", "mortar-kbd", "mortar-search-trigger"]
   },
   "preview": {

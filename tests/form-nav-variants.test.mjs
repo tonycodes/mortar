@@ -170,11 +170,11 @@ test("navigation items with children render as disclosures, open when a child is
   });
   assert.match(
     markup,
-    /<details class="m-nav-group" open=""><summary>[^]*?Projects<\/summary><div class="m-nav-children"><a href="#projects"><span class="m-nav-marker" aria-hidden="true"><\/span>Projects<\/a><a href="#design" aria-current="page">/,
+    /<div class="m-nav-group" data-holds-current="true"><div class="m-nav-group-head"><a href="#projects"><span class="m-nav-marker" aria-hidden="true"><\/span>Projects<\/a><button[^>]*aria-expanded="true"[^>]*>[^]*?<div id="[^"]+" class="m-nav-children"><a href="#design" aria-current="page">/,
   );
   assert.match(
     markup,
-    /<details class="m-nav-group"><summary>[^]*?Reports<\/summary>/,
+    /<div class="m-nav-group"><div class="m-nav-group-head"><a href="#reports">[^]*?Reports<\/a><button/,
   );
   // Plain items and the AppShell default are unchanged.
   assert.match(

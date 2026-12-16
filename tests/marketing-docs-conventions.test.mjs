@@ -462,7 +462,7 @@ test("DocsShell groups use label and render item icon, count and children", () =
   );
   assert.match(
     markup,
-    /<details class="m-nav-group" open=""><summary>Domains<\/summary><div class="m-nav-children"><a href="\/domains">Domains<\/a><a href="\/dns" aria-current="page">DNS<\/a><\/div><\/details>/,
+    /<div class="m-nav-group" data-holds-current="true"><div class="m-nav-group-head"><a href="\/domains">Domains<\/a><button[^>]*aria-expanded="true"[^>]*aria-label="Domains pages">[^]*?<div id="[^"]+" class="m-nav-children"><a href="\/dns" aria-current="page">DNS<\/a><\/div><\/div>/,
   );
   // The visible "Menu" is the accessible name (WCAG label in name).
   const menu = markup.match(/<button[^>]*m-menu-trigger[^>]*>/)?.[0] ?? "";
