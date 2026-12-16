@@ -35,6 +35,7 @@ const PLAYGROUND_SPECS = [
 // Specs for a source file beyond the catalogue sweep of the components it declares.
 const EXTRA = {
   "src/primitives.tsx": [
+    "tests/browser/radio-names.spec.mjs",
     "tests/browser/controls.spec.mjs",
     "tests/browser/interactions.spec.mjs",
     "tests/browser/motion.spec.mjs",

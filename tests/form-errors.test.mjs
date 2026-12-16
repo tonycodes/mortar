@@ -45,10 +45,10 @@ test("Checkbox, Switch and RadioGroup keep their markup when the new props are u
       onChange() {},
       options: [
         { value: "a", label: "A" },
-        { value: "b", label: "B", description: "More" },
+        { value: "b", label: "B" },
       ],
     }),
-    '<fieldset data-m-component="RadioGroup" class="m-radio-group"><legend>Plan</legend><label class="m-radio-card"><input type="radio" name="plan" checked="" value="a"/><span><strong>A</strong></span></label><label class="m-radio-card"><input type="radio" name="plan" value="b"/><span><strong>B</strong><span>More</span></span></label></fieldset>',
+    '<fieldset data-m-component="RadioGroup" class="m-radio-group"><legend>Plan</legend><label class="m-radio-card"><input type="radio" name="plan" checked="" value="a"/><span><strong>A</strong></span></label><label class="m-radio-card"><input type="radio" name="plan" value="b"/><span><strong>B</strong></span></label></fieldset>',
   );
 });
 

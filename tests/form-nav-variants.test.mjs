@@ -68,7 +68,7 @@ test("RadioGroup keeps its list markup and adds grid and swatch layouts", () => 
   );
 });
 
-test("RadioGroup options take a picture, a tag and a foot line, spaced for their name; plain options are unchanged", () => {
+test("RadioGroup options take a picture, a tag and a foot line; plain options stay label over description", () => {
   const plain = html(RadioGroup, {
     label: "Plan",
     name: "plan",
@@ -78,7 +78,7 @@ test("RadioGroup options take a picture, a tag and a foot line, spaced for their
   });
   assert.match(
     plain,
-    /<span><strong>Pro<\/strong><span>For teams<\/span><\/span><\/label>/,
+    /<span><strong id="[^"]+">Pro<\/strong><span id="[^"]+">For teams<\/span><\/span><\/label>/,
   );
   const rich = html(RadioGroup, {
     label: "Layout",
@@ -104,7 +104,7 @@ test("RadioGroup options take a picture, a tag and a foot line, spaced for their
   );
   assert.match(
     rich,
-    /<span class="m-radio-title"><strong>Grouped<\/strong> <span class="m-radio-badge" data-tone="accent">Recommended<\/span><\/span> <span>Links in groups.<\/span> <span class="m-radio-meta">Best for: most stores<\/span>/,
+    /<span class="m-radio-title"><strong id="[^"]+">Grouped<\/strong> <span id="[^"]+" class="m-radio-badge" data-tone="accent">Recommended<\/span><\/span> <span id="[^"]+">Links in groups.<\/span> <span id="[^"]+" class="m-radio-meta">Best for: most stores<\/span>/,
   );
 });
 
