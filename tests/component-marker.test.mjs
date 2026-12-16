@@ -687,6 +687,10 @@ const factories = {
   ThemeProvider: [() => html(UI.ThemeProvider, { scope: "container" }, "Body")],
   Toast: [() => html(UI.Toast, { title: "Saved" })],
   Toaster: [() => html(UI.Toaster, { items: [], onDismiss: noop })],
+  PageTree: [
+    () =>
+      html(UI.PageTree, { label: "Pages", items: [{ id: "a", label: "A" }] }),
+  ],
   Workbench: [
     () => html(UI.Workbench, { label: "Requests", groups: [], title: "Desk" }),
   ],

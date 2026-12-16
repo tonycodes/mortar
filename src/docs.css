@@ -339,6 +339,146 @@
     color: var(--m-ink);
   }
 
+  /* == PageTree == */
+  .m-page-tree {
+    min-width: 0;
+    font-size: var(--m-font-size);
+  }
+  .m-page-tree ul ul {
+    margin-inline-start: 14px;
+    padding-inline-start: 6px;
+    border-inline-start: 1px solid var(--m-line);
+  }
+  .m-page-tree-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: max(34px, var(--m-touch-target));
+    padding-inline-end: 3px;
+    border-radius: var(--m-radius-sm);
+    color: var(--m-secondary);
+  }
+  .m-page-tree-row:hover {
+    background: var(--m-sunken);
+    color: var(--m-ink);
+  }
+  .m-page-tree-row:has(> [aria-current]) {
+    background: var(--m-selected);
+    color: var(--m-ink);
+    font-weight: var(--m-weight-medium);
+  }
+  .m-page-tree-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: var(--m-muted);
+  }
+  button.m-page-tree-toggle {
+    min-height: var(--m-touch-target);
+    cursor: pointer;
+  }
+  button.m-page-tree-toggle:hover {
+    color: var(--m-ink);
+  }
+  .m-page-tree-toggle > svg {
+    width: 14px;
+    height: 14px;
+    transition: rotate var(--m-duration-fast) var(--m-ease);
+  }
+  .m-page-tree-toggle:is([aria-expanded="false"], [data-open="false"]) > svg {
+    rotate: -90deg;
+  }
+  .m-page-tree-title {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    min-height: inherit;
+    padding: 0 4px 0 0;
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+  button.m-page-tree-title {
+    cursor: pointer;
+  }
+  .m-page-tree :is(.m-page-tree-title, .m-page-tree-toggle):focus-visible {
+    outline-offset: -2px;
+  }
+  .m-page-tree-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-page-tree-trailing {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .m-page-tree .m-page-tree-menu {
+    flex-shrink: 0;
+    width: 28px;
+    min-width: var(--m-touch-target);
+    height: 28px;
+    min-height: var(--m-touch-target);
+    padding: 0;
+  }
+  /* With a mouse the menu button shows on the row in use. It keeps its place,
+     so a row never moves, and it is always there for touch and the keyboard. */
+  @media (hover: hover) {
+    .m-page-tree-row:not(:hover, :focus-within)
+      > .m-page-tree-menu:not([data-open]) {
+      opacity: 0;
+    }
+  }
+  .m-page-tree-field {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 6px;
+    margin-inline-start: -7px;
+    border: 1px solid var(--m-line-strong);
+    border-radius: var(--m-radius-sm);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    font: inherit;
+  }
+  /* Dragging: the row being moved fades, and the place it would go is marked
+     by a line between rows, or a ring around the row it would go into. */
+  .m-page-tree-row[data-dragging] {
+    opacity: 0.5;
+  }
+  .m-page-tree-row[data-drop="inside"] {
+    outline: 2px solid var(--m-focus);
+    outline-offset: -2px;
+  }
+  .m-page-tree-row:is([data-drop="before"], [data-drop="after"])::after {
+    content: "";
+    position: absolute;
+    inset-inline: 4px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--m-focus);
+    pointer-events: none;
+  }
+  .m-page-tree-row[data-drop="before"]::after {
+    top: -1px;
+  }
+  .m-page-tree-row[data-drop="after"]::after {
+    bottom: -1px;
+  }
+
   /* == CodeTabs == */
   .m-code-tabs {
     margin: 0;

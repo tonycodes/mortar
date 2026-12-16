@@ -126,6 +126,8 @@ export type {
   FeatureGridItem,
   HeroImage,
 } from "./marketing.js";
+export { PageTree } from "./page-tree.js";
+export type { PageTreeProps, PageTreeItem, PageTreeMove } from "./page-tree.js";
 export { SegmentedControl, CodeBlock, PreviewFrame } from "./inspection.js";
 export {
   Avatar,

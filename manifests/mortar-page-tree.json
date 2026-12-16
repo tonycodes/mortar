@@ -1,0 +1,42 @@
+{
+  "id": "mortar-page-tree",
+  "logicalId": "page-tree",
+  "name": "PageTree",
+  "description": "Mortar page tree: a site's pages as an editable tree, nested to any depth, with drag to reorder, keyboard moves, inline rename and a menu of row actions, for an editor's sidebar.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "PageTree",
+  "source": "src/page-tree.tsx",
+  "capabilities": ["navigation", "action"],
+  "owner": "Mortar maintainers",
+  "kitId": "docs",
+  "contract": {
+    "props": {
+      "label": "string (names the tree, such as \"Pages\")",
+      "items": "PageTreeItem[] ({ id: string (unique in the tree); label: string; href?: string (without it the item is a group, whose title opens and closes it); current?: boolean; icon?: ReactNode; trailing?: ReactNode (at the end of the row, such as a status Badge); children?: PageTreeItem[] }, at any depth)",
+      "onMove": "(move: PageTreeMove) => void ({ id: string; parentId: string | null (null at the top level); index: number (among the new parent's children, counted without the page itself) }; turns on drag to reorder and the move actions)",
+      "onRename": "(id: string, label: string) => void (turns on inline rename; called with the trimmed label when it changed)",
+      "onAdd": "(parentId: string) => void (turns on \"Add page inside\")",
+      "onDelete": "(id: string) => void (turns on \"Delete\"; ask for confirmation here when it cannot be undone)",
+      "actions": "(item: PageTreeItem) => DropdownItem[] (more actions for a row's menu, such as Duplicate; labels must differ from the built-in ones)",
+      "openItems": "string[] (the ids of the open items; set it with onOpenItemsChange to control them)",
+      "defaultOpenItems": "string[] (the ids open at first)",
+      "onOpenItemsChange": "(ids: string[]) => void (every open id, after a person, an edit or going to a page changes them)",
+      "id": "string",
+      "className": "string (layout only: margins or width)"
+    },
+    "usage": "Import { PageTree } from @tonycodes-ui/mortar. Keep items in your app: each edit is a callback, and the tree shows the items you pass back, so a refused edit changes nothing. Leave out a callback to leave out that edit; without any, the tree is only for reading. A parent of the current page opens when you go to it. Put a button of your own beside the tree to add a top-level page.",
+    "avoid": "Do not use it for an app's navigation (Sidebar) or for source files (FileTree). Do not change items inside onMove without saving them.",
+    "accessibility": "Nested lists in a navigation landmark named by label, not role=\"tree\": every row's link, toggle and menu button is in the tab order. F2 renames; Alt with the up and down arrows reorders, towards the text moves into the page above, and back moves out. The row menu has the same edits, so nothing needs a drag. Focus follows a moved or renamed page, and goes to a neighbour after a delete. Moves, renames and deletes are announced once the new items show.",
+    "dependencies": ["mortar-dropdown"]
+  },
+  "preview": {
+    "source": "previews/PageTreePreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-page-tree",
+    "probe": "page-tree",
+    "states": []
+  }
+}
