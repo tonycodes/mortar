@@ -1030,32 +1030,66 @@
   .m-stacked-tabs .m-tab-nav ul {
     border-bottom: 0;
   }
+  /* With room for lines, links that don't fit wrap instead of being cut off.
+     Narrow screens scroll them on one line. */
+  @media (min-width: 901px) {
+    .m-stacked-tabs .m-tab-nav ul {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
   /* StackedShell sections: the sections as pills, then a rule, then the open
      section's tabs, in one row. */
   .m-stacked-tabs[data-sections] {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 0 33px;
     min-height: 52px;
   }
+  .m-stacked-sections {
+    padding-block: 3px;
+  }
+  /* The rule is drawn in the gap before the tabs. When they wrap to a line of
+     their own it falls in the row's side padding, which covers it. */
   .m-stacked-tabs[data-sections] > .m-tab-nav:not(.m-stacked-sections) {
-    min-width: 0;
-    padding-left: 16px;
-    border-left: 1px solid var(--m-line);
+    position: relative;
+  }
+  .m-stacked-tabs[data-sections] > .m-tab-nav:not(.m-stacked-sections)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -17px;
+    width: 1px;
+    background: var(--m-line);
+  }
+  .m-stacked-tabs[data-sections]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 20px;
+    background: var(--m-surface);
   }
   @media (max-width: 900px) {
     .m-stacked-tabs {
       padding: 0 16px;
     }
     .m-stacked-tabs[data-sections] {
-      flex-wrap: wrap;
       gap: 4px;
       padding-top: 8px;
     }
+    .m-stacked-sections {
+      padding-block: 0;
+    }
     .m-stacked-tabs[data-sections] > .m-tab-nav:not(.m-stacked-sections) {
       flex-basis: 100%;
-      padding-left: 0;
-      border-left: 0;
+    }
+    .m-stacked-tabs[data-sections]::after,
+    .m-stacked-tabs[data-sections]
+      > .m-tab-nav:not(.m-stacked-sections)::before {
+      content: none;
     }
   }
 
