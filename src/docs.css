@@ -97,6 +97,19 @@
     color: var(--m-muted);
     text-decoration: none;
   }
+  /* The aside slot, such as OnThisPage, which sticks under the fixed header. */
+  .m-docs-aside {
+    --m-sticky-top: 56px;
+    min-width: 0;
+    padding: 16px 20px 32px 0;
+  }
+  /* A link to a heading stops it below the fixed header. */
+  .m-docs-shell:not([data-layout="wide"])
+    > .m-docs-body
+    > main
+    :where(h2, h3, h4, h5, h6) {
+    scroll-margin-top: 72px;
+  }
   .m-docs-toc-footer {
     display: flex;
     flex-direction: column;
@@ -160,7 +173,8 @@
     .m-docs-body {
       grid-template-columns: 220px minmax(0, 1fr);
     }
-    .m-docs-toc {
+    .m-docs-toc,
+    .m-docs-aside {
       display: none;
     }
   }
@@ -214,6 +228,60 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
+  }
+
+  /* == OnThisPage == */
+  .m-on-this-page {
+    position: sticky;
+    /* Set --m-sticky-top to the height of a fixed header so the list sits below it. */
+    top: calc(var(--m-sticky-top, 0px) + 24px);
+    align-self: start;
+    max-height: calc(100vh - var(--m-sticky-top, 0px) - 48px);
+    max-height: calc(100dvh - var(--m-sticky-top, 0px) - 48px);
+    overflow-y: auto;
+    font-size: 13px;
+  }
+  .m-on-this-page > :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: var(--m-weight-semibold);
+  }
+  .m-on-this-page a {
+    display: block;
+    padding: 4px 0 4px 12px;
+    border-inline-start: 1px solid var(--m-line);
+    color: var(--m-muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .m-on-this-page li[data-depth="1"] > a {
+    padding-inline-start: 24px;
+  }
+  .m-on-this-page li[data-depth="2"] > a {
+    padding-inline-start: 36px;
+  }
+  .m-on-this-page a:hover {
+    color: var(--m-ink);
+  }
+  .m-on-this-page a:focus-visible {
+    outline-offset: -2px;
+  }
+  .m-on-this-page a[aria-current] {
+    border-inline-start-color: var(--m-ink);
+    color: var(--m-ink);
+    font-weight: var(--m-weight-medium);
+  }
+  .m-on-this-page-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--m-line);
+  }
+  .m-on-this-page-footer a {
+    padding: 0;
+    border: 0;
   }
 
   /* == Steps == */

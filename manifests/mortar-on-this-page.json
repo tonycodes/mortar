@@ -1,0 +1,37 @@
+{
+  "id": "mortar-on-this-page",
+  "logicalId": "on-this-page",
+  "name": "OnThisPage",
+  "description": "Mortar on this page: a table of contents (toc) for the current page that marks the heading in view as it scrolls (scroll spy). It sits beside the page in StackedShell, DocsShell or a column of your own.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "OnThisPage",
+  "source": "src/on-this-page.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "docs",
+  "contract": {
+    "props": {
+      "items": "OnThisPageItem[] ({ id: string (the heading's id on the page); label: string; level?: 1 | 2 | 3 | 4 | 5 | 6 (default 2; deeper headings are indented, up to two steps) }; without any, nothing shows)",
+      "label": "string (the visible heading, which names the list; default \"On this page\")",
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2)",
+      "current": "string (the id to mark; by default the list follows the page as it scrolls)",
+      "footer": "ReactNode (under the list, such as a link to edit the page)",
+      "id": "string",
+      "className": "string (layout only: margins or grid placement)"
+    },
+    "usage": "Import { OnThisPage } from @tonycodes-ui/mortar. Pass it to the aside of StackedShell or DocsShell. In a layout of your own, put it in a column that is as tall as the page, so it can stay on screen. Every item's id must be the id of a heading on the page. Set --m-sticky-top to the height of a fixed header, and give headings the same scroll-margin-top, so a link does not put a heading under it (DocsShell does both).",
+    "avoid": "Do not use it for links to other pages (Sidebar, TabNav), track the scroll position yourself, or pass DocsShell both toc and aside: aside wins.",
+    "accessibility": "A navigation landmark named by its heading. The heading in view has aria-current=\"location\"; the change is not announced. Links are ordinary links to headings. In StackedShell and DocsShell it is hidden under 1100px wide.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/OnThisPagePreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-on-this-page",
+    "probe": "on-this-page",
+    "states": []
+  }
+}

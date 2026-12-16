@@ -10,6 +10,8 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Added
 
+- **`OnThisPage`** (Documentation › Shell and navigation): the headings of the current page, with the one in view marked as the page scrolls, whether the window or a pane scrolls it. Deeper headings are indented, and a footer takes links such as "Edit this page". It stays on screen beside the page.
+- **`StackedShell` and `DocsShell` `aside`**: content beside the page, such as `OnThisPage`. In `DocsShell` it takes the place of `toc`. Markup without it is unchanged.
 - **`Workbench`** (Application › Lists and tables): a grouped list with the picked item's detail beside it, for queues, inboxes and review screens. Each row has a title, an optional second line, a trailing slot and an optional link, and the current one is marked `aria-current`. The detail has a title, a trailing slot, actions and any content. From 1024px the list stays in view and scrolls on its own. Below that the detail sits under the list: picking a row moves to it, and a "Back to list" button returns to that row. Set `--m-sticky-top` to the height of a fixed app header.
 - **`Kanban`** (Application › Lists and tables): a board of labelled columns of item cards, such as Ready, In progress, Blocked and Done. Each column has a count, an optional description, a quiet empty state, and controlled collapsing with a one-line summary and a Show / Collapse button. Each card has an eyebrow, a title that is its only button (`onSelect`) or link (`href`, which wins over `onSelect`), a description, status badges, meta and actions beside the title. Arrow keys move between cards and columns, and every title stays in the tab order. `layout="scroll"` (the default) scrolls the board sideways and stacks under 640px; `layout="stack"` always stacks. Cards follow the brand's surface preset, like `Card`. There is no drag and drop.
 - **`Billing` email template**: an invoice that is still due, with its number, period, summary, due date and a pay button. `Receipt` stays the template for a paid order.
@@ -174,6 +176,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **`DocsShell`**: a link to a heading no longer puts the heading under the fixed header.
 - **ThemeProvider `portal="contained"`: menus and flyouts opened a second time stay inside the container.** Headless UI removes a portal target once its last portal closes, and the next portal appended Mortar's overlay host to `<body>`, outside the container and its scoped styles, so a menu opened again rendered unstyled. The host now keeps a permanent hidden child, so it never empties. Its markup gains `<span hidden>`.
 - **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.
 - **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.

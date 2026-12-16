@@ -75,6 +75,7 @@ export const probes = Object.freeze({
   CodeInput: "code",
   AppShell: "navigation",
   DocsShell: "navigation",
+  OnThisPage: "on-this-page",
   MarketingHeader: "navigation",
   Navbar: "navbar",
   Sidebar: "sidebar",

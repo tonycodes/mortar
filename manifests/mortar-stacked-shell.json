@@ -27,7 +27,8 @@
       "context": "ReactNode (content beside the brand, such as Breadcrumbs)",
       "search": "NavbarSearch (see Navbar search: a magnifier before the actions, or a wide field, centred or straight after the brand)",
       "brandMenu": "{ label: string (the brand's accessible name, e.g. \"Switch location\"); header?: ReactNode (above the items, e.g. a \"Locations\" heading); items: DropdownItem[] } (the brand opens this menu instead of linking home, such as a list of locations, marked by up/down chevrons; as AppShell's brandMenu)",
-      "browse": "{ label?: string (the button's text and the panel's name; default \"Browse\"); icon?: ReactNode (before the button's text); sections: ItemGroup<FlyoutItem>[] (the pages, in labelled columns) } (a button before the actions that opens every page in a panel across the full width of the bar, under it, as in a command bar; Escape and a press outside close it; Tab moves from the button into the panel)"
+      "browse": "{ label?: string (the button's text and the panel's name; default \"Browse\"); icon?: ReactNode (before the button's text); sections: ItemGroup<FlyoutItem>[] (the pages, in labelled columns) } (a button before the actions that opens every page in a panel across the full width of the bar, under it, as in a command bar; Escape and a press outside close it; Tab moves from the button into the panel)",
+      "aside": "ReactNode (beside the page, such as OnThisPage; under 1100px wide it goes under the page, and OnThisPage is hidden)"
     },
     "usage": "Import { StackedShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

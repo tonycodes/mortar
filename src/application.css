@@ -1021,6 +1021,25 @@
   .m-stacked-shell > main:focus {
     outline: none;
   }
+  /* Content beside the page (aside), such as OnThisPage. */
+  .m-stacked-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 48px;
+  }
+  .m-stacked-columns > * {
+    min-width: 0;
+  }
+  @media (max-width: 1100px) {
+    .m-stacked-columns {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .m-stacked-aside:has(> .m-on-this-page:only-child),
+    .m-stacked-aside > .m-on-this-page {
+      display: none;
+    }
+  }
   /* A second row of page tabs under the bar; the row draws the full-width rule. */
   .m-stacked-tabs {
     padding: 0 24px;

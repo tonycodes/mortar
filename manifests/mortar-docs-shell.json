@@ -26,7 +26,8 @@
       "layout": "article | wide",
       "navigationLabel": "string",
       "logo": "ReactNode",
-      "className": "string (layout only: margins or grid placement)"
+      "className": "string (layout only: margins or grid placement)",
+      "aside": "ReactNode (beside the article in place of toc, such as OnThisPage; hidden under 1100px wide, as toc is)"
     },
     "usage": "Import { DocsShell } from @tonycodes-ui/mortar. Compose with the public typed props.",
     "avoid": "Do not copy implementations, override central colours or grant component approval.",

@@ -126,6 +126,8 @@ export type {
   FeatureGridItem,
   HeroImage,
 } from "./marketing.js";
+export { OnThisPage } from "./on-this-page.js";
+export type { OnThisPageProps, OnThisPageItem } from "./on-this-page.js";
 export { SegmentedControl, CodeBlock, PreviewFrame } from "./inspection.js";
 export {
   Avatar,
