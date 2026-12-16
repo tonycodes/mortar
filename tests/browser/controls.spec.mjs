@@ -847,20 +847,39 @@ test.describe("toast timeouts and stack cap", () => {
     duration: Infinity,
   }));
 
-  for (const tone of ["neutral", "danger"])
-    test(`a ${tone} toast dismisses itself after 5 seconds`, async ({
+  test("a toast dismisses itself after 5 seconds", async ({ page }) => {
+    await start(page);
+    await call(page, "add", { id: "a", title: "Saved" });
+    await expect(toasts(page)).toHaveCount(1);
+    await page.clock.runFor(4900);
+    await expect(toasts(page)).toHaveCount(1);
+    expect(await dismissed(page)).toEqual([]);
+    await page.clock.runFor(200);
+    await expect(toasts(page)).toHaveCount(0);
+    expect(await dismissed(page)).toEqual(["a"]);
+  });
+
+  test("a danger toast stays until dismissed, unless it has a duration", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(
       page,
-    }) => {
-      await start(page);
-      await call(page, "add", { id: "a", title: "Saved", tone });
-      await expect(toasts(page)).toHaveCount(1);
-      await page.clock.runFor(4900);
-      await expect(toasts(page)).toHaveCount(1);
-      expect(await dismissed(page)).toEqual([]);
-      await page.clock.runFor(200);
-      await expect(toasts(page)).toHaveCount(0);
-      expect(await dismissed(page)).toEqual(["a"]);
-    });
+      "add",
+      { id: "error", title: "Printer unavailable", tone: "danger" },
+      { id: "timed", title: "Try again", tone: "danger", duration: 2000 },
+      { id: "kept", title: "Conflict", tone: "danger", duration: Infinity },
+    );
+    await expect(toasts(page)).toHaveCount(3);
+    await page.clock.runFor(1900);
+    await expect(toasts(page)).toHaveCount(3);
+    await page.clock.runFor(200);
+    const kept = [/Printer unavailable/, /Conflict/];
+    await expect(toasts(page)).toHaveText(kept);
+    await page.clock.runFor(60_000);
+    await expect(toasts(page)).toHaveText(kept);
+    expect(await dismissed(page)).toEqual(["timed"]);
+  });
 
   test("a toast's duration overrides the default, and Infinity keeps it", async ({
     page,
@@ -929,6 +948,33 @@ test.describe("toast timeouts and stack cap", () => {
     await expect(toasts(page)).toHaveCount(1);
     await page.clock.runFor(200);
     await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test("focus left by a mouse click does not pause the stack", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(
+      page,
+      "add",
+      { id: "a", title: "First" },
+      { id: "b", title: "Second" },
+      { id: "c", title: "Third" },
+    );
+    await region(page).getByRole("button", { name: "Dismiss First" }).click();
+    await expect(toasts(page)).toHaveCount(2);
+    // Dismissing moved focus to the next toast, without a focus ring.
+    const next = region(page).getByRole("button", { name: "Dismiss Second" });
+    await expect(next).toBeFocused();
+    expect(await next.evaluate((el) => el.matches(":focus-visible"))).toBe(
+      false,
+    );
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(5100);
+    await expect(toasts(page)).toHaveCount(0);
+    expect(await dismissed(page)).toEqual(["a", "b", "c"]);
+    // A timeout moves focus on too, never to the page body.
+    await expect(region(page)).toBeFocused();
   });
 
   test("a focused toast removed by the app does not leave the rest paused", async ({
@@ -1032,6 +1078,23 @@ test.describe("toast timeouts and stack cap", () => {
       [3, 4, 5, 6, 7].map((n) => new RegExp(`Toast ${n}`)),
     );
     expect(await status.textContent()).toBe(announced);
+  });
+
+  test("a toast held back by the cap keeps counting down", async ({ page }) => {
+    await start(page);
+    await call(page, "add", { id: "old", title: "Old toast" });
+    await expect(toasts(page)).toHaveCount(1);
+    await page.clock.runFor(1000);
+    await call(page, "add", ...eight.slice(0, 5));
+    const five = [1, 2, 3, 4, 5].map((n) => new RegExp(`Toast ${n}`));
+    await expect(toasts(page)).toHaveText(five);
+    await page.clock.runFor(3900);
+    expect(await dismissed(page)).toEqual([]);
+    await page.clock.runFor(200);
+    await expect.poll(() => dismissed(page)).toEqual(["old"]);
+    // Room appears, and the expired toast does not come back.
+    await call(page, "remove", "t5");
+    await expect(toasts(page)).toHaveText(five.slice(0, 4));
   });
 
   test("the cap never removes the toast that holds focus", async ({ page }) => {

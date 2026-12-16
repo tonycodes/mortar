@@ -33,6 +33,11 @@ export interface ToastItem {
   secondaryAction?: ToastAction;
   /** Avatar or icon shown instead of the tone icon, e.g. who replied. */
   leading?: ReactNode;
+  /**
+   * Milliseconds before Toaster dismisses the toast: 5000 by default, and no
+   * limit for a danger toast. Infinity keeps any toast until it is dismissed.
+   */
+  duration?: number;
 }
 
 const glyph: Record<Tone, ReactNode> = {
@@ -52,7 +57,7 @@ export function Toast({
   leading,
   secondaryAction,
   className,
-}: Omit<ToastItem, "id"> & {
+}: Omit<ToastItem, "id" | "duration"> & {
   /** Shows a dismiss button. Focus then moves to the next control, never to the page body. */
   onDismiss?: () => void;
   className?: string;
@@ -150,10 +155,92 @@ const spoken = (items: ToastItem[]) =>
     .map((item) => [item.title, item.description].filter(Boolean).join(". "))
     .join(". ");
 
+const TOAST_DURATION = 5000;
+const MAX_TOASTS = 5;
+/** setTimeout fires at once for a longer delay, so it counts as no limit. */
+const MAX_DELAY = 2 ** 31 - 1;
+
+/** The newest toasts, always including the one that holds focus. */
+function capped(items: ToastItem[], focused: string | undefined) {
+  const newest = items.slice(-MAX_TOASTS);
+  const held = items.slice(0, -MAX_TOASTS).find((item) => item.id === focused);
+  return held ? [held, ...newest.slice(1)] : newest;
+}
+
+type Countdown = {
+  duration: number;
+  left: number;
+  since: number;
+  timer?: ReturnType<typeof setTimeout>;
+  expired?: boolean;
+};
+
 /**
- * Controlled toast region. The consumer owns the queue and timeouts. New
- * toasts are announced once, through two persistent live regions: danger
- * assertively, every other tone politely.
+ * Calls `onExpire` once for each item whose duration runs out. Countdowns
+ * belong to ids, so new item objects do not restart them; a new duration does.
+ * Pausing keeps the time each one has left.
+ */
+function useCountdowns(
+  items: ToastItem[],
+  paused: boolean,
+  onExpire: (id: string) => void,
+) {
+  const countdowns = useRef(new Map<string, Countdown>());
+  const expire = useRef(onExpire);
+  useEffect(() => {
+    expire.current = onExpire;
+  });
+  useEffect(() => {
+    const running = countdowns.current;
+    const current = new Set(items.map((item) => item.id));
+    running.forEach((countdown, id) => {
+      if (current.has(id)) return;
+      clearTimeout(countdown.timer);
+      running.delete(id);
+    });
+    for (const { id, tone, duration: set } of items) {
+      const duration = set ?? (tone === "danger" ? Infinity : TOAST_DURATION);
+      let countdown = running.get(id);
+      if (countdown?.duration !== duration) {
+        clearTimeout(countdown?.timer);
+        countdown = { duration, left: duration, since: 0 };
+        running.set(id, countdown);
+      }
+      const entry = countdown;
+      if (paused && entry.timer !== undefined) {
+        clearTimeout(entry.timer);
+        entry.timer = undefined;
+        entry.left -= Date.now() - entry.since;
+      } else if (
+        !paused &&
+        entry.timer === undefined &&
+        !entry.expired &&
+        entry.left <= MAX_DELAY
+      ) {
+        entry.since = Date.now();
+        entry.timer = setTimeout(() => {
+          entry.timer = undefined;
+          entry.expired = true;
+          expire.current(id);
+        }, entry.left);
+      }
+    }
+  }, [items, paused]);
+  useEffect(() => {
+    const running = countdowns.current;
+    return () => {
+      running.forEach((countdown) => clearTimeout(countdown.timer));
+      running.clear();
+    };
+  }, []);
+}
+
+/**
+ * Controlled toast region. The consumer owns the queue; Toaster calls
+ * `onDismiss` when a toast is dismissed or its `duration` runs out, which
+ * hover and keyboard focus pause. It shows the five newest toasts and holds
+ * older ones back, still counting down. New toasts are announced once, through
+ * two persistent live regions: danger assertively, every other tone politely.
  */
 export function Toaster({
   items,
@@ -174,7 +261,10 @@ export function Toaster({
   // exit has finished; `shown` is what the last render drew.
   const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
   const shown = useRef<ShownToast[]>([]);
-  const rendered = withLeaving(items, shown.current, gone);
+  const [hovered, setHovered] = useState(false);
+  // The toast that holds focus, and whether that focus came from the keyboard.
+  const [focus, setFocus] = useState<{ id: string; visible: boolean }>();
+  const rendered = withLeaving(capped(items, focus?.id), shown.current, gone);
   const finish = (id: string) =>
     setGone((previous) => new Set(previous).add(id));
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
@@ -205,6 +295,30 @@ export function Toaster({
     const pending = timers.current;
     return () => pending.forEach((timer) => clearTimeout(timer));
   }, []);
+  // No leave or blur event comes from an element that was removed, so check
+  // again when the list changes.
+  useEffect(() => {
+    const section = region.current;
+    if (!section) return;
+    const { activeElement } = section.getRootNode() as Document | ShadowRoot;
+    if (hovered && !section.matches(":hover")) setHovered(false);
+    if (
+      focus &&
+      (!section.contains(activeElement) ||
+        !items.some((item) => item.id === focus.id))
+    )
+      setFocus(undefined);
+  }, [items, rendered.length]);
+  const dismiss = (id: string) => {
+    const section = region.current;
+    const index = shown.current.findIndex((entry) => entry.item.id === id);
+    const toast = section?.querySelector(":scope > ol")?.children[index];
+    // A no-op unless the toast holds focus.
+    if (toast)
+      focusAway(toast as HTMLElement, { scope: section, fallback: section });
+    onDismiss(id);
+  };
+  useCountdowns(items, hovered || !!focus?.visible, dismiss);
   const [announcement, setAnnouncement] = useState({
     polite: "",
     assertive: "",
@@ -233,14 +347,28 @@ export function Toaster({
       className={cx("m-toaster", className)}
       aria-label={label}
       tabIndex={-1}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
     >
       <ol>
-        {rendered.map(({ item: { id, ...item }, leaving }) => (
+        {rendered.map(({ item: { id, duration: _, ...item }, leaving }) => (
           <li
             key={id}
             data-closed={leaving || undefined}
             inert={leaving || undefined}
             aria-hidden={leaving || undefined}
+            onFocus={(event) =>
+              setFocus({ id, visible: event.target.matches(":focus-visible") })
+            }
+            onBlur={(event) => {
+              // Moving within a toast, or switching window, keeps its focus.
+              const root = event.currentTarget.getRootNode() as Document;
+              if (
+                !event.currentTarget.contains(event.relatedTarget) &&
+                root.activeElement !== event.target
+              )
+                setFocus(undefined);
+            }}
             onTransitionEnd={(event) => {
               if (leaving && event.target === event.currentTarget) {
                 clearTimeout(timers.current.get(id));
@@ -249,18 +377,7 @@ export function Toaster({
               }
             }}
           >
-            <Toast
-              {...item}
-              onDismiss={() => {
-                const section = region.current;
-                const toast = section?.ownerDocument.activeElement?.closest(
-                  "li",
-                ) as HTMLElement | null | undefined;
-                if (section && toast && section.contains(toast))
-                  focusAway(toast, { scope: section, fallback: section });
-                onDismiss(id);
-              }}
-            />
+            <Toast {...item} onDismiss={() => dismiss(id)} />
           </li>
         ))}
       </ol>

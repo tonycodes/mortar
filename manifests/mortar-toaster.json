@@ -2,7 +2,7 @@
   "id": "mortar-toaster",
   "logicalId": "toaster",
   "name": "Toaster",
-  "description": "Mortar foundation toaster: a controlled region of toasts that announces each new toast once, assertively for danger.",
+  "description": "Mortar foundation toaster: a controlled region of toasts that announces each new toast once, assertively for danger, dismisses each after its duration and shows the five newest.",
   "stack": "react-tailwind",
   "package": "@tonycodes-ui/mortar",
   "export": "Toaster",
@@ -12,8 +12,8 @@
   "kitId": "foundation",
   "contract": {
     "props": {
-      "items": "ToastItem[]",
-      "onDismiss": "(id: string) => void (focus moves to the next toast, else the region)",
+      "items": "ToastItem[] (each takes an optional duration in ms: default 5000, or no limit for tone danger; Infinity keeps a toast until dismissed. Hover and keyboard focus pause it. The five newest show; older ones are held back, still counting down)",
+      "onDismiss": "(id: string) => void (called when a toast is dismissed or times out; remove it from items. Focus moves to the next toast, else the region)",
       "label": "string",
       "id": "string",
       "className": "string (on the root element)"

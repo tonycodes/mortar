@@ -10,6 +10,7 @@ export default function Preview() {
       id: "sent",
       title: "Order sent to the kitchen",
       tone: "success" as const,
+      duration: Infinity,
     },
   ]);
   const example = (
