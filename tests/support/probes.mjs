@@ -2280,6 +2280,28 @@ export const implementations = {
         .evaluate((el) => getComputedStyle(el).whiteSpace),
     ).toBe("nowrap");
   },
+  async media({ page, root }) {
+    const audio = root.locator("audio");
+    await expect(audio).toHaveAccessibleName("Listen to this page");
+    await expect(root.locator("video")).toHaveAccessibleName(
+      "A project's deployments",
+    );
+    // Both files load; a browser that cannot play one says so instead.
+    for (const player of [audio, root.locator("video")])
+      await expect
+        .poll(() => player.evaluate((el) => el.duration))
+        .toBeGreaterThan(1);
+    const words = root.getByText("Welcome to the docs. First,");
+    await expect(words).toBeHidden();
+    await root.locator("summary", { hasText: "Transcript" }).first().focus();
+    await page.keyboard.press("Enter");
+    await expect(words).toBeVisible();
+    // A link that is not media stays a link.
+    await expect(
+      root.getByRole("link", { name: "Mortar on GitHub" }),
+    ).toBeVisible();
+    await expect(root.locator("iframe")).toHaveCount(0);
+  },
   async sidebar({ page, root }) {
     const reports = root.locator("summary", { hasText: "Reports" });
     const revenue = root.getByRole("link", { name: "Revenue" });

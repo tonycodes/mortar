@@ -322,3 +322,15 @@ export function ImageMissing({ className }: { className?: string }) {
     </Icon>
   );
 }
+
+/** A loudspeaker, for something to listen to. */
+export function Speaker() {
+  return (
+    <Icon>
+      <Stroke
+        d="M3 8v4h3l4 3.5v-11L6 8H3zm10.5-.5a3.5 3.5 0 0 1 0 5m2.5-7.5a7 7 0 0 1 0 10"
+        width="1.5"
+      />
+    </Icon>
+  );
+}
