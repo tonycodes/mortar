@@ -157,6 +157,23 @@ test.describe("with motion", () => {
     expect(await transitions.take()).toContain("li:opacity");
     await expect(toasts.first()).toContainText("Deployed to production");
   });
+
+  test("a toast that times out eases out like a dismissed one", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2026-12-16T10:00:00Z") });
+    await page.goto("/?component=Toaster&theme=light");
+    await page.clock.pauseAt(new Date("2026-12-16T11:00:00Z"));
+    const copied = page
+      .locator(".m-toaster li")
+      .filter({ hasText: "Copied URL" });
+    await page.getByRole("button", { name: "Show toast" }).click();
+    await expect(copied).toHaveCSS("opacity", "1");
+    const transitions = await recordTransitions(page);
+    await page.clock.runFor(5100);
+    await expect(copied).toHaveCount(0);
+    expect(await transitions.take()).toContain("li:opacity");
+  });
 });
 
 test("reduced motion: overlays open and close with no transition", async ({

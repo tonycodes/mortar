@@ -1,4 +1,10 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import {
   ActionLink,
@@ -832,6 +838,42 @@ function ToasterCase() {
   );
 }
 
+// #178: an app-owned queue driven from the test through window.__toaster, so a
+// test can add, replace and remove toasts while the page's clock is paused.
+function TimedToasterCase() {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  // False makes an app that ignores onDismiss.
+  const removes = useRef(true);
+  const dismissed = useRef<string[]>([]);
+  useEffect(() => {
+    Object.assign(window, {
+      __toaster: {
+        dismissed: dismissed.current,
+        add: (...added: ToastItem[]) => setItems((list) => [...list, ...added]),
+        set: (next: ToastItem[]) => setItems(next),
+        remove: (id: string) =>
+          setItems((list) => list.filter((t) => t.id !== id)),
+        ignoreDismiss: () => {
+          removes.current = false;
+        },
+      },
+    });
+  }, []);
+  return (
+    <>
+      <Button>Outside</Button>
+      <Toaster
+        items={items}
+        onDismiss={(id) => {
+          dismissed.current.push(id);
+          if (removes.current)
+            setItems((list) => list.filter((t) => t.id !== id));
+        }}
+      />
+    </>
+  );
+}
+
 function NoticeCase() {
   const [shown, setShown] = useState(true);
   const [announced, setAnnounced] = useState(false);
@@ -997,6 +1039,13 @@ switch (scenario) {
     content = (
       <ThemeProvider appearance="light">
         <ToasterCase />
+      </ThemeProvider>
+    );
+    break;
+  case "toaster-timed":
+    content = (
+      <ThemeProvider appearance="light">
+        <TimedToasterCase />
       </ThemeProvider>
     );
     break;
