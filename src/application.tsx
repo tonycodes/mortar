@@ -39,6 +39,8 @@ import {
   LinkContent,
   NavGroups,
   NavTreeLinks,
+  holdsCurrent,
+  useNavTree,
   MobileNavDialog,
   TermList,
   cx,
@@ -47,18 +49,25 @@ import {
   sectionTone,
   useDomId,
   type FlyoutItem,
+  type NavOpenProps,
+  type NavTree,
   type OverlayPortal,
 } from "./internal.js";
 /**
  * A navigation link; `icon` replaces the default marker in the sidebar. With
- * `children` the item becomes a disclosure: its own `href` is the first link
- * inside it, and it opens when it or a child is current.
+ * `children` it also shows or hides the pages under it.
  */
 export interface NavigationItem extends LinkItem {
-  /** Sub-pages; the item becomes a disclosure, open when it or a child is current. */
+  /** Names the item in openItems; defaults to its href. */
+  id?: string;
+  /**
+   * Sub-pages, at any depth. The item's title links to its page, with a button
+   * beside it that shows or hides these; with href "" or "#" its title is the
+   * button. First-level items start open, and so do the current page's parents.
+   */
   children?: NavigationItem[];
 }
-export interface AppShellProps {
+export interface AppShellProps extends NavOpenProps {
   brand: string;
   /** Logo node shown in place of the placeholder brand mark. */
   logo?: ReactNode;
@@ -222,8 +231,6 @@ export interface AppShellTabBar {
  * parent is current when any page under it is.
  */
 function railItems(items: NavigationItem[]): NavigationItem[] {
-  const holdsCurrent = (item: NavigationItem): boolean =>
-    !!item.current || !!item.children?.some(holdsCurrent);
   return items.map(({ children, ...item }) =>
     children?.length
       ? { ...item, current: holdsCurrent({ ...item, children }) }
@@ -231,6 +238,7 @@ function railItems(items: NavigationItem[]): NavigationItem[] {
   );
 }
 function SidebarContent({
+  tree,
   brand,
   logo,
   workspace,
@@ -252,7 +260,9 @@ function SidebarContent({
   brandMenu,
   pins,
   filter,
-}: Omit<SidebarProps, "className" | "sections"> & {
+}: Omit<SidebarProps, "className" | "sections" | keyof NavOpenProps> & {
+  /** Which parents show their pages; the drawer shares the sidebar's. */
+  tree: NavTree;
   sections?: NavigationSection[];
   pins?: AppShellPins;
   filter?: AppShellFilter;
@@ -402,12 +412,14 @@ function SidebarContent({
           <>
             <NavTreeLinks
               items={links}
+              tree={tree}
               marker
               onNavigate={onNavigate}
               labelled={rail}
             />
             <NavGroups
               groups={groups}
+              tree={tree}
               marker
               onNavigate={onNavigate}
               labelled={rail}
@@ -585,8 +597,6 @@ function PanelSidebar({
   label?: string;
   search?: AppShellSearch;
 }) {
-  const holdsCurrent = (item: NavigationItem): boolean =>
-    !!item.current || !!item.children?.some(holdsCurrent);
   const currentIndex = sections.findIndex((section) =>
     section.items.some(holdsCurrent),
   );
@@ -686,7 +696,7 @@ function PanelSidebar({
     </>
   );
 }
-export interface SidebarProps {
+export interface SidebarProps extends NavOpenProps {
   brand?: string;
   logo?: ReactNode;
   workspace?: string;
@@ -704,13 +714,27 @@ export interface SidebarProps {
   className?: string;
 }
 /** Vertical application navigation; AppShell composes the same content. */
-export function Sidebar({ className, ...props }: SidebarProps) {
+export function Sidebar({
+  className,
+  openItems,
+  defaultOpenItems,
+  onOpenItemsChange,
+  rememberOpenItems,
+  ...props
+}: SidebarProps) {
+  const tree = useNavTree(
+    [
+      ...props.navigation,
+      ...(props.sections ?? []).flatMap((group) => group.items),
+    ],
+    { openItems, defaultOpenItems, onOpenItemsChange, rememberOpenItems },
+  );
   return (
     <div
       {...componentRoot("Sidebar")}
       className={cx("m-sidebar-panel", className)}
     >
-      <SidebarContent {...props} />
+      <SidebarContent {...props} tree={tree} />
     </div>
   );
 }
@@ -730,6 +754,10 @@ export function AppShell({
   collapsedSections: collapsedSectionsProp,
   defaultCollapsedSections = [],
   onCollapsedSectionsChange,
+  openItems,
+  defaultOpenItems,
+  onOpenItemsChange,
+  rememberOpenItems,
   banner,
   header,
   title,
@@ -770,6 +798,10 @@ export function AppShell({
     if (collapsedSectionsProp === undefined) setCollapsedSectionsState(next);
     onCollapsedSectionsChange?.(next);
   };
+  const tree = useNavTree(
+    [...navigation, ...sections.flatMap((group) => group.items)],
+    { openItems, defaultOpenItems, onOpenItemsChange, rememberOpenItems },
+  );
   const [tipsHidden, setTipsHidden] = useState(false);
   const contentId = useDomId("m-content-");
   const navId = useDomId("m-sidebar-nav-");
@@ -810,6 +842,7 @@ export function AppShell({
     };
   }, [hasBanner]);
   const sidebar = {
+    tree,
     brandMenu,
     brand,
     logo,

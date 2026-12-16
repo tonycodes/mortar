@@ -15,10 +15,12 @@ import {
   cx,
   componentRoot,
   rovingIndex,
+  useNavTree,
+  type NavOpenProps,
   type OverlayPortal,
 } from "./internal.js";
 
-export interface DocsShellProps {
+export interface DocsShellProps extends NavOpenProps {
   className?: string;
   brand: string;
   /** Logo node shown in place of the placeholder brand mark. */
@@ -29,7 +31,7 @@ export interface DocsShellProps {
   homeHref?: string;
   version?: ReactNode;
   sections?: Pick<LinkItem, "label" | "href" | "current">[];
-  /** Groups of pages; items show their icon and count, and children become disclosures. */
+  /** Groups of pages; items show their icon and count, and an item with children shows or hides them. */
   navigation: ItemGroup<NavigationItem>[];
   toc?: { id: string; label: string; current?: boolean }[];
   tocLabel?: string;
@@ -49,6 +51,10 @@ export function DocsShell({
   version,
   sections = [],
   navigation,
+  openItems,
+  defaultOpenItems,
+  onOpenItemsChange,
+  rememberOpenItems,
   toc = [],
   tocLabel = "On this page",
   tocFooter,
@@ -58,9 +64,17 @@ export function DocsShell({
 }: DocsShellProps) {
   const [open, setOpen] = useState(false);
   const contentId = useId();
-  const tree = (
+  const tree = useNavTree(
+    navigation.flatMap((group) => group.items),
+    { openItems, defaultOpenItems, onOpenItemsChange, rememberOpenItems },
+  );
+  const pages = (
     <nav aria-label={navigationLabel}>
-      <NavGroups groups={navigation} onNavigate={() => setOpen(false)} />
+      <NavGroups
+        groups={navigation}
+        tree={tree}
+        onNavigate={() => setOpen(false)}
+      />
     </nav>
   );
   return (
@@ -106,7 +120,7 @@ export function DocsShell({
         </div>
       </header>
       <div className="m-docs-body">
-        <aside className="m-docs-nav">{tree}</aside>
+        <aside className="m-docs-nav">{pages}</aside>
         <main id={contentId} tabIndex={-1}>
           {children}
         </main>
@@ -134,7 +148,7 @@ export function DocsShell({
         title={brand}
         className="m-docs-drawer"
       >
-        {tree}
+        {pages}
       </MobileNavDialog>
     </div>
   );

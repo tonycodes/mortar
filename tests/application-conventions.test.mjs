@@ -413,7 +413,7 @@ test("SignInPanel keeps its status region mounted before success", () => {
   );
 });
 
-test("Sidebar keeps a parent's own link inside its disclosure", () => {
+test("Sidebar links a parent's title to its page, beside its disclosure button", () => {
   const markup = html(UI.Sidebar, {
     navigation: [
       {
@@ -426,7 +426,7 @@ test("Sidebar keeps a parent's own link inside its disclosure", () => {
   });
   assert.match(
     markup,
-    /<details class="m-nav-group" open=""><summary>[^]*?Reports<\/summary><div class="m-nav-children"><a href="#reports" aria-current="page">/,
+    /<div class="m-nav-group"><div class="m-nav-group-head"><a href="#reports" aria-current="page">[^]*?Reports<\/a><button type="button"[^>]*aria-label="Reports pages">[^]*?<div id="[^"]+" class="m-nav-children"><a href="#revenue">/,
   );
 });
 
@@ -493,7 +493,7 @@ test("AppShell: the icon rail keeps link names and folds disclosures into their 
     markup,
     /<a href="#menu" aria-current="page">.*?<span class="m-nav-label">Menu<\/span><\/a>/,
   );
-  assert.doesNotMatch(markup.split("</aside>")[0], /<details|#items/);
+  assert.doesNotMatch(markup.split("</aside>")[0], /m-nav-group-head|#items/);
   assert.match(markup, /<span class="m-nav-label">Offers<\/span>/);
   const toggle = markup.match(
     /<button type="button" class="m-rail-toggle"[^>]*>.*?<\/button>/,
@@ -511,7 +511,10 @@ test("AppShell: the icon rail keeps link names and folds disclosures into their 
   });
   assert.doesNotMatch(expanded, /data-collapsed/);
   assert.match(expanded, /<span class="m-nav-label">Shrink<\/span>/);
-  assert.match(expanded, /<details class="m-nav-group" open="">/);
+  assert.match(
+    expanded,
+    /<a href="#menu">[^]*?aria-expanded="true"[^>]*aria-label="Menu pages"/,
+  );
 });
 
 test("AppShell: a controlled collapsed state wins over defaultCollapsed", () => {

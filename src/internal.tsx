@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -728,6 +729,8 @@ export function TitledIntro(props: IntroProps) {
 
 /** A navigation link with optional sub-pages (NavigationItem's shape). */
 export interface NavTreeItem {
+  /** Names the item in openItems; defaults to its href. */
+  id?: string;
   label: string;
   href: string;
   current?: boolean;
@@ -736,75 +739,258 @@ export interface NavTreeItem {
   countTone?: "accent" | "danger";
   children?: NavTreeItem[];
 }
+/** Which disclosures of a navigation tree are open (Sidebar, AppShell, DocsShell). */
+export interface NavOpenProps {
+  /**
+   * The open items (controlled): exactly these parents show their pages. Each
+   * is an item's `id`, or its href, or, for a parent without a page (href ""
+   * or "#"), its labels joined with "/", such as "Team/People". Pair with
+   * onOpenItemsChange.
+   */
+  openItems?: string[];
+  /**
+   * The items open at the start when `openItems` is not set. By default the
+   * first level is open. The current page's parents open either way.
+   */
+  defaultOpenItems?: string[];
+  /**
+   * Called with the open items when a parent is opened or closed and, when
+   * `openItems` is set, when the current page's parents need opening.
+   */
+  onOpenItemsChange?: (items: string[]) => void;
+  /**
+   * Remembers what people open and close in this browser, under this
+   * localStorage key. Not with `openItems`.
+   */
+  rememberOpenItems?: string;
+}
+/** The open state of one navigation tree, shared by every copy of it on the page. */
+export interface NavTree {
+  isOpen: (key: string, depth: number) => boolean;
+  toggle: (key: string) => void;
+}
+/** A parent whose href is empty or "#" has no page of its own. */
+const hasPage = (item: NavTreeItem) => !!item.href && item.href !== "#";
+/** The item's name in openItems; `path` is its parents' labels, each with a "/". */
+const navKey = (item: NavTreeItem, path: string) =>
+  item.id ?? (hasPage(item) ? item.href : path + item.label);
+/** Whether the item or a page under it is the current one. */
+export const holdsCurrent = (item: NavTreeItem): boolean =>
+  !!item.current || !!item.children?.some(holdsCurrent);
+
+/** Reads remembered open items; anything else under the key counts as none. */
+function readOpenItems(key: string): Record<string, boolean> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "{}");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(
+      Object.entries(value).filter(([, open]) => typeof open === "boolean"),
+    );
+  } catch {
+    // Not JSON, or storage is blocked.
+    return {};
+  }
+}
+
 /**
- * Navigation links with icon and count. An item with children becomes a
- * disclosure, open when it or a child is current; its own page is the first
- * link inside.
+ * Remembers one choice beside the others. A parent opened for the current page
+ * is not a choice, so it is not saved: what people closed stays closed.
+ */
+function rememberOpenItem(key: string, item: string, open: boolean) {
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({ ...readOpenItems(key), [item]: open }),
+    );
+  } catch {
+    // Storage is blocked or full: the choice lasts until the page closes.
+  }
+}
+
+/**
+ * The open state of a navigation tree. Parents on the first level start open,
+ * or those in defaultOpenItems. Every parent of the current page opens on the
+ * first render and whenever the current page moves, at any depth; people can
+ * close it again, and what they open or close stays that way.
+ */
+export function useNavTree(
+  items: NavTreeItem[],
+  {
+    openItems,
+    defaultOpenItems,
+    onOpenItemsChange,
+    rememberOpenItems,
+  }: NavOpenProps,
+): NavTree {
+  const parents: { key: string; depth: number }[] = [];
+  /** The current page's parents, and itself when it has pages under it. */
+  const trail: string[] = [];
+  let current = "";
+  const walk = (list: NavTreeItem[], depth: number, path: string) => {
+    for (const item of list) {
+      const key = navKey(item, path);
+      if (item.current) current += `${key}\n`;
+      if (!item.children?.length) continue;
+      parents.push({ key, depth });
+      if (holdsCurrent(item)) trail.push(key);
+      walk(item.children, depth + 1, `${path}${item.label}/`);
+    }
+  };
+  walk(items, 0, "");
+  const opened = (keys: string[]) =>
+    Object.fromEntries(keys.map((key) => [key, true]));
+  // Only what differs from the default, so parents added later get it too.
+  const [chosen, setChosen] = useState<Record<string, boolean>>(() =>
+    opened(trail),
+  );
+  const [shownFor, setShownFor] = useState(current);
+  if (current !== shownFor) {
+    setShownFor(current);
+    setChosen({ ...chosen, ...opened(trail) });
+  }
+  const controlled = openItems !== undefined;
+  const storageKey = controlled ? undefined : rememberOpenItems;
+  // Before the first paint, so remembered items don't open and close in view.
+  useLayoutEffect(() => {
+    if (!storageKey) return;
+    const remembered = readOpenItems(storageKey);
+    setChosen((now) => ({ ...now, ...remembered, ...opened(trail) }));
+    // Only when the key changes: the trail is the one on that render.
+  }, [storageKey]);
+  useEffect(() => {
+    if (!openItems) return;
+    const missing = trail.filter((key) => !openItems.includes(key));
+    if (missing.length) onOpenItemsChange?.([...openItems, ...missing]);
+    // Only when the current page moves, so the app can close them again.
+  }, [current]);
+  const isOpen = (key: string, depth: number) =>
+    openItems
+      ? openItems.includes(key)
+      : (chosen[key] ??
+        (defaultOpenItems ? defaultOpenItems.includes(key) : depth === 0));
+  return {
+    isOpen,
+    toggle(key) {
+      const now = openItems ?? [
+        ...new Set(
+          parents
+            .filter((parent) => isOpen(parent.key, parent.depth))
+            .map((parent) => parent.key),
+        ),
+      ];
+      const open = now.includes(key);
+      if (!controlled) setChosen({ ...chosen, [key]: !open });
+      if (storageKey) rememberOpenItem(storageKey, key, !open);
+      onOpenItemsChange?.(
+        open ? now.filter((name) => name !== key) : [...now, key],
+      );
+    },
+  };
+}
+
+/**
+ * Navigation links with icon and count. An item with children is a
+ * disclosure: its title links to its page, with a button beside it that shows
+ * or hides the pages under it. Without a page of its own, its title is the
+ * button.
  */
 export function NavTreeLinks({
   items,
+  tree,
   marker = false,
   onNavigate,
   labelled = false,
+  depth = 0,
+  path = "",
 }: {
   items: NavTreeItem[];
+  tree: NavTree;
   /** Show the dot marker when an item has no icon (sidebar links). */
   marker?: boolean;
   onNavigate?: () => void;
   /** Wrap each label in its own element (the sidebar's icon rail). */
   labelled?: boolean;
+  depth?: number;
+  /** The parents' labels, each followed by "/". */
+  path?: string;
 }) {
-  const link = (item: NavTreeItem, key: string) => (
+  const childrenId = useDomId("m-nav-children-");
+  const content = (item: NavTreeItem) => (
+    <LinkContent
+      prefix="nav"
+      marker={marker}
+      icon={item.icon}
+      label={item.label}
+      count={item.count}
+      countTone={item.countTone}
+      labelled={labelled}
+    />
+  );
+  const link = (item: NavTreeItem, key?: string) => (
     <KitLink
       key={key}
       href={item.href}
-      aria-current={item.current ? "page" : undefined}
+      // One page is current: a parent also flagged, as by prefix matching,
+      // gives way to the page inside it.
+      aria-current={
+        item.current && !item.children?.some(holdsCurrent) ? "page" : undefined
+      }
       onClick={onNavigate}
     >
-      <LinkContent
-        prefix="nav"
-        marker={marker}
-        icon={item.icon}
-        label={item.label}
-        count={item.count}
-        countTone={item.countTone}
-        labelled={labelled}
-      />
+      {content(item)}
     </KitLink>
   );
   return (
     <>
       {items.map((item, index) => {
         const key = `${item.label}:${item.href}:${index}`;
-        return item.children?.length ? (
-          <details
+        if (!item.children?.length) return link(item, key);
+        const name = navKey(item, path);
+        const open = tree.isOpen(name, depth);
+        const disclosure = {
+          "aria-expanded": open,
+          "aria-controls": `${childrenId}-${index}`,
+          onClick: () => tree.toggle(name),
+        };
+        return (
+          <div
             key={key}
             className="m-nav-group"
-            open={
-              item.current ||
-              item.children.some((child) => child.current) ||
-              undefined
-            }
+            data-holds-current={item.children.some(holdsCurrent) || undefined}
           >
-            <summary>
-              <LinkContent
-                prefix="nav"
-                marker={marker}
-                icon={item.icon}
-                label={item.label}
-              />
-            </summary>
-            <div className="m-nav-children">
-              {item.href && link({ ...item, icon: undefined }, "parent")}
+            {hasPage(item) ? (
+              <div className="m-nav-group-head">
+                {link(item)}
+                <button
+                  type="button"
+                  className="m-nav-toggle"
+                  {...disclosure}
+                  aria-label={`${item.label} pages`}
+                >
+                  <ChevronDown />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="m-nav-parent" {...disclosure}>
+                {content(item)}
+                <ChevronDown />
+              </button>
+            )}
+            <div
+              id={`${childrenId}-${index}`}
+              className="m-nav-children"
+              hidden={!open}
+            >
               <NavTreeLinks
                 items={item.children}
+                tree={tree}
                 marker={marker}
                 onNavigate={onNavigate}
+                depth={depth + 1}
+                path={`${path}${item.label}/`}
               />
             </div>
-          </details>
-        ) : (
-          link(item, key)
+          </div>
         );
       })}
     </>
@@ -816,6 +1002,7 @@ export function NavTreeLinks({
  */
 export function NavGroups({
   groups,
+  tree,
   marker,
   onNavigate,
   labelled,
@@ -824,6 +1011,7 @@ export function NavGroups({
   onToggle,
 }: {
   groups: ItemGroup<NavTreeItem>[];
+  tree: NavTree;
   marker?: boolean;
   onNavigate?: () => void;
   /** Wrap each label in its own element (the sidebar's icon rail). */
@@ -842,6 +1030,7 @@ export function NavGroups({
         const links = (
           <NavTreeLinks
             items={group.items}
+            tree={tree}
             marker={marker}
             onNavigate={onNavigate}
             labelled={labelled}

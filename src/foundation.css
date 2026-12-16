@@ -2863,7 +2863,8 @@
     .m-sidebar nav a,
     .m-sidebar-panel nav a,
     .m-mobile-sidebar nav a,
-    .m-nav-group > summary,
+    .m-nav-toggle,
+    .m-nav-parent,
     .m-navbar > nav a,
     .m-flyout-trigger,
     .m-docs-nav nav a

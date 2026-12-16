@@ -2281,16 +2281,24 @@ export const implementations = {
     ).toBe("nowrap");
   },
   async sidebar({ page, root }) {
-    const reports = root.locator("summary", { hasText: "Reports" });
+    const reports = root.getByRole("button", { name: "Reports pages" });
     const revenue = root.getByRole("link", { name: "Revenue" });
-    await expect(revenue).toBeHidden();
+    const weekly = root.getByRole("link", { name: "Weekly" });
+    // The first level starts open and deeper levels closed.
+    await expect(revenue).toBeVisible();
+    await expect(weekly).toBeHidden();
     await reports.focus();
     await page.keyboard.press("Enter");
-    await expect(revenue).toBeVisible();
+    await expect(revenue).toBeHidden();
+    await expect(reports).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    await root.getByRole("button", { name: "Retention pages" }).click();
+    await expect(weekly).toBeVisible();
+    // A parent's title goes to its page.
+    await root.getByRole("link", { name: "Reports" }).click();
+    await expect(page).toHaveURL(/#reports$/);
     await revenue.click();
     await expect(page).toHaveURL(/#revenue$/);
-    await reports.click();
-    await expect(revenue).toBeHidden();
   },
   async network({ page, root }) {
     const drawing = root.locator(".m-network").first();

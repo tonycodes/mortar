@@ -110,15 +110,15 @@
     color: var(--m-muted);
   }
   :is(.m-docs-nav, .m-docs-drawer) nav a,
-  :is(.m-docs-nav, .m-docs-drawer) .m-nav-group > summary {
+  :is(.m-docs-nav, .m-docs-drawer) .m-nav-parent {
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  :is(.m-docs-nav, .m-docs-drawer) .m-nav-group > summary {
-    min-height: 0;
+  :is(.m-docs-nav, .m-docs-drawer) .m-nav-parent {
+    min-height: var(--m-touch-target);
     margin: 1px 0;
-    padding: 5px 10px;
+    padding: 5px 7px 5px 10px;
     border-radius: calc(var(--m-radius) * 0.75);
     color: var(--m-muted);
     font-weight: var(--m-weight-regular);

@@ -643,7 +643,12 @@
     color: var(--m-muted);
     --m-icon-size: 18px;
   }
-  :is(a:hover, a[aria-current="page"], summary:hover, .m-rail-toggle:hover)
+  :is(
+      a:hover,
+      a[aria-current="page"],
+      .m-nav-parent:hover,
+      .m-rail-toggle:hover
+    )
     > .m-nav-icon {
     color: inherit;
   }
@@ -670,31 +675,67 @@
     border-left: 1px solid var(--m-line);
     background: var(--m-surface);
   }
-  .m-nav-group > summary {
+  /* A parent: its title links to its page, with a button that shows or hides
+     the pages under it. Without a page, the title is the button. */
+  .m-nav-group-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .m-nav-group-head > a {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .m-nav-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    min-width: var(--m-touch-target);
+    min-height: var(--m-touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: var(--m-muted);
+    cursor: pointer;
+  }
+  .m-nav-parent {
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
     min-height: var(--m-control);
-    padding: 0 12px;
+    padding: 0 7px 0 12px;
+    border: 0;
     border-radius: calc(var(--m-radius) * 1.25);
+    background: none;
     color: var(--m-secondary);
+    font: inherit;
     font-size: var(--m-font-size);
     font-weight: var(--m-weight-medium);
+    text-align: start;
     cursor: pointer;
-    list-style: none;
   }
-  .m-nav-group > summary::-webkit-details-marker {
-    display: none;
+  :is(.m-nav-toggle, .m-nav-parent) > svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: rotate var(--m-duration-fast) var(--m-ease);
   }
-  .m-nav-group > summary::after {
-    content: "";
-    width: 7px;
-    height: 7px;
+  .m-nav-parent > svg {
     margin-left: auto;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: rotate(-45deg);
-    transition: transform var(--m-duration-fast) var(--m-ease);
+  }
+  .m-nav-parent > .m-nav-count + svg {
+    margin-left: 0;
+  }
+  :is(.m-nav-toggle, .m-nav-parent)[aria-expanded="false"] > svg {
+    rotate: -90deg;
+  }
+  :is(.m-nav-toggle, .m-nav-parent):hover {
+    background: var(--m-sunken);
+    color: var(--m-ink);
   }
   .m-nav-children {
     display: flex;
@@ -703,6 +744,9 @@
     margin: 2px 0 4px 18px;
     padding-left: 8px;
     border-left: 1px solid var(--m-line);
+  }
+  .m-nav-children[hidden] {
+    display: none;
   }
   :is(.m-sidebar, .m-mobile-sidebar, .m-sidebar-panel) nav a:hover {
     background: var(--m-sunken);
@@ -724,11 +768,9 @@
   [aria-current="page"] .m-nav-marker {
     background: currentColor;
   }
-  .m-nav-group[open] > summary::after {
-    transform: rotate(45deg);
-  }
-  .m-nav-group > summary:hover {
-    background: var(--m-sunken);
+  /* Where you are, also while the pages under it are hidden. */
+  .m-nav-group[data-holds-current] > .m-nav-group-head > a,
+  .m-nav-group[data-holds-current] > .m-nav-parent {
     color: var(--m-ink);
   }
   /* Collapse button and icon rail. In the rail each link keeps its name in
