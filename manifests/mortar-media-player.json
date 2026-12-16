@@ -1,0 +1,43 @@
+{
+  "id": "mortar-media-player",
+  "logicalId": "media-player",
+  "name": "MediaPlayer",
+  "description": "Mortar media player: a video or audio player for tutorials, docs and \"Listen to this page\". Files play in the browser's own player with captions and a transcript; YouTube, Vimeo and Loom links play in a sandboxed, privacy-friendly embed (iframe). Any other link shows as a link.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "MediaPlayer",
+  "source": "src/media.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "docs",
+  "contract": {
+    "props": {
+      "src": "string (a video or audio file over https or on your own site, or a YouTube, Vimeo or Loom link; any other link shows as a link)",
+      "label": "string (what it is, such as its title; the player's accessible name)",
+      "kind": "\"video\" | \"audio\" (for a file whose address has no extension, such as a signed link)",
+      "tracks": "MediaTrack[] ({ src: string (WebVTT); label: string; language: string; kind?: \"captions\" | \"subtitles\" }; files only; the first is on, and audio shows it under the player)",
+      "transcript": "ReactNode (the words, shown on request under the player)",
+      "transcriptLabel": "string (default \"Transcript\")",
+      "variant": "\"plain\" | \"listen\" (audio only: listen puts the player in a bar with its label; default plain)",
+      "meta": "string (a detail beside the label of variant=\"listen\", such as its length)",
+      "poster": "string (the picture a video file shows before it plays)",
+      "caption": "ReactNode (text under the player)",
+      "crossOrigin": "\"anonymous\" | \"use-credentials\" (for a file with tracks on another host, which must allow your site)",
+      "id": "string",
+      "className": "string (layout only: margins or grid placement)"
+    },
+    "usage": "Import { MediaPlayer } from @tonycodes-ui/mortar. Pass the link people paste as src; the player follows from it. For a page's audio version put variant=\"listen\" label=\"Listen to this page\" under the page's heading. A site with a Content-Security-Policy needs frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com, and media-src for its files' hosts.",
+    "avoid": "Do not write your own iframe or video element beside it, pass a link's raw address to an iframe, or leave out captions or a transcript for speech. Not for images.",
+    "accessibility": "Every player is named by label. Give speech captions (tracks) and a transcript; an embed's captions come from its provider. Audio shows its first track's words under the player as it plays. Nothing autoplays. A file that cannot be played is announced and linked.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/MediaPlayerPreview.tsx"
+  },
+  "testing": {
+    "profile": "control",
+    "target": ".m-media",
+    "probe": "media",
+    "states": []
+  }
+}

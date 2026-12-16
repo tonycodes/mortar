@@ -126,6 +126,8 @@ export type {
   FeatureGridItem,
   HeroImage,
 } from "./marketing.js";
+export { MediaPlayer } from "./media.js";
+export type { MediaPlayerProps, MediaTrack } from "./media.js";
 export { SegmentedControl, CodeBlock, PreviewFrame } from "./inspection.js";
 export {
   Avatar,

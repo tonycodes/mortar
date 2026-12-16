@@ -95,6 +95,7 @@ const EXTRA = {
     "tests/browser/brand-builder.spec.mjs",
     "tests/browser/shadow-root.spec.mjs",
   ],
+  "src/media.tsx": ["tests/browser/media.spec.mjs"],
   "src/print.tsx": ["tests/browser/print-root.spec.mjs"],
   "src/kanban.tsx": ["tests/browser/kanban.spec.mjs"],
   "src/workbench.tsx": ["tests/browser/workbench.spec.mjs"],
@@ -138,6 +139,7 @@ const STYLE = {
   ],
   "src/docs.css": [
     COMPONENTS,
+    "tests/browser/media.spec.mjs",
     "tests/browser/docs-keys.spec.mjs",
     "tests/browser/playground.spec.mjs",
   ],

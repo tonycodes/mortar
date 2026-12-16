@@ -57,6 +57,7 @@ export const probes = Object.freeze({
   FilterChip: "chip",
   PageFeedback: "feedback",
   CodeTabs: "code-tabs",
+  MediaPlayer: "media",
   SaveBar: "save",
   Toast: "toast",
   Toaster: "toast",
