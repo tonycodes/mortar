@@ -817,6 +817,255 @@ test("new toasts are announced once through persistent regions", async ({
   await expect(alert).toHaveText("Payment failed");
 });
 
+// #178: toasts time out on their own and the visible stack is capped. The page's
+// clock is paused, so time passes only through clock.runFor.
+test.describe("toast timeouts and stack cap", () => {
+  const region = (page) =>
+    page.getByRole("region", { name: "Notifications", exact: true });
+  // Toasts on screen, without one that is still easing out.
+  const toasts = (page) => region(page).locator("li:not([data-closed])");
+  const call = (page, method, ...args) =>
+    page.evaluate(
+      ([name, rest]) => window.__toaster[name](...rest),
+      [method, args],
+    );
+  const dismissed = (page) =>
+    page.evaluate(() => [...window.__toaster.dismissed]);
+  const pausedClock = async (page, go) => {
+    await page.clock.install({ time: new Date("2026-12-16T10:00:00Z") });
+    await go();
+    await page.clock.pauseAt(new Date("2026-12-16T11:00:00Z"));
+  };
+  const start = (page) =>
+    pausedClock(page, async () => {
+      await open(page, "toaster-timed");
+      await page.waitForFunction(() => window.__toaster);
+    });
+  const eight = Array.from({ length: 8 }, (_, i) => ({
+    id: `t${i + 1}`,
+    title: `Toast ${i + 1}`,
+    duration: Infinity,
+  }));
+
+  for (const tone of ["neutral", "danger"])
+    test(`a ${tone} toast dismisses itself after 5 seconds`, async ({
+      page,
+    }) => {
+      await start(page);
+      await call(page, "add", { id: "a", title: "Saved", tone });
+      await expect(toasts(page)).toHaveCount(1);
+      await page.clock.runFor(4900);
+      await expect(toasts(page)).toHaveCount(1);
+      expect(await dismissed(page)).toEqual([]);
+      await page.clock.runFor(200);
+      await expect(toasts(page)).toHaveCount(0);
+      expect(await dismissed(page)).toEqual(["a"]);
+    });
+
+  test("a toast's duration overrides the default, and Infinity keeps it", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(
+      page,
+      "add",
+      { id: "short", title: "Short", duration: 1000 },
+      { id: "default", title: "Default" },
+      { id: "long", title: "Long", duration: 10_000 },
+      { id: "sticky", title: "Sticky", duration: Infinity },
+    );
+    await expect(toasts(page)).toHaveCount(4);
+    await page.clock.runFor(1100);
+    await expect.poll(() => dismissed(page)).toEqual(["short"]);
+    await page.clock.runFor(4000);
+    await expect.poll(() => dismissed(page)).toEqual(["short", "default"]);
+    await page.clock.runFor(5000);
+    await expect
+      .poll(() => dismissed(page))
+      .toEqual(["short", "default", "long"]);
+    await page.clock.runFor(60_000);
+    await expect(toasts(page)).toHaveText([/Sticky/]);
+  });
+
+  test("hovering a toast pauses the stack, which then resumes with the time left", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(
+      page,
+      "add",
+      { id: "a", title: "First" },
+      { id: "b", title: "Second" },
+    );
+    await expect(toasts(page)).toHaveCount(2);
+    await page.clock.runFor(3000);
+    await toasts(page).first().hover();
+    await page.clock.runFor(60_000);
+    await expect(toasts(page)).toHaveCount(2);
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(1900);
+    await expect(toasts(page)).toHaveCount(2);
+    await page.clock.runFor(200);
+    await expect(toasts(page)).toHaveCount(0);
+    expect(await dismissed(page)).toEqual(["a", "b"]);
+  });
+
+  test("keyboard focus in a toast pauses it until focus leaves", async ({
+    page,
+  }) => {
+    await start(page);
+    await page.getByRole("button", { name: "Outside" }).focus();
+    await call(page, "add", { id: "a", title: "Saved" });
+    const dismiss = region(page).getByRole("button", { name: "Dismiss Saved" });
+    await expect(dismiss).toBeVisible();
+    await page.clock.runFor(3000);
+    await page.keyboard.press("Tab");
+    await expect(dismiss).toBeFocused();
+    await page.clock.runFor(60_000);
+    await expect(dismiss).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("button", { name: "Outside" })).toBeFocused();
+    await page.clock.runFor(1900);
+    await expect(toasts(page)).toHaveCount(1);
+    await page.clock.runFor(200);
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test("a focused toast removed by the app does not leave the rest paused", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(
+      page,
+      "add",
+      { id: "a", title: "First" },
+      { id: "b", title: "Second" },
+    );
+    const dismiss = region(page).getByRole("button", { name: "Dismiss First" });
+    await dismiss.focus();
+    await expect(dismiss).toBeFocused();
+    // The browser sends no blur for an element that is removed.
+    await call(page, "remove", "a");
+    await expect(toasts(page)).toHaveText([/Second/]);
+    await page.clock.runFor(5100);
+    await expect(toasts(page)).toHaveCount(0);
+    expect(await dismissed(page)).toEqual(["b"]);
+  });
+
+  test("a re-render keeps the countdown, and a new duration restarts it", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(page, "set", [{ id: "a", title: "Saved" }]);
+    await expect(toasts(page)).toHaveCount(1);
+    await page.clock.runFor(3000);
+    // New item objects and a new onDismiss, as an app that maps its queue makes.
+    await call(page, "set", [{ id: "a", title: "Saved again" }]);
+    await expect(toasts(page)).toHaveText([/Saved again/]);
+    await page.clock.runFor(2100);
+    await expect(toasts(page)).toHaveCount(0);
+
+    await call(page, "set", [
+      { id: "b", title: "Uploading", duration: Infinity },
+    ]);
+    await page.clock.runFor(60_000);
+    await expect(toasts(page)).toHaveText([/Uploading/]);
+    await call(page, "set", [{ id: "b", title: "Uploaded", duration: 2000 }]);
+    await expect(toasts(page)).toHaveText([/Uploaded/]);
+    await page.clock.runFor(1900);
+    await expect(toasts(page)).toHaveCount(1);
+    await page.clock.runFor(200);
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test("a timeout calls onDismiss once, even if the app keeps the toast", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(page, "ignoreDismiss");
+    await call(page, "set", [{ id: "a", title: "Kept" }]);
+    await expect(toasts(page)).toHaveCount(1);
+    await page.clock.runFor(5100);
+    await expect.poll(() => dismissed(page)).toEqual(["a"]);
+    await call(page, "set", [{ id: "a", title: "Kept still" }]);
+    await expect(toasts(page)).toHaveText([/Kept still/]);
+    await page.clock.runFor(60_000);
+    expect(await dismissed(page)).toEqual(["a"]);
+  });
+
+  test("a toast the app removes with its own timer is never reported again", async ({
+    page,
+  }) => {
+    await start(page);
+    await page.evaluate(() => {
+      window.__toaster.add(
+        { id: "app", title: "App timer" },
+        { id: "kit", title: "Kit timer" },
+      );
+      setTimeout(() => window.__toaster.remove("app"), 3000);
+    });
+    await expect(toasts(page)).toHaveCount(2);
+    await page.clock.runFor(3100);
+    await expect(toasts(page)).toHaveText([/Kit timer/]);
+    await page.clock.runFor(60_000);
+    await expect(toasts(page)).toHaveCount(0);
+    // GitDocs' onDismiss clears every toast when the id is no longer queued.
+    expect(await dismissed(page)).toEqual(["kit"]);
+  });
+
+  test("the stack shows the five newest toasts and keeps the rest queued", async ({
+    page,
+  }) => {
+    await start(page);
+    await call(page, "add", ...eight);
+    const status = region(page).getByRole("status");
+    await expect(status).toContainText("Toast 8");
+    await expect(toasts(page)).toHaveText(
+      [4, 5, 6, 7, 8].map((n) => new RegExp(`Toast ${n}`)),
+    );
+    // Held back, not dismissed: each is still announced, and shows again later.
+    await expect(status).toContainText("Toast 1.");
+    expect(await dismissed(page)).toEqual([]);
+    const announced = await status.textContent();
+    await call(page, "remove", "t8");
+    await expect(toasts(page)).toHaveText(
+      [3, 4, 5, 6, 7].map((n) => new RegExp(`Toast ${n}`)),
+    );
+    expect(await status.textContent()).toBe(announced);
+  });
+
+  test("the cap never removes the toast that holds focus", async ({ page }) => {
+    await start(page);
+    await call(page, "add", eight[0]);
+    const first = region(page).getByRole("button", { name: "Dismiss Toast 1" });
+    await page.getByRole("button", { name: "Outside" }).focus();
+    await expect(first).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(first).toBeFocused();
+    await call(page, "add", ...eight.slice(1));
+    await expect(toasts(page)).toHaveText(
+      [1, 5, 6, 7, 8].map((n) => new RegExp(`Toast ${n}`)),
+    );
+    await expect(first).toBeFocused();
+  });
+
+  test("the playground's Show toast button does not fill the page", async ({
+    page,
+  }) => {
+    await pausedClock(page, () => page.goto("/?component=Toaster&theme=light"));
+    const show = page.getByRole("button", { name: "Show toast" });
+    for (let i = 0; i < 8; i++) {
+      await show.click();
+      // The preview uses Date.now() as the id.
+      await page.clock.runFor(10);
+    }
+    await expect(toasts(page)).toHaveCount(5);
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(60_000);
+    await expect(toasts(page).filter({ hasText: "Copied URL" })).toHaveCount(0);
+  });
+});
+
 test("dismissing a notice moves focus to the next control", async ({
   page,
 }) => {
