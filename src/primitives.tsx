@@ -680,6 +680,7 @@ export function RadioGroup({
   className?: string;
 }) {
   const { messageId, describedBy } = useField({ id, hint, error });
+  const base = useDomId("m-radio-");
   return (
     <fieldset
       {...componentRoot("RadioGroup")}
@@ -694,64 +695,87 @@ export function RadioGroup({
         {required && <RequiredMark />}
       </legend>
       <FieldFeedback id={messageId} hint={hint} error={error} />
-      {options.map((o) => (
-        <label className="m-radio-card" key={o.value}>
-          <input
-            type="radio"
-            name={name}
-            value={o.value}
-            checked={value === o.value}
-            disabled={o.disabled}
-            required={required}
-            aria-invalid={error ? true : undefined}
-            onChange={() => onChange(o.value)}
-          />
-          {layout === "swatches" ? (
-            <Swatch color={o.swatch} label={o.label} />
-          ) : o.media || o.badge || o.meta ? (
-            <>
-              {o.media && (
-                <span className="m-radio-media" aria-hidden="true">
-                  {o.media}
-                </span>
-              )}
-              {/* Spaces between the parts keep the radio's name readable
-                  ("Grouped Recommended Links sorted …") where names are not
-                  computed from layout; the card's layout drops them. */}
-              <span>
-                <span className="m-radio-title">
-                  <strong>{o.label}</strong>
-                  {o.badge && (
+      {options.map((o, index) => {
+        // The label alone names the radio; the rest of the card describes it.
+        const part = (name: string) => `${base}-${index}-${name}`;
+        const described =
+          layout === "swatches"
+            ? []
+            : (["badge", "description", "meta"] as const).filter(
+                (key) => o[key],
+              );
+        return (
+          <label className="m-radio-card" key={o.value}>
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              disabled={o.disabled}
+              required={required}
+              aria-invalid={error ? true : undefined}
+              aria-labelledby={described.length ? part("label") : undefined}
+              aria-describedby={described.map(part).join(" ") || undefined}
+              onChange={() => onChange(o.value)}
+            />
+            {layout === "swatches" ? (
+              <Swatch color={o.swatch} label={o.label} />
+            ) : o.media || o.badge || o.meta ? (
+              <>
+                {o.media && (
+                  <span className="m-radio-media" aria-hidden="true">
+                    {o.media}
+                  </span>
+                )}
+                {/* Spaces keep the parts apart where the card is read as
+                  text; the card's layout drops them. */}
+                <span>
+                  <span className="m-radio-title">
+                    <strong id={described.length ? part("label") : undefined}>
+                      {o.label}
+                    </strong>
+                    {o.badge && (
+                      <>
+                        {" "}
+                        <span
+                          id={part("badge")}
+                          className="m-radio-badge"
+                          data-tone={o.badgeTone}
+                        >
+                          {o.badge}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  {o.description && (
                     <>
                       {" "}
-                      <span className="m-radio-badge" data-tone={o.badgeTone}>
-                        {o.badge}
+                      <span id={part("description")}>{o.description}</span>
+                    </>
+                  )}
+                  {o.meta && (
+                    <>
+                      {" "}
+                      <span id={part("meta")} className="m-radio-meta">
+                        {o.meta}
                       </span>
                     </>
                   )}
                 </span>
+              </>
+            ) : (
+              <span>
+                <strong id={described.length ? part("label") : undefined}>
+                  {o.label}
+                </strong>
                 {o.description && (
-                  <>
-                    {" "}
-                    <span>{o.description}</span>
-                  </>
-                )}
-                {o.meta && (
-                  <>
-                    {" "}
-                    <span className="m-radio-meta">{o.meta}</span>
-                  </>
+                  <span id={part("description")}>{o.description}</span>
                 )}
               </span>
-            </>
-          ) : (
-            <span>
-              <strong>{o.label}</strong>
-              {o.description && <span>{o.description}</span>}
-            </span>
-          )}
-        </label>
-      ))}
+            )}
+          </label>
+        );
+      })}
     </fieldset>
   );
 }
