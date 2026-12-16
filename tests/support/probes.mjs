@@ -2280,6 +2280,32 @@ export const implementations = {
         .evaluate((el) => getComputedStyle(el).whiteSpace),
     ).toBe("nowrap");
   },
+  async "page-tree"({ page, root }) {
+    // A page moves and is renamed by keyboard. tests/browser/page-tree.spec.mjs
+    // covers dragging, the row menu and the rest.
+    const tree = root.getByRole("navigation", { name: "Pages" });
+    const linux = tree.getByRole("link", { name: "On Linux" });
+    await expect(linux).toBeHidden();
+    await tree.getByRole("button", { name: "Install the CLI pages" }).click();
+    await linux.focus();
+    await page.keyboard.press("Alt+ArrowUp");
+    await expect(tree.getByRole("status")).toHaveText(
+      "Moved On Linux into Install the CLI, 1 of 2",
+    );
+    await expect(linux).toBeFocused();
+    await page.keyboard.press("F2");
+    await expect(
+      tree.getByRole("textbox", { name: "Rename On Linux" }),
+    ).toBeFocused();
+    await page.keyboard.type("On Debian");
+    await page.keyboard.press("Enter");
+    await expect(tree.getByRole("link", { name: "On Debian" })).toBeFocused();
+    // Without actions of the app's own, Delete is still set apart.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu").getByRole("separator")).toHaveCount(2);
+    await page.keyboard.press("Escape");
+  },
   async sidebar({ page, root }) {
     const reports = root.locator("summary", { hasText: "Reports" });
     const revenue = root.getByRole("link", { name: "Revenue" });

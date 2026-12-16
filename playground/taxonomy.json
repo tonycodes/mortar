@@ -275,6 +275,7 @@
           "thumbnail": "LinkCards",
           "components": [
             "DocsShell",
+            "PageTree",
             "SearchTrigger",
             "SearchDialog",
             "PagerLinks",
