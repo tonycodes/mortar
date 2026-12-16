@@ -2280,6 +2280,14 @@ export const implementations = {
         .evaluate((el) => getComputedStyle(el).whiteSpace),
     ).toBe("nowrap");
   },
+  async "on-this-page"({ page, root }) {
+    const list = root.getByRole("navigation", { name: "On this page" });
+    await list.getByRole("link", { name: "Set the token" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#guide-token$/);
+    await expect(root.locator("#guide-token")).toBeInViewport();
+    await expect(list.locator("[aria-current]")).toHaveCount(1);
+  },
   async sidebar({ page, root }) {
     const reports = root.locator("summary", { hasText: "Reports" });
     const revenue = root.getByRole("link", { name: "Revenue" });

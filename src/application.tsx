@@ -1066,6 +1066,11 @@ export interface StackedShellProps {
   search?: NavbarSearch;
   /** A button that opens every page in labelled columns across the bar (Navbar browse). */
   browse?: NavbarBrowse;
+  /**
+   * Content beside the page, such as OnThisPage. On narrow screens it goes
+   * under the page, except OnThisPage, which is hidden there as in DocsShell.
+   */
+  aside?: ReactNode;
   children: ReactNode;
   className?: string;
 }
@@ -1090,6 +1095,7 @@ export function StackedShell({
   context,
   search,
   browse,
+  aside,
   children,
   className,
 }: StackedShellProps) {
@@ -1132,7 +1138,14 @@ export function StackedShell({
       )}
       <main id={contentId} tabIndex={-1} data-width={width}>
         {header && <div className="m-stacked-header">{header}</div>}
-        {children}
+        {aside ? (
+          <div className="m-stacked-columns">
+            <div>{children}</div>
+            <div className="m-stacked-aside">{aside}</div>
+          </div>
+        ) : (
+          children
+        )}
       </main>
     </div>
   );

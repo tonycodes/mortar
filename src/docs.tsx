@@ -34,6 +34,11 @@ export interface DocsShellProps {
   toc?: { id: string; label: string; current?: boolean }[];
   tocLabel?: string;
   tocFooter?: ReactNode;
+  /**
+   * Content beside the article in place of `toc`, such as OnThisPage, which
+   * marks the heading in view. Hidden on narrow screens, as `toc` is.
+   */
+  aside?: ReactNode;
   search?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
@@ -52,6 +57,7 @@ export function DocsShell({
   toc = [],
   tocLabel = "On this page",
   tocFooter,
+  aside,
   search,
   actions,
   children,
@@ -110,22 +116,28 @@ export function DocsShell({
         <main id={contentId} tabIndex={-1}>
           {children}
         </main>
-        {toc.length > 0 && (
-          <aside className="m-docs-toc">
-            <nav aria-label={tocLabel}>
-              <h2>{tocLabel}</h2>
-              {toc.map((t) => (
-                <KitLink
-                  key={t.id}
-                  href={`#${t.id}`}
-                  aria-current={t.current ? "location" : undefined}
-                >
-                  {t.label}
-                </KitLink>
-              ))}
-            </nav>
-            {tocFooter && <div className="m-docs-toc-footer">{tocFooter}</div>}
-          </aside>
+        {aside ? (
+          <div className="m-docs-aside">{aside}</div>
+        ) : (
+          toc.length > 0 && (
+            <aside className="m-docs-toc">
+              <nav aria-label={tocLabel}>
+                <h2>{tocLabel}</h2>
+                {toc.map((t) => (
+                  <KitLink
+                    key={t.id}
+                    href={`#${t.id}`}
+                    aria-current={t.current ? "location" : undefined}
+                  >
+                    {t.label}
+                  </KitLink>
+                ))}
+              </nav>
+              {tocFooter && (
+                <div className="m-docs-toc-footer">{tocFooter}</div>
+              )}
+            </aside>
+          )
         )}
       </div>
       <MobileNavDialog
