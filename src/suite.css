@@ -15,8 +15,8 @@
     color: var(--m-ink);
     cursor: pointer;
     transition:
-      background 140ms ease,
-      border-color 140ms ease;
+      background var(--m-duration-fast) var(--m-ease),
+      border-color var(--m-duration-fast) var(--m-ease);
   }
   .m-app-switcher-trigger[data-compact="true"] {
     padding: 2px;
@@ -37,7 +37,7 @@
     justify-content: center;
     background: var(--m-primary);
     color: var(--m-on-primary);
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     font-size: 12px;
     flex-shrink: 0;
   }
@@ -46,7 +46,7 @@
     height: 28px;
   }
   .m-app-switcher-name {
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     font-size: 15px;
     letter-spacing: -0.01em;
   }
@@ -54,7 +54,7 @@
     display: inline-flex;
     align-items: center;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     letter-spacing: 0.06em;
     padding: 2px 6px;
     border-radius: var(--m-radius-xs);
@@ -82,7 +82,7 @@
   }
   .m-app-switcher-head {
     font-size: 10px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.09em;
     color: var(--m-muted);
@@ -98,8 +98,8 @@
     color: var(--m-ink);
     border: 1px solid transparent;
     transition:
-      background 120ms ease,
-      border-color 120ms ease;
+      background var(--m-duration-fast) var(--m-ease),
+      border-color var(--m-duration-fast) var(--m-ease);
   }
   .m-app-switcher-item:hover,
   .m-app-switcher-item[aria-current="page"] {
@@ -118,7 +118,7 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
   }
   .m-app-switcher-domain {
     font-size: 11px;
@@ -146,14 +146,14 @@
   }
   .m-ecosystem-eyebrow {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--m-primary);
   }
   .m-ecosystem-title {
     font-size: clamp(24px, 3vw, 32px);
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     letter-spacing: -0.02em;
     color: var(--m-ink);
   }
@@ -173,7 +173,7 @@
     border: var(--m-card-border, 1px solid var(--m-line));
     backdrop-filter: var(--m-card-backdrop, none);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
   }
   .m-ecosystem-flow-group {
     display: inline-flex;
@@ -182,11 +182,11 @@
   }
   .m-ecosystem-arrow {
     color: var(--m-muted);
-    font-weight: 400;
+    font-weight: var(--m-weight-regular);
   }
   .m-ecosystem-flow-step em {
     font-style: normal;
-    font-weight: 400;
+    font-weight: var(--m-weight-regular);
     font-size: 12px;
     color: var(--m-muted);
     margin-left: 4px;
@@ -231,7 +231,7 @@
   .m-ecosystem-badge {
     display: block;
     font-size: 10.5px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: var(--m-muted);
@@ -239,7 +239,7 @@
   .m-ecosystem-card-name {
     margin: 2px 0 0;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -251,7 +251,7 @@
   }
   .m-ecosystem-role {
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     color: var(--m-ink);
   }
   .m-ecosystem-summary {
@@ -269,7 +269,7 @@
     padding: 0;
     font: inherit;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     color: var(--m-link);
     cursor: pointer;
     text-decoration: none;
@@ -305,7 +305,7 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
   }
   .m-live-stage-dot {
     width: 7px;
@@ -330,7 +330,7 @@
     background: transparent;
     color: var(--m-muted);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     cursor: pointer;
   }
   .m-live-stage-tab[aria-selected="true"] {
@@ -353,7 +353,7 @@
   }
   .m-live-stage-item-title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -402,7 +402,7 @@
   }
   .m-timeline-title {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     color: var(--m-ink);
   }
   .m-timeline-head,
@@ -416,7 +416,7 @@
     padding-bottom: 8px;
     border-bottom: 1px solid var(--m-line);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--m-muted);
@@ -432,7 +432,7 @@
   }
   .m-timeline-group-label {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--m-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: var(--m-primary);
@@ -447,7 +447,7 @@
   .m-timeline-item-label,
   .m-timeline-item-btn {
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     color: var(--m-ink);
     white-space: nowrap;
     overflow: hidden;
@@ -525,12 +525,12 @@
     background: var(--m-surface);
     color: var(--m-secondary);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     cursor: pointer;
     transition:
-      border-color 120ms ease,
-      background 120ms ease,
-      color 120ms ease;
+      border-color var(--m-duration-fast) var(--m-ease),
+      background var(--m-duration-fast) var(--m-ease),
+      color var(--m-duration-fast) var(--m-ease);
   }
   .m-status-step[data-state="complete"] {
     border-color: color-mix(in srgb, var(--m-success) 42%, transparent);
@@ -621,8 +621,8 @@
     overflow: hidden;
     padding: 0;
     transition:
-      border-color 140ms ease,
-      transform 140ms ease;
+      border-color var(--m-duration-fast) var(--m-ease),
+      transform var(--m-duration-fast) var(--m-ease);
   }
   .m-catalog-card:hover {
     border-color: var(--m-line-strong);
@@ -665,7 +665,7 @@
   }
   .m-catalog-card-pill {
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     line-height: 1.4;
     padding: 2px 7px;
     border-radius: var(--m-radius-full);
@@ -724,7 +724,7 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition: background 120ms ease;
+    transition: background var(--m-duration-fast) var(--m-ease);
   }
   .m-catalog-card-foot:hover {
     background: var(--m-docs-well, var(--m-sunken));
@@ -737,7 +737,7 @@
   }
   .m-catalog-card-title {
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: var(--m-weight-semibold);
     color: var(--m-ink);
     white-space: nowrap;
     overflow: hidden;

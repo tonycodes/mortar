@@ -276,8 +276,8 @@
     color: var(--m-muted);
     text-decoration: none;
     transition:
-      background 110ms ease,
-      color 110ms ease;
+      background var(--m-duration-fast) var(--m-ease),
+      color var(--m-duration-fast) var(--m-ease);
   }
   .m-docs-rail-nav nav a:hover,
   .m-docs-rail-nav .m-nav-group > summary:hover {

@@ -333,6 +333,29 @@
     --m-paper: var(--m-brand-d-paper, #000000);
     --m-surface: var(--m-brand-d-surface, #0e0e10);
     --m-sunken: var(--m-brand-d-sunken, #1c1c1e);
+    --m-docs-rail: #09090b;
+    --m-docs-canvas: #111113;
+    --m-docs-well: #161619;
+    --m-glass-ambient:
+      radial-gradient(
+        920px 520px at 14% -10%,
+        rgb(59 130 246 / 0.22),
+        transparent 62%
+      ),
+      radial-gradient(
+        820px 480px at 88% 6%,
+        rgb(139 92 246 / 0.18),
+        transparent 60%
+      ),
+      radial-gradient(
+        760px 480px at 50% 100%,
+        rgb(14 165 233 / 0.12),
+        transparent 62%
+      );
+    --m-glass-fill: rgb(24 24 28 / 0.62);
+    --m-glass-well: rgb(16 16 20 / 0.48);
+    --m-glass-border: rgb(255 255 255 / 0.14);
+    --m-glass-specular: rgb(255 255 255 / 0.22);
     --m-line: var(--m-brand-d-line, #29292c);
     --m-line-strong: var(--m-brand-d-line-strong, #727278);
     --m-ink: var(--m-brand-d-ink, #f5f5f7);

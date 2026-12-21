@@ -153,6 +153,26 @@ export function caseExpression(tree, name) {
     ts.forEachChild(node, visitExample);
   };
   if (!found) visitExample(tree);
+  // Standalone preview modules export a default function returning JSX directly.
+  if (!found) {
+    const visitDefault = (node) => {
+      if (found) return;
+      if (
+        ts.isFunctionDeclaration(node) &&
+        node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword) &&
+        node.body
+      ) {
+        for (const stmt of node.body.statements) {
+          if (ts.isReturnStatement(stmt) && isJsx(unwrap(stmt.expression))) {
+            found = { expr: unwrap(stmt.expression), scope: node.body };
+            return;
+          }
+        }
+      }
+      ts.forEachChild(node, visitDefault);
+    };
+    visitDefault(tree);
+  }
   return found;
 }
 

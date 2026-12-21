@@ -347,7 +347,7 @@
     ) {
     background: var(--m-glass-fill);
     border-color: var(--m-glass-border);
-    box-shadow: var(--m-card-shadow);
+    box-shadow: var(--m-card-shadow, none);
     backdrop-filter: var(--m-card-backdrop);
     -webkit-backdrop-filter: var(--m-card-backdrop);
   }
@@ -361,7 +361,7 @@
   [data-mortar-surface="glass"] .m-catalog-card-preview-mini {
     background: var(--m-glass-fill);
     border-color: var(--m-glass-border);
-    box-shadow: var(--m-card-shadow);
+    box-shadow: var(--m-card-shadow, none);
     backdrop-filter: var(--m-card-backdrop);
     -webkit-backdrop-filter: var(--m-card-backdrop);
   }

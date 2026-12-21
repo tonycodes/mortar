@@ -3,29 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mortar</title>
+    <title>Mortar — Modular React 19 &amp; Tailwind CSS 4 Design System</title>
     <meta
       name="description"
-      content="Mortar: a free, MIT-licensed design foundation with application, marketing, docs and ecommerce UI for React 19 and Tailwind CSS 4."
+      content="Mortar: a free, MIT-licensed, token-driven design foundation with 154 React 19 primitives, liquid-glass surfaces, modular CSS, and a declarative spec renderer."
     />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #fafaf9;
-        --fg: #1c1917;
-        --muted: #57534e;
-        --line: #e7e5e4;
-        --card: #ffffff;
-        --link: #1d4ed8;
+        color-scheme: dark light;
+        --rail: #09090b;
+        --canvas: #111113;
+        --well: #161619;
+        --glass-fill: rgb(24 24 28 / 0.64);
+        --glass-border: rgb(255 255 255 / 0.13);
+        --glass-specular: rgb(255 255 255 / 0.2);
+        --line: #27272a;
+        --line-strong: #3f3f46;
+        --ink: #f5f5f7;
+        --secondary: #c7c7cc;
+        --muted: #98989d;
+        --primary: #ffffff;
+        --on-primary: #09090b;
+        --accent: #60a5fa;
+        --ambient:
+          radial-gradient(
+            900px 500px at 15% -10%,
+            rgb(59 130 246 / 0.22),
+            transparent 62%
+          ),
+          radial-gradient(
+            820px 460px at 88% 8%,
+            rgb(139 92 246 / 0.18),
+            transparent 60%
+          ),
+          radial-gradient(
+            740px 460px at 50% 100%,
+            rgb(14 165 233 / 0.12),
+            transparent 62%
+          );
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0c0a09;
-          --fg: #f5f5f4;
-          --muted: #a8a29e;
-          --line: #292524;
-          --card: #1c1917;
-          --link: #93c5fd;
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+          --rail: #f4f4f5;
+          --canvas: #ffffff;
+          --well: #f8f8fa;
+          --glass-fill: rgb(255 255 255 / 0.72);
+          --glass-border: rgb(0 0 0 / 0.1);
+          --glass-specular: rgb(255 255 255 / 0.9);
+          --line: #e4e4e7;
+          --line-strong: #a1a1aa;
+          --ink: #09090b;
+          --secondary: #3f3f46;
+          --muted: #71717a;
+          --primary: #09090b;
+          --on-primary: #ffffff;
+          --accent: #2563eb;
+          --ambient:
+            radial-gradient(
+              900px 500px at 15% -10%,
+              rgb(99 102 241 / 0.14),
+              transparent 62%
+            ),
+            radial-gradient(
+              820px 460px at 88% 8%,
+              rgb(14 165 233 / 0.12),
+              transparent 60%
+            );
         }
       }
       * {
@@ -33,122 +76,403 @@
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--fg);
+        min-height: 100vh;
+        background-color: var(--rail);
+        background-image: var(--ambient);
+        background-attachment: fixed;
+        color: var(--ink);
         font:
-          16px/1.6 system-ui,
-          -apple-system,
+          15px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          "Inter",
           "Segoe UI",
           sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding: 12px;
       }
-      main {
-        max-width: 44rem;
+      .shell {
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 4rem 1rem;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-fill);
+        box-shadow:
+          0 24px 60px -24px rgb(0 0 0 / 0.45),
+          inset 0 1px 0 var(--glass-specular);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        overflow: hidden;
       }
-      h1 {
-        margin: 0 0 0.5rem;
-        font-size: 2.5rem;
-        line-height: 1.1;
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--glass-border);
       }
-      p {
-        color: var(--muted);
-        margin: 0 0 1.5rem;
-      }
-      ul {
-        list-style: none;
-        margin: 2rem 0;
-        padding: 0;
-        display: grid;
-        gap: 0.75rem;
-      }
-      li a {
-        display: block;
-        padding: 1rem 1.25rem;
-        border: 1px solid var(--line);
-        border-radius: 0.75rem;
-        background: var(--card);
-        color: var(--fg);
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+        color: var(--ink);
         text-decoration: none;
       }
-      li a:hover {
-        border-color: var(--muted);
+      .brand-mark {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        background: var(--primary);
+        color: var(--on-primary);
+        display: inline-grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 800;
       }
-      li a:focus-visible {
-        outline: 2px solid var(--link);
-        outline-offset: 2px;
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
       }
-      li strong {
-        display: block;
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-fill);
+        color: var(--secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition:
+          border-color 140ms ease,
+          color 140ms ease;
       }
-      li span {
-        color: var(--muted);
-        font-size: 0.9375rem;
+      .pill:hover {
+        border-color: var(--line-strong);
+        color: var(--ink);
       }
-      code {
+      .pill-primary {
+        background: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+      }
+      .pill-primary:hover {
+        opacity: 0.92;
+        color: var(--on-primary);
+      }
+      main {
+        padding: 56px 32px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 44px;
+      }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        max-width: 68ch;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-fill);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--secondary);
+      }
+      .eyebrow-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(30px, 4.4vw, 46px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+      }
+      .lead {
+        margin: 0;
+        font-size: 16px;
+        color: var(--secondary);
+        max-width: 58ch;
+      }
+      .install-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px;
+      }
+      .install-cmd {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--glass-border);
+        background: var(--well);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.9375rem;
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 580px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 36px 20px 32px;
+        }
+        .topbar {
+          padding: 12px 20px;
+        }
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-fill);
+        box-shadow: inset 0 1px 0 var(--glass-specular);
+        color: var(--ink);
+        text-decoration: none;
+        transition:
+          border-color 140ms ease,
+          transform 140ms ease;
+      }
+      .card:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-1px);
+      }
+      .card-tag {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+      }
+      .card strong {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .card span {
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding-top: 24px;
+        border-top: 1px solid var(--glass-border);
+      }
+      @media (max-width: 680px) {
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .stat strong {
+        display: block;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .stat span {
+        font-size: 12.5px;
+        color: var(--muted);
       }
       footer {
-        font-size: 0.875rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 28px;
+        border-top: 1px solid var(--glass-border);
+        font-size: 13px;
+        color: var(--muted);
       }
       footer a {
-        color: var(--link);
+        color: var(--secondary);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Mortar</h1>
-      <p>
-        A shared design foundation with Application, Marketing, Docs and
-        Ecommerce UI for React 19 and Tailwind CSS 4. Free and MIT licensed: no
-        account, licence check, telemetry or hosted service.
-      </p>
-      <p><code>npm install @tonycodes-ui/mortar</code></p>
-      <ul>
-        <li>
-          <a href="playground/">
-            <strong>Playground</strong>
-            <span
-              >Every component, page template and theme, live in the
-              browser.</span
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          Mortar
+        </a>
+        <nav class="nav-actions" aria-label="Primary">
+          <a class="pill" href="playground/?surface=glass">Glass Preview</a>
+          <a class="pill" href="playground/?page=brand">Brand Builder</a>
+          <a class="pill" href="https://github.com/tonycodes/mortar">GitHub</a>
+          <a class="pill pill-primary" href="playground/">Open Docs →</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            MIT Licensed · React 19 · Tailwind CSS 4
+          </span>
+          <h1>
+            Modular React primitives —<br />
+            token-driven, zero visual drift.
+          </h1>
+          <p class="lead">
+            A shared design foundation with 154 Application, Marketing, Docs,
+            Auth, and Ecommerce components, liquid-glass surfaces, per-kit CSS
+            subpaths, and a declarative JSON spec renderer. No account, licence
+            check, or telemetry.
+          </p>
+          <div class="install-row">
+            <code class="install-cmd">npm install @tonycodes-ui/mortar</code>
+            <a class="pill pill-primary" href="playground/"
+              >Explore 154 components →</a
             >
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/tonycodes/mortar#readme">
-            <strong>Documentation</strong>
-            <span>Install, theming, routing and contribution guides.</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://www.npmjs.com/package/@tonycodes-ui/mortar">
-            <strong>npm package</strong>
-            <span
-              >@tonycodes-ui/mortar on npmjs.com, published with
-              provenance.</span
+          </div>
+        </section>
+
+        <ul class="grid">
+          <li>
+            <a class="card" href="playground/">
+              <span class="card-tag">Interactive Docs</span>
+              <strong>Component Library</strong>
+              <span
+                >Browse all 154 live interactive components, props, code
+                snippets, and page templates in dark, light, and glass
+                modes.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a class="card" href="playground/?surface=glass">
+              <span class="card-tag">Surfaces</span>
+              <strong>Liquid-Glass Theme</strong>
+              <span
+                >Switch any shell, card, control, or overlay between bordered,
+                raised, flat, and luminous frosted glass via one prop.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a class="card" href="playground/?page=brand">
+              <span class="card-tag">Theming</span>
+              <strong>Brand Builder</strong>
+              <span
+                >Tune brand tokens, typography, density, radius, and contrast
+                live in the browser and copy the exact CSS contract.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a class="card" href="https://github.com/tonycodes/mortar#readme">
+              <span class="card-tag">Guides</span>
+              <strong>Documentation &amp; Modular CSS</strong>
+              <span
+                >Import the full stylesheet or only the kits you need
+                (<code>styles/core.css</code>, <code>styles/docs.css</code>,
+                <code>styles/suite.css</code>).</span
+              >
+            </a>
+          </li>
+          <li>
+            <a
+              class="card"
+              href="https://www.npmjs.com/package/@tonycodes-ui/mortar"
             >
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/tonycodes/mortar">
-            <strong>GitHub</strong>
-            <span>Source, issues, pull requests and releases.</span>
-          </a>
-        </li>
-      </ul>
+              <span class="card-tag">Registry</span>
+              <strong>npm Package</strong>
+              <span
+                ><code>@tonycodes-ui/mortar</code> and
+                <code>@tonycodes-ui/mortar/spec</code> published with npm
+                provenance.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a class="card" href="https://github.com/tonycodes/mortar">
+              <span class="card-tag">Open Source</span>
+              <strong>GitHub Repository</strong>
+              <span
+                >Source code, component manifests, fast happy-dom contract
+                tests, MCP tooling, and release history.</span
+              >
+            </a>
+          </li>
+        </ul>
+
+        <section class="stats" aria-label="Highlights">
+          <div class="stat">
+            <strong>154</strong>
+            <span>Accessible components</span>
+          </div>
+          <div class="stat">
+            <strong>4 Surfaces</strong>
+            <span>Bordered, raised, flat, glass</span>
+          </div>
+          <div class="stat">
+            <strong>9 CSS Kits</strong>
+            <span>Modular subpath imports</span>
+          </div>
+          <div class="stat">
+            <strong>0 Browsers</strong>
+            <span>Fast happy-dom test suite</span>
+          </div>
+        </section>
+      </main>
+
       <footer>
-        <p>
+        <span>Mortar Design System · Free &amp; Open Source</span>
+        <span>
           <a href="https://github.com/tonycodes/mortar/blob/main/CHANGELOG.md"
             >Changelog</a
           >
           ·
           <a href="https://github.com/tonycodes/mortar/blob/main/LICENSE"
-            >MIT licence</a
+            >MIT Licence</a
           >
-        </p>
+        </span>
       </footer>
-    </main>
+    </div>
   </body>
 </html>
