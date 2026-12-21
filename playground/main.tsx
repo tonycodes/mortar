@@ -3,7 +3,14 @@ import { Suspense, lazy, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ThemeProvider,
+  AppearanceControl,
   Select,
+  SegmentedControl,
+  Button,
+  Card,
+  Table,
+  Text,
+  Stack,
   PageHeading,
   DocsShell,
   CodeBlock,
@@ -86,7 +93,6 @@ function Playground({
       .includes(needle),
   );
   const surface = pick(params.get("surface"), SURFACE_OPTIONS, "bordered");
-  const theme = params.get("theme") || "dark";
   const contentWidth = params.get("width") === "full" ? "full" : "centered";
   const allComponents = catalog.components
     .slice()
@@ -238,56 +244,39 @@ function Playground({
           <PreviewRoot name={component} />
         )}
         {entry && (
-          <div className="pg-docs-sections">
-            <section className="pg-docs-card" aria-label="Import">
-              <h2 className="pg-docs-h2">Installation &amp; Import</h2>
+          <Stack gap="lg">
+            <Card as="section" title="Installation & Import">
               <CodeBlock
                 label="Import"
                 code={`import { ${entry.export} } from "@tonycodes-ui/mortar";`}
               />
-            </section>
+            </Card>
 
-            <section className="pg-docs-card" aria-label="API Props">
-              <h2 className="pg-docs-h2">Props</h2>
-              <div className="pg-props-wrap">
-                <table className="pg-props-table">
-                  <thead>
-                    <tr>
-                      <th>Prop</th>
-                      <th>Description / Type</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Object.entries(entry.contract.props).map(
-                      ([propName, propDesc]) => (
-                        <tr key={propName}>
-                          <td>
-                            <code className="pg-prop-name">{propName}</code>
-                          </td>
-                          <td>
-                            <span className="pg-prop-desc">
-                              {String(propDesc)}
-                            </span>
-                          </td>
-                        </tr>
-                      ),
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+            <Card as="section" title="Props" padding="none">
+              <Table
+                caption={`${entry.name} props`}
+                columns={[
+                  { key: "prop", label: "Prop" },
+                  { key: "description", label: "Description / Type" },
+                ]}
+                rows={Object.entries(entry.contract.props).map(
+                  ([propName, propDesc]) => ({
+                    prop: <code>{propName}</code>,
+                    description: String(propDesc),
+                  }),
+                )}
+              />
+            </Card>
 
             <div className="pg-docs-notes">
-              <section className="pg-docs-card" aria-label="Usage">
-                <h2 className="pg-docs-h2">Usage</h2>
-                <p className="pg-docs-prose">{entry.contract.usage}</p>
-              </section>
-              <section className="pg-docs-card" aria-label="Accessibility">
-                <h2 className="pg-docs-h2">Accessibility</h2>
-                <p className="pg-docs-prose">{entry.contract.accessibility}</p>
-              </section>
+              <Card as="section" title="Usage">
+                <Text color="secondary">{entry.contract.usage}</Text>
+              </Card>
+              <Card as="section" title="Accessibility">
+                <Text color="secondary">{entry.contract.accessibility}</Text>
+              </Card>
             </div>
-          </div>
+          </Stack>
         )}
         {place && <PagerLinks previous={pager(-1)} next={pager(1)} />}
       </>
@@ -345,96 +334,24 @@ function Playground({
           />
         }
         actions={
-          <div className="pg-top-actions">
-            <div
-              className="pg-theme-toggle"
-              role="group"
-              aria-label="Content width"
+          <Stack direction="row" gap="sm" align="center" wrap>
+            <SegmentedControl
+              label="Content width"
+              value={contentWidth}
+              options={[
+                { value: "centered", label: "Centered" },
+                { value: "full", label: "Full" },
+              ]}
+              onChange={(value) => navigate(url("width", value))}
+            />
+            <AppearanceControl />
+            <Button
+              variant="secondary"
+              onClick={() => navigate(url("page", "brand"))}
             >
-              <button
-                type="button"
-                className="pg-theme-btn"
-                data-active={contentWidth === "centered" ? "true" : undefined}
-                aria-label="Centered width"
-                title="Centered width"
-                onClick={() => navigate(url("width", "centered"))}
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  aria-hidden="true"
-                >
-                  <path d="M2 3v8M12 3v8M4.5 5h5M4.5 9h5" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="pg-theme-btn"
-                data-active={contentWidth === "full" ? "true" : undefined}
-                aria-label="Full width"
-                title="Full width"
-                onClick={() => navigate(url("width", "full"))}
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  aria-hidden="true"
-                >
-                  <path d="M1.5 3v8M12.5 3v8M3.5 7h7" />
-                </svg>
-              </button>
-            </div>
-            <div
-              className="pg-theme-toggle"
-              role="group"
-              aria-label="Appearance"
-            >
-              <button
-                type="button"
-                className="pg-theme-btn"
-                data-active={theme === "light" ? "true" : undefined}
-                aria-label="Light mode"
-                title="Light mode"
-                onClick={() => navigate(url("theme", "light"))}
-              >
-                ☀
-              </button>
-              <button
-                type="button"
-                className="pg-theme-btn"
-                data-active={theme !== "light" ? "true" : undefined}
-                aria-label="Dark mode"
-                title="Dark mode"
-                onClick={() => navigate(url("theme", "dark"))}
-              >
-                ☾
-              </button>
-            </div>
-            <label className="pg-top-pill">
-              <span className="m-sr-only">Surface</span>
-              <select
-                aria-label="Surface style"
-                value={surface}
-                onChange={(e) => navigate(url("surface", e.target.value))}
-              >
-                <option value="bordered">Bordered</option>
-                <option value="raised">Raised</option>
-                <option value="flat">Flat</option>
-                <option value="glass">Glass</option>
-              </select>
-            </label>
-            <KitLink className="pg-top-cta" href={url("page", "brand")}>
               Brand Builder
-            </KitLink>
-          </div>
+            </Button>
+          </Stack>
         }
       >
         <div className="m-stack pg-crumbs">{content}</div>

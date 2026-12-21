@@ -13,9 +13,13 @@ import {
   Badge,
   CatalogGallery,
   CodeTabs,
+  FilterChip,
   Notice,
   PageHeading,
+  SectionHeading,
   SegmentedControl,
+  Select,
+  Stack,
 } from "../src/index.js";
 import catalog from "../catalog.json";
 import taxonomy from "./taxonomy.json";
@@ -267,57 +271,57 @@ export function Overview({
   );
 
   return (
-    <div className="pg-overview">
-      <header className="pg-hero">
-        <h1 className="pg-hero-title">
-          {only ? (
-            only.title
-          ) : (
-            <>
-              Modular React primitives –<br />
-              token-driven, zero visual drift.
-            </>
-          )}
-        </h1>
-        <div
-          className="pg-filter-row"
-          role="toolbar"
-          aria-label="Catalogue filters"
-        >
-          <KitLink
-            className="pg-filter-chip"
-            data-active={!kitId ? "true" : undefined}
-            href={homeHref()}
-          >
-            <span className="pg-filter-dot" aria-hidden="true" />
-            All <span className="pg-filter-count">{total}</span>
-          </KitLink>
-          {kits.map((k) => (
-            <KitLink
-              key={k.id}
-              className="pg-filter-chip"
-              data-active={kitId === k.id ? "true" : undefined}
-              href={url("kit", k.id)}
-            >
-              {k.title}
-            </KitLink>
-          ))}
-          <span className="pg-filter-sep" aria-hidden="true" />
-          <label className="pg-inline-select">
-            <span>Style</span>
-            <select
-              aria-label="Surface style"
-              value={surface}
-              onChange={(e) => onNavigate(url("surface", e.target.value))}
-            >
-              <option value="bordered">Bordered</option>
-              <option value="raised">Raised</option>
-              <option value="flat">Flat</option>
-              <option value="glass">Glass</option>
-            </select>
-          </label>
-        </div>
-      </header>
+    <Stack gap="xl" className="pg-overview">
+      <Stack gap="md">
+        <PageHeading
+          title={
+            only
+              ? only.title
+              : "Modular React primitives — token-driven, zero visual drift."
+          }
+          description={
+            only
+              ? `${only.description} ${total} components.`
+              : `${total} production-ready React components in ${shown.length} kits, built on shared semantic tokens.`
+          }
+          breadcrumbs={
+            only
+              ? [
+                  { label: "Components", href: homeHref() },
+                  { label: only.title },
+                ]
+              : undefined
+          }
+        />
+        <Stack direction="row" gap="sm" align="end" wrap>
+          <Stack direction="row" gap="xs" wrap>
+            <FilterChip
+              label={`All (${total})`}
+              selected={!kitId}
+              onClick={() => onNavigate(homeHref())}
+            />
+            {kits.map((k) => (
+              <FilterChip
+                key={k.id}
+                label={k.title}
+                selected={kitId === k.id}
+                onClick={() => onNavigate(url("kit", k.id))}
+              />
+            ))}
+          </Stack>
+          <Select
+            label="Surface"
+            value={surface}
+            options={[
+              { value: "bordered", label: "Bordered" },
+              { value: "raised", label: "Raised" },
+              { value: "flat", label: "Flat" },
+              { value: "glass", label: "Glass" },
+            ]}
+            onChange={(e) => onNavigate(url("surface", e.target.value))}
+          />
+        </Stack>
+      </Stack>
 
       <CatalogGallery
         label={only ? `${only.title} categories` : "Component categories"}
@@ -325,12 +329,12 @@ export function Overview({
       />
 
       {!only && (
-        <section className="pg-kit" aria-labelledby="kit-templates">
-          <header className="pg-kit-header">
-            <h2 id="kit-templates">Page templates</h2>
-            <p>Whole pages composed only from Mortar components.</p>
-            <span>{templates.length} templates</span>
-          </header>
+        <Stack gap="md">
+          <SectionHeading
+            title="Page templates"
+            description="Whole pages composed only from Mortar components."
+            actions={<Badge>{templates.length} templates</Badge>}
+          />
           <CatalogGallery
             label="Page templates"
             items={templates.map(
@@ -350,9 +354,9 @@ export function Overview({
               }),
             )}
           />
-        </section>
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 }
 
