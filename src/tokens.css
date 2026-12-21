@@ -97,6 +97,26 @@
   --m-docs-rail: #f4f4f5;
   --m-docs-canvas: #ffffff;
   --m-docs-well: #f8f8fa;
+  --m-glass-ambient:
+    radial-gradient(
+      900px 520px at 14% -8%,
+      rgb(99 102 241 / 0.14),
+      transparent 62%
+    ),
+    radial-gradient(
+      780px 480px at 88% 8%,
+      rgb(14 165 233 / 0.12),
+      transparent 60%
+    ),
+    radial-gradient(
+      700px 460px at 52% 96%,
+      rgb(168 85 247 / 0.08),
+      transparent 62%
+    );
+  --m-glass-fill: rgb(255 255 255 / 0.68);
+  --m-glass-well: rgb(255 255 255 / 0.44);
+  --m-glass-border: rgb(0 0 0 / 0.1);
+  --m-glass-specular: rgb(255 255 255 / 0.85);
   --m-line: var(--m-brand-l-line, #e5e5ea);
   --m-line-strong: var(--m-brand-l-line-strong, #8b8b90);
   --m-ink: var(--m-brand-l-ink, #000000);
@@ -200,6 +220,26 @@
   --m-docs-rail: #09090b;
   --m-docs-canvas: #111113;
   --m-docs-well: #161619;
+  --m-glass-ambient:
+    radial-gradient(
+      920px 520px at 14% -10%,
+      rgb(59 130 246 / 0.22),
+      transparent 62%
+    ),
+    radial-gradient(
+      820px 480px at 88% 6%,
+      rgb(139 92 246 / 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      760px 480px at 50% 100%,
+      rgb(14 165 233 / 0.12),
+      transparent 62%
+    );
+  --m-glass-fill: rgb(24 24 28 / 0.62);
+  --m-glass-well: rgb(16 16 20 / 0.48);
+  --m-glass-border: rgb(255 255 255 / 0.14);
+  --m-glass-specular: rgb(255 255 255 / 0.22);
   --m-line: var(--m-brand-d-line, #29292c);
   --m-line-strong: var(--m-brand-d-line-strong, #727278);
   --m-ink: var(--m-brand-d-ink, #f5f5f7);
@@ -581,13 +621,12 @@
   --m-card-shadow: initial;
 }
 [data-mortar-surface="glass"] {
-  --m-card-border: 1px solid color-mix(in srgb, var(--m-ink) 14%, transparent);
-  --m-card-fill: color-mix(in srgb, var(--m-surface) 76%, transparent);
-  --m-inv-card-fill: color-mix(in srgb, var(--m-inv-surface) 76%, transparent);
+  --m-card-border: 1px solid var(--m-glass-border);
+  --m-card-fill: var(--m-glass-fill);
+  --m-inv-card-fill: color-mix(in srgb, var(--m-inv-surface) 72%, transparent);
   --m-card-shadow:
-    0 20px 50px -18px rgb(0 0 0 / 0.24),
-    inset 0 1px 0 color-mix(in srgb, var(--m-paper) 55%, transparent);
-  --m-card-backdrop: blur(20px) saturate(160%);
+    0 20px 50px -18px rgb(0 0 0 / 0.32), inset 0 1px 0 var(--m-glass-specular);
+  --m-card-backdrop: blur(22px) saturate(180%);
 }
 @media (pointer: coarse) {
   [data-mortar] {

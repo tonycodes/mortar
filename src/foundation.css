@@ -315,6 +315,50 @@
     border-radius: var(--m-radius-lg);
     background: var(--m-card-fill, var(--m-surface));
     box-shadow: var(--m-card-shadow, none);
+    backdrop-filter: var(--m-card-backdrop, none);
+    -webkit-backdrop-filter: var(--m-card-backdrop, none);
+  }
+  /* Liquid-glass surface: ambient mesh behind shells + frosted translucent chrome & overlays. */
+  [data-mortar-surface="glass"]
+    :is(
+      .m-docs-shell[data-layout],
+      .m-docs-shell,
+      .m-app-shell,
+      .m-stacked-shell,
+      .m-auth-layout,
+      .m-marketing-page
+    ) {
+    background-image: var(--m-glass-ambient);
+    background-attachment: fixed;
+  }
+  [data-mortar-surface="glass"]
+    :is(
+      .m-docs-inset-frame,
+      .m-docs-header,
+      .m-sidebar,
+      .m-navbar,
+      .m-marketing-header,
+      .m-modal-panel,
+      .m-popover-panel,
+      .m-dropdown-menu,
+      .m-command-palette,
+      .m-slide-over-panel,
+      .m-toast
+    ) {
+    background: var(--m-glass-fill);
+    border-color: var(--m-glass-border);
+    box-shadow: var(--m-card-shadow);
+    backdrop-filter: var(--m-card-backdrop);
+    -webkit-backdrop-filter: var(--m-card-backdrop);
+  }
+  [data-mortar-surface="glass"] :is(.m-docs-rail, .m-docs-inset-bar) {
+    background: transparent;
+  }
+  [data-mortar-surface="glass"] .m-catalog-card-stage {
+    background: var(--m-glass-well);
+  }
+  [data-mortar-surface="glass"] .m-catalog-card-foot {
+    background: var(--m-glass-fill);
   }
   /* Titles keep their style at any heading level; h4–h6 lose the UA margins. */
   :where(
