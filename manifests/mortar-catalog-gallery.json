@@ -14,12 +14,13 @@
     "props": {
       "items": "readonly CatalogGalleryItem[]",
       "label": "string (default \"Component gallery\")",
+      "interactive": "boolean (default true; keeps live previews interactive while the card footer navigates)",
       "id": "string",
       "className": "string"
     },
-    "usage": "Import { CatalogGallery } from @tonycodes-ui/mortar. Pass items with a live preview node, optional badges, title, description and href or onSelect.",
-    "avoid": "Do not place interactive form controls inside preview nodes; the stage is pointer-events: none and aria-hidden.",
-    "accessibility": "Renders a labelled region with link or button cards; decorative preview stages and arrows are aria-hidden.",
+    "usage": "Import { CatalogGallery } from @tonycodes-ui/mortar. Pass items with a live interactive preview node, optional badges, title, description and href or onSelect.",
+    "avoid": "Do not wrap the entire card in an outer link when interactive previews are enabled; the card footer handles navigation.",
+    "accessibility": "Renders a labelled region of article cards with live interactive preview stages and accessible footer links or buttons.",
     "dependencies": []
   },
   "preview": {

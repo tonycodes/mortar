@@ -730,6 +730,8 @@ export interface CatalogGalleryProps {
   items: readonly CatalogGalleryItem[];
   /** Accessible label for the gallery grid. */
   label?: string;
+  /** Keep live previews interactive (default true); the card footer navigates to the item. */
+  interactive?: boolean;
   id?: string;
   className?: string;
 }
@@ -741,6 +743,7 @@ export interface CatalogGalleryProps {
 export function CatalogGallery({
   items,
   label = "Component gallery",
+  interactive = true,
   id,
   className,
 }: CatalogGalleryProps) {
@@ -753,9 +756,44 @@ export function CatalogGallery({
       aria-label={label}
     >
       {items.map((item) => {
-        const inner = (
+        const footerContent = (
           <>
-            <div className="m-catalog-card-stage">
+            <div className="m-catalog-card-copy">
+              <span className="m-catalog-card-title">{item.title}</span>
+              {item.description && (
+                <span className="m-catalog-card-desc">{item.description}</span>
+              )}
+            </div>
+            <span className="m-catalog-card-arrow" aria-hidden="true">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="7"
+                  cy="7"
+                  r="5.25"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M7 1.75A5.25 5.25 0 0 1 7 12.25V1.75Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+          </>
+        );
+
+        return (
+          <article key={item.id} className="m-catalog-card">
+            <div
+              className="m-catalog-card-stage"
+              data-interactive={interactive ? "true" : undefined}
+            >
               <span className="m-catalog-card-corner" aria-hidden="true">
                 <svg
                   width="12"
@@ -788,73 +826,36 @@ export function CatalogGallery({
                   "m-catalog-card-preview",
                   item.previewScale === "mini" && "m-catalog-card-preview-mini",
                 )}
-                aria-hidden="true"
+                aria-hidden={!interactive || undefined}
               >
                 {item.preview}
               </div>
             </div>
-            <div className="m-catalog-card-foot">
-              <div className="m-catalog-card-copy">
-                <span className="m-catalog-card-title">{item.title}</span>
-                {item.description && (
-                  <span className="m-catalog-card-desc">
-                    {item.description}
-                  </span>
-                )}
-              </div>
-              <span className="m-catalog-card-arrow" aria-hidden="true">
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="7"
-                    cy="7"
-                    r="5.25"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M7 1.75A5.25 5.25 0 0 1 7 12.25V1.75Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </span>
-            </div>
-          </>
-        );
-
-        if (item.href) {
-          return (
-            <a
-              key={item.id}
-              href={item.href}
-              className="m-catalog-card"
-              onClick={
-                item.onSelect
-                  ? (e) => {
-                      e.preventDefault();
-                      item.onSelect?.();
-                    }
-                  : undefined
-              }
-            >
-              {inner}
-            </a>
-          );
-        }
-        return (
-          <button
-            key={item.id}
-            type="button"
-            className="m-catalog-card"
-            onClick={item.onSelect}
-          >
-            {inner}
-          </button>
+            {item.href ? (
+              <a
+                href={item.href}
+                className="m-catalog-card-foot"
+                onClick={
+                  item.onSelect
+                    ? (e) => {
+                        e.preventDefault();
+                        item.onSelect?.();
+                      }
+                    : undefined
+                }
+              >
+                {footerContent}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="m-catalog-card-foot"
+                onClick={item.onSelect}
+              >
+                {footerContent}
+              </button>
+            )}
+          </article>
         );
       })}
     </div>
