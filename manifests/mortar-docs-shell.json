@@ -24,6 +24,7 @@
       "actions": "ReactNode",
       "children": "ReactNode",
       "layout": "article | wide | inset",
+      "contentWidth": "centered | full (default centered; controls whether the main docs content is centered or spans full width)",
       "navigationLabel": "string",
       "logo": "ReactNode",
       "sidebarSearch": "ReactNode (optional search trigger placed inside the inset sidebar)",

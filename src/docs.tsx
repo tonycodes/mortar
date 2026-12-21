@@ -28,6 +28,8 @@ export interface DocsShellProps {
    * "inset": full-height collapsible dark/light rail with an inset rounded main canvas.
    */
   layout?: "article" | "wide" | "inset";
+  /** Controls whether the main content area is centered or spans full width (default "centered"). */
+  contentWidth?: "centered" | "full";
   navigationLabel?: string;
   homeHref?: string;
   version?: ReactNode;
@@ -72,6 +74,7 @@ export function DocsShell({
   brand,
   logo,
   layout = "article",
+  contentWidth = "centered",
   navigationLabel = "Documentation",
   homeHref = "/",
   version,
@@ -102,6 +105,7 @@ export function DocsShell({
         {...componentRoot("DocsShell")}
         className={cx("m-docs-shell", className)}
         data-layout="inset"
+        data-content-width={contentWidth}
         data-sidebar-collapsed={collapsed ? "true" : undefined}
       >
         <KitLink className="m-skip" href={`#${contentId}`}>
@@ -198,6 +202,7 @@ export function DocsShell({
       {...componentRoot("DocsShell")}
       className={cx("m-docs-shell", className)}
       data-layout={layout === "article" ? undefined : layout}
+      data-content-width={contentWidth}
     >
       <KitLink className="m-skip" href={`#${contentId}`}>
         Skip to content

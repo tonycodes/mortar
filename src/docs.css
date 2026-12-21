@@ -146,6 +146,21 @@
     max-width: none;
     padding: 24px;
   }
+  .m-docs-shell[data-layout="wide"][data-content-width="centered"]
+    > .m-docs-body
+    > main {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .m-docs-shell:not([data-layout])[data-content-width="full"] > .m-docs-body {
+    max-width: none;
+  }
+  .m-docs-shell:not([data-layout])[data-content-width="full"]
+    > .m-docs-body
+    > main {
+    max-width: none;
+  }
 
   /* == DocsShell inset layout (AffectUI-inspired rail + rounded inset canvas) == */
   .m-docs-shell[data-layout="inset"] {
@@ -308,10 +323,15 @@
     overflow-y: auto;
   }
   .m-docs-inset-main {
-    max-width: 1240px;
+    max-width: 1080px;
+    width: 100%;
     margin: 0 auto;
-    padding: 8px 32px 64px;
+    padding: 12px 32px 64px;
     min-width: 0;
+  }
+  .m-docs-shell[data-layout="inset"][data-content-width="full"]
+    .m-docs-inset-main {
+    max-width: none;
   }
   @media (max-width: 900px) {
     .m-docs-shell[data-layout="inset"] {

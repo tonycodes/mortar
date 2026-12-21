@@ -87,6 +87,7 @@ function Playground({
   );
   const surface = pick(params.get("surface"), SURFACE_OPTIONS, "bordered");
   const theme = params.get("theme") || "dark";
+  const contentWidth = params.get("width") === "full" ? "full" : "centered";
   const allComponents = catalog.components
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -319,6 +320,7 @@ function Playground({
         brand="Mortar"
         homeHref={homeHref()}
         layout="inset"
+        contentWidth={contentWidth}
         navigationLabel="Component catalogue"
         navigation={navigation}
         sidebarSearch={
@@ -344,6 +346,52 @@ function Playground({
         }
         actions={
           <div className="pg-top-actions">
+            <div
+              className="pg-theme-toggle"
+              role="group"
+              aria-label="Content width"
+            >
+              <button
+                type="button"
+                className="pg-theme-btn"
+                data-active={contentWidth === "centered" ? "true" : undefined}
+                aria-label="Centered width"
+                title="Centered width"
+                onClick={() => navigate(url("width", "centered"))}
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  aria-hidden="true"
+                >
+                  <path d="M2 3v8M12 3v8M4.5 5h5M4.5 9h5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="pg-theme-btn"
+                data-active={contentWidth === "full" ? "true" : undefined}
+                aria-label="Full width"
+                title="Full width"
+                onClick={() => navigate(url("width", "full"))}
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  aria-hidden="true"
+                >
+                  <path d="M1.5 3v8M12.5 3v8M3.5 7h7" />
+                </svg>
+              </button>
+            </div>
             <div
               className="pg-theme-toggle"
               role="group"
