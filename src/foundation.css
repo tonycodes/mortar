@@ -368,6 +368,16 @@
   [data-mortar-surface="glass"] .m-catalog-card-foot {
     background: var(--m-glass-fill);
   }
+  [data-mortar-surface="glass"] .m-card-footer {
+    background: var(--m-glass-well);
+    border-top-color: var(--m-glass-border);
+  }
+  [data-mortar-surface="glass"] .m-launcher-bar {
+    background: var(--m-glass-fill);
+    border-color: var(--m-glass-border);
+    backdrop-filter: var(--m-card-backdrop);
+    -webkit-backdrop-filter: var(--m-card-backdrop);
+  }
   /* Frosted glass styling on controls, inputs, notices, and data containers. */
   [data-mortar-surface="glass"]
     :is(
@@ -2151,8 +2161,8 @@
   /* == Notice == */
   .m-notice {
     border: 1px solid var(--m-line);
-    border-radius: var(--m-radius);
-    padding: 16px;
+    border-radius: var(--m-radius-lg);
+    padding: 16px 20px;
     font-size: var(--m-font-size);
   }
   .m-notice > div {
@@ -2171,8 +2181,8 @@
   }
   .m-notice-dismiss {
     position: absolute;
-    top: 10px;
-    inset-inline-end: 10px;
+    top: 12px;
+    inset-inline-end: 12px;
     color: inherit;
     --m-icon-button: 28px;
   }
@@ -2184,9 +2194,9 @@
   /* == ErrorSummary == */
   .m-error-summary {
     --m-tone: var(--m-danger);
-    padding: 16px;
+    padding: 16px 20px;
     border: 2px solid var(--m-tone);
-    border-radius: var(--m-radius);
+    border-radius: var(--m-radius-lg);
     background: var(--m-surface);
     color: var(--m-ink);
     font-size: var(--m-font-size);
@@ -2727,7 +2737,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 20px;
+    padding: 16px 20px;
     border-bottom: 1px solid var(--m-line);
   }
   .m-card-header:last-child {
@@ -2787,7 +2797,7 @@
   .m-media-object {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: 16px;
     min-width: 0;
   }
   .m-media-object-media {
