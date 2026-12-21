@@ -183,7 +183,7 @@
   }
   .m-docs-shell[data-layout="inset"][data-sidebar-collapsed="true"]
     .m-docs-inset-inner {
-    grid-template-columns: 0px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .m-docs-rail {
     display: flex;
