@@ -356,9 +356,42 @@
   }
   [data-mortar-surface="glass"] .m-catalog-card-stage {
     background: var(--m-glass-well);
+    background-image: var(--m-glass-ambient);
+  }
+  [data-mortar-surface="glass"] .m-catalog-card-preview-mini {
+    background: var(--m-glass-fill);
+    border-color: var(--m-glass-border);
+    box-shadow: var(--m-card-shadow);
+    backdrop-filter: var(--m-card-backdrop);
+    -webkit-backdrop-filter: var(--m-card-backdrop);
   }
   [data-mortar-surface="glass"] .m-catalog-card-foot {
     background: var(--m-glass-fill);
+  }
+  /* Frosted glass styling on controls, inputs, notices, and data containers. */
+  [data-mortar-surface="glass"]
+    :is(
+      .m-segmented,
+      .m-chip,
+      .m-search-trigger,
+      .m-notice,
+      .m-callout,
+      .m-banner,
+      .m-table,
+      .m-preview-frame,
+      .m-button[data-variant="secondary"],
+      .m-input input,
+      .m-select select,
+      .m-textarea textarea
+    ) {
+    background: var(--m-glass-fill);
+    border-color: var(--m-glass-border);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+  [data-mortar-surface="glass"]
+    :is(.m-button[data-variant="secondary"], .m-chip, .m-segmented) {
+    box-shadow: inset 0 1px 0 var(--m-glass-specular);
   }
   /* Titles keep their style at any heading level; h4–h6 lose the UA margins. */
   :where(
