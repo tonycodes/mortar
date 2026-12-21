@@ -655,14 +655,16 @@
     z-index: var(--m-z-sticky);
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
+    gap: 14px;
+    padding: 12px 16px;
     /* Clear of the home indicator on phones. */
-    padding-bottom: calc(10px + var(--m-safe-bottom));
+    padding-bottom: calc(12px + var(--m-safe-bottom));
     border-top: 1px solid var(--m-line);
-    background: var(--m-surface);
+    background: var(--m-card-fill, var(--m-surface));
     color: var(--m-ink);
     box-shadow: var(--m-float);
+    backdrop-filter: var(--m-card-backdrop, none);
+    -webkit-backdrop-filter: var(--m-card-backdrop, none);
     font-size: var(--m-font-size);
     container: m-launcher-bar / inline-size;
   }
@@ -670,16 +672,24 @@
     display: grid;
     flex: none;
     place-items: center;
-    --m-icon-size: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--m-radius);
+    background: var(--m-sunken);
+    border: 1px solid var(--m-line);
+    color: var(--m-ink);
+    --m-icon-size: 18px;
   }
   .m-launcher-bar-text {
     display: grid;
+    gap: 2px;
     flex: 1;
     min-width: 0;
   }
   .m-launcher-bar-text > strong {
     overflow: hidden;
     font-weight: var(--m-weight-semibold);
+    line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -687,18 +697,22 @@
     overflow: hidden;
     color: var(--m-secondary);
     font-size: 13px;
+    line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .m-launcher-bar > .m-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex: none;
   }
   .m-launcher-bar[data-position="static"] {
     position: static;
-    padding-bottom: 10px;
-    border: 1px solid var(--m-line);
+    padding-bottom: 12px;
+    border: var(--m-card-border, 1px solid var(--m-line));
     border-radius: var(--m-radius-lg);
-    box-shadow: none;
+    box-shadow: var(--m-card-shadow, none);
   }
   /* A narrow bar keeps the status line and the actions. */
   @container m-launcher-bar (max-width: 479.98px) {

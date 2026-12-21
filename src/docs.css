@@ -489,10 +489,15 @@
   /* == Callout == */
   .m-callout {
     display: block;
-    padding: 12px 14px;
-    border: 1px solid var(--m-line);
-    border-radius: var(--m-radius);
+    padding: 14px 16px;
+    border: var(--m-card-border, 1px solid var(--m-line));
+    border-radius: var(--m-radius-lg);
+    background: var(--m-card-fill, var(--m-sunken));
+    box-shadow: var(--m-card-shadow, none);
+    backdrop-filter: var(--m-card-backdrop, none);
+    -webkit-backdrop-filter: var(--m-card-backdrop, none);
     font-size: 14px;
+    line-height: 1.55;
     color: var(--m-secondary);
   }
   .m-callout > div {
@@ -500,12 +505,18 @@
   }
   .m-callout > strong {
     color: var(--m-ink);
-  }
-  .m-callout:not([data-tone]) {
-    background: var(--m-sunken);
+    font-weight: var(--m-weight-semibold);
   }
   .m-callout[data-tone] {
-    border-color: var(--m-tone);
+    background: color-mix(
+      in srgb,
+      var(--m-tone) 8%,
+      var(--m-card-fill, var(--m-surface))
+    );
+    border-color: color-mix(in srgb, var(--m-tone) 30%, var(--m-line));
+    box-shadow:
+      inset 3px 0 0 var(--m-tone),
+      var(--m-card-shadow, none);
   }
   .m-callout[data-tone] > strong {
     color: var(--m-tone);
@@ -514,9 +525,13 @@
   /* == FileTree == */
   .m-file-tree {
     margin: 0;
-    padding: 12px 6px;
-    border: 1px solid var(--m-line);
-    border-radius: var(--m-radius);
+    padding: 12px 8px;
+    border: var(--m-card-border, 1px solid var(--m-line));
+    border-radius: var(--m-radius-lg);
+    background: var(--m-card-fill, var(--m-surface));
+    box-shadow: var(--m-card-shadow, none);
+    backdrop-filter: var(--m-card-backdrop, none);
+    -webkit-backdrop-filter: var(--m-card-backdrop, none);
     font: 13px/1 var(--m-mono);
   }
   .m-file-tree ul ul {

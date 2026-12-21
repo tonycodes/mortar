@@ -1987,10 +1987,16 @@
   .m-action-panel-action {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
   }
   .m-action-panel[data-tone="danger"] {
-    border-color: var(--m-tone);
+    background: color-mix(
+      in srgb,
+      var(--m-tone) 7%,
+      var(--m-card-fill, var(--m-surface))
+    );
+    border-color: color-mix(in srgb, var(--m-tone) 34%, var(--m-line));
   }
 
   /* == SignInPanel == */

@@ -2265,9 +2265,18 @@
   .m-error-summary {
     --m-tone: var(--m-danger);
     padding: 16px 20px;
-    border: 2px solid var(--m-tone);
+    border: 1px solid color-mix(in srgb, var(--m-tone) 38%, var(--m-line));
     border-radius: var(--m-radius-lg);
-    background: var(--m-surface);
+    background: color-mix(
+      in srgb,
+      var(--m-tone) 7%,
+      var(--m-card-fill, var(--m-surface))
+    );
+    box-shadow:
+      inset 3px 0 0 var(--m-tone),
+      var(--m-card-shadow, none);
+    backdrop-filter: var(--m-card-backdrop, none);
+    -webkit-backdrop-filter: var(--m-card-backdrop, none);
     color: var(--m-ink);
     font-size: var(--m-font-size);
   }
