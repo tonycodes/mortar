@@ -1,0 +1,35 @@
+{
+  "id": "mortar-timeline",
+  "logicalId": "timeline",
+  "name": "Timeline",
+  "description": "Horizontal Gantt-style milestone timeline grouped by optional lanes or goals, with progress fills and target dates.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "Timeline",
+  "source": "src/suite.tsx",
+  "capabilities": ["summary"],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "title": "string",
+      "columns": "readonly string[]",
+      "items": "readonly TimelineItem[]",
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2)",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { Timeline } from @tonycodes-ui/mortar. Pass axis columns (e.g. months or sprints) and items with start/span percentages and optional group, progress and target labels.",
+    "avoid": "Do not use Timeline for single-day appointment scheduling; use Calendar or TimeSlots instead.",
+    "accessibility": "Section is named by its heading via aria-labelledby; interactive milestone labels render as buttons.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/TimelinePreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-timeline",
+    "states": []
+  }
+}

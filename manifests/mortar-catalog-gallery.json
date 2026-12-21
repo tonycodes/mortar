@@ -1,0 +1,33 @@
+{
+  "id": "mortar-catalog-gallery",
+  "logicalId": "catalog-gallery",
+  "name": "CatalogGallery",
+  "description": "Three-column preview gallery for components, templates or documentation spaces with framed preview stages, metadata pills and hairline footers.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "CatalogGallery",
+  "source": "src/suite.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "docs",
+  "contract": {
+    "props": {
+      "items": "readonly CatalogGalleryItem[]",
+      "label": "string (default \"Component gallery\")",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { CatalogGallery } from @tonycodes-ui/mortar. Pass items with a live preview node, optional badges, title, description and href or onSelect.",
+    "avoid": "Do not place interactive form controls inside preview nodes; the stage is pointer-events: none and aria-hidden.",
+    "accessibility": "Renders a labelled region with link or button cards; decorative preview stages and arrows are aria-hidden.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/CatalogGalleryPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-catalog-gallery",
+    "states": []
+  }
+}

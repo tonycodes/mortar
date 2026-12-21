@@ -19,6 +19,7 @@
   "files": [
     "dist",
     "src",
+    "styles",
     "styles.css",
     "README.md",
     "CHANGELOG.md",
@@ -46,6 +47,19 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./styles.css",
+    "./styles/core.css": "./styles/core.css",
+    "./styles/application.css": "./styles/application.css",
+    "./styles/marketing.css": "./styles/marketing.css",
+    "./styles/data.css": "./styles/data.css",
+    "./styles/charts.css": "./styles/charts.css",
+    "./styles/calendar.css": "./styles/calendar.css",
+    "./styles/docs.css": "./styles/docs.css",
+    "./styles/ecommerce.css": "./styles/ecommerce.css",
+    "./styles/suite.css": "./styles/suite.css",
+    "./spec": {
+      "types": "./dist/spec.d.ts",
+      "import": "./dist/spec.js"
+    },
     "./brand": {
       "types": "./dist/brand.d.ts",
       "import": "./dist/brand.js"
@@ -71,24 +85,23 @@
     "prepack": "npm run build",
     "pretest": "npm run build",
     "test": "node --test tests/*.test.mjs",
+    "test:fast": "node --test tests/spec.test.mjs tests/interactions.test.mjs",
     "dev": "vite --host 127.0.0.1",
     "catalog": "node scripts/check.mjs --write-catalog",
     "check": "npm run format:check && npm run build && node scripts/check.mjs && node --test tests/*.test.mjs && npm run build:playground",
     "check:json": "node scripts/check.mjs --format json",
-    "test:browser": "MORTAR_CONTRACT_FULL=1 playwright test",
     "build:playground": "tsc --noEmit -p tsconfig.playground.json && vite build",
     "format:check": "prettier --check .",
-    "release:prepare": "node scripts/release.mjs",
-    "test:visual": "playwright test --config playwright.visual.config.mjs"
+    "release:prepare": "node scripts/release.mjs"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwindcss": "^4.0.0",
     "@react-email/components": "^1.0.12",
     "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.14.28",
-    "lucide-react": ">=1.0.0"
+    "lucide-react": ">=1.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0"
   },
   "peerDependenciesMeta": {
     "@react-email/components": {
@@ -108,24 +121,23 @@
     "@headlessui/react": "^2.2.0"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "typescript": "^7.0.2",
-    "typescript-api": "npm:typescript@~6.0.3",
-    "vite": "^8.3.8",
-    "@vitejs/plugin-react": "^6.3.0",
-    "@tailwindcss/vite": "^4.0.0",
-    "tailwindcss": "^4.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "prettier": "^3.9.9",
-    "@playwright/test": "^1.63.0",
-    "@axe-core/playwright": "^4.13.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@react-email/components": "^1.0.12",
+    "@tailwindcss/vite": "^4.0.0",
     "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.14.28",
-    "lucide-react": "^1.84.0"
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "happy-dom": "^21.0.4",
+    "lucide-react": "^1.84.0",
+    "prettier": "^3.9.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^7.0.2",
+    "typescript-api": "npm:typescript@~6.0.3",
+    "vite": "^8.3.8"
   },
   "license": "MIT",
   "publishConfig": {

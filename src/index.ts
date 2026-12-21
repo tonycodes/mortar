@@ -31,6 +31,29 @@ export {
   ErrorSummary,
 } from "./primitives.js";
 export { Slider } from "./slider.js";
+export {
+  AppSwitcher,
+  EcosystemSection,
+  LiveStage,
+  Timeline,
+  StatusStepper,
+  CatalogGallery,
+} from "./suite.js";
+export type {
+  AppSwitcherProps,
+  AppSwitcherItem,
+  EcosystemSectionProps,
+  EcosystemItem,
+  EcosystemFlowStep,
+  LiveStageProps,
+  LiveStageItem,
+  TimelineProps,
+  TimelineItem,
+  StatusStepperProps,
+  StatusStepItem,
+  CatalogGalleryProps,
+  CatalogGalleryItem,
+} from "./suite.js";
 export type { SliderProps, SliderRange } from "./slider.js";
 export type {
   ButtonProps,
@@ -93,11 +116,16 @@ export {
   ProviderButtons,
   PasswordInput,
   CodeInput,
+  MagicLinkForm,
+  ProviderIcon,
 } from "./auth.js";
 export type {
   AuthLayoutProps,
   ProviderButtonsProps,
   PasswordInputProps,
+  MagicLinkFormProps,
+  ProviderIconProps,
+  OAuthProviderId,
   PasswordRequirement,
   PasswordStrength,
   CodeInputProps,

@@ -1,0 +1,41 @@
+{
+  "id": "mortar-ecosystem-section",
+  "logicalId": "ecosystem-section",
+  "name": "EcosystemSection",
+  "description": "Multi-product ecosystem section with an optional architecture flow ribbon and a responsive bento grid highlighting the active product.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "EcosystemSection",
+  "source": "src/suite.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "marketing",
+  "contract": {
+    "props": {
+      "eyebrow": "string",
+      "title": "string",
+      "description": "string",
+      "flow": "readonly EcosystemFlowStep[]",
+      "items": "readonly EcosystemItem[]",
+      "activeId": "string",
+      "activeBadge": "string (default \"ACTIVE\")",
+      "activeActionLabel": "string",
+      "onActiveAction": "() => void",
+      "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2)",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { EcosystemSection } from @tonycodes-ui/mortar. Supply `items` and an optional `flow` array to showcase related products in a suite.",
+    "avoid": "Do not hard-code heading levels inside cards; item headings derive from headingLevel.",
+    "accessibility": "Section is named by its heading via aria-labelledby; arrows in the flow ribbon are aria-hidden.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/EcosystemSectionPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-ecosystem",
+    "states": []
+  }
+}

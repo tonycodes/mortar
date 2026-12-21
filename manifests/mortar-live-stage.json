@@ -1,0 +1,36 @@
+{
+  "id": "mortar-live-stage",
+  "logicalId": "live-stage",
+  "name": "LiveStage",
+  "description": "Fixed-height interactive demo card that cycles through stages with tab selection and zero layout shift.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "LiveStage",
+  "source": "src/suite.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "marketing",
+  "contract": {
+    "props": {
+      "title": "string",
+      "subtitle": "string",
+      "stages": "readonly LiveStageItem[]",
+      "intervalMs": "number (default 3800)",
+      "height": "number (default 360)",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { LiveStage } from @tonycodes-ui/mortar. Pass a list of stages with code and captions; set intervalMs={0} to disable automatic cycling.",
+    "avoid": "Do not remove the fixed height when pairing beside an auth form, as varying stage lengths would cause layout shift.",
+    "accessibility": "Stage buttons expose role=\"tab\" and aria-selected inside a labelled tablist.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/LiveStagePreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-live-stage",
+    "states": []
+  }
+}

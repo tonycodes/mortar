@@ -1,0 +1,43 @@
+@import "../src/tokens.css";
+@import "../src/foundation.css";
+@import "../src/overlays.css";
+@custom-variant mortar-dark (&:where([data-mortar-appearance='dark'], [data-mortar-appearance='dark'] *));
+@theme inline {
+  --color-paper: var(--m-paper);
+  --color-surface: var(--m-surface);
+  --color-sunken: var(--m-sunken);
+  --color-ink: var(--m-ink);
+  --color-muted: var(--m-muted);
+  --color-line: var(--m-line);
+  --color-primary: var(--m-primary);
+  --color-on-primary: var(--m-on-primary);
+  --color-accent: var(--m-accent);
+  --color-on-accent: var(--m-on-accent);
+  --color-focus: var(--m-focus);
+  --color-success: var(--m-success);
+  --color-warning: var(--m-warning);
+  --color-danger: var(--m-danger);
+  --color-info: var(--m-info);
+  --color-secondary: var(--m-secondary);
+  --color-selected: var(--m-selected);
+  --color-link: var(--m-link);
+  --font-sans: var(--m-brand-font, var(--m-font));
+  --font-heading: var(
+    --m-brand-font-heading,
+    var(--m-font-heading, var(--m-brand-font, var(--m-font)))
+  );
+  --font-mono: var(--m-mono);
+  --font-weight-medium: var(--m-weight-medium);
+  --font-weight-semibold: var(--m-weight-semibold);
+  --font-weight-bold: var(--m-weight-bold);
+  --radius-m-xs: var(--m-radius-xs);
+  --radius-m-sm: var(--m-radius-sm);
+  --radius-m: var(--m-radius);
+  --radius-m-lg: var(--m-radius-lg);
+  --radius-m-xl: var(--m-radius-xl);
+  --radius-m-full: var(--m-radius-full);
+  --shadow-float: var(--m-float);
+  --tracking-display: var(--m-tracking-display);
+  --tracking-heading: var(--m-tracking-heading);
+  --tracking-caps: var(--m-tracking-caps);
+}

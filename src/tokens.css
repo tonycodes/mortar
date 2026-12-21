@@ -94,6 +94,9 @@
   --m-paper: var(--m-brand-l-paper, #ffffff);
   --m-surface: var(--m-brand-l-surface, #ffffff);
   --m-sunken: var(--m-brand-l-sunken, #f5f5f7);
+  --m-docs-rail: #f4f4f5;
+  --m-docs-canvas: #ffffff;
+  --m-docs-well: #f8f8fa;
   --m-line: var(--m-brand-l-line, #e5e5ea);
   --m-line-strong: var(--m-brand-l-line-strong, #8b8b90);
   --m-ink: var(--m-brand-l-ink, #000000);
@@ -194,6 +197,9 @@
   --m-paper: var(--m-brand-d-paper, #000000);
   --m-surface: var(--m-brand-d-surface, #0e0e10);
   --m-sunken: var(--m-brand-d-sunken, #1c1c1e);
+  --m-docs-rail: #09090b;
+  --m-docs-canvas: #111113;
+  --m-docs-well: #161619;
   --m-line: var(--m-brand-d-line, #29292c);
   --m-line-strong: var(--m-brand-d-line-strong, #727278);
   --m-ink: var(--m-brand-d-ink, #f5f5f7);
@@ -573,6 +579,15 @@
   --m-card-fill: var(--m-sunken);
   --m-inv-card-fill: var(--m-inv-sunken);
   --m-card-shadow: initial;
+}
+[data-mortar-surface="glass"] {
+  --m-card-border: 1px solid color-mix(in srgb, var(--m-ink) 14%, transparent);
+  --m-card-fill: color-mix(in srgb, var(--m-surface) 76%, transparent);
+  --m-inv-card-fill: color-mix(in srgb, var(--m-inv-surface) 76%, transparent);
+  --m-card-shadow:
+    0 20px 50px -18px rgb(0 0 0 / 0.24),
+    inset 0 1px 0 color-mix(in srgb, var(--m-paper) 55%, transparent);
+  --m-card-backdrop: blur(20px) saturate(160%);
 }
 @media (pointer: coarse) {
   [data-mortar] {

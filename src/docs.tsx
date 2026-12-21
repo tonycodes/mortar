@@ -23,8 +23,11 @@ export interface DocsShellProps {
   brand: string;
   /** Logo node shown in place of the placeholder brand mark. */
   logo?: ReactNode;
-  /** Use the available content width for explorers and workspaces. */
-  layout?: "article" | "wide";
+  /**
+   * "article": centered prose + TOC; "wide": full-width explorer;
+   * "inset": full-height collapsible dark/light rail with an inset rounded main canvas.
+   */
+  layout?: "article" | "wide" | "inset";
   navigationLabel?: string;
   homeHref?: string;
   version?: ReactNode;
@@ -35,8 +38,33 @@ export interface DocsShellProps {
   tocLabel?: string;
   tocFooter?: ReactNode;
   search?: ReactNode;
+  /** Optional compact search trigger/input placed inside the sidebar (used by layout="inset"). */
+  sidebarSearch?: ReactNode;
+  /** Optional inline toolbar placed inside the sidebar above the component list (used by layout="inset"). */
+  sidebarToolbar?: ReactNode;
+  /** Allow collapsing the desktop sidebar in layout="inset" (default true). */
+  sidebarCollapsible?: boolean;
   actions?: ReactNode;
   children: ReactNode;
+}
+
+function SidebarToggleIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2.5" width="12" height="11" rx="2" />
+      <path d="M6 2.5v11" />
+    </svg>
+  );
 }
 
 export function DocsShell({
@@ -53,16 +81,118 @@ export function DocsShell({
   tocLabel = "On this page",
   tocFooter,
   search,
+  sidebarSearch,
+  sidebarToolbar,
+  sidebarCollapsible = true,
   actions,
   children,
 }: DocsShellProps) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const contentId = useId();
   const tree = (
     <nav aria-label={navigationLabel}>
       <NavGroups groups={navigation} onNavigate={() => setOpen(false)} />
     </nav>
   );
+
+  if (layout === "inset") {
+    return (
+      <div
+        {...componentRoot("DocsShell")}
+        className={cx("m-docs-shell", className)}
+        data-layout="inset"
+        data-sidebar-collapsed={collapsed ? "true" : undefined}
+      >
+        <KitLink className="m-skip" href={`#${contentId}`}>
+          Skip to content
+        </KitLink>
+        <aside className="m-docs-rail" aria-hidden={collapsed || undefined}>
+          <div className="m-docs-rail-head">
+            <KitLink className="m-brand m-docs-rail-brand" href={homeHref}>
+              <BrandMark logo={logo} />
+              <span>{brand}</span>
+              {version && <span className="m-docs-version">{version}</span>}
+            </KitLink>
+            {sidebarCollapsible && (
+              <button
+                type="button"
+                className="m-docs-rail-toggle"
+                onClick={() => setCollapsed(true)}
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+              >
+                <SidebarToggleIcon />
+              </button>
+            )}
+          </div>
+          {(sidebarSearch ?? search) && (
+            <div className="m-docs-rail-search">{sidebarSearch ?? search}</div>
+          )}
+          {sidebarToolbar && (
+            <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+          )}
+          <div className="m-docs-rail-nav">{tree}</div>
+        </aside>
+        <div className="m-docs-inset-frame">
+          <header className="m-docs-inset-bar">
+            <div className="m-docs-inset-bar-left">
+              <Button
+                variant="ghost"
+                className="m-menu-trigger"
+                onClick={() => setOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={open}
+              >
+                Menu
+              </Button>
+              {collapsed && sidebarCollapsible && (
+                <button
+                  type="button"
+                  className="m-docs-rail-toggle"
+                  onClick={() => setCollapsed(false)}
+                  aria-label="Expand sidebar"
+                  title="Expand sidebar"
+                >
+                  <SidebarToggleIcon />
+                </button>
+              )}
+              {sections.length > 0 && (
+                <nav aria-label="Sections" className="m-docs-sections">
+                  {sections.map((s, index) => (
+                    <KitLink
+                      key={`${s.label}:${s.href}:${index}`}
+                      href={s.href}
+                      aria-current={s.current ? "page" : undefined}
+                    >
+                      {s.label}
+                    </KitLink>
+                  ))}
+                </nav>
+              )}
+            </div>
+            <div className="m-actions">{actions}</div>
+          </header>
+          <div className="m-docs-inset-scroll">
+            <main id={contentId} tabIndex={-1} className="m-docs-inset-main">
+              {children}
+            </main>
+          </div>
+        </div>
+        <MobileNavDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          title={brand}
+          className="m-docs-drawer"
+        >
+          {(sidebarSearch ?? search) && (
+            <div className="m-docs-rail-search">{sidebarSearch ?? search}</div>
+          )}
+          {tree}
+        </MobileNavDialog>
+      </div>
+    );
+  }
   return (
     <div
       {...componentRoot("DocsShell")}
