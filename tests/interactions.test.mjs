@@ -218,9 +218,10 @@ describe("fast happy-dom interactive contracts", () => {
     const confirmAlert = host.querySelector(".m-status-confirm[role='alert']");
     assert.ok(confirmAlert, "inline confirmation prompt should appear");
 
-    const confirmBtn = host.querySelector(
-      ".m-status-confirm-btn[data-variant='primary']",
-    );
+    const confirmBtn = Array.from(
+      host.querySelectorAll(".m-status-confirm-actions button"),
+    ).find((b) => b.textContent?.trim() === "Confirm");
+    assert.ok(confirmBtn, "Confirm button should be rendered");
     act(() => {
       confirmBtn.click();
     });

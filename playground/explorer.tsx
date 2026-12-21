@@ -293,7 +293,7 @@ export function Overview({
               : undefined
           }
         />
-        <Stack direction="row" gap="sm" align="end" wrap>
+        <Stack direction="row" gap="md" align="end" justify="between" wrap>
           <Stack direction="row" gap="xs" wrap>
             <FilterChip
               label={`All (${total})`}

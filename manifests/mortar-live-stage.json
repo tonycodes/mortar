@@ -23,7 +23,7 @@
     "usage": "Import { LiveStage } from @tonycodes-ui/mortar. Pass a list of stages with code and captions; set intervalMs={0} to disable automatic cycling.",
     "avoid": "Do not remove the fixed height when pairing beside an auth form, as varying stage lengths would cause layout shift.",
     "accessibility": "Stage buttons expose role=\"tab\" and aria-selected inside a labelled tablist.",
-    "dependencies": []
+    "dependencies": ["mortar-badge"]
   },
   "preview": {
     "source": "previews/LiveStagePreview.tsx"

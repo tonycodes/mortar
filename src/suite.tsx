@@ -3,7 +3,9 @@
  * - AppSwitcher: body-portaled product switcher (tooltip-only trigger, no chevron)
  * - EcosystemSection: multi-product architecture flow bar + responsive bento grid
  * - LiveStage: fixed-height auto-cycling interactive demo card (zero layout shift)
- * - AmbientMarquee: ultra-faint slow-drifting background typography
+ * - Timeline: horizontal Gantt-style milestone timeline
+ * - StatusStepper: inline status transition stepper with confirmation
+ * - CatalogGallery: 3-column interactive component preview gallery
  */
 import {
   useCallback,
@@ -13,6 +15,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { Badge, Button } from "./primitives.js";
 import { createPortal } from "react-dom";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import { componentRoot, cx } from "./internal.js";
@@ -455,9 +458,7 @@ export function LiveStage({
             {active.title && (
               <span className="m-live-stage-item-title">{active.title}</span>
             )}
-            {active.badge && (
-              <span className="m-app-switcher-badge">{active.badge}</span>
-            )}
+            {active.badge && <Badge>{active.badge}</Badge>}
           </div>
         )}
         <pre className="m-live-stage-code">{active.code}</pre>
@@ -684,10 +685,8 @@ export function StatusStepper({
             Move status to <strong>{pendingStep.label}</strong>?
           </span>
           <div className="m-status-confirm-actions">
-            <button
-              type="button"
-              className="m-status-confirm-btn"
-              data-variant="primary"
+            <Button
+              variant="primary"
               onClick={() => {
                 const next = pendingStep.id;
                 setPendingId(null);
@@ -695,14 +694,10 @@ export function StatusStepper({
               }}
             >
               Confirm
-            </button>
-            <button
-              type="button"
-              className="m-status-confirm-btn"
-              onClick={() => setPendingId(null)}
-            >
+            </Button>
+            <Button variant="secondary" onClick={() => setPendingId(null)}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

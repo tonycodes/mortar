@@ -23,7 +23,7 @@
     "usage": "Import { StatusStepper } from @tonycodes-ui/mortar. Keep confirmBeforeChange enabled when status changes trigger side effects or notifications.",
     "avoid": "Do not use StatusStepper for read-only progress display; use ProgressSteps instead.",
     "accessibility": "Steps render inside a labelled role=\"group\" with aria-current=\"step\" on the active stage and a role=\"alert\" inline confirmation prompt.",
-    "dependencies": []
+    "dependencies": ["mortar-button"]
   },
   "preview": {
     "source": "previews/StatusStepperPreview.tsx"
