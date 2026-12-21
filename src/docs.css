@@ -164,13 +164,25 @@
 
   /* == DocsShell inset layout (AffectUI-inspired rail + rounded inset canvas) == */
   .m-docs-shell[data-layout="inset"] {
-    display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
     height: 100vh;
     overflow: hidden;
     background: var(--m-docs-rail, var(--m-sunken));
   }
-  .m-docs-shell[data-layout="inset"][data-sidebar-collapsed="true"] {
+  .m-docs-inset-inner {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    width: 100%;
+    max-width: 1440px;
+    height: 100vh;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .m-docs-shell[data-layout="inset"][data-content-width="full"]
+    .m-docs-inset-inner {
+    max-width: none;
+  }
+  .m-docs-shell[data-layout="inset"][data-sidebar-collapsed="true"]
+    .m-docs-inset-inner {
     grid-template-columns: 0px minmax(0, 1fr);
   }
   .m-docs-rail {
@@ -323,18 +335,12 @@
     overflow-y: auto;
   }
   .m-docs-inset-main {
-    max-width: 1080px;
     width: 100%;
-    margin: 0 auto;
     padding: 12px 32px 64px;
     min-width: 0;
   }
-  .m-docs-shell[data-layout="inset"][data-content-width="full"]
-    .m-docs-inset-main {
-    max-width: none;
-  }
   @media (max-width: 900px) {
-    .m-docs-shell[data-layout="inset"] {
+    .m-docs-inset-inner {
       grid-template-columns: minmax(0, 1fr);
     }
     .m-docs-shell[data-layout="inset"] .m-docs-rail {

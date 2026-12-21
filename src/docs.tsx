@@ -111,76 +111,80 @@ export function DocsShell({
         <KitLink className="m-skip" href={`#${contentId}`}>
           Skip to content
         </KitLink>
-        <aside className="m-docs-rail" aria-hidden={collapsed || undefined}>
-          <div className="m-docs-rail-head">
-            <KitLink className="m-brand m-docs-rail-brand" href={homeHref}>
-              <BrandMark logo={logo} />
-              <span>{brand}</span>
-              {version && <span className="m-docs-version">{version}</span>}
-            </KitLink>
-            {sidebarCollapsible && (
-              <button
-                type="button"
-                className="m-docs-rail-toggle"
-                onClick={() => setCollapsed(true)}
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
-              >
-                <SidebarToggleIcon />
-              </button>
-            )}
-          </div>
-          {(sidebarSearch ?? search) && (
-            <div className="m-docs-rail-search">{sidebarSearch ?? search}</div>
-          )}
-          {sidebarToolbar && (
-            <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
-          )}
-          <div className="m-docs-rail-nav">{tree}</div>
-        </aside>
-        <div className="m-docs-inset-frame">
-          <header className="m-docs-inset-bar">
-            <div className="m-docs-inset-bar-left">
-              <Button
-                variant="ghost"
-                className="m-menu-trigger"
-                onClick={() => setOpen(true)}
-                aria-haspopup="dialog"
-                aria-expanded={open}
-              >
-                Menu
-              </Button>
-              {collapsed && sidebarCollapsible && (
+        <div className="m-docs-inset-inner">
+          <aside className="m-docs-rail" aria-hidden={collapsed || undefined}>
+            <div className="m-docs-rail-head">
+              <KitLink className="m-brand m-docs-rail-brand" href={homeHref}>
+                <BrandMark logo={logo} />
+                <span>{brand}</span>
+                {version && <span className="m-docs-version">{version}</span>}
+              </KitLink>
+              {sidebarCollapsible && (
                 <button
                   type="button"
                   className="m-docs-rail-toggle"
-                  onClick={() => setCollapsed(false)}
-                  aria-label="Expand sidebar"
-                  title="Expand sidebar"
+                  onClick={() => setCollapsed(true)}
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar"
                 >
                   <SidebarToggleIcon />
                 </button>
               )}
-              {sections.length > 0 && (
-                <nav aria-label="Sections" className="m-docs-sections">
-                  {sections.map((s, index) => (
-                    <KitLink
-                      key={`${s.label}:${s.href}:${index}`}
-                      href={s.href}
-                      aria-current={s.current ? "page" : undefined}
-                    >
-                      {s.label}
-                    </KitLink>
-                  ))}
-                </nav>
-              )}
             </div>
-            <div className="m-actions">{actions}</div>
-          </header>
-          <div className="m-docs-inset-scroll">
-            <main id={contentId} tabIndex={-1} className="m-docs-inset-main">
-              {children}
-            </main>
+            {(sidebarSearch ?? search) && (
+              <div className="m-docs-rail-search">
+                {sidebarSearch ?? search}
+              </div>
+            )}
+            {sidebarToolbar && (
+              <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+            )}
+            <div className="m-docs-rail-nav">{tree}</div>
+          </aside>
+          <div className="m-docs-inset-frame">
+            <header className="m-docs-inset-bar">
+              <div className="m-docs-inset-bar-left">
+                <Button
+                  variant="ghost"
+                  className="m-menu-trigger"
+                  onClick={() => setOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                >
+                  Menu
+                </Button>
+                {collapsed && sidebarCollapsible && (
+                  <button
+                    type="button"
+                    className="m-docs-rail-toggle"
+                    onClick={() => setCollapsed(false)}
+                    aria-label="Expand sidebar"
+                    title="Expand sidebar"
+                  >
+                    <SidebarToggleIcon />
+                  </button>
+                )}
+                {sections.length > 0 && (
+                  <nav aria-label="Sections" className="m-docs-sections">
+                    {sections.map((s, index) => (
+                      <KitLink
+                        key={`${s.label}:${s.href}:${index}`}
+                        href={s.href}
+                        aria-current={s.current ? "page" : undefined}
+                      >
+                        {s.label}
+                      </KitLink>
+                    ))}
+                  </nav>
+                )}
+              </div>
+              <div className="m-actions">{actions}</div>
+            </header>
+            <div className="m-docs-inset-scroll">
+              <main id={contentId} tabIndex={-1} className="m-docs-inset-main">
+                {children}
+              </main>
+            </div>
           </div>
         </div>
         <MobileNavDialog
