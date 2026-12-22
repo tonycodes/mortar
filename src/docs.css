@@ -255,6 +255,15 @@
     padding-top: 10px;
     border-top: 1px solid var(--m-line);
   }
+  .m-docs-drawer-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .m-docs-drawer-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--m-line);
+  }
   .m-docs-rail-nav nav [role="group"] + [role="group"] {
     margin-top: 14px;
     padding-top: 14px;
