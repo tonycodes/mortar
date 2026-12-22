@@ -1,5 +1,11 @@
 import { KitLink } from "./navigation.js";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Button, type LinkAction, type Tone } from "./primitives.js";
 import { SegmentedControl } from "./inspection.js";
 import type { NavigationItem } from "./application.js";
@@ -111,6 +117,13 @@ export function DocsShell({
       <NavGroups groups={navigation} onNavigate={() => setOpen(false)} />
     </nav>
   );
+
+  const handleDrawerClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest("a[href]")) {
+      setOpen(false);
+    }
+  };
 
   if (layout === "inset") {
     return (
@@ -240,13 +253,23 @@ export function DocsShell({
           title={brand}
           className="m-docs-drawer"
         >
-          {(sidebarSearch ?? search) && (
-            <div className="m-docs-rail-search">{sidebarSearch ?? search}</div>
-          )}
-          {tree}
-          {sidebarFooter && (
-            <div className="m-docs-rail-foot">{sidebarFooter}</div>
-          )}
+          <div className="m-docs-drawer-body" onClick={handleDrawerClick}>
+            {sidebarHeader && (
+              <div className="m-docs-drawer-head">{sidebarHeader}</div>
+            )}
+            {(sidebarSearch ?? search) && (
+              <div className="m-docs-rail-search">
+                {sidebarSearch ?? search}
+              </div>
+            )}
+            {sidebarToolbar && (
+              <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+            )}
+            {tree}
+            {sidebarFooter && (
+              <div className="m-docs-rail-foot">{sidebarFooter}</div>
+            )}
+          </div>
         </MobileNavDialog>
       </div>
     );
@@ -323,7 +346,18 @@ export function DocsShell({
         title={brand}
         className="m-docs-drawer"
       >
-        {tree}
+        <div className="m-docs-drawer-body" onClick={handleDrawerClick}>
+          {sidebarHeader && (
+            <div className="m-docs-drawer-head">{sidebarHeader}</div>
+          )}
+          {sidebarToolbar && (
+            <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+          )}
+          {tree}
+          {sidebarFooter && (
+            <div className="m-docs-rail-foot">{sidebarFooter}</div>
+          )}
+        </div>
       </MobileNavDialog>
     </div>
   );

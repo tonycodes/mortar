@@ -8,16 +8,25 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { Window } from "happy-dom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import {
+
+// Bootstrap a DOM environment before importing @headlessui/react (via dist/index.js),
+// because Headless UI caches `env.isServer` at module evaluation time.
+const bootWindow = new Window({ url: "http://localhost/" });
+globalThis.window = bootWindow;
+globalThis.document = bootWindow.document;
+
+const {
   AppSwitcher,
   Button,
+  DocsShell,
   LiveStage,
   MagicLinkForm,
   StatusStepper,
   ThemeProvider,
   Timeline,
-} from "../dist/index.js";
-import { SurfaceRenderer } from "../dist/spec.js";
+} = await import("../dist/index.js");
+const { SurfaceRenderer } = await import("../dist/spec.js");
+bootWindow.close();
 
 let win;
 let host;
@@ -27,9 +36,24 @@ function setupDom() {
   win = new Window({ url: "http://localhost/" });
   globalThis.window = win;
   globalThis.document = win.document;
+  globalThis.Element = win.Element;
   globalThis.HTMLElement = win.HTMLElement;
   globalThis.HTMLInputElement = win.HTMLInputElement;
+  globalThis.SVGElement = win.SVGElement;
   globalThis.Node = win.Node;
+  globalThis.DocumentFragment = win.DocumentFragment;
+  globalThis.MutationObserver = win.MutationObserver;
+  globalThis.ResizeObserver =
+    win.ResizeObserver ??
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  globalThis.getComputedStyle = win.getComputedStyle.bind(win);
+  globalThis.requestAnimationFrame = (cb) =>
+    setTimeout(() => cb(Date.now()), 0);
+  globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
   globalThis.Event = win.Event;
   globalThis.InputEvent = win.InputEvent;
   globalThis.MouseEvent = win.MouseEvent;
@@ -259,5 +283,101 @@ describe("fast happy-dom interactive contracts", () => {
       itemBtn.click();
     });
     assert.equal(selected, true);
+  });
+
+  it("DocsShell mobile drawer renders sidebarHeader and closes on custom sidebarContent link click (#365)", () => {
+    act(() => {
+      root.render(
+        createElement(
+          DocsShell,
+          {
+            brand: "Docs",
+            layout: "inset",
+            sidebarHeader: createElement(
+              "div",
+              { "data-testid": "custom-header" },
+              "Workspace Switcher",
+            ),
+            sidebarToolbar: createElement(
+              "div",
+              { "data-testid": "custom-toolbar" },
+              "Version 2.0",
+            ),
+            sidebarContent: createElement(
+              "nav",
+              null,
+              createElement(
+                "a",
+                {
+                  href: "#getting-started",
+                  onClick: (e) => e.preventDefault(),
+                },
+                createElement("span", null, "Getting Started"),
+              ),
+              createElement("button", { type: "button" }, "Expand group"),
+            ),
+            sidebarFooter: createElement(
+              "div",
+              { "data-testid": "custom-footer" },
+              "Settings",
+            ),
+          },
+          createElement("p", null, "Page body"),
+        ),
+      );
+    });
+
+    const menuBtn = host.querySelector("button.m-menu-trigger");
+    assert.ok(menuBtn, "Menu button should be rendered");
+    assert.equal(menuBtn.getAttribute("aria-expanded"), "false");
+
+    act(() => {
+      menuBtn.click();
+    });
+    assert.equal(menuBtn.getAttribute("aria-expanded"), "true");
+
+    const drawer = document.body.querySelector(".m-docs-drawer");
+    assert.ok(drawer, "Mobile drawer should open");
+    assert.ok(
+      drawer.querySelector("[data-testid='custom-header']"),
+      "sidebarHeader must render inside mobile drawer",
+    );
+    assert.ok(
+      drawer.querySelector("[data-testid='custom-toolbar']"),
+      "sidebarToolbar must render inside mobile drawer",
+    );
+    assert.ok(
+      drawer.querySelector("[data-testid='custom-footer']"),
+      "sidebarFooter must render inside mobile drawer",
+    );
+
+    // Non-link buttons inside sidebarContent (like tree expand chevrons) must keep the drawer open.
+    const expandBtn = Array.from(drawer.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Expand group",
+    );
+    assert.ok(expandBtn, "custom button inside sidebarContent should exist");
+    act(() => {
+      expandBtn.click();
+    });
+    assert.equal(
+      menuBtn.getAttribute("aria-expanded"),
+      "true",
+      "clicking a non-link control in sidebarContent should not close the drawer",
+    );
+
+    // Clicking a nested element inside a navigation link in custom sidebarContent must auto-close the drawer.
+    const navLinkSpan = drawer.querySelector("a[href='#getting-started'] span");
+    assert.ok(
+      navLinkSpan,
+      "custom navigation link label should exist in mobile drawer",
+    );
+    act(() => {
+      navLinkSpan.click();
+    });
+    assert.equal(
+      menuBtn.getAttribute("aria-expanded"),
+      "false",
+      "clicking a link inside custom sidebarContent must close the mobile drawer",
+    );
   });
 });
