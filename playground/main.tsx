@@ -1,5 +1,5 @@
 import { KitLink } from "../src/navigation.js";
-import { Suspense, lazy, useState, useEffect } from "react";
+import { Suspense, lazy, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ThemeProvider,
@@ -366,9 +366,53 @@ function Playground({
     </>
   );
 }
+function EmbedPreview({
+  component,
+  stateKey,
+}: {
+  component: string;
+  stateKey?: string;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || window.parent === window) return;
+    const send = () => {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      window.parent.postMessage(
+        { type: "mortar-embed-resize", component, height },
+        "*",
+      );
+    };
+    send();
+    const ro = new ResizeObserver(send);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [component]);
+  return (
+    <div
+      ref={hostRef}
+      style={{
+        padding: 20,
+        minHeight: 80,
+        background: "transparent",
+      }}
+    >
+      <PreviewRoot name={component} stateKey={stateKey} />
+    </div>
+  );
+}
+
 function PlaygroundApp() {
   const [query, setQuery] = useState(location.search);
+  const [embedAppearance, setEmbedAppearance] = useState<
+    "light" | "dark" | "system" | null
+  >(null);
+  const [embedSurface, setEmbedSurface] = useState<
+    (typeof SURFACE_OPTIONS)[number] | null
+  >(null);
   const params = new URLSearchParams(query);
+  const isEmbed = params.get("embed") === "1";
   const Template = templates.find(
     (template) => template.id === params.get("recipe"),
   )?.Component;
@@ -377,6 +421,22 @@ function PlaygroundApp() {
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
+  useEffect(() => {
+    if (!isEmbed) return;
+    const onMsg = (e: MessageEvent) => {
+      if (!e.data || e.data.type !== "mortar-embed-theme") return;
+      if (
+        e.data.appearance === "light" ||
+        e.data.appearance === "dark" ||
+        e.data.appearance === "system"
+      )
+        setEmbedAppearance(e.data.appearance);
+      if ((SURFACE_OPTIONS as readonly string[]).includes(e.data.surface))
+        setEmbedSurface(e.data.surface);
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [isEmbed]);
   const navigate = (href: string): void | false => {
     const destination = new URL(href, location.href);
     if (
@@ -394,11 +454,12 @@ function PlaygroundApp() {
       navigate={navigate}
       onAppearanceChange={(value) => navigate(url("theme", value))}
       appearance={
-        params.get("theme") === "system"
+        embedAppearance ??
+        (params.get("theme") === "system"
           ? "system"
           : params.get("theme") === "light"
             ? "light"
-            : "dark"
+            : "dark")
       }
       density={
         params.get("density") === "compact"
@@ -408,11 +469,18 @@ function PlaygroundApp() {
             : "comfortable"
       }
       shape={pick(params.get("shape"), SHAPE_OPTIONS, "soft")}
-      surface={pick(params.get("surface"), SURFACE_OPTIONS, "bordered")}
+      surface={
+        embedSurface ?? pick(params.get("surface"), SURFACE_OPTIONS, "bordered")
+      }
       headings={pick(params.get("headings"), HEADING_OPTIONS, "default")}
       scale={pick(params.get("scale"), SCALE_OPTIONS, "default")}
     >
-      {params.get("fixture") === "lucide-icons" ? (
+      {isEmbed && params.get("component") ? (
+        <EmbedPreview
+          component={params.get("component")!}
+          stateKey={params.get("state") || "default"}
+        />
+      ) : params.get("fixture") === "lucide-icons" ? (
         <Suspense fallback={null}>
           <LucideIcons />
         </Suspense>

@@ -27,9 +27,13 @@
       "contentWidth": "centered | full (default centered; controls whether the main docs content is centered or spans full width)",
       "navigationLabel": "string",
       "logo": "ReactNode",
+      "sidebarHeader": "ReactNode (optional custom header replacing the default brand link inside the inset sidebar)",
       "sidebarSearch": "ReactNode (optional search trigger placed inside the inset sidebar)",
       "sidebarToolbar": "ReactNode (optional inline toolbar placed inside the inset sidebar)",
+      "sidebarContent": "ReactNode (optional custom scrollable sidebar body rendered in place of navigation)",
+      "sidebarFooter": "ReactNode (optional pinned footer at the bottom of the inset sidebar)",
       "sidebarCollapsible": "boolean (allow collapsing the inset desktop sidebar, default true)",
+      "topbarStart": "ReactNode (optional leading content inside the inset top bar)",
       "className": "string (layout only: margins or grid placement)"
     },
     "usage": "Import { DocsShell } from @tonycodes-ui/mortar. Compose with the public typed props.",

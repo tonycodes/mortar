@@ -270,9 +270,14 @@ export {
   ApiEndpoint,
   PageFeedback,
   PagerLinks,
+  ComponentPreview,
   LinkCards,
 } from "./docs.js";
-export type { DocsShellProps, FileNode } from "./docs.js";
+export type {
+  DocsShellProps,
+  ComponentPreviewProps,
+  FileNode,
+} from "./docs.js";
 export { Listbox, Combobox, MultiSelect } from "./choice.js";
 export type { ChoiceOption } from "./choice.js";
 export { Calendar } from "./calendar.js";

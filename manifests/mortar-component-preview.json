@@ -1,0 +1,40 @@
+{
+  "id": "mortar-component-preview",
+  "logicalId": "component-preview",
+  "name": "ComponentPreview",
+  "description": "Interactive Preview / Code showcase card for documentation sites and component catalogues.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "ComponentPreview",
+  "source": "src/docs.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "docs",
+  "contract": {
+    "props": {
+      "title": "string",
+      "description": "string",
+      "href": "string",
+      "code": "string (optional code snippet shown when toggled to Code view)",
+      "filename": "string",
+      "view": "preview | code",
+      "onViewChange": "(view: preview | code) => void",
+      "toolbar": "ReactNode",
+      "children": "ReactNode",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { ComponentPreview } from @tonycodes-ui/mortar. Pass live preview children and an optional code snippet to render a Preview / Code card.",
+    "avoid": "Do not rebuild bespoke Preview/Code wrappers in documentation apps.",
+    "accessibility": "Uses a labelled section landmark and SegmentedControl to toggle between live Preview and Code views.",
+    "dependencies": ["mortar-segmented-control", "mortar-code-tabs"]
+  },
+  "preview": {
+    "source": "previews/ComponentPreviewPreview.tsx"
+  },
+  "testing": {
+    "profile": "composite",
+    "target": ".m-component-preview",
+    "states": []
+  }
+}

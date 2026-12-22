@@ -261,6 +261,14 @@ const factories = {
   ContactSection: [
     () => html(UI.ContactSection, { title: "Contact", children: "Form" }),
   ],
+  ComponentPreview: [
+    () =>
+      html(UI.ComponentPreview, {
+        title: "Button",
+        code: "<Button>Save</Button>",
+        children: "Preview",
+      }),
+  ],
   Container: [() => html(UI.Container, null, "Body")],
   ContentSection: [() => html(UI.ContentSection, { title: "Story" })],
   DataTable: [
