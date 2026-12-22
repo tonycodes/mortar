@@ -20,6 +20,7 @@
       "children": "ReactNode (the form)",
       "footer": "ReactNode",
       "aside": "ReactNode (shown with layout=\"split\")",
+      "backdrop": "ReactNode (optional decorative background rendered behind the auth shell)",
       "id": "string",
       "className": "string"
     },

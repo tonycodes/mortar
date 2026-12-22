@@ -120,9 +120,11 @@
           "components": [
             "Navbar",
             "Sidebar",
+            "AppSwitcher",
             "Breadcrumbs",
             "TabNav",
             "ProgressSteps",
+            "StatusStepper",
             "Pagination"
           ]
         },
@@ -149,6 +151,7 @@
             "DescriptionList",
             "AttachmentList",
             "Calendar",
+            "Timeline",
             "MetricGroup",
             "Sparkline",
             "LineChart",
@@ -185,8 +188,10 @@
             "AuthLayout",
             "SignInPanel",
             "ProviderButtons",
+            "ProviderIcon",
             "PasswordInput",
-            "CodeInput"
+            "CodeInput",
+            "MagicLinkForm"
           ]
         },
         {
@@ -213,6 +218,7 @@
             "FeatureSection",
             "BentoGrid",
             "ProcessSteps",
+            "EcosystemSection",
             "CallToAction",
             "Section"
           ]
@@ -257,6 +263,7 @@
             "ContentSection",
             "PostList",
             "MockWindow",
+            "LiveStage",
             "NetworkIllustration",
             "ChatPreview",
             "Carousel"
@@ -278,7 +285,8 @@
             "SearchTrigger",
             "SearchDialog",
             "PagerLinks",
-            "LinkCards"
+            "LinkCards",
+            "CatalogGallery"
           ]
         },
         {

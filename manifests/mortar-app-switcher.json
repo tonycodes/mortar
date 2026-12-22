@@ -1,0 +1,38 @@
+{
+  "id": "mortar-app-switcher",
+  "logicalId": "app-switcher",
+  "name": "AppSwitcher",
+  "description": "Body-portaled multi-product application switcher with a tooltip-only trigger (no chevron arrow) and a frosted popover menu.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "AppSwitcher",
+  "source": "src/suite.tsx",
+  "capabilities": ["navigation"],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "apps": "readonly AppSwitcherItem[]",
+      "activeId": "string",
+      "heading": "string (default \"Applications\")",
+      "tooltip": "string (default \"Switch application\")",
+      "badge": "string",
+      "compact": "boolean (default false)",
+      "onSelectCurrent": "() => void",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { AppSwitcher } from @tonycodes-ui/mortar. Pass the product list in `apps` and the current product id in `activeId`. The menu portals to document.body with position:fixed so nested backdrop-filter and overflow:hidden containers never clip or bleed through.",
+    "avoid": "Do not add a chevron arrow beside the logo trigger; rely on the tooltip and aria-haspopup.",
+    "accessibility": "Trigger exposes aria-haspopup=\"menu\", aria-expanded and aria-controls; Escape closes the menu and returns focus to the trigger.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/AppSwitcherPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-app-switcher",
+    "states": []
+  }
+}

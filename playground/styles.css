@@ -497,3 +497,21 @@
 .pg-email .m-code-block pre {
   white-space: pre-wrap;
 }
+
+/* == Two-column grid for Usage & Accessibility cards == */
+.pg-docs-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+[data-mortar-surface="glass"] .pg-canvas {
+  background-color: var(--m-glass-well);
+  background-image: var(--m-glass-ambient);
+  border-color: var(--m-glass-border);
+}
+[data-mortar-surface="glass"] :is(.pg-example-header, .pg-example-toolbar) {
+  background: var(--m-glass-fill);
+  border-color: var(--m-glass-border);
+  backdrop-filter: var(--m-card-backdrop);
+  -webkit-backdrop-filter: var(--m-card-backdrop);
+}

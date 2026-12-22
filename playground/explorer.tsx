@@ -11,10 +11,15 @@ import {
 } from "react";
 import {
   Badge,
+  CatalogGallery,
   CodeTabs,
+  FilterChip,
   Notice,
   PageHeading,
+  SectionHeading,
   SegmentedControl,
+  Select,
+  Stack,
 } from "../src/index.js";
 import catalog from "../catalog.json";
 import taxonomy from "./taxonomy.json";
@@ -222,122 +227,136 @@ export function ExamplePanel({
   );
 }
 
-function Thumbnail({ category }: { category: Category }) {
-  if (category.thumbnail === null)
-    return (
-      <div className="pg-thumb pg-thumb-list" aria-hidden="true">
-        {category.components.map((name) => (
-          <Badge key={name}>{name}</Badge>
-        ))}
-      </div>
-    );
-  return (
-    // inert removes focus; aria-hidden also hides the copy from tools that ignore inert.
-    <div className="pg-thumb" inert aria-hidden="true">
-      <div className="pg-thumb-scale">
-        <PreviewRoot name={category.thumbnail} marked={false} />
-      </div>
-    </div>
-  );
-}
-
-export function Overview({ kitId }: { kitId: string | null }) {
+export function Overview({
+  kitId,
+  surface,
+  onNavigate,
+}: {
+  kitId: string | null;
+  surface: string;
+  onNavigate: (href: string) => void | false;
+}) {
   const shown = kits.filter((k) => !kitId || k.id === kitId);
   const total = shown.reduce(
     (n, k) => n + k.categories.reduce((m, c) => m + c.components.length, 0),
     0,
   );
   const only = kitId ? shown[0] : undefined;
-  return (
-    <div className="pg-overview">
-      <PageHeading
-        title={only ? only.title : "Components"}
-        description={
-          only
-            ? `${only.description} ${total} components.`
-            : `${total} production-ready React components in ${shown.length} kits, built on shared semantic tokens and tested in light and dark.`
-        }
-        breadcrumbs={
-          only
-            ? [{ label: "Components", href: homeHref() }, { label: only.title }]
-            : undefined
-        }
-      />
-      {shown.map((kit) => {
-        const count = kit.categories.reduce(
-          (n, c) => n + c.components.length,
-          0,
-        );
-        return (
-          <section
-            key={kit.id}
-            className="pg-kit"
-            aria-labelledby={`kit-${kit.id}`}
-          >
-            {!only && (
-              <header className="pg-kit-header">
-                <h2 id={`kit-${kit.id}`}>
-                  <KitLink href={url("kit", kit.id)}>{kit.title}</KitLink>
-                </h2>
-                <p>{kit.description}</p>
-                <span>{count} components</span>
-              </header>
-            )}
-            {only && (
-              <h2 id={`kit-${kit.id}`} className="m-sr-only">
-                Categories
-              </h2>
-            )}
-            <ul className="pg-category-grid">
-              {kit.categories.map((category) => (
-                <li key={category.id} className="pg-category-card">
-                  <Thumbnail category={category} />
-                  <h3>
-                    <KitLink href={categoryHref(kit, category)}>
-                      {category.title}
-                    </KitLink>
-                  </h3>
-                  <p>
-                    {category.components.length}{" "}
-                    {category.components.length === 1
-                      ? "component"
-                      : "components"}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-      {!only && (
-        <section className="pg-kit" aria-labelledby="kit-templates">
-          <header className="pg-kit-header">
-            <h2 id="kit-templates">Page templates</h2>
-            <p>Whole pages composed only from Mortar components.</p>
-            <span>{templates.length} templates</span>
-          </header>
-          <ul className="pg-category-grid">
-            {templates.map(({ id, title, description, kind, Component }) => (
-              <li key={id} className="pg-category-card">
-                <div className="pg-thumb" inert aria-hidden="true">
-                  <div className="pg-thumb-scale pg-thumb-page">
-                    <Suspense fallback={null}>
-                      <Component />
-                    </Suspense>
-                  </div>
-                </div>
-                <h3>
-                  <KitLink href={url("recipe", id)}>{title}</KitLink>
-                </h3>
-                <p>
-                  {kind} · {description}
-                </p>
-              </li>
+  const galleryItems = shown.flatMap((kit) =>
+    kit.categories.map((category) => {
+      const count = category.components.length;
+      const previewNode =
+        category.thumbnail === null ? (
+          <div className="pg-thumb-list">
+            {category.components.slice(0, 6).map((name) => (
+              <Badge key={name}>{name}</Badge>
             ))}
-          </ul>
-        </section>
+          </div>
+        ) : (
+          <PreviewRoot name={category.thumbnail} marked={false} />
+        );
+      return {
+        id: `${kit.id}/${category.id}`,
+        title: category.title,
+        description: `${count} ${count === 1 ? "component" : "components"} · ${kit.description}`,
+        href: categoryHref(kit, category),
+        badges: [`${count} ${count === 1 ? "item" : "items"}`],
+        accentBadge: kit.title,
+        preview: previewNode,
+        previewScale:
+          category.thumbnail === null ? ("fit" as const) : ("mini" as const),
+        onSelect: () => onNavigate(categoryHref(kit, category)),
+      };
+    }),
+  );
+
+  return (
+    <Stack gap="xl" className="pg-overview">
+      <Stack gap="md">
+        <PageHeading
+          title={
+            only
+              ? only.title
+              : "Modular React primitives — token-driven, zero visual drift."
+          }
+          description={
+            only
+              ? `${only.description} ${total} components.`
+              : `${total} production-ready React components in ${shown.length} kits, built on shared semantic tokens.`
+          }
+          breadcrumbs={
+            only
+              ? [
+                  { label: "Components", href: homeHref() },
+                  { label: only.title },
+                ]
+              : undefined
+          }
+        />
+        <Stack direction="row" gap="md" align="end" justify="between" wrap>
+          <Stack direction="row" gap="xs" wrap>
+            <FilterChip
+              label={`All (${total})`}
+              selected={!kitId}
+              onClick={() => onNavigate(homeHref())}
+            />
+            {kits.map((k) => (
+              <FilterChip
+                key={k.id}
+                label={k.title}
+                selected={kitId === k.id}
+                onClick={() => onNavigate(url("kit", k.id))}
+              />
+            ))}
+          </Stack>
+          <Select
+            label="Surface"
+            value={surface}
+            options={[
+              { value: "bordered", label: "Bordered" },
+              { value: "raised", label: "Raised" },
+              { value: "flat", label: "Flat" },
+              { value: "glass", label: "Glass" },
+            ]}
+            onChange={(e) => onNavigate(url("surface", e.target.value))}
+          />
+        </Stack>
+      </Stack>
+
+      <CatalogGallery
+        label={only ? `${only.title} categories` : "Component categories"}
+        items={galleryItems}
+      />
+
+      {!only && (
+        <Stack gap="md">
+          <SectionHeading
+            title="Page templates"
+            description="Whole pages composed only from Mortar components."
+            actions={<Badge>{templates.length} templates</Badge>}
+          />
+          <CatalogGallery
+            label="Page templates"
+            items={templates.map(
+              ({ id, title, description, kind, Component }) => ({
+                id,
+                title,
+                description,
+                href: url("recipe", id),
+                badges: [kind],
+                preview: (
+                  <Suspense fallback={null}>
+                    <Component />
+                  </Suspense>
+                ),
+                previewScale: "mini" as const,
+                onSelect: () => onNavigate(url("recipe", id)),
+              }),
+            )}
+          />
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 }
 

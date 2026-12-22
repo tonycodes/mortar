@@ -67,7 +67,7 @@ export type Shape = "square" | "crisp" | "soft" | "round" | "pill";
  * the surface colour. `raised` adds a soft shadow; `flat` drops the line and
  * fills with the recessed colour. Dialogs, menus and toasts are unaffected.
  */
-export type Surface = "bordered" | "raised" | "flat";
+export type Surface = "bordered" | "raised" | "flat" | "glass";
 /**
  * Title weight and display tracking. `default` keeps today's semibold titles.
  * `light` sets headings in medium and display titles in regular with looser
@@ -87,7 +87,12 @@ export const SHAPES: readonly Shape[] = [
   "round",
   "pill",
 ];
-export const SURFACES: readonly Surface[] = ["bordered", "raised", "flat"];
+export const SURFACES: readonly Surface[] = [
+  "bordered",
+  "raised",
+  "flat",
+  "glass",
+];
 export const HEADING_STYLES: readonly HeadingStyle[] = [
   "default",
   "light",

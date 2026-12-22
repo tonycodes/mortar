@@ -1155,7 +1155,6 @@ test("R-AR-17 release.yml retains credential isolation and serialized publishing
       "deploy-playground.yml",
       "health.yml",
       "release.yml",
-      "visual-candidates.yml",
     ].sort(),
     "R-AR-17 expected workflow files only",
   );

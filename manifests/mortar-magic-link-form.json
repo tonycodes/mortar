@@ -1,0 +1,37 @@
+{
+  "id": "mortar-magic-link-form",
+  "logicalId": "magic-link-form",
+  "name": "MagicLinkForm",
+  "description": "Passwordless email magic-link sign-in form built from Mortar Input and Button with live-region status feedback.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "MagicLinkForm",
+  "source": "src/auth.tsx",
+  "capabilities": ["form", "input"],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "onSubmit": "(email: string) => void | Promise<void>",
+      "label": "string (default \"Email address\")",
+      "placeholder": "string (default \"name@company.com\")",
+      "submitLabel": "string (default \"Send magic link\")",
+      "submittingLabel": "string (default \"Sending link…\")",
+      "sentMessage": "string (default \"Check {email} for your sign-in link.\")",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { MagicLinkForm } from @tonycodes-ui/mortar. Pair with ProviderButtons inside AuthLayout for passwordless sign-in.",
+    "avoid": "Do not swallow errors in onSubmit if you want MagicLinkForm to announce failures in its status region.",
+    "accessibility": "Email input has autocomplete=\"email\"; submission results announce in a mounted role=\"status\" live region.",
+    "dependencies": ["mortar-input", "mortar-button"]
+  },
+  "preview": {
+    "source": "previews/MagicLinkFormPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-magic-link",
+    "states": []
+  }
+}
