@@ -57,14 +57,42 @@ jobs:
         if: env.SITE != ''
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          name: github-pages
           path: ${{ env.SITE }}
+      # deploy-pages lists artifacts on an API that lags the upload it just
+      # finished (actions/deploy-pages#451). The same commit's upload is visible
+      # a few seconds later. Retry in this job: a new attempt of the whole job
+      # would upload a second github-pages artifact and then fail because more
+      # than one artifact has that name.
       - name: Deploy to GitHub Pages
         if: env.SITE != ''
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages
+      - name: Wait for the Pages artifact to be listed
+        if: env.SITE != '' && steps.deployment.outcome == 'failure'
+        run: sleep 10
+      - name: Deploy to GitHub Pages again
+        if: env.SITE != '' && steps.deployment.outcome == 'failure'
+        id: deployment-retry
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages
+      - name: Wait longer for the Pages artifact to be listed
+        if: env.SITE != '' && steps.deployment.outcome == 'failure' && steps['deployment-retry'].outcome == 'failure'
+        run: sleep 20
+      - name: Deploy to GitHub Pages once more
+        if: env.SITE != '' && steps.deployment.outcome == 'failure' && steps['deployment-retry'].outcome == 'failure'
+        id: deployment-last
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages
       - name: Summarise
-        if: env.SITE != ''
+        if: env.SITE != '' && (steps.deployment.outcome == 'success' || steps['deployment-retry'].outcome == 'success' || steps['deployment-last'].outcome == 'success')
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url || steps['deployment-retry'].outputs.page_url || steps['deployment-last'].outputs.page_url }}
         run: echo "Deployed $SHA to [$PAGE_URL]($PAGE_URL) ([playground](${PAGE_URL}playground/)) after successful main checks." >> "$GITHUB_STEP_SUMMARY"
