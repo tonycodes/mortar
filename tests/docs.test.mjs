@@ -55,8 +55,8 @@ test("contributor docs run npm run check before npm run catalog", () => {
   assert.deepEqual(problems, []);
 });
 
-test("CONTRIBUTING.md counts the playground kits correctly", () => {
-  const { kits: taxonomy } = JSON.parse(read("playground/taxonomy.json"));
+test("CONTRIBUTING.md counts the kits correctly", () => {
+  const { kits: taxonomy } = JSON.parse(read("data/taxonomy.json"));
   assert.deepEqual(
     taxonomy.map((k) => k.id),
     [...kits],

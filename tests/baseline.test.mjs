@@ -10,7 +10,6 @@ test("baseline rejects path escape, missing dependencies, hidden exports and hos
     for (const name of [
       "src",
       "previews",
-      "playground",
       "styles.css",
       "catalog.json",
       "manifests",
@@ -60,7 +59,6 @@ test("baseline rejects stale source/preview closure, catalogue drift and undocum
     for (const name of [
       "src",
       "previews",
-      "playground",
       "manifests",
       "styles.css",
       "catalog.json",
@@ -124,7 +122,6 @@ test("a shared CSS change invalidates fingerprints but regenerates only the cata
     for (const name of [
       "src",
       "previews",
-      "playground",
       "manifests",
       "styles.css",
       "catalog.json",
@@ -158,7 +155,6 @@ test("baseline derives dependencies, closes capabilities and finds fixed colours
     for (const name of [
       "src",
       "previews",
-      "playground",
       "manifests",
       "styles.css",
       "catalog.json",
