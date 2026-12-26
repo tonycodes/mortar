@@ -1485,6 +1485,9 @@
     overflow: hidden;
   }
   .m-metrics > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     padding: 18px;
     border-right: 1px solid var(--m-line);
   }
