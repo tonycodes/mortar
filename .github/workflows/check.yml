@@ -29,15 +29,13 @@ jobs:
       - name: Check public kit
         id: kit-check
         run: npm run check
-      # The GitHub Pages site: site/index.html at the root and the playground
-      # under playground/. A relative base keeps the build valid at
-      # https://mortar.tony.codes/ and on any later custom domain.
+      # The GitHub Pages site: site/index.html at https://mortar.tony.codes/.
       - name: Build the GitHub Pages site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           rm -rf pages-site
-          npm run build:playground -- --base ./ --outDir ../pages-site/playground
+          mkdir -p pages-site
           cp site/index.html pages-site/index.html
           touch pages-site/.nojekyll
           echo "$GITHUB_SHA" > pages-site/commit.txt
@@ -50,18 +48,5 @@ jobs:
           path: site.tar.gz
           if-no-files-found: error
           retention-days: 14
-      - name: Upload interactive review playground
-        if: always() && steps.kit-check.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mortar-playground-${{ github.sha }}
-          path: playground-dist/
-          retention-days: 14
-      - name: Review instructions
-        if: always()
-        run: |
-          echo '## Component review' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Review this exact commit in the pull request. Download the playground artifact, extract it, and serve it locally with `python3 -m http.server 4340 --bind 127.0.0.1`. Open http://127.0.0.1:4340.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Artifacts contain untrusted contribution code. Use a separate browser profile; do not serve them on the production origin. GitHub maintainer review is the only review gate.' >> "$GITHUB_STEP_SUMMARY"
 
 # No package-publishing or deployment credentials belong in this workflow.

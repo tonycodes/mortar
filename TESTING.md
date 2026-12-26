@@ -1,18 +1,16 @@
 # Component test contract
 
-Mortar tests observable behaviour, not a line-coverage percentage. Everything here runs locally without a service account. CI runs the same checks against a production playground build. On a pull request or a push to main, the browser step runs the specs that change affects (`scripts/browser-selection.mjs`, plus Playwright's `--only-changed`). It runs the full suite when a shared or global file changes, when the base commit cannot be resolved, on `workflow_dispatch`, and on the nightly schedule. The visual baselines run on every check.
+Mortar tests observable behaviour, not a line-coverage percentage. Everything here runs locally in Node with `happy-dom` — no headless browser, Playwright binary, or service account is required.
 
 ```sh
 npm ci
 npm run check
-npx playwright install chromium
-npm run test:browser
-npm run test:visual
+npm run test:fast
 ```
 
-`npm run check` never rewrites the catalogue: drift fails M007 (a source or preview fingerprint changed) or M008 (the catalogue no longer matches the manifests). Review the change that caused it, then run `npm run catalog`. It regenerates catalog.json and prints which components' fingerprints and contracts changed, so you can confirm the list matches what you meant to change. Formatting source after regeneration requires regenerating again. Never regenerate first: that accepts drift without looking at it.
+`npm run check` verifies Prettier formatting, builds `dist` and `dist/agent-data.json`, validates all manifests against `catalog.json`, and runs the full `node --test tests/*.test.mjs` suite (including `happy-dom` interaction and spec-renderer tests). `npm run test:fast` runs the sub-second spec and DOM interaction suites while iterating.
 
-Each browser command builds the playground before serving it. CI sets `MORTAR_PLAYGROUND_PREBUILT=1` so both suites serve the `playground-dist` that `npm run check` already built; set it locally to skip the rebuild when that build is current.
+`npm run check` never rewrites the catalogue: drift fails M007 (a source or preview fingerprint changed) or M008 (the catalogue no longer matches the manifests). Review the change that caused it, then run `npm run catalog`. It regenerates catalog.json and prints which components' fingerprints and contracts changed, so you can confirm the list matches what you meant to change. Formatting source after regeneration requires regenerating again. Never regenerate first: that accepts drift without looking at it.
 
 `npm test` builds `dist` and runs the node tests. They import the built package, so a single file run with `node --test` refuses a `dist` older than `src` (tests/support/render.mjs).
 
@@ -58,27 +56,9 @@ Profiles are reviewed classifications, not an automatic proof that an API has no
 
 State fixtures exercise the scenarios a manifest declares in `testing.states`, chosen from the closed list in `scripts/test-contract.mjs`: `disabled`, `loading`, `error`, `empty`, `long`, `success`, `surface`, `inverse`, `coming-soon`, `duplicate-links`, `heading-3`, `scope-container` and `controlled`. ConfirmDialog, for example, declares `loading` and `long`. Every state has a registered browser assertion (`tests/support/states.mjs`, checked by `tests/test-contract.test.mjs`); a declared state without one fails. SignInPanel maps its submitting status to the loading fixture; the suite checks disabled submission, validation errors and an accessible success announcement. Inverse sections additionally check pressed-button and selected-icon contrast for both brands and appearances. New or changed public states must be added to the manifest, fixture and test assertions in the same PR. Existing state coverage is deliberately incremental: it is not a claim of exhaustive coverage of every optional prop. Bug fixes require a reproducing regression test. Reviewers should check state omissions and classifications as carefully as implementation code.
 
-The full browser command validates successful evidence for every expected component/theme/state. Missing, skipped, duplicated, failed or incomplete records fail the run, and `test-results/component-contract.json` records the result. CI sets `MORTAR_CONTRACT_FULL` only for a full run, so a partial run does not claim that coverage. Negative tests exercise the validator and preview failures. A contributor able to rewrite the harness could falsify evidence; the report is not a security boundary. Harness, policy, profile and workflow changes need explicit maintainer review.
+## Interaction and spec tests
 
-For focused development use `npx playwright test tests/browser/components.spec.mjs --grep Button`. This intentionally does not claim complete-contract coverage. Run `npm run test:browser` locally before review. CI uses the Playwright-pinned browser. `UI_TEST_CHROME` is a local diagnostic override, not the canonical visual environment.
-
-The DataGrid performance spec times scroll frames, so it runs in its own `performance` project after every other browser test has finished, never beside other workers. A file or `--grep` filter therefore also runs the whole `browser` project first. To run only the performance spec, use `npx playwright test --project performance --no-deps`. Its budgets are fixed; make the measurement steadier rather than raising a number. CI runs a partial selection with `--project=browser`, and the performance spec with `--project=performance --no-deps`, so that dependency does not expand the run to every other browser test.
-
-ThemeProvider tests check brand, density, light/dark/system changes centrally. The default component sweep covers light/dark, and representative controls/shells exercise green. We do not cross every prop, theme, density and screen size. Global styles and tokens still run the full suite. Playwright's import graph does not see component source, family styles, or the catalogue, because the specs open the built playground, so those files are mapped to specs explicitly.
-
-## Visual baselines
-
-Sixteen comparisons cover AppShell, DocsShell, PlanComparison and the open ConfirmDialog at 390/1280px in light/dark. Baselines exist for Linux only, matching CI's Ubuntu 24.04 and the lockfile's Playwright browser; on other systems the suite skips, so propose or check baselines on Linux. Screenshots wait for fonts and disable animation. They allow a small pixel tolerance, not arbitrary layout changes.
-
-Missing baselines fail. Required CI never updates or approves them. A separate read-only workflow renders Linux candidates into an artifact directory, outside the accepted baseline tree. Its success is not a quality gate or approval. To propose new baselines on Linux:
-
-```sh
-npm run test:visual -- --update-snapshots=all
-```
-
-Review expected/actual/diff artifacts and commit only intentional changes. Initial and changed baseline images are proposals until the maintainer reviews them in the PR. Changes to this command's baseline files do not replace behavioural or accessibility evidence. AI may assist visual review but cannot waive a failed check or authorize merging.
-
-GitHub uploads runnable playground, browser evidence, contract report and visual diff artifacts. Inspect mobile/desktop, keyboard/focus and meaningful states; axe and screenshots do not establish complete accessibility or design quality.
+`tests/interactions.test.mjs` runs DOM interaction tests in `happy-dom` for controls, overlays, focus return, keyboard navigation and shells without launching a browser. `tests/spec.test.mjs` verifies the declarative `@tonycodes-ui/mortar/spec` `SurfaceRenderer`, RFC 6901 JSON pointers, action dispatch and validation. Both run as part of `npm run check` and on their own via `npm run test:fast`.
 
 ## Solo-maintainer review
 

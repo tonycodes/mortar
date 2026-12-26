@@ -1,4 +1,4 @@
-name: Deploy playground
+name: Deploy site
 on:
   workflow_run:
     workflows: [Mortar contribution checks]
@@ -50,7 +50,7 @@ jobs:
           unzip -p "$RUNNER_TEMP/pages.zip" site.tar.gz | tar -xz --no-same-owner --no-same-permissions -C "$SITE"
           # Only regular files and directories; the checked build wrote this commit.
           [ -z "$(find "$SITE" ! -type f ! -type d)" ]
-          [ -f "$SITE/index.html" ] && [ -f "$SITE/playground/index.html" ]
+          [ -f "$SITE/index.html" ]
           [ "$(cat "$SITE/commit.txt")" = "$SHA" ]
           echo "SITE=$SITE" >> "$GITHUB_ENV"
       - name: Upload the site for GitHub Pages
@@ -67,4 +67,4 @@ jobs:
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: echo "Deployed $SHA to [$PAGE_URL]($PAGE_URL) ([playground](${PAGE_URL}playground/)) after successful main checks." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Deployed $SHA to [$PAGE_URL]($PAGE_URL) after successful main checks." >> "$GITHUB_STEP_SUMMARY"
