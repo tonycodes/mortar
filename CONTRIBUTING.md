@@ -1,6 +1,6 @@
 # Contribute
 
-Clone https://github.com/tonycodes/mortar, run `npm ci`, `npm run check` and `npm run dev`. Use `npm run test:browser` for both-theme accessibility/rendering checks. The local playground defaults to port 4340. No service registration or npm token is required.
+Clone https://github.com/tonycodes/mortar, run `npm ci` and `npm run check`. Use `npm run test:fast` for sub-second `happy-dom` spec and interaction checks while iterating. No service registration, browser download or npm token is required.
 
 Run `npm run check` before regenerating anything. When you change a component, its preview or shared styles, the check fails with M007 (a source or preview fingerprint changed) or M008 (the catalogue no longer matches the manifests). Review what you changed, then run `npm run catalog`. It rewrites catalog.json and prints which components' fingerprints and contracts changed; check that list matches your intent before committing. Running `npm run catalog` first would accept any drift unseen.
 
@@ -37,7 +37,7 @@ This is one-time configuration in npmjs.com and the GitHub repository settings; 
 
 ## Pull request review
 
-GitHub is the component review authority. Include the evidence in the PR template. CI uploads a runnable `mortar-playground-<commit>` artifact and a browser report with screenshots for both themes. Download and extract the playground, run `python3 -m http.server 4340 --bind 127.0.0.1` in that directory, and open http://127.0.0.1:4340. No package install or account is needed for this preview. Use an isolated browser profile for untrusted PR code. Never deploy PR artifacts to the production site.
+GitHub is the component review authority. Include check results in the PR template. Required CI runs `npm run check` (formatting, TypeScript build, manifest/catalogue validation, and the full Node + `happy-dom` test suite). Never deploy PR artifacts to the production site.
 
 Preview artifacts are review evidence, not approved releases. GitHub maintainer review and successful required checks apply to the current PR commit. Source changes invalidate prior approval. A merged change needs a new immutable package version before consumers adopt it. There is no other approval step.
 
@@ -47,14 +47,14 @@ Use a contributor identity or dedicated GitHub App where available. Do not give 
 
 ## Executable test contract
 
-See [TESTING.md](TESTING.md) for profiles, state fixtures, integrity checks, execution reports and visual baselines. Run both `npm run test:browser` and `npm run test:visual`; catalogue presence or an axe pass on playground chrome is not sufficient. Baseline images and changes to the test policy require maintainer review in the PR.
+See [TESTING.md](TESTING.md) for profiles, state fixtures, integrity checks and `happy-dom` interaction tests. Run `npm run check` before opening a PR; changes to the test policy require maintainer review.
 
-## Browsing the playground
+## Taxonomy and examples
 
-The playground opens on an overview of the five kits: Foundation, Application, Marketing, Docs and Ecommerce (`playground/taxonomy.json`). Each kit is split into categories (for example Foundation › Form controls), shown as cards with a live, inert thumbnail and a component count. A category page lists every component in it as a framed example; a component page adds breadcrumbs, preview settings and previous/next links. Every example has a Preview/Code switch, and the Code view shows the JSX the preview renders, extracted from the fixture source with the TypeScript parser (`playground/examples.mjs`; `tests/playground-code.test.mjs` checks every component). Categories live in `playground/taxonomy.json`; `tests/playground.test.mjs` fails if a component is missing from it or listed twice, so add new components there.
+Components are grouped into five kits: Foundation, Application, Marketing, Docs and Ecommerce (`data/taxonomy.json`). Each kit is split into categories (for example Foundation › Form controls). Example JSX for the CLI, MCP server and docs is extracted from the fixture source with the TypeScript parser (`scripts/examples.mjs`; `tests/examples.test.mjs` checks every component). Categories live in `data/taxonomy.json` and page templates live in `data/templates.json`; `tests/taxonomy.test.mjs` fails if a component is missing from the taxonomy or listed twice, so add new components there.
 
-Search by component, kit or category name. On narrow screens, Menu opens the same catalogue. Kit, category, component, brand, density, appearance, declared example states and the Code view are reflected in the URL, so a page can be shared or revisited. Open “Usage and component contract” for imports and prop metadata. The explorer composes the shared DocsShell with its `wide` layout; shell fixes belong in the kit, not playground CSS.
+Live interactive component documentation is hosted at https://trypages.si/s/tony-codes/mortar.
 
-## Automatic playground deployment
+## Automatic site deployment
 
-Merges to `main` automatically deploy the GitHub Pages site at https://mortar.tony.codes/ (the repository's Pages custom domain; DNS is a CNAME from `mortar.tony.codes` to `tonycodes.github.io`, not proxied), with the playground at https://mortar.tony.codes/playground/, after the required checks pass on the merged commit. On a push to `main`, the checks workflow builds the site with no deployment credential: `site/index.html` at the root and the playground under `playground/`, built with a relative base (`--base ./`) so it also works on a custom domain. The separate Deploy playground workflow (.github/workflows/deploy-playground.yml) downloads that exact artifact, skips superseded commits, and deploys it with `actions/deploy-pages` in the `github-pages` environment; it never checks out or runs repository code. Failed checks leave the current site unchanged.
+Merges to `main` automatically deploy the GitHub Pages site at https://mortar.tony.codes/ (the repository's Pages custom domain; DNS is a CNAME from `mortar.tony.codes` to `tonycodes.github.io`, not proxied) after the required checks pass on the merged commit. On a push to `main`, the checks workflow packages `site/index.html` with no deployment credential. The separate Deploy site workflow (.github/workflows/deploy-playground.yml) downloads that exact artifact, skips superseded commits, and deploys it with `actions/deploy-pages` in the `github-pages` environment; it never checks out or runs repository code. Failed checks leave the current site unchanged.

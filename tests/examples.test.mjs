@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { buildExamples, exampleCode } from "../playground/examples.mjs";
+import { buildExamples, exampleCode } from "../scripts/examples.mjs";
 import { COMPONENT_ENTRIES } from "../scripts/entries.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -11,14 +11,14 @@ const { components } = JSON.parse(
 );
 const { examples } = buildExamples(root, components);
 
-test("every catalogue component's Code view renders the component itself", () => {
+test("every catalogue component's example renders the component itself", () => {
   const missing = components
     .filter((c) => !examples[c.export]?.includes(`<${c.export}`))
     .map((c) => c.export);
   assert.deepEqual(missing, []);
 });
 
-test("Code view imports only public exports and never shows the fixtures' UI namespace or private wrappers", () => {
+test("examples import only public exports and never show the fixtures' UI namespace or private wrappers", () => {
   const problems = [];
   for (const c of components) {
     const code = examples[c.export];

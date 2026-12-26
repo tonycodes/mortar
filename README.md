@@ -9,29 +9,23 @@ A shared design foundation and purpose-built Application UI, Marketing UI, Docs 
 
 The package is [`@tonycodes-ui/mortar` on npmjs.com](https://www.npmjs.com/package/@tonycodes-ui/mortar). Releases are immutable, publicly installable without any account or token, and published with npm provenance that links each version to the GitHub Actions run that built it. Publishing is automatic: every merge to `main` auto-releases the next version, worked out from conventional commits, once the required checks pass ([release workflow](.github/workflows/release.yml), [process](CONTRIBUTING.md)). The current version is listed on the [GitHub releases](https://github.com/tonycodes/mortar/releases) page. Source, issues and contributions live at [github.com/tonycodes/mortar](https://github.com/tonycodes/mortar).
 
-[Explore the live playground](https://mortar.tony.codes/playground/) · [Contribute](CONTRIBUTING.md) · [Free and open](#free-and-open)
+[Explore the live component docs](https://trypages.si/s/tony-codes/mortar) · [Homepage](https://mortar.tony.codes/) · [Contribute](CONTRIBUTING.md) · [Free and open](#free-and-open)
 
 ## See the kit
 
-These screenshots show the kit running in the public playground. All product names,
-plans, prices and support labels inside the examples are demonstration content,
-not Mortar offers. The playground follows `main`; screenshots may show components
-that are not yet in the latest npm release.
+Every component has live, interactive browser previews and copyable TSX examples in the [live component docs](https://trypages.si/s/tony-codes/mortar), with Light/Dark appearance and Solid/Glass surface switching. All product names, plans, prices and support labels inside the examples are demonstration content, not Mortar offers.
 
 **Marketing UI — a composed landing page in light mode.**
 
-[![Mortar marketing components composing a landing page with navigation, hero, actions and a chat preview](docs/images/marketing-light.jpg)](https://mortar.tony.codes/playground/?recipe=saas-landing&theme=light)
+[![Mortar marketing components composing a landing page with navigation, hero, actions and a chat preview](docs/images/marketing-light.jpg)](https://trypages.si/s/tony-codes/mortar)
 
-**Application UI — a semantic table in dark mode, inside the shared explorer.**
+**Application UI — a semantic table in dark mode.**
 
-[![Mortar dark-mode playground showing the Table component and preview controls](docs/images/application-dark.jpg)](https://mortar.tony.codes/playground/?component=Table&theme=dark)
+[![Mortar dark-mode Table component preview](docs/images/application-dark.jpg)](https://trypages.si/s/tony-codes/mortar)
 
 **Docs UI — navigation, search and an article outline using the shared DocsShell.**
 
-[![Mortar light-mode DocsShell preview with grouped navigation, search and a table of contents](docs/images/documentation-light.jpg)](https://mortar.tony.codes/playground/?component=DocsShell&theme=light)
-
-Open any screenshot to try its live example. Switch appearance, brand, density and
-example states in the playground.
+[![Mortar light-mode DocsShell preview with grouped navigation, search and a table of contents](docs/images/documentation-light.jpg)](https://trypages.si/s/tony-codes/mortar)
 
 ## Install
 
@@ -100,36 +94,29 @@ Controls use native HTML and Headless UI. Tabs support arrow/Home/End navigation
 ## Free and open
 
 Everything is free and lives in this repository under the MIT licence: the kit,
-its documentation, the playground and the agent tooling. Use, customise and
+its documentation, the catalogue and the agent tooling. Use, customise and
 contribute to it, including in commercial projects and agent-assisted development.
 There are no accounts, licence checks, telemetry, paid plans or hosted service;
 the kit makes no network calls of its own.
 
 - **Packages** are published to [npmjs.com](https://www.npmjs.com/package/@tonycodes-ui/mortar)
   from GitHub Actions with provenance.
-- **The playground** is hosted on [GitHub Pages](https://mortar.tony.codes/playground/).
+- **Interactive docs** with live previews for all 155 components are hosted at
+  [trypages.si/s/tony-codes/mortar](https://trypages.si/s/tony-codes/mortar), and the
+  project landing site is hosted on [GitHub Pages](https://mortar.tony.codes/).
 - **Bugs and contributions** go through [GitHub issues](https://github.com/tonycodes/mortar/issues)
   and [pull requests](CONTRIBUTING.md); GitHub maintainer review is the only review
   gate. This is community maintenance, not a paid support entitlement. Do not put
   credentials or private project details in issues.
 
-## Run the playground locally
+## Local checks
 
 ```sh
 npm ci
-npm run dev
+npm run check
 ```
 
-Open `http://127.0.0.1:4340`. The playground is this repository's standalone Vite
-application, built directly from `src`, `previews` and the component catalogue.
-It is the local visual development surface for new and updated components.
-No service account or backend is required.
-
-In production it is deployed to GitHub Pages at
-[mortar.tony.codes/playground/](https://mortar.tony.codes/playground/).
-Merges to `main` deploy it after checks pass; the Pages site root
-(`site/index.html`) links the playground, GitHub, npm and the docs. Package
-releases have their own workflow (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+`npm run check` verifies formatting, builds `dist` and `dist/agent-data.json`, validates all manifests against `catalog.json`, and runs the full Playwright-free `happy-dom` and Node test suite. Use `npm run test:fast` during iteration for sub-second spec and interaction checks.
 
 ## Client-side routing
 

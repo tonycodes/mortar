@@ -7,10 +7,9 @@ Describe the reusable component, fix or chrome change and alternatives considere
 - [ ] Read AGENTS.md, DESIGN.md, TESTING.md and CONTRIBUTING.md
 - [ ] Reused shared components, chrome and semantic tokens
 - [ ] Updated typed contracts and representative preview fixtures
-- [ ] `npm run check`, `npm run test:browser` and `npm run test:visual` pass
+- [ ] `npm run check` and `npm run test:fast` pass
 - [ ] Inspected desktop/mobile, light/dark, keyboard/focus and meaningful states
-- [ ] Attached screenshots and linked exact-commit CI and playground artifact
 - [ ] Included regression coverage for fixes
-- [ ] Reviewed test profile/state completeness and any visual baseline changes
+- [ ] Reviewed test profile/state completeness
 
 Maintainers review here; GitHub review is the only approval step. Contributors must not approve, merge or publish their own changes.

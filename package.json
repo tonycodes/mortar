@@ -86,11 +86,9 @@
     "pretest": "npm run build",
     "test": "node --test tests/*.test.mjs",
     "test:fast": "node --test tests/spec.test.mjs tests/interactions.test.mjs",
-    "dev": "vite --host 127.0.0.1",
     "catalog": "node scripts/check.mjs --write-catalog",
-    "check": "npm run format:check && npm run build && node scripts/check.mjs && node --test tests/*.test.mjs && npm run build:playground",
+    "check": "npm run format:check && npm run build && node scripts/check.mjs && node --test tests/*.test.mjs",
     "check:json": "node scripts/check.mjs --format json",
-    "build:playground": "tsc --noEmit -p tsconfig.playground.json && vite build",
     "format:check": "prettier --check .",
     "release:prepare": "node scripts/release.mjs"
   },
@@ -123,12 +121,10 @@
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@react-email/components": "^1.0.12",
-    "@tailwindcss/vite": "^4.0.0",
     "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.14.28",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^6.3.0",
     "happy-dom": "^21.0.4",
     "lucide-react": "^1.84.0",
     "prettier": "^3.9.9",
@@ -136,8 +132,7 @@
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^7.0.2",
-    "typescript-api": "npm:typescript@~6.0.3",
-    "vite": "^8.3.8"
+    "typescript-api": "npm:typescript@~6.0.3"
   },
   "license": "MIT",
   "publishConfig": {
