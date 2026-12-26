@@ -60,11 +60,11 @@ const DOCS = "https://trypages.si/s/tony-codes/mortar";
 
 test("README links the live docs, homepage and installs from npmjs", () => {
   const readme = read("README.md");
-  const links = [...readme.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map(
-    ([, url]) => url,
+  const links = new Set(
+    [...readme.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map(([, url]) => url),
   );
-  assert.ok(links.includes(DOCS));
-  assert.ok(links.includes(SITE));
+  assert.ok(links.has(DOCS));
+  assert.ok(links.has(SITE));
   assert.match(readme, /npm install @tonycodes-ui\/mortar/);
   assert.doesNotMatch(
     readme,
@@ -75,7 +75,7 @@ test("README links the live docs, homepage and installs from npmjs", () => {
 test("the Pages site root links the live component docs and omits the retired playground", () => {
   const html = read("site/index.html");
   const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(([, url]) => url);
-  assert.ok(hrefs.includes(DOCS));
+  assert.ok(new Set(hrefs).has(DOCS));
   assert.ok(!hrefs.some((href) => href.startsWith("playground/")));
 });
 
