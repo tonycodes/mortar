@@ -1,1197 +1,1075 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-surface="glass">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
-      Mortar — Agent-Native React 19 &amp; Tailwind CSS 4 Design System
-    </title>
+    <title>Mortar — React 19 &amp; Tailwind CSS 4 Design System</title>
     <meta
       name="description"
-      content="Mortar: a free, MIT-licensed, token-driven React 19 &amp; Tailwind CSS 4 design system with 155 modular primitives, liquid-glass surfaces, modular CSS subpaths, built-in MCP server, and declarative JSON spec renderer."
+      content="Mortar is a free, MIT-licensed React 19 and Tailwind CSS 4 design system with 155 components across five kits, four surface modes, modular CSS subpaths, an offline MCP server, and a declarative JSON spec renderer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
     />
     <style>
       :root {
-        color-scheme: dark;
-        --rail: #09090b;
-        --canvas: #111114;
-        --well: #16161b;
-        --card-bg: rgb(24 24 30 / 0.62);
-        --card-bg-solid: #131317;
-        --shell-bg: rgb(18 18 23 / 0.66);
-        --shell-bg-solid: #101014;
-        --border: rgb(255 255 255 / 0.11);
-        --border-strong: rgb(255 255 255 / 0.22);
-        --specular: rgb(255 255 255 / 0.18);
-        --ink: #f5f5f7;
-        --secondary: #c7c7cf;
-        --muted: #8e8e98;
-        --primary: #ffffff;
-        --on-primary: #09090b;
-        --accent: #60a5fa;
-        --accent-soft: rgb(96 165 250 / 0.14);
-        --success: #34d399;
-        --success-soft: rgb(52 211 153 / 0.14);
-        --blur: 22px;
-        --shadow: 0 28px 68px -28px rgb(0 0 0 / 0.62);
-        --ambient:
-          radial-gradient(
-            920px 520px at 14% -8%,
-            rgb(59 130 246 / 0.22),
-            transparent 60%
-          ),
-          radial-gradient(
-            840px 480px at 88% 6%,
-            rgb(139 92 246 / 0.18),
-            transparent 58%
-          ),
-          radial-gradient(
-            760px 460px at 50% 102%,
-            rgb(14 165 233 / 0.12),
-            transparent 60%
-          );
-      }
-
-      :root[data-theme="light"] {
         color-scheme: light;
-        --rail: #f3f4f6;
-        --canvas: #ffffff;
-        --well: #f4f4f7;
-        --card-bg: rgb(255 255 255 / 0.72);
-        --card-bg-solid: #ffffff;
-        --shell-bg: rgb(255 255 255 / 0.76);
-        --shell-bg-solid: #ffffff;
-        --border: rgb(9 9 11 / 0.09);
-        --border-strong: rgb(9 9 11 / 0.2);
-        --specular: rgb(255 255 255 / 0.92);
-        --ink: #09090b;
-        --secondary: #3f3f46;
-        --muted: #6b7280;
-        --primary: #09090b;
-        --on-primary: #ffffff;
-        --accent: #2563eb;
-        --accent-soft: rgb(37 99 235 / 0.1);
-        --success: #059669;
-        --success-soft: rgb(5 150 105 / 0.1);
-        --shadow: 0 24px 56px -28px rgb(9 9 11 / 0.14);
-        --ambient:
+        --bg: #f9f9f8;
+        --bg-subtle: #f2f2ef;
+        --bg-elevated: #ffffff;
+        --ink: #111110;
+        --ink-secondary: #494945;
+        --ink-muted: #6e6e68;
+        --rule: #e4e4df;
+        --rule-strong: #c8c8c1;
+        --accent: #1d4ed8;
+        --accent-ink: #ffffff;
+        --code-bg: #f2f2ef;
+        --selection: #dbeafe;
+        --focus: #1d4ed8;
+        --ok: #15803d;
+        --ok-bg: #dcfce7;
+        --specimen-glass-backdrop:
           radial-gradient(
-            920px 520px at 14% -8%,
-            rgb(99 102 241 / 0.14),
-            transparent 60%
+            circle at 18% 25%,
+            rgb(37 99 235 / 0.24),
+            transparent 48%
           ),
           radial-gradient(
-            840px 480px at 88% 6%,
-            rgb(14 165 233 / 0.12),
-            transparent 58%
-          );
+            circle at 82% 72%,
+            rgb(14 165 233 / 0.22),
+            transparent 52%
+          ),
+          linear-gradient(135deg, #e7edf8 0%, #eef2f6 55%, #e5eef5 100%);
+        --glass-panel: rgb(255 255 255 / 0.64);
+        --glass-border: rgb(255 255 255 / 0.72);
+        --glass-shadow:
+          0 18px 40px -24px rgb(15 23 42 / 0.28),
+          inset 0 1px 0 rgb(255 255 255 / 0.9);
       }
 
-      :root[data-surface="solid"] {
-        --card-bg: var(--card-bg-solid);
-        --shell-bg: var(--shell-bg-solid);
-        --specular: transparent;
-        --blur: 0px;
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0d0d0c;
+        --bg-subtle: #151513;
+        --bg-elevated: #191917;
+        --ink: #f3f3ef;
+        --ink-secondary: #b8b8b1;
+        --ink-muted: #86867f;
+        --rule: #252522;
+        --rule-strong: #3d3d38;
+        --accent: #60a5fa;
+        --accent-ink: #0b1120;
+        --code-bg: #141412;
+        --selection: #1e3a5f;
+        --focus: #60a5fa;
+        --ok: #4ade80;
+        --ok-bg: rgb(34 197 94 / 0.14);
+        --specimen-glass-backdrop:
+          radial-gradient(
+            circle at 18% 25%,
+            rgb(59 130 246 / 0.32),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 84% 76%,
+            rgb(14 165 233 / 0.26),
+            transparent 52%
+          ),
+          linear-gradient(135deg, #101726 0%, #111827 55%, #0f1c24 100%);
+        --glass-panel: rgb(20 22 28 / 0.58);
+        --glass-border: rgb(255 255 255 / 0.16);
+        --glass-shadow:
+          0 22px 48px -26px rgb(0 0 0 / 0.72),
+          inset 0 1px 0 rgb(255 255 255 / 0.18);
       }
 
       * {
         box-sizing: border-box;
       }
 
-      html {
-        scroll-behavior: smooth;
+      ::selection {
+        background: var(--selection);
+        color: var(--ink);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
       }
 
       body {
         margin: 0;
-        min-height: 100vh;
-        background-color: var(--rail);
-        background-image: var(--ambient);
-        background-attachment: fixed;
+        background: var(--bg);
         color: var(--ink);
-        font:
-          15px/1.6 -apple-system,
+        font-family:
+          "Instrument Sans",
+          -apple-system,
           BlinkMacSystemFont,
-          "Inter",
           "Segoe UI",
           sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
         -webkit-font-smoothing: antialiased;
-        padding: 16px;
-        transition:
-          background-color 180ms ease,
-          color 180ms ease;
+        font-variant-numeric: tabular-nums;
       }
 
-      .shell {
-        max-width: 1140px;
+      code,
+      pre {
+        font-family:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        max-width: 1040px;
         margin: 0 auto;
-        border-radius: 18px;
-        border: 1px solid var(--border);
-        background: var(--shell-bg);
-        box-shadow:
-          var(--shadow),
-          inset 0 1px 0 var(--specular);
-        backdrop-filter: blur(var(--blur)) saturate(175%);
-        -webkit-backdrop-filter: blur(var(--blur)) saturate(175%);
-        overflow: hidden;
+        padding: 0 24px;
       }
 
-      /* Topbar */
+      /* Header */
+      header {
+        border-bottom: 1px solid var(--rule);
+      }
+
       .topbar {
+        height: 60px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        padding: 14px 28px;
-        border-bottom: 1px solid var(--border);
-        flex-wrap: wrap;
       }
 
       .brand {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        font-weight: 700;
+        text-decoration: none;
+        font-weight: 600;
         font-size: 15px;
-        letter-spacing: -0.02em;
-        color: var(--ink);
-        text-decoration: none;
+        letter-spacing: -0.01em;
       }
 
-      .brand-mark {
-        width: 26px;
-        height: 26px;
-        border-radius: 8px;
-        background: var(--primary);
-        color: var(--on-primary);
-        display: inline-grid;
-        place-items: center;
-        font-size: 13px;
-        font-weight: 800;
+      .brand svg {
+        width: 22px;
+        height: 22px;
+        display: block;
       }
 
-      .nav-right {
+      .nav {
         display: flex;
         align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 14px;
       }
 
-      .segmented {
-        display: inline-flex;
-        align-items: center;
-        padding: 3px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--well);
-        gap: 2px;
+      .nav a {
+        color: var(--ink-secondary);
+        text-decoration: none;
+        font-weight: 500;
       }
 
-      .seg-btn {
+      .nav a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .theme-btn {
         appearance: none;
-        border: 0;
+        border: 1px solid var(--rule);
         background: transparent;
-        color: var(--muted);
+        color: var(--ink-secondary);
         font: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 999px;
-        cursor: pointer;
-        transition:
-          background-color 140ms ease,
-          color 140ms ease;
-      }
-
-      .seg-btn[aria-pressed="true"] {
-        background: var(--primary);
-        color: var(--on-primary);
-      }
-
-      .seg-btn:hover:not([aria-pressed="true"]) {
-        color: var(--ink);
-      }
-
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 13px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        color: var(--secondary);
         font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: 6px;
         cursor: pointer;
-        transition:
-          border-color 140ms ease,
-          color 140ms ease,
-          transform 140ms ease;
       }
 
-      .pill:hover {
-        border-color: var(--border-strong);
+      .theme-btn:hover {
+        border-color: var(--rule-strong);
         color: var(--ink);
-      }
-
-      .pill-primary {
-        background: var(--primary);
-        color: var(--on-primary);
-        border-color: var(--primary);
-      }
-
-      .pill-primary:hover {
-        opacity: 0.92;
-        color: var(--on-primary);
-      }
-
-      main {
-        padding: 56px 32px 52px;
-        display: flex;
-        flex-direction: column;
-        gap: 56px;
       }
 
       /* Hero */
-      .hero-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-        gap: 32px;
-        align-items: center;
-      }
-
       .hero {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-      }
-
-      .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: fit-content;
-        padding: 4px 11px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--secondary);
-      }
-
-      .eyebrow-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent);
+        padding: 72px 0 56px;
       }
 
       h1 {
         margin: 0;
-        font-size: clamp(32px, 4.4vw, 48px);
-        font-weight: 650;
-        letter-spacing: -0.035em;
+        max-width: 18ch;
+        font-size: clamp(2.25rem, 4.8vw, 3.5rem);
+        font-weight: 600;
         line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
       }
 
-      .lead {
-        margin: 0;
-        font-size: 16px;
-        color: var(--secondary);
-        max-width: 54ch;
+      .hero-lead {
+        margin: 20px 0 0;
+        max-width: 58ch;
+        font-size: 17px;
+        line-height: 1.6;
+        color: var(--ink-secondary);
       }
 
-      .cta-row {
+      .hero-actions {
+        margin-top: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .btn-primary:hover {
+        opacity: 0.88;
+      }
+
+      .btn-secondary {
+        border-color: var(--rule-strong);
+        color: var(--ink);
+        background: transparent;
+      }
+
+      .btn-secondary:hover {
+        background: var(--bg-subtle);
+      }
+
+      .install-inline {
+        margin-top: 24px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 10px;
-        margin-top: 4px;
       }
 
-      .install-box {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-top: 4px;
-        max-width: 460px;
-      }
-
-      .pm-tabs {
+      .pm-switch {
         display: inline-flex;
-        gap: 4px;
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        padding: 2px;
+        background: var(--bg-subtle);
       }
 
-      .pm-tab {
+      .pm-switch button {
         appearance: none;
-        border: 1px solid transparent;
+        border: 0;
         background: transparent;
-        color: var(--muted);
+        color: var(--ink-muted);
         font: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 3px 9px;
-        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 4px 9px;
+        border-radius: 5px;
         cursor: pointer;
       }
 
-      .pm-tab[aria-selected="true"] {
-        background: var(--card-bg);
-        border-color: var(--border);
+      .pm-switch button[aria-selected="true"] {
+        background: var(--bg-elevated);
         color: var(--ink);
       }
 
-      .install-cmd {
-        display: flex;
+      .install-code {
+        display: inline-flex;
         align-items: center;
-        justify-content: space-between;
         gap: 12px;
-        padding: 10px 12px 10px 14px;
-        border-radius: 11px;
-        border: 1px solid var(--border);
-        background: var(--well);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        padding: 6px 8px 6px 12px;
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        background: var(--code-bg);
         font-size: 13px;
-        color: var(--ink);
       }
 
       .copy-btn {
         appearance: none;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        color: var(--secondary);
-        font: inherit;
-        font-size: 11.5px;
-        font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 7px;
+        border: 1px solid var(--rule);
+        background: var(--bg-elevated);
+        color: var(--ink-secondary);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px 9px;
+        border-radius: 5px;
         cursor: pointer;
-        flex-shrink: 0;
       }
 
       .copy-btn:hover {
-        border-color: var(--border-strong);
+        border-color: var(--rule-strong);
         color: var(--ink);
       }
 
-      /* Live Surface Preview Card */
-      .preview-card {
-        border-radius: 16px;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        box-shadow: inset 0 1px 0 var(--specular);
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
+      /* Surface Specimen — the one interactive centerpiece */
+      .specimen-section {
+        padding: 0 0 64px;
       }
 
-      .preview-head {
+      .specimen-bar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
+        margin-bottom: 12px;
       }
 
-      .preview-title {
+      .specimen-caption {
+        font-size: 14px;
+        color: var(--ink-secondary);
+      }
+
+      .surface-tabs {
+        display: inline-flex;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 3px;
+        background: var(--bg-subtle);
+        gap: 2px;
+      }
+
+      .surface-tabs button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink-muted);
+        font: inherit;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .surface-tabs button[aria-pressed="true"] {
+        background: var(--bg-elevated);
         color: var(--ink);
       }
 
-      .status-badge {
+      .specimen-stage {
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        padding: 32px;
+        background: var(--bg-subtle);
+        transition: background 220ms ease;
+      }
+
+      .specimen-stage[data-surface="glass"] {
+        background: var(--specimen-glass-backdrop);
+      }
+
+      .demo-panel {
+        border-radius: 10px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          backdrop-filter 180ms ease;
+      }
+
+      .specimen-stage[data-surface="bordered"] .demo-panel {
+        background: var(--bg-elevated);
+        border: 1px solid var(--rule);
+      }
+
+      .specimen-stage[data-surface="raised"] .demo-panel {
+        background: var(--bg-elevated);
+        border: 1px solid transparent;
+        box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.22);
+      }
+
+      .specimen-stage[data-surface="flat"] .demo-panel {
+        background: var(--bg);
+        border: 1px solid transparent;
+      }
+
+      .specimen-stage[data-surface="glass"] .demo-panel {
+        background: var(--glass-panel);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+      }
+
+      .demo-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .demo-heading {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .demo-meta {
+        font-size: 13px;
+        color: var(--ink-muted);
+        margin: 2px 0 0;
+      }
+
+      .demo-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         padding: 3px 9px;
         border-radius: 999px;
-        background: var(--success-soft);
-        color: var(--success);
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 600;
+        background: var(--ok-bg);
+        color: var(--ok);
       }
 
-      .status-badge::before {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-      }
-
-      .token-readout {
+      .demo-rows {
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
       }
 
-      .token-chip {
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--well);
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+      .demo-row dt {
+        font-size: 12px;
+        color: var(--ink-muted);
       }
 
-      .token-chip span {
-        font-size: 11px;
-        color: var(--muted);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      .demo-row dd {
+        margin: 2px 0 0;
+        font-size: 14px;
+        font-weight: 500;
       }
 
-      .token-chip strong {
+      .specimen-code {
+        margin: 12px 0 0;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--code-bg);
         font-size: 13px;
-        font-weight: 600;
-      }
-
-      .code-block {
-        margin: 0;
-        padding: 14px 16px;
-        border-radius: 11px;
-        border: 1px solid var(--border);
-        background: var(--well);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12.5px;
-        line-height: 1.55;
-        color: var(--secondary);
+        color: var(--ink-secondary);
         overflow-x: auto;
       }
 
-      .code-block .hl {
-        color: var(--ink);
-        font-weight: 600;
-      }
-
-      .code-block .ac {
+      .specimen-code strong {
         color: var(--accent);
+        font-weight: 500;
       }
 
-      /* Section headers */
-      .section-head {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 18px;
-      }
-
-      .section-kicker {
-        font-size: 11.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--accent);
-        margin-bottom: 4px;
+      /* Ruled sections */
+      section.band {
+        border-top: 1px solid var(--rule);
+        padding: 52px 0;
       }
 
       h2 {
         margin: 0;
-        font-size: 22px;
-        font-weight: 650;
-        letter-spacing: -0.025em;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
       }
 
-      .section-sub {
-        margin: 4px 0 0;
-        font-size: 14px;
-        color: var(--muted);
-        max-width: 58ch;
+      .band-intro {
+        margin: 8px 0 0;
+        max-width: 60ch;
+        color: var(--ink-secondary);
+        font-size: 15px;
       }
 
-      /* Feature grid */
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
+      /* Kit ledger */
+      .kit-ledger {
+        margin-top: 28px;
+        border-top: 1px solid var(--rule);
         list-style: none;
-        margin: 0;
         padding: 0;
       }
 
-      .card {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 20px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        box-shadow: inset 0 1px 0 var(--specular);
-        color: var(--ink);
+      .kit-ledger li {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .kit-row {
+        display: grid;
+        grid-template-columns: 180px 72px minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 16px;
+        padding: 16px 0;
         text-decoration: none;
-        height: 100%;
-        transition:
-          border-color 140ms ease,
-          transform 140ms ease;
       }
 
-      a.card:hover {
-        border-color: var(--border-strong);
-        transform: translateY(-1px);
-      }
-
-      .card-tag {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+      .kit-row:hover .kit-title {
         color: var(--accent);
       }
 
-      .card strong {
+      .kit-title {
+        font-weight: 600;
         font-size: 15px;
-        font-weight: 600;
       }
 
-      .card p {
-        margin: 0;
-        font-size: 13.5px;
-        color: var(--muted);
-        line-height: 1.55;
+      .kit-num {
+        font-size: 13px;
+        color: var(--ink-muted);
       }
 
-      .card code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        color: var(--secondary);
-      }
-
-      /* Kits strip */
-      .kits-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 12px;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-
-      .kit-card {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 16px;
-        border-radius: 13px;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        box-shadow: inset 0 1px 0 var(--specular);
-        color: var(--ink);
-        text-decoration: none;
-        transition:
-          border-color 140ms ease,
-          transform 140ms ease;
-      }
-
-      .kit-card:hover {
-        border-color: var(--border-strong);
-        transform: translateY(-1px);
-      }
-
-      .kit-count {
-        font-size: 22px;
-        font-weight: 650;
-        letter-spacing: -0.03em;
-      }
-
-      .kit-name {
+      .kit-examples {
         font-size: 14px;
-        font-weight: 600;
+        color: var(--ink-secondary);
       }
 
-      .kit-desc {
-        font-size: 12.5px;
-        color: var(--muted);
-        line-height: 1.45;
+      .kit-link {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-muted);
       }
 
-      /* Agent workflow split */
-      .agent-grid {
+      .kit-row:hover .kit-link {
+        color: var(--ink);
+      }
+
+      /* Two-column technical blocks */
+      .two-col {
+        margin-top: 28px;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        gap: 36px;
       }
 
-      .agent-panel {
-        padding: 22px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-        background: var(--card-bg);
-        box-shadow: inset 0 1px 0 var(--specular);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .agent-panel h3 {
-        margin: 0;
+      .col h3 {
+        margin: 0 0 8px;
         font-size: 16px;
         font-weight: 600;
       }
 
-      .agent-panel p {
+      .col p {
+        margin: 0 0 14px;
+        font-size: 14.5px;
+        color: var(--ink-secondary);
+      }
+
+      .code-pre {
         margin: 0;
-        font-size: 13.5px;
-        color: var(--muted);
-      }
-
-      /* Stats */
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-        padding-top: 28px;
-        border-top: 1px solid var(--border);
-      }
-
-      .stat strong {
-        display: block;
-        font-size: 22px;
-        font-weight: 650;
-        letter-spacing: -0.025em;
-      }
-
-      .stat span {
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--code-bg);
         font-size: 12.5px;
-        color: var(--muted);
+        line-height: 1.6;
+        color: var(--ink);
+        overflow-x: auto;
       }
 
+      .code-pre .c {
+        color: var(--ink-muted);
+      }
+
+      .detail-list {
+        margin: 28px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+      }
+
+      .detail-list h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .detail-list p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--ink-secondary);
+      }
+
+      .detail-list code {
+        font-size: 12.5px;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      /* Footer */
       footer {
+        border-top: 1px solid var(--rule);
+        padding: 28px 0 40px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+
+      .foot {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 18px 28px;
-        border-top: 1px solid var(--border);
-        font-size: 13px;
-        color: var(--muted);
       }
 
-      footer a {
-        color: var(--secondary);
+      .foot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .foot-links a {
+        color: var(--ink-secondary);
         text-decoration: none;
       }
 
-      footer a:hover {
+      .foot-links a:hover {
         color: var(--ink);
         text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
-      @media (max-width: 960px) {
-        .hero-grid,
-        .agent-grid {
-          grid-template-columns: 1fr;
-        }
-        .kits-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+        text-underline-offset: 4px;
       }
 
       @media (max-width: 820px) {
-        .grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        .two-col,
+        .detail-list {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .kit-row {
+          grid-template-columns: 1fr auto;
+          gap: 4px 12px;
+        }
+        .kit-examples {
+          grid-column: 1 / -1;
+        }
+        .kit-link {
+          display: none;
+        }
+        .demo-rows {
+          grid-template-columns: 1fr;
+          gap: 10px;
         }
       }
 
-      @media (max-width: 580px) {
-        body {
-          padding: 8px;
+      @media (max-width: 560px) {
+        .hero {
+          padding: 48px 0 40px;
         }
-        main {
-          padding: 36px 20px 32px;
-          gap: 40px;
+        .specimen-stage {
+          padding: 18px;
         }
-        .topbar {
-          padding: 12px 18px;
-        }
-        .grid,
-        .kits-grid,
-        .stats {
-          grid-template-columns: 1fr;
+        .nav {
+          gap: 12px;
         }
       }
     </style>
   </head>
   <body>
-    <div class="shell">
-      <header class="topbar">
+    <header>
+      <div class="wrap topbar">
         <a class="brand" href="./">
-          <span class="brand-mark" aria-hidden="true">M</span>
-          Mortar
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="2"
+              y="3"
+              width="9"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+            />
+            <rect
+              x="13"
+              y="3"
+              width="9"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+              opacity="0.45"
+            />
+            <rect
+              x="2"
+              y="12"
+              width="13"
+              height="9"
+              rx="1.5"
+              fill="currentColor"
+              opacity="0.72"
+            />
+            <rect
+              x="17"
+              y="12"
+              width="5"
+              height="9"
+              rx="1.5"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Mortar</span>
         </a>
 
-        <div class="nav-right">
-          <div class="segmented" role="group" aria-label="Surface mode">
-            <button
-              type="button"
-              class="seg-btn"
-              data-set-surface="glass"
-              aria-pressed="true"
-            >
-              Glass
-            </button>
-            <button
-              type="button"
-              class="seg-btn"
-              data-set-surface="solid"
-              aria-pressed="false"
-            >
-              Solid
-            </button>
-          </div>
+        <nav class="nav" aria-label="Primary">
+          <a href="https://trypages.si/s/tony-codes/mortar">Docs</a>
+          <a href="https://github.com/tonycodes/mortar">GitHub</a>
+          <a href="https://www.npmjs.com/package/@tonycodes-ui/mortar">npm</a>
+          <button
+            type="button"
+            class="theme-btn"
+            id="theme-toggle"
+            aria-label="Switch color theme"
+          >
+            Dark mode
+          </button>
+        </nav>
+      </div>
+    </header>
 
-          <div class="segmented" role="group" aria-label="Appearance">
-            <button
-              type="button"
-              class="seg-btn"
-              data-set-theme="dark"
-              aria-pressed="true"
-            >
-              Dark
-            </button>
-            <button
-              type="button"
-              class="seg-btn"
-              data-set-theme="light"
-              aria-pressed="false"
-            >
-              Light
-            </button>
-          </div>
+    <main class="wrap">
+      <section class="hero">
+        <h1>
+          React 19 components that stay aligned across every app you ship.
+        </h1>
+        <p class="hero-lead">
+          Mortar is an MIT-licensed design system for React 19 and Tailwind CSS
+          4. It ships 155 accessible primitives across five kits, modular CSS
+          subpaths, an offline MCP server, and a declarative JSON spec renderer.
+          No account, licence check, or telemetry.
+        </p>
 
-          <nav class="nav-right" aria-label="Primary">
-            <a class="pill" href="#agents">MCP &amp; Spec</a>
-            <a class="pill" href="https://github.com/tonycodes/mortar"
-              >GitHub</a
-            >
-            <a
-              class="pill pill-primary"
-              href="https://trypages.si/s/tony-codes/mortar"
-              >Live Docs →</a
-            >
-          </nav>
+        <div class="hero-actions">
+          <a
+            class="btn btn-primary"
+            href="https://trypages.si/s/tony-codes/mortar"
+            >Browse 155 components</a
+          >
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/tonycodes/mortar"
+            >Read source on GitHub</a
+          >
         </div>
-      </header>
 
-      <main>
-        <section class="hero-grid">
-          <div class="hero">
-            <span class="eyebrow">
-              <span class="eyebrow-dot" aria-hidden="true"></span>
-              MIT Licensed · React 19 · Tailwind CSS 4 · Agent-Native
-            </span>
-            <h1>
-              One design system for<br />
-              humans and coding agents.
-            </h1>
-            <p class="lead">
-              155 accessible React 19 primitives across 5 purpose kits,
-              liquid-glass and solid surfaces, modular CSS subpaths, an offline
-              MCP server, and a declarative JSON spec renderer. No account,
-              licence check, or telemetry.
-            </p>
-
-            <div class="cta-row">
-              <a
-                class="pill pill-primary"
-                href="https://trypages.si/s/tony-codes/mortar"
-                >Explore 155 live components →</a
-              >
-              <a
-                class="pill"
-                href="https://www.npmjs.com/package/@tonycodes-ui/mortar"
-                >View on npm</a
-              >
-            </div>
-
-            <div class="install-box">
-              <div class="pm-tabs" role="tablist" aria-label="Package manager">
-                <button
-                  type="button"
-                  class="pm-tab"
-                  role="tab"
-                  aria-selected="true"
-                  data-pm="npm"
-                >
-                  npm
-                </button>
-                <button
-                  type="button"
-                  class="pm-tab"
-                  role="tab"
-                  aria-selected="false"
-                  data-pm="pnpm"
-                >
-                  pnpm
-                </button>
-                <button
-                  type="button"
-                  class="pm-tab"
-                  role="tab"
-                  aria-selected="false"
-                  data-pm="bun"
-                >
-                  bun
-                </button>
-              </div>
-              <div class="install-cmd">
-                <code id="install-code">npm install @tonycodes-ui/mortar</code>
-                <button type="button" class="copy-btn" id="copy-install">
-                  Copy
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <aside class="preview-card" aria-label="Live theme contract preview">
-            <div class="preview-head">
-              <span class="preview-title">Live ThemeProvider Contract</span>
-              <span class="status-badge">Zero visual drift</span>
-            </div>
-
-            <div class="token-readout">
-              <div class="token-chip">
-                <span>data-mortar-surface</span>
-                <strong id="readout-surface">glass</strong>
-              </div>
-              <div class="token-chip">
-                <span>data-mortar-appearance</span>
-                <strong id="readout-theme">dark</strong>
-              </div>
-            </div>
-
-            <pre
-              class="code-block"
-            ><code><span class="ac">import</span> <span class="hl">"@tonycodes-ui/mortar/styles/core.css"</span>;
-<span class="ac">import</span> { ThemeProvider, AppShell, Button } <span class="ac">from</span> <span class="hl">"@tonycodes-ui/mortar"</span>;
-
-&lt;<span class="hl">ThemeProvider</span> surface=<span class="ac">"<span id="code-surface">glass</span>"</span> initialAppearance=<span class="ac">"<span id="code-theme">dark</span>"</span>&gt;
-  &lt;<span class="hl">AppShell</span> brand=<span class="ac">"Acme"</span> navigation={nav}&gt;
-    &lt;<span class="hl">Button</span>&gt;Deploy release&lt;/<span class="hl">Button</span>&gt;
-  &lt;/<span class="hl">AppShell</span>&gt;
-&lt;/<span class="hl">ThemeProvider</span>&gt;</code></pre>
-          </aside>
-        </section>
-
-        <section aria-labelledby="benefits-heading">
-          <div class="section-head">
-            <div>
-              <div class="section-kicker">Why Mortar</div>
-              <h2 id="benefits-heading">
-                Built for speed, consistency, and agentic workflows
-              </h2>
-              <p class="section-sub">
-                Every primitive ships with typed manifests, semantic tokens,
-                accessible Headless UI behaviour, and machine-readable
-                contracts.
-              </p>
-            </div>
-          </div>
-
-          <ul class="grid">
-            <li>
-              <a class="card" href="https://trypages.si/s/tony-codes/mortar">
-                <span class="card-tag">Interactive Docs</span>
-                <strong>155 Live Components</strong>
-                <p>
-                  Every component has an interactive browser preview and
-                  copyable TSX snippet in Light, Dark, and Glass modes.
-                </p>
-              </a>
-            </li>
-            <li>
-              <div class="card">
-                <span class="card-tag">Surfaces &amp; Tokens</span>
-                <strong>4 Surfaces, Semantic Tokens</strong>
-                <p>
-                  Switch shells, cards, controls, and overlays between
-                  <code>bordered</code>, <code>raised</code>, <code>flat</code>,
-                  and frosted <code>glass</code> with a single prop.
-                </p>
-              </div>
-            </li>
-            <li>
-              <a
-                class="card"
-                href="https://github.com/tonycodes/mortar/blob/main/docs/agents.md"
-              >
-                <span class="card-tag">Agent-Native</span>
-                <strong>Built-in MCP Server &amp; Audit CLI</strong>
-                <p>
-                  Offline <code>search_components</code>,
-                  <code>get_build_packet</code>, and <code>mortar audit .</code>
-                  keep coding agents aligned with your exact installed version.
-                </p>
-              </a>
-            </li>
-            <li>
-              <a
-                class="card"
-                href="https://github.com/tonycodes/mortar/blob/main/src/spec.tsx"
-              >
-                <span class="card-tag">Declarative UI</span>
-                <strong>JSON Spec Renderer</strong>
-                <p>
-                  Import <code>@tonycodes-ui/mortar/spec</code> to render
-                  validated UI trees with RFC 6901 JSON pointers and typed
-                  action dispatch.
-                </p>
-              </a>
-            </li>
-            <li>
-              <a
-                class="card"
-                href="https://github.com/tonycodes/mortar/blob/main/docs/theming.md"
-              >
-                <span class="card-tag">Modular CSS</span>
-                <strong>9 Per-Kit CSS Subpaths</strong>
-                <p>
-                  Import the full bundle or only the styles you need:
-                  <code>styles/core.css</code>, <code>styles/docs.css</code>,
-                  <code>styles/charts.css</code>, <code>styles/suite.css</code>.
-                </p>
-              </a>
-            </li>
-            <li>
-              <a
-                class="card"
-                href="https://github.com/tonycodes/mortar/blob/main/TESTING.md"
-              >
-                <span class="card-tag">Playwright-Free CI</span>
-                <strong>Sub-Second happy-dom Suite</strong>
-                <p>
-                  Verify DOM interactions, keyboard navigation, focus return,
-                  and spec contracts in Node with zero browser binaries.
-                </p>
-              </a>
-            </li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="kits-heading">
-          <div class="section-head">
-            <div>
-              <div class="section-kicker">5 Purpose Kits</div>
-              <h2 id="kits-heading">Everything from atoms to full shells</h2>
-            </div>
-            <a class="pill" href="https://trypages.si/s/tony-codes/mortar"
-              >Browse full catalogue →</a
+        <div class="install-inline">
+          <div class="pm-switch" role="tablist" aria-label="Package manager">
+            <button type="button" role="tab" aria-selected="true" data-pm="npm">
+              npm
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-pm="pnpm"
             >
+              pnpm
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-pm="bun"
+            >
+              bun
+            </button>
           </div>
+          <div class="install-code">
+            <code id="install-cmd">npm install @tonycodes-ui/mortar</code>
+            <button type="button" class="copy-btn" id="copy-cmd">Copy</button>
+          </div>
+        </div>
+      </section>
 
-          <ul class="kits-grid">
-            <li>
-              <a
-                class="kit-card"
-                href="https://trypages.si/s/tony-codes/mortar"
-              >
-                <span class="kit-count">51</span>
-                <span class="kit-name">Foundation</span>
-                <span class="kit-desc"
-                  >Buttons, inputs, selects, dialogs, tabs, toasts, and layout
-                  primitives.</span
-                >
-              </a>
-            </li>
-            <li>
-              <a
-                class="kit-card"
-                href="https://trypages.si/s/tony-codes/mortar"
-              >
-                <span class="kit-count">49</span>
-                <span class="kit-name">Application UI</span>
-                <span class="kit-desc"
-                  >AppShell, DataGrid, charts, Kanban, auth flows, settings, and
-                  chat.</span
-                >
-              </a>
-            </li>
-            <li>
-              <a
-                class="kit-card"
-                href="https://trypages.si/s/tony-codes/mortar"
-              >
-                <span class="kit-count">31</span>
-                <span class="kit-name">Marketing UI</span>
-                <span class="kit-desc"
-                  >Headers, heroes, feature grids, pricing tables, FAQs, and
-                  footers.</span
-                >
-              </a>
-            </li>
-            <li>
-              <a
-                class="kit-card"
-                href="https://trypages.si/s/tony-codes/mortar"
-              >
-                <span class="kit-count">15</span>
-                <span class="kit-name">Documentation</span>
-                <span class="kit-desc"
-                  >DocsShell, search dialog, code tabs, API references, and
-                  callouts.</span
-                >
-              </a>
-            </li>
-            <li>
-              <a
-                class="kit-card"
-                href="https://trypages.si/s/tony-codes/mortar"
-              >
-                <span class="kit-count">9</span>
-                <span class="kit-name">Ecommerce</span>
-                <span class="kit-desc"
-                  >Product overviews, filters, quick views, carts, and order
-                  summaries.</span
-                >
-              </a>
-            </li>
-          </ul>
-        </section>
+      <section
+        class="specimen-section"
+        aria-label="Interactive surface mode preview"
+      >
+        <div class="specimen-bar">
+          <span class="specimen-caption">
+            Switch the <code>surface</code> prop to inspect Mortar's four
+            surface modes:
+          </span>
+          <div class="surface-tabs" role="group" aria-label="Surface mode">
+            <button
+              type="button"
+              data-surface-btn="bordered"
+              aria-pressed="true"
+            >
+              bordered
+            </button>
+            <button
+              type="button"
+              data-surface-btn="raised"
+              aria-pressed="false"
+            >
+              raised
+            </button>
+            <button type="button" data-surface-btn="flat" aria-pressed="false">
+              flat
+            </button>
+            <button type="button" data-surface-btn="glass" aria-pressed="false">
+              glass
+            </button>
+          </div>
+        </div>
 
-        <section id="agents" aria-labelledby="agents-heading">
-          <div class="section-head">
-            <div>
-              <div class="section-kicker">Agent Tooling</div>
-              <h2 id="agents-heading">
-                Give your coding agent the exact component contract
-              </h2>
+        <div class="specimen-stage" id="specimen-stage" data-surface="bordered">
+          <div class="demo-panel">
+            <div class="demo-top">
+              <div>
+                <p class="demo-heading">Release build #418</p>
+                <p class="demo-meta">
+                  Published with npm provenance and checked against catalog.json
+                </p>
+              </div>
+              <span class="demo-pill">All checks green</span>
             </div>
+            <dl class="demo-rows">
+              <div class="demo-row">
+                <dt>Components</dt>
+                <dd>155 typed manifests</dd>
+              </div>
+              <div class="demo-row">
+                <dt>Stylesheets</dt>
+                <dd>9 modular CSS subpaths</dd>
+              </div>
+              <div class="demo-row">
+                <dt>Test runtime</dt>
+                <dd>Node + happy-dom (0 browsers)</dd>
+              </div>
+            </dl>
           </div>
+        </div>
 
-          <div class="agent-grid">
-            <div class="agent-panel">
-              <h3>Local MCP Server &amp; CLI</h3>
-              <p>
-                Connect Mortar's offline MCP server to Claude Code, Cursor, or
-                any MCP client — and audit consumer apps for style overrides or
-                raw HTML controls in CI.
-              </p>
-              <pre
-                class="code-block"
-              ><code><span class="ac"># Add the local MCP server</span>
+        <pre
+          class="specimen-code"
+        ><code>&lt;ThemeProvider surface="<strong id="surface-value">bordered</strong>" initialAppearance="<strong id="theme-value">light</strong>"&gt; ... &lt;/ThemeProvider&gt;</code></pre>
+      </section>
+
+      <section class="band" aria-labelledby="kits-heading">
+        <h2 id="kits-heading">Five purpose kits</h2>
+        <p class="band-intro">
+          Every component has a live interactive preview and copyable TSX
+          snippet in the documentation.
+        </p>
+
+        <ul class="kit-ledger">
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Foundation</span>
+              <span class="kit-num">51</span>
+              <span class="kit-examples"
+                >Button, Input, Select, Combobox, Dialog, Drawer, Tabs, Toast,
+                Stack, ThemeProvider</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Application UI</span>
+              <span class="kit-num">49</span>
+              <span class="kit-examples"
+                >AppShell, DataGrid, DataTable, LineChart, AreaChart, Kanban,
+                Calendar, AuthLayout, SignInPanel</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Marketing UI</span>
+              <span class="kit-num">31</span>
+              <span class="kit-examples"
+                >MarketingHeader, Hero, FeatureGrid, BentoGrid, Pricing,
+                PlanComparison, FAQ, Footer</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Documentation</span>
+              <span class="kit-num">15</span>
+              <span class="kit-examples"
+                >DocsShell, SearchDialog, CodeTabs, ApiEndpoint, Callout,
+                FileTree, PagerLinks</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Ecommerce</span>
+              <span class="kit-num">9</span>
+              <span class="kit-examples"
+                >ProductOverview, ProductList, ProductFilters, ProductQuickView,
+                ShoppingCart, OrderSummary</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="band" aria-labelledby="agents-heading">
+        <h2 id="agents-heading">Built for coding agents and strict CI</h2>
+        <p class="band-intro">
+          The package ships its own offline MCP server, audit CLI, and JSON spec
+          renderer so agents compose existing primitives instead of inventing
+          one-off markup.
+        </p>
+
+        <div class="two-col">
+          <div class="col">
+            <h3>Offline MCP server and consumer audit</h3>
+            <p>
+              Reads the installed version's <code>catalog.json</code>, prop
+              contracts, and examples with zero network calls. Run
+              <code>mortar audit .</code> in CI to catch raw HTML controls or
+              <code>.m-*</code> CSS overrides.
+            </p>
+            <pre
+              class="code-pre"
+            ><code><span class="c"># Register the local MCP server</span>
 claude mcp add mortar -- npx -y @tonycodes-ui/mortar mcp
 
-<span class="ac"># Search components &amp; audit a consumer app</span>
+<span class="c"># Search components or audit a consumer repo</span>
 npx mortar search "sign in"
 npx mortar audit .</code></pre>
-            </div>
+          </div>
 
-            <div class="agent-panel">
-              <h3>Declarative SurfaceRenderer</h3>
-              <p>
-                Render agent-generated JSON specs directly with Mortar
-                primitives, RFC 6901 state pointers, and strict allow-listed
-                actions.
-              </p>
-              <pre
-                class="code-block"
-              ><code><span class="ac">import</span> { SurfaceRenderer } <span class="ac">from</span> <span class="hl">"@tonycodes-ui/mortar/spec"</span>;
+          <div class="col">
+            <h3>Declarative JSON spec renderer</h3>
+            <p>
+              Import <code>@tonycodes-ui/mortar/spec</code> to render validated
+              UI trees with RFC 6901 JSON pointers and allow-listed action
+              dispatch — no raw JSX generation required.
+            </p>
+            <pre
+              class="code-pre"
+            ><code>import { SurfaceRenderer } from "@tonycodes-ui/mortar/spec";
 
-&lt;<span class="hl">SurfaceRenderer</span>
-  spec={agentSpec}
-  state={{ plan: <span class="ac">"pro"</span> }}
-  onAction={(action) =&gt; handleAction(action)}
+&lt;SurfaceRenderer
+  spec={spec}
+  state={{ plan: "team" }}
+  onAction={(action) =&gt; handle(action)}
 /&gt;</code></pre>
-            </div>
           </div>
-        </section>
+        </div>
 
-        <section class="stats" aria-label="Highlights">
-          <div class="stat">
-            <strong>155</strong>
-            <span>Accessible React 19 primitives</span>
-          </div>
-          <div class="stat">
-            <strong>4 Surfaces</strong>
-            <span>Bordered, raised, flat, and glass</span>
-          </div>
-          <div class="stat">
-            <strong>9 CSS Kits</strong>
-            <span>Modular subpath stylesheets</span>
-          </div>
-          <div class="stat">
-            <strong>0 Browsers</strong>
-            <span>Fast happy-dom &amp; Node tests</span>
-          </div>
-        </section>
-      </main>
+        <ul class="detail-list">
+          <li>
+            <h3>Modular CSS subpaths</h3>
+            <p>
+              Import <code>@tonycodes-ui/mortar/styles.css</code> for everything
+              or pick only what you render: <code>styles/core.css</code>,
+              <code>styles/application.css</code>, <code>styles/docs.css</code>,
+              <code>styles/charts.css</code>.
+            </p>
+          </li>
+          <li>
+            <h3>Brand tokens without forks</h3>
+            <p>
+              Set <code>--m-brand-*</code> tokens once to retheme light, dark,
+              and inverse bands across every app while keeping upgrades a single
+              package bump.
+            </p>
+          </li>
+          <li>
+            <h3>Playwright-free verification</h3>
+            <p>
+              Interaction, focus-return, keyboard, and spec tests run in Node
+              with <code>happy-dom</code> in under a second — no headless
+              browser binaries in CI.
+            </p>
+          </li>
+        </ul>
+      </section>
+    </main>
 
-      <footer>
-        <span>Mortar Design System · Free &amp; Open Source (MIT)</span>
-        <span>
+    <footer>
+      <div class="wrap foot">
+        <span>Mortar — MIT Licence</span>
+        <div class="foot-links">
           <a href="https://trypages.si/s/tony-codes/mortar">Live Docs</a>
-          ·
           <a href="https://github.com/tonycodes/mortar">GitHub</a>
-          ·
           <a href="https://www.npmjs.com/package/@tonycodes-ui/mortar">npm</a>
-          ·
           <a href="https://github.com/tonycodes/mortar/blob/main/CHANGELOG.md"
             >Changelog</a
           >
-        </span>
-      </footer>
-    </div>
+        </div>
+      </div>
+    </footer>
 
     <script>
       (() => {
         const root = document.documentElement;
-        const readoutSurface = document.getElementById("readout-surface");
-        const readoutTheme = document.getElementById("readout-theme");
-        const codeSurface = document.getElementById("code-surface");
-        const codeTheme = document.getElementById("code-theme");
-
-        const setSurface = (surface) => {
-          root.dataset.surface = surface;
-          readoutSurface.textContent = surface;
-          codeSurface.textContent = surface;
-          document.querySelectorAll("[data-set-surface]").forEach((btn) => {
-            btn.setAttribute(
-              "aria-pressed",
-              String(btn.dataset.setSurface === surface),
-            );
-          });
-        };
+        const themeBtn = document.getElementById("theme-toggle");
+        const themeValue = document.getElementById("theme-value");
 
         const setTheme = (theme) => {
           root.dataset.theme = theme;
-          readoutTheme.textContent = theme;
-          codeTheme.textContent = theme;
-          document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-            btn.setAttribute(
-              "aria-pressed",
-              String(btn.dataset.setTheme === theme),
-            );
-          });
+          themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+          themeValue.textContent = theme;
         };
 
-        document.querySelectorAll("[data-set-surface]").forEach((btn) => {
-          btn.addEventListener("click", () =>
-            setSurface(btn.dataset.setSurface),
-          );
-        });
-        document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-          btn.addEventListener("click", () => setTheme(btn.dataset.setTheme));
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          setTheme("dark");
+        }
+
+        themeBtn.addEventListener("click", () => {
+          setTheme(root.dataset.theme === "dark" ? "light" : "dark");
         });
 
-        const commands = {
+        const stage = document.getElementById("specimen-stage");
+        const surfaceValue = document.getElementById("surface-value");
+        document.querySelectorAll("[data-surface-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const surface = btn.dataset.surfaceBtn;
+            stage.dataset.surface = surface;
+            surfaceValue.textContent = surface;
+            document.querySelectorAll("[data-surface-btn]").forEach((b) => {
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+          });
+        });
+
+        const cmds = {
           npm: "npm install @tonycodes-ui/mortar",
           pnpm: "pnpm add @tonycodes-ui/mortar",
           bun: "bun add @tonycodes-ui/mortar",
         };
-        const installCode = document.getElementById("install-code");
-        const copyBtn = document.getElementById("copy-install");
+        const installCmd = document.getElementById("install-cmd");
+        const copyBtn = document.getElementById("copy-cmd");
 
         document.querySelectorAll("[data-pm]").forEach((tab) => {
           tab.addEventListener("click", () => {
-            const pm = tab.dataset.pm;
-            installCode.textContent = commands[pm];
+            installCmd.textContent = cmds[tab.dataset.pm];
             document.querySelectorAll("[data-pm]").forEach((t) => {
               t.setAttribute("aria-selected", String(t === tab));
             });
@@ -1200,13 +1078,13 @@ npx mortar audit .</code></pre>
 
         copyBtn.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(installCode.textContent);
+            await navigator.clipboard.writeText(installCmd.textContent);
             copyBtn.textContent = "Copied";
             setTimeout(() => {
               copyBtn.textContent = "Copy";
-            }, 1500);
+            }, 1400);
           } catch {
-            copyBtn.textContent = "Select to copy";
+            copyBtn.textContent = "Select text";
           }
         });
       })();
