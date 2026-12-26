@@ -1,14 +1,12 @@
-// Build-time extraction of each component's example JSX for the playground Code
-// view. Fixtures are parsed with the TypeScript AST, so formatting, nested
+// Build-time extraction of each component's example JSX for the CLI, MCP server
+// and docs. Fixtures are parsed with the TypeScript AST, so formatting, nested
 // parentheses, fall-through cases and simple local variables do not break it.
-// The Vite plugin below serves the result as a lazily imported virtual module;
-// tests import the same functions from node.
 // TypeScript 6 under an alias: TypeScript 7, which builds the kit, has no
 // JavaScript compiler API. See .github/dependabot.yml.
 import ts from "typescript-api";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { COMPONENT_ENTRIES } from "../scripts/entries.mjs";
+import { COMPONENT_ENTRIES } from "./entries.mjs";
 
 const ROOT_PACKAGE = "@tonycodes-ui/mortar";
 /** Package specifier by source entry stem, e.g. "data-grid" → ".../data-grid". */
@@ -306,27 +304,4 @@ export function buildExamples(
     );
   }
   return { examples, files: [...files] };
-}
-
-const ID = "virtual:mortar-examples";
-/** Vite plugin serving `virtual:mortar-examples` (default export: name → code). */
-export function examplesPlugin(root) {
-  return {
-    name: "mortar-examples",
-    resolveId: (id) => (id === ID ? "\0" + ID : undefined),
-    load(id) {
-      if (id !== "\0" + ID) return;
-      const catalogFile = resolve(root, "catalog.json");
-      const { components } = JSON.parse(readFileSync(catalogFile, "utf8"));
-      const { examples, files } = buildExamples(root, components);
-      for (const file of [catalogFile, ...files]) this.addWatchFile(file);
-      return `export default ${JSON.stringify(examples)};`;
-    },
-    handleHotUpdate({ file, server }) {
-      if (!file.includes("/previews/") && !file.endsWith("/catalog.json"))
-        return;
-      const mod = server.moduleGraph.getModuleById("\0" + ID);
-      if (mod) server.moduleGraph.invalidateModule(mod);
-    },
-  };
 }

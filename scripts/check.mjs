@@ -272,7 +272,6 @@ export async function checkKit(root = ROOT, { refresh = false } = {}) {
   }
   await inspect("src");
   await inspect("previews");
-  await inspect("playground");
   // Hash local import closures, not only the tiny preview entry point. Include shared
   // styles in implementation identity; style changes affect every consumer.
   async function digest(entry, styles = false) {

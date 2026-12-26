@@ -1,0 +1,330 @@
+[
+  {
+    "id": "saas-landing",
+    "title": "Landing page",
+    "description": "Hero, features, pricing and sign-up for a SaaS product.",
+    "kind": "Marketing",
+    "components": [
+      "AppearanceControl",
+      "Badge",
+      "CallToAction",
+      "ChatPreview",
+      "CheckList",
+      "CodeBlock",
+      "FeatureGrid",
+      "FeatureSection",
+      "Footer",
+      "Hero",
+      "LogoCloud",
+      "MarketingHeader",
+      "MockWindow",
+      "Pricing",
+      "ProcessSteps",
+      "Section",
+      "SignInPanel",
+      "Stack",
+      "StackedList",
+      "Text"
+    ]
+  },
+  {
+    "id": "split-landing",
+    "title": "Landing page, split",
+    "description": "One-screen landing with a split hero, an illustration and a compact footer.",
+    "kind": "Marketing",
+    "components": [
+      "AppearanceControl",
+      "Footer",
+      "Hero",
+      "MarketingHeader",
+      "MarketingPage",
+      "NetworkIllustration",
+      "Notice"
+    ]
+  },
+  {
+    "id": "pricing",
+    "title": "Pricing page",
+    "description": "Plans, comparison table, questions and a call to action.",
+    "kind": "Marketing",
+    "components": [
+      "AppearanceControl",
+      "CallToAction",
+      "FAQ",
+      "Footer",
+      "HeaderSection",
+      "MarketingHeader",
+      "PlanComparison",
+      "Pricing"
+    ]
+  },
+  {
+    "id": "about",
+    "title": "About page",
+    "description": "Story, team, stats and customers.",
+    "kind": "Marketing",
+    "components": [
+      "AppearanceControl",
+      "CallToAction",
+      "ContentSection",
+      "Footer",
+      "HeaderSection",
+      "LogoCloud",
+      "MarketingHeader",
+      "MockWindow",
+      "StatGroup",
+      "TeamGrid"
+    ]
+  },
+  {
+    "id": "project-workspace",
+    "title": "Project workspace",
+    "description": "Multi-column app screen with a schedule and activity.",
+    "kind": "Application",
+    "components": [
+      "ActivityFeed",
+      "AppShell",
+      "Avatar",
+      "Badge",
+      "Button",
+      "Calendar",
+      "DescriptionList",
+      "GridList",
+      "PageHeading",
+      "SectionHeading",
+      "Stack"
+    ]
+  },
+  {
+    "id": "stacked-dashboard",
+    "title": "Dashboard, top navigation",
+    "description": "Top bar with a dropdown group, page tabs and a centred column.",
+    "kind": "Application",
+    "components": [
+      "AppearanceControl",
+      "Avatar",
+      "MetricGroup",
+      "PageHeading",
+      "StackedList",
+      "StackedShell"
+    ]
+  },
+  {
+    "id": "analytics",
+    "title": "Analytics dashboard",
+    "description": "Headline numbers with sparklines, line, bar and area charts, and plan usage meters.",
+    "kind": "Application",
+    "components": [
+      "AppShell",
+      "AreaChart",
+      "BarChart",
+      "Card",
+      "LineChart",
+      "Meter",
+      "MetricGroup",
+      "PageHeading",
+      "Stack"
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "Settings screen",
+    "description": "Tabs, grouped fields, a danger zone and unsaved changes.",
+    "kind": "Application",
+    "components": [
+      "ActionLink",
+      "ActionPanel",
+      "AppShell",
+      "Button",
+      "Combobox",
+      "DescriptionList",
+      "Fieldset",
+      "Input",
+      "PageHeading",
+      "SaveBar",
+      "SettingsSection",
+      "Stack",
+      "Switch",
+      "Tabs"
+    ]
+  },
+  {
+    "id": "sign-in",
+    "title": "Sign in",
+    "description": "Email and password, remember me, a reset link and providers.",
+    "kind": "Application",
+    "components": [
+      "AuthLayout",
+      "Button",
+      "Checkbox",
+      "Divider",
+      "Input",
+      "Notice",
+      "PasswordInput",
+      "ProviderButtons",
+      "Stack"
+    ]
+  },
+  {
+    "id": "sign-in-split",
+    "title": "Sign in, split screen",
+    "description": "The same sign-in beside a customer quote.",
+    "kind": "Application",
+    "components": [
+      "AuthLayout",
+      "Button",
+      "Checkbox",
+      "Divider",
+      "Input",
+      "Notice",
+      "PasswordInput",
+      "ProviderButtons",
+      "Stack",
+      "Testimonial"
+    ]
+  },
+  {
+    "id": "sign-up",
+    "title": "Sign up",
+    "description": "Name, email, a new password with its rules, terms and providers.",
+    "kind": "Application",
+    "components": [
+      "AuthLayout",
+      "Button",
+      "Checkbox",
+      "Divider",
+      "Input",
+      "Notice",
+      "PasswordInput",
+      "ProviderButtons"
+    ]
+  },
+  {
+    "id": "forgot-password",
+    "title": "Forgot password",
+    "description": "Request a reset link without revealing whether an account exists.",
+    "kind": "Application",
+    "components": ["AuthLayout", "Button", "Input", "Notice"]
+  },
+  {
+    "id": "check-email",
+    "title": "Check your email",
+    "description": "What happens after a link is sent, with a rate-limited resend.",
+    "kind": "Application",
+    "components": ["AuthLayout", "Button", "Stack", "Text"]
+  },
+  {
+    "id": "reset-password",
+    "title": "Reset password",
+    "description": "A new password, confirmed, with its requirements up front.",
+    "kind": "Application",
+    "components": ["AuthLayout", "Button", "Notice", "PasswordInput"]
+  },
+  {
+    "id": "verify-email",
+    "title": "Verify email",
+    "description": "A one-time code, resend countdown and a change-email link.",
+    "kind": "Application",
+    "components": [
+      "AuthLayout",
+      "Button",
+      "CodeInput",
+      "Notice",
+      "Stack",
+      "Text"
+    ]
+  },
+  {
+    "id": "two-factor",
+    "title": "Two-factor sign-in",
+    "description": "An authenticator code with a recovery-code fallback.",
+    "kind": "Application",
+    "components": ["AuthLayout", "Button", "CodeInput", "Notice"]
+  },
+  {
+    "id": "product-page",
+    "title": "Product page",
+    "description": "Gallery, options, add to bag and related products.",
+    "kind": "Ecommerce",
+    "components": [
+      "Breadcrumbs",
+      "Container",
+      "Footer",
+      "MarketingHeader",
+      "ProductList",
+      "ProductOverview",
+      "ProductReviews",
+      "SectionHeading",
+      "Stack"
+    ]
+  },
+  {
+    "id": "cart-page",
+    "title": "Shopping bag",
+    "description": "Editable bag lines beside the order summary.",
+    "kind": "Ecommerce",
+    "components": [
+      "ActionLink",
+      "Button",
+      "Container",
+      "Footer",
+      "MarketingHeader",
+      "OrderSummary",
+      "PageHeading",
+      "ShoppingCart",
+      "Stack"
+    ]
+  },
+  {
+    "id": "category-page",
+    "title": "Category page",
+    "description": "Category previews, filters, products and incentives.",
+    "kind": "Ecommerce",
+    "components": [
+      "Container",
+      "EmptyState",
+      "FeatureGrid",
+      "Footer",
+      "GridList",
+      "MarketingHeader",
+      "PageHeading",
+      "ProductFilters",
+      "ProductList",
+      "SectionHeading",
+      "Stack"
+    ]
+  },
+  {
+    "id": "checkout-page",
+    "title": "Checkout",
+    "description": "Contact, shipping, delivery and payment with a live total.",
+    "kind": "Ecommerce",
+    "components": [
+      "Button",
+      "Container",
+      "Fieldset",
+      "Footer",
+      "Input",
+      "MarketingHeader",
+      "OrderSummary",
+      "PageHeading",
+      "RadioGroup",
+      "Stack",
+      "StackedList"
+    ]
+  },
+  {
+    "id": "order-history",
+    "title": "Order history",
+    "description": "Past orders with status and items.",
+    "kind": "Ecommerce",
+    "components": [
+      "Container",
+      "Footer",
+      "MarketingHeader",
+      "OrderHistory",
+      "PageHeading",
+      "Stack"
+    ]
+  }
+]
