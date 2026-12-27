@@ -83,6 +83,7 @@ export {
   ActionPanel,
 } from "./application.js";
 export type {
+  AppShellAccount,
   AppShellProps,
   NavigationItem,
   DataTableProps,

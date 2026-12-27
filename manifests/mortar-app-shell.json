@@ -32,6 +32,7 @@
       "defaultCollapsedSections": "string[] (the groups collapsed at the start when collapsedSections is not set)",
       "onCollapsedSectionsChange": "(labels: string[]) => void (called with the collapsed groups' labels when a group title is pressed)",
       "footer": "ReactNode (account menu pinned to the bottom of the sidebar)",
+      "account": "{ name: string; subtitle?: string; avatar?: string; status?: \"online\" | \"offline\"; menuLabel?: string; items: DropdownItem[]; badge?: { label: string; tone?: Tone; title?: string } } (standardised account row pinned to the bottom of the sidebar; collapses cleanly to the avatar button in the icon rail)",
       "className": "string",
       "switcher": "ReactNode (a control under the brand, such as a workspace or location switcher; hidden in the icon rail)",
       "brandMenu": "{ label: string; header?: ReactNode; items: DropdownItem[] } (the brand row opens this menu instead of linking home, such as a list of locations; the rail still shows only the mark)",
@@ -57,6 +58,8 @@
     "avoid": "Do not copy implementations, override central colours or grant component approval.",
     "accessibility": "Verify accessible names, keyboard interaction, visible focus, responsive layout and supported states. In the icon rail each link keeps its name as its accessible name; the visible label beside it appears on hover and keyboard focus, can be hovered, and Escape hides it.",
     "dependencies": [
+      "mortar-avatar",
+      "mortar-badge",
       "mortar-button",
       "mortar-dropdown",
       "mortar-search-trigger",
