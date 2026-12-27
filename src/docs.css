@@ -280,7 +280,6 @@
   .m-docs-rail-nav .m-nav-group > summary {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     min-height: 30px;
     margin: 1px 0;

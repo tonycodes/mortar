@@ -182,3 +182,15 @@ test("marketing sections use the 20px phone gutter", () => {
     /\.m-comparison\[data-align="start"\] :is\(thead th, tbody td\) \{\s*min-width: 14em;/,
   );
 });
+
+test("DocsShell inset rail nav links keep icon and label aligned at start", () => {
+  for (const selector of [
+    ".m-docs-rail-nav nav a",
+    ".m-docs-rail-nav .m-nav-group > summary",
+  ]) {
+    const body = rule(docs, selector);
+    assert.equal(declaration(body, "display"), "flex", selector);
+    assert.equal(declaration(body, "align-items"), "center", selector);
+    assert.equal(declaration(body, "justify-content"), "", selector);
+  }
+});
