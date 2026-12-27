@@ -56,9 +56,15 @@ test("package homepage is the GitHub Pages site", () => {
   assert.equal(JSON.parse(read("package.json")).homepage, SITE);
 });
 
-test("README links the GitHub Pages playground and installs from npmjs", () => {
+const DOCS = "https://trypages.si/s/tony-codes/mortar";
+
+test("README links the live docs, homepage and installs from npmjs", () => {
   const readme = read("README.md");
-  assert.ok(readme.includes(`${SITE}playground/`));
+  const links = new Set(
+    [...readme.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map(([, url]) => url),
+  );
+  assert.ok(links.has(DOCS));
+  assert.ok(links.has(SITE));
   assert.match(readme, /npm install @tonycodes-ui\/mortar/);
   assert.doesNotMatch(
     readme,
@@ -66,11 +72,14 @@ test("README links the GitHub Pages playground and installs from npmjs", () => {
   );
 });
 
-test("the Pages site root links the playground", () => {
-  assert.match(read("site/index.html"), /href="playground\/"/);
+test("the Pages site root links the live component docs and omits the retired playground", () => {
+  const html = read("site/index.html");
+  const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(([, url]) => url);
+  assert.ok(new Set(hrefs).has(DOCS));
+  assert.ok(!hrefs.some((href) => href.startsWith("playground/")));
 });
 
-test("checks build the Pages site with a relative base on main only", () => {
+test("checks build the Pages site on main only", () => {
   const check = read(".github/workflows/check.yml");
   const step = check.slice(
     check.indexOf("- name: Build the GitHub Pages site"),
@@ -79,12 +88,9 @@ test("checks build the Pages site with a relative base on main only", () => {
     step,
     /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/,
   );
-  assert.match(
-    step,
-    /npm run build:playground -- --base \.\/ --outDir \.\.\/pages-site\/playground/,
-  );
   assert.match(step, /cp site\/index\.html pages-site\/index\.html/);
   assert.match(step, /name: mortar-pages-\$\{\{ github\.sha \}\}/);
+  assert.doesNotMatch(check, /build:playground|mortar-playground-/);
   assert.doesNotMatch(check, /secrets\.|pages: write|id-token/);
 });
 

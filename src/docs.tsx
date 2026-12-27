@@ -1,6 +1,13 @@
 import { KitLink } from "./navigation.js";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Button, type LinkAction, type Tone } from "./primitives.js";
+import { SegmentedControl } from "./inspection.js";
 import type { NavigationItem } from "./application.js";
 import { CommandPalette, type CommandItem } from "./workspace.js";
 import { Kbd } from "./display.js";
@@ -23,20 +30,58 @@ export interface DocsShellProps {
   brand: string;
   /** Logo node shown in place of the placeholder brand mark. */
   logo?: ReactNode;
-  /** Use the available content width for explorers and workspaces. */
-  layout?: "article" | "wide";
+  /**
+   * "article": centered prose + TOC; "wide": full-width explorer;
+   * "inset": full-height collapsible dark/light rail with an inset rounded main canvas.
+   */
+  layout?: "article" | "wide" | "inset";
+  /** Controls whether the main content area is centered or spans full width (default "centered"). */
+  contentWidth?: "centered" | "full";
   navigationLabel?: string;
   homeHref?: string;
   version?: ReactNode;
   sections?: Pick<LinkItem, "label" | "href" | "current">[];
   /** Groups of pages; items show their icon and count, and children become disclosures. */
-  navigation: ItemGroup<NavigationItem>[];
+  navigation?: ItemGroup<NavigationItem>[];
   toc?: { id: string; label: string; current?: boolean }[];
   tocLabel?: string;
   tocFooter?: ReactNode;
   search?: ReactNode;
+  /** Optional custom header replacing the default brand link inside the inset sidebar. */
+  sidebarHeader?: ReactNode;
+  /** Optional compact search trigger/input placed inside the sidebar (used by layout="inset"). */
+  sidebarSearch?: ReactNode;
+  /** Optional inline toolbar placed inside the sidebar above the component list (used by layout="inset"). */
+  sidebarToolbar?: ReactNode;
+  /** Optional custom scrollable sidebar body rendered in place of navigation (e.g. interactive page trees). */
+  sidebarContent?: ReactNode;
+  /** Optional pinned footer rendered at the bottom of the inset sidebar rail. */
+  sidebarFooter?: ReactNode;
+  /** Allow collapsing the desktop sidebar in layout="inset" (default true). */
+  sidebarCollapsible?: boolean;
+  /** Optional leading content inside the inset top bar (e.g. breadcrumbs or site header links). */
+  topbarStart?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
+}
+
+function SidebarToggleIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2.5" width="12" height="11" rx="2" />
+      <path d="M6 2.5v11" />
+    </svg>
+  );
 }
 
 export function DocsShell({
@@ -44,30 +89,197 @@ export function DocsShell({
   brand,
   logo,
   layout = "article",
+  contentWidth = "centered",
   navigationLabel = "Documentation",
   homeHref = "/",
   version,
   sections = [],
-  navigation,
+  navigation = [],
   toc = [],
   tocLabel = "On this page",
   tocFooter,
   search,
+  sidebarHeader,
+  sidebarSearch,
+  sidebarToolbar,
+  sidebarContent,
+  sidebarFooter,
+  sidebarCollapsible = true,
+  topbarStart,
   actions,
   children,
 }: DocsShellProps) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const contentId = useId();
-  const tree = (
+  const tree = sidebarContent ?? (
     <nav aria-label={navigationLabel}>
       <NavGroups groups={navigation} onNavigate={() => setOpen(false)} />
     </nav>
   );
+
+  const handleDrawerClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest("a[href]")) {
+      setOpen(false);
+    }
+  };
+
+  if (layout === "inset") {
+    return (
+      <div
+        {...componentRoot("DocsShell")}
+        className={cx("m-docs-shell", className)}
+        data-layout="inset"
+        data-content-width={contentWidth}
+        data-sidebar-collapsed={collapsed ? "true" : undefined}
+      >
+        <KitLink className="m-skip" href={`#${contentId}`}>
+          Skip to content
+        </KitLink>
+        <div className="m-docs-inset-inner">
+          <aside className="m-docs-rail" aria-hidden={collapsed || undefined}>
+            <div className="m-docs-rail-head">
+              {sidebarHeader ?? (
+                <KitLink className="m-brand m-docs-rail-brand" href={homeHref}>
+                  <BrandMark logo={logo} />
+                  <span>{brand}</span>
+                  {version && <span className="m-docs-version">{version}</span>}
+                </KitLink>
+              )}
+              {sidebarCollapsible && (
+                <button
+                  type="button"
+                  className="m-docs-rail-toggle"
+                  onClick={() => setCollapsed(true)}
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar"
+                >
+                  <SidebarToggleIcon />
+                </button>
+              )}
+            </div>
+            {(sidebarSearch ?? search) && (
+              <div className="m-docs-rail-search">
+                {sidebarSearch ?? search}
+              </div>
+            )}
+            {sidebarToolbar && (
+              <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+            )}
+            <div className="m-docs-rail-nav">{tree}</div>
+            {sidebarFooter && (
+              <div className="m-docs-rail-foot">{sidebarFooter}</div>
+            )}
+          </aside>
+          <div className="m-docs-inset-frame">
+            <header className="m-docs-inset-bar">
+              <div className="m-docs-inset-bar-left">
+                <Button
+                  variant="ghost"
+                  className="m-menu-trigger"
+                  onClick={() => setOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                >
+                  Menu
+                </Button>
+                {collapsed && sidebarCollapsible && (
+                  <button
+                    type="button"
+                    className="m-docs-rail-toggle"
+                    onClick={() => setCollapsed(false)}
+                    aria-label="Expand sidebar"
+                    title="Expand sidebar"
+                  >
+                    <SidebarToggleIcon />
+                  </button>
+                )}
+                {topbarStart}
+                {sections.length > 0 && (
+                  <nav aria-label="Sections" className="m-docs-sections">
+                    {sections.map((s, index) => (
+                      <KitLink
+                        key={`${s.label}:${s.href}:${index}`}
+                        href={s.href}
+                        aria-current={s.current ? "page" : undefined}
+                      >
+                        {s.label}
+                      </KitLink>
+                    ))}
+                  </nav>
+                )}
+              </div>
+              <div className="m-actions">{actions}</div>
+            </header>
+            <div className="m-docs-inset-scroll">
+              <div
+                className="m-docs-inset-content"
+                data-has-toc={toc.length > 0 ? "true" : undefined}
+              >
+                <main
+                  id={contentId}
+                  tabIndex={-1}
+                  className="m-docs-inset-main"
+                >
+                  {children}
+                </main>
+                {toc.length > 0 && (
+                  <aside className="m-docs-toc m-docs-inset-toc">
+                    <nav aria-label={tocLabel}>
+                      <h2>{tocLabel}</h2>
+                      {toc.map((t) => (
+                        <KitLink
+                          key={t.id}
+                          href={`#${t.id}`}
+                          aria-current={t.current ? "location" : undefined}
+                        >
+                          {t.label}
+                        </KitLink>
+                      ))}
+                    </nav>
+                    {tocFooter && (
+                      <div className="m-docs-toc-footer">{tocFooter}</div>
+                    )}
+                  </aside>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        <MobileNavDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          title={brand}
+          className="m-docs-drawer"
+        >
+          <div className="m-docs-drawer-body" onClick={handleDrawerClick}>
+            {sidebarHeader && (
+              <div className="m-docs-drawer-head">{sidebarHeader}</div>
+            )}
+            {(sidebarSearch ?? search) && (
+              <div className="m-docs-rail-search">
+                {sidebarSearch ?? search}
+              </div>
+            )}
+            {sidebarToolbar && (
+              <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+            )}
+            {tree}
+            {sidebarFooter && (
+              <div className="m-docs-rail-foot">{sidebarFooter}</div>
+            )}
+          </div>
+        </MobileNavDialog>
+      </div>
+    );
+  }
   return (
     <div
       {...componentRoot("DocsShell")}
       className={cx("m-docs-shell", className)}
       data-layout={layout === "article" ? undefined : layout}
+      data-content-width={contentWidth}
     >
       <KitLink className="m-skip" href={`#${contentId}`}>
         Skip to content
@@ -134,7 +346,18 @@ export function DocsShell({
         title={brand}
         className="m-docs-drawer"
       >
-        {tree}
+        <div className="m-docs-drawer-body" onClick={handleDrawerClick}>
+          {sidebarHeader && (
+            <div className="m-docs-drawer-head">{sidebarHeader}</div>
+          )}
+          {sidebarToolbar && (
+            <div className="m-docs-rail-toolbar">{sidebarToolbar}</div>
+          )}
+          {tree}
+          {sidebarFooter && (
+            <div className="m-docs-rail-foot">{sidebarFooter}</div>
+          )}
+        </div>
       </MobileNavDialog>
     </div>
   );
@@ -728,6 +951,95 @@ export function PagerLinks({
         </KitLink>
       )}
     </nav>
+  );
+}
+
+export interface ComponentPreviewProps {
+  title?: string;
+  description?: string;
+  href?: string;
+  /** Optional code snippet shown when the user toggles to the Code view. */
+  code?: string;
+  /** Optional filename shown above the code block. */
+  filename?: string;
+  /** Controlled active tab ("preview" | "code"). */
+  view?: "preview" | "code";
+  onViewChange?: (view: "preview" | "code") => void;
+  /** Optional controls rendered between the header and the preview canvas. */
+  toolbar?: ReactNode;
+  children: ReactNode;
+  id?: string;
+  className?: string;
+}
+
+/**
+ * Interactive Preview / Code showcase card for documentation sites and
+ * component catalogues.
+ */
+export function ComponentPreview({
+  title,
+  description,
+  href,
+  code,
+  filename,
+  view: controlled,
+  onViewChange,
+  toolbar,
+  children,
+  id,
+  className,
+}: ComponentPreviewProps) {
+  const headingId = useId();
+  const [local, setLocal] = useState<"preview" | "code">("preview");
+  const view = controlled ?? local;
+  const setView = (next: "preview" | "code") => {
+    if (onViewChange) onViewChange(next);
+    else setLocal(next);
+  };
+  return (
+    <section
+      id={id}
+      {...componentRoot("ComponentPreview")}
+      className={cx("m-component-preview", className)}
+      aria-labelledby={title ? headingId : undefined}
+    >
+      {(title || code) && (
+        <header className="m-component-preview-head">
+          <div className="m-component-preview-title">
+            {title && (
+              <h2 id={headingId}>
+                {href ? <KitLink href={href}>{title}</KitLink> : title}
+              </h2>
+            )}
+            {description && <p>{description}</p>}
+          </div>
+          {code && (
+            <SegmentedControl
+              label={title ? `${title} view` : "Preview view"}
+              value={view}
+              options={[
+                { value: "preview", label: "Preview" },
+                { value: "code", label: "Code" },
+              ]}
+              onChange={(value) =>
+                setView(value === "code" ? "code" : "preview")
+              }
+            />
+          )}
+        </header>
+      )}
+      {toolbar && <div className="m-component-preview-toolbar">{toolbar}</div>}
+      {view === "code" && code ? (
+        <div className="m-component-preview-code">
+          <CodeTabs
+            filename={filename ?? (title ? `${title}.tsx` : undefined)}
+            tabs={[{ id: "code", label: "React", code }]}
+          />
+        </div>
+      ) : (
+        <div className="m-component-preview-stage">{children}</div>
+      )}
+    </section>
   );
 }
 

@@ -1,0 +1,32 @@
+{
+  "id": "mortar-provider-icon",
+  "logicalId": "provider-icon",
+  "name": "ProviderIcon",
+  "description": "Decorative OAuth provider brand mark (GitHub, Google, Apple, Bitbucket) for ProviderButtons.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "ProviderIcon",
+  "source": "src/auth.tsx",
+  "capabilities": [],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "provider": "\"github\" | \"google\" | \"apple\" | \"bitbucket\"",
+      "size": "number (default 16)",
+      "className": "string"
+    },
+    "usage": "Import { ProviderIcon } from @tonycodes-ui/mortar and pass it as the `icon` prop on each ProviderButtons item.",
+    "avoid": "Do not render ProviderIcon without a visible text label beside it.",
+    "accessibility": "Marked aria-hidden=\"true\"; the button label carries the accessible name.",
+    "dependencies": []
+  },
+  "preview": {
+    "source": "previews/ProviderIconPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-provider-icon",
+    "states": []
+  }
+}

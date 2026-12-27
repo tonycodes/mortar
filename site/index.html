@@ -1,154 +1,2281 @@
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-theme="light"
+  data-surface="bordered"
+  data-brand="neutral"
+  data-density="comfortable"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mortar</title>
+    <title>Mortar — React 19 &amp; Tailwind CSS 4 Design System</title>
     <meta
       name="description"
-      content="Mortar: a free, MIT-licensed design foundation with application, marketing, docs and ecommerce UI for React 19 and Tailwind CSS 4."
+      content="Mortar is an MIT-licensed React 19 and Tailwind CSS 4 design system with 155 accessible primitives across five kits, four surface modes, live brand tokens, an offline MCP server, and a declarative JSON spec renderer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
     />
     <style>
+      /* Semantic token contract mirroring Mortar's CSS variables */
       :root {
-        color-scheme: light dark;
-        --bg: #fafaf9;
-        --fg: #1c1917;
-        --muted: #57534e;
-        --line: #e7e5e4;
-        --card: #ffffff;
-        --link: #1d4ed8;
+        color-scheme: light;
+        --bg: #f9f9f8;
+        --bg-subtle: #f1f1ee;
+        --bg-elevated: #ffffff;
+        --ink: #111110;
+        --ink-secondary: #484844;
+        --ink-muted: #6e6e68;
+        --rule: #e3e3de;
+        --rule-strong: #c6c6bf;
+        --code-bg: #f3f3f0;
+        --focus: #1d4ed8;
+        --selection: #dbeafe;
+
+        /* Brand axis */
+        --m-accent: #111110;
+        --m-on-accent: #ffffff;
+        --m-accent-soft: rgb(17 17 16 / 0.08);
+        --m-accent-ink: #111110;
+
+        /* Status tokens (never overridden by brand) */
+        --ok: #15803d;
+        --ok-bg: #dcfce7;
+        --warn: #b45309;
+        --warn-bg: #fef3c7;
+        --danger: #b91c1c;
+        --danger-bg: #fee2e2;
+
+        /* Density axis */
+        --m-control-h: 36px;
+        --m-pad-x: 14px;
+        --m-gap: 14px;
+        --m-panel-pad: 20px;
+        --m-radius: 8px;
+
+        /* Glass backdrop (only used inside glass specimen stage) */
+        --glass-stage-bg:
+          radial-gradient(
+            circle at 14% 22%,
+            rgb(37 99 235 / 0.22),
+            transparent 46%
+          ),
+          radial-gradient(
+            circle at 86% 78%,
+            rgb(16 185 129 / 0.2),
+            transparent 48%
+          ),
+          linear-gradient(135deg, #e8eef7 0%, #eff3f5 52%, #e6f0ec 100%);
+        --glass-fill: rgb(255 255 255 / 0.66);
+        --glass-border: rgb(255 255 255 / 0.78);
+        --glass-shadow:
+          0 16px 36px -22px rgb(15 23 42 / 0.26),
+          inset 0 1px 0 rgb(255 255 255 / 0.92);
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0c0a09;
-          --fg: #f5f5f4;
-          --muted: #a8a29e;
-          --line: #292524;
-          --card: #1c1917;
-          --link: #93c5fd;
-        }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0c0c0b;
+        --bg-subtle: #141412;
+        --bg-elevated: #181816;
+        --ink: #f3f3ef;
+        --ink-secondary: #b7b7b0;
+        --ink-muted: #85857e;
+        --rule: #252522;
+        --rule-strong: #3c3c37;
+        --code-bg: #131311;
+        --focus: #60a5fa;
+        --selection: #1e3a5f;
+
+        --m-accent: #f3f3ef;
+        --m-on-accent: #0c0c0b;
+        --m-accent-soft: rgb(243 243 239 / 0.11);
+        --m-accent-ink: #f3f3ef;
+
+        --ok: #4ade80;
+        --ok-bg: rgb(34 197 94 / 0.15);
+        --warn: #fbbf24;
+        --warn-bg: rgb(245 158 11 / 0.15);
+        --danger: #f87171;
+        --danger-bg: rgb(239 68 68 / 0.16);
+
+        --glass-stage-bg:
+          radial-gradient(
+            circle at 14% 22%,
+            rgb(59 130 246 / 0.28),
+            transparent 48%
+          ),
+          radial-gradient(
+            circle at 86% 78%,
+            rgb(16 185 129 / 0.24),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #0f1726 0%, #111820 55%, #0e1c1a 100%);
+        --glass-fill: rgb(20 22 26 / 0.6);
+        --glass-border: rgb(255 255 255 / 0.15);
+        --glass-shadow:
+          0 20px 44px -24px rgb(0 0 0 / 0.72),
+          inset 0 1px 0 rgb(255 255 255 / 0.16);
       }
+
+      /* Brand overrides */
+      :root[data-brand="cobalt"] {
+        --m-accent: #1d4ed8;
+        --m-on-accent: #ffffff;
+        --m-accent-soft: rgb(29 78 216 / 0.1);
+        --m-accent-ink: #1d4ed8;
+      }
+      :root[data-theme="dark"][data-brand="cobalt"] {
+        --m-accent: #3b82f6;
+        --m-on-accent: #ffffff;
+        --m-accent-soft: rgb(59 130 246 / 0.18);
+        --m-accent-ink: #93c5fd;
+      }
+
+      :root[data-brand="emerald"] {
+        --m-accent: #047857;
+        --m-on-accent: #ffffff;
+        --m-accent-soft: rgb(4 120 87 / 0.1);
+        --m-accent-ink: #047857;
+      }
+      :root[data-theme="dark"][data-brand="emerald"] {
+        --m-accent: #10b981;
+        --m-on-accent: #042f2e;
+        --m-accent-soft: rgb(16 185 129 / 0.18);
+        --m-accent-ink: #6ee7b7;
+      }
+
+      :root[data-brand="amber"] {
+        --m-accent: #b45309;
+        --m-on-accent: #ffffff;
+        --m-accent-soft: rgb(180 83 9 / 0.11);
+        --m-accent-ink: #92400e;
+      }
+      :root[data-theme="dark"][data-brand="amber"] {
+        --m-accent: #f59e0b;
+        --m-on-accent: #1c1104;
+        --m-accent-soft: rgb(245 158 11 / 0.18);
+        --m-accent-ink: #fcd34d;
+      }
+
+      /* Density overrides */
+      :root[data-density="compact"] {
+        --m-control-h: 30px;
+        --m-pad-x: 10px;
+        --m-gap: 10px;
+        --m-panel-pad: 15px;
+      }
+      :root[data-density="spacious"] {
+        --m-control-h: 42px;
+        --m-pad-x: 16px;
+        --m-gap: 18px;
+        --m-panel-pad: 24px;
+      }
+
       * {
         box-sizing: border-box;
       }
+
+      ::selection {
+        background: var(--selection);
+        color: var(--ink);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
       body {
         margin: 0;
         background: var(--bg);
-        color: var(--fg);
-        font:
-          16px/1.6 system-ui,
+        color: var(--ink);
+        font-family:
+          "Instrument Sans",
           -apple-system,
+          BlinkMacSystemFont,
           "Segoe UI",
           sans-serif;
+        font-size: 16px;
+        line-height: 1.58;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
       }
-      main {
-        max-width: 44rem;
+
+      code,
+      pre,
+      kbd {
+        font-family:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 4rem 1rem;
+        padding: 0 24px;
       }
-      h1 {
-        margin: 0 0 0.5rem;
-        font-size: 2.5rem;
-        line-height: 1.1;
+
+      /* Header */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--bg);
+        border-bottom: 1px solid var(--rule);
       }
-      p {
-        color: var(--muted);
-        margin: 0 0 1.5rem;
+
+      .topbar {
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
       }
-      ul {
-        list-style: none;
-        margin: 2rem 0;
-        padding: 0;
-        display: grid;
-        gap: 0.75rem;
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        letter-spacing: -0.01em;
       }
-      li a {
+
+      .brand svg {
+        width: 22px;
+        height: 22px;
         display: block;
-        padding: 1rem 1.25rem;
-        border: 1px solid var(--line);
-        border-radius: 0.75rem;
-        background: var(--card);
-        color: var(--fg);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 14px;
+      }
+
+      .nav a {
+        color: var(--ink-secondary);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .nav a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .cmdk-trigger {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        background: var(--bg-subtle);
+        color: var(--ink-muted);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .cmdk-trigger:hover {
+        border-color: var(--rule-strong);
+        color: var(--ink);
+      }
+
+      kbd {
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--rule-strong);
+        background: var(--bg-elevated);
+        color: var(--ink-secondary);
+      }
+
+      .theme-btn {
+        appearance: none;
+        height: 32px;
+        border: 1px solid var(--rule);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 0 11px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+
+      .theme-btn:hover {
+        border-color: var(--rule-strong);
+        color: var(--ink);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 64px 0 44px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+        gap: 40px;
+        align-items: end;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.25rem, 4.6vw, 3.45rem);
+        font-weight: 600;
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+
+      .hero-lead {
+        margin: 18px 0 0;
+        max-width: 56ch;
+        font-size: 16.5px;
+        color: var(--ink-secondary);
+      }
+
+      .hero-actions {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 17px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .btn-primary:hover {
+        opacity: 0.88;
+      }
+
+      .btn-secondary {
+        border-color: var(--rule-strong);
+        color: var(--ink);
+        background: transparent;
+      }
+
+      .btn-secondary:hover {
+        background: var(--bg-subtle);
+      }
+
+      .install-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .install-meta {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .pm-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .pm-switch {
+        display: inline-flex;
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        padding: 2px;
+        background: var(--bg-subtle);
+      }
+
+      .pm-switch button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink-muted);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 9px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .pm-switch button[aria-selected="true"] {
+        background: var(--bg-elevated);
+        color: var(--ink);
+      }
+
+      .install-code {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 10px 9px 13px;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: var(--code-bg);
+        font-size: 13px;
+      }
+
+      .copy-btn {
+        appearance: none;
+        border: 1px solid var(--rule);
+        background: var(--bg-elevated);
+        color: var(--ink-secondary);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px 9px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        border-color: var(--rule-strong);
+        color: var(--ink);
+      }
+
+      /* Live Theme Workbench Toolbar */
+      .workbench {
+        border-top: 1px solid var(--rule);
+        padding: 28px 0 56px;
+      }
+
+      .control-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 16px;
+        border: 1px solid var(--rule);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+        background: var(--bg-subtle);
+      }
+
+      .axis-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .axis {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .axis-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        padding: 2px;
+        background: var(--bg);
+        gap: 2px;
+      }
+
+      .seg button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink-muted);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 4px 9px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .seg button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .swatch {
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+        padding: 0;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
+      }
+
+      .swatch[aria-pressed="true"] {
+        border-color: var(--ink);
+        transform: scale(1.08);
+      }
+
+      .token-pill {
+        font-family:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        color: var(--ink-secondary);
+        padding: 4px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--rule);
+        background: var(--bg);
+      }
+
+      /* Interactive Kit Canvas */
+      .kit-canvas {
+        border: 1px solid var(--rule);
+        border-radius: 0 0 12px 12px;
+        padding: 24px;
+        background: var(--bg-subtle);
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 18px;
+        transition: background 220ms ease;
+      }
+
+      :root[data-surface="glass"] .kit-canvas {
+        background: var(--glass-stage-bg);
+      }
+
+      /* Mortar Surface Primitive styling (responds live to surface + density + brand) */
+      .m-surface {
+        border-radius: var(--m-radius);
+        padding: var(--m-panel-pad);
+        display: flex;
+        flex-direction: column;
+        gap: var(--m-gap);
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          padding 160ms ease;
+      }
+
+      :root[data-surface="bordered"] .m-surface {
+        background: var(--bg-elevated);
+        border: 1px solid var(--rule);
+      }
+
+      :root[data-surface="raised"] .m-surface {
+        background: var(--bg-elevated);
+        border: 1px solid transparent;
+        box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.22);
+      }
+
+      :root[data-surface="flat"] .m-surface {
+        background: var(--bg);
+        border: 1px solid transparent;
+      }
+
+      :root[data-surface="glass"] .m-surface {
+        background: var(--glass-fill);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+      }
+
+      .span-7 {
+        grid-column: span 7;
+      }
+      .span-5 {
+        grid-column: span 5;
+      }
+      .span-12 {
+        grid-column: span 12;
+      }
+
+      .specimen-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .specimen-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .specimen-kit {
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      /* Mortar-faithful interactive controls inside the canvas */
+      .m-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--rule);
+        gap: 16px;
+      }
+
+      .m-tab {
+        appearance: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: var(--ink-muted);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 0 0 8px;
+        margin-bottom: -1px;
+        cursor: pointer;
+      }
+
+      .m-tab[aria-selected="true"] {
+        color: var(--ink);
+        border-bottom-color: var(--m-accent);
+      }
+
+      .m-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .m-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .m-input {
+        height: var(--m-control-h);
+        padding: 0 var(--m-pad-x);
+        border-radius: 7px;
+        border: 1px solid var(--rule-strong);
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .m-input[aria-invalid="true"] {
+        border-color: var(--danger);
+      }
+
+      .m-help {
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      .m-help.is-error {
+        color: var(--danger);
+      }
+
+      .m-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .m-switch {
+        appearance: none;
+        width: 38px;
+        height: 22px;
+        border-radius: 999px;
+        border: 1px solid var(--rule-strong);
+        background: var(--bg-subtle);
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 140ms ease;
+      }
+
+      .m-switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--ink-muted);
+        transition:
+          transform 140ms ease,
+          background-color 140ms ease;
+      }
+
+      .m-switch[aria-checked="true"] {
+        background: var(--m-accent);
+        border-color: var(--m-accent);
+      }
+
+      .m-switch[aria-checked="true"]::after {
+        transform: translateX(16px);
+        background: var(--m-on-accent);
+      }
+
+      .m-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: var(--m-control-h);
+        padding: 0 var(--m-pad-x);
+        border-radius: 7px;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+
+      .m-btn-primary {
+        background: var(--m-accent);
+        color: var(--m-on-accent);
+      }
+
+      .m-btn-primary:hover {
+        opacity: 0.9;
+      }
+
+      .m-btn-secondary {
+        background: transparent;
+        border-color: var(--rule-strong);
+        color: var(--ink);
+      }
+
+      .m-btn-secondary:hover {
+        background: var(--bg-subtle);
+      }
+
+      .m-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .m-badge-ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+
+      .m-badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+
+      .m-badge-accent {
+        background: var(--m-accent-soft);
+        color: var(--m-accent-ink);
+      }
+
+      /* Sortable DataTable specimen */
+      .m-table-wrap {
+        overflow-x: auto;
+      }
+
+      .m-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .m-table th,
+      .m-table td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .m-table th {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .m-sort-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+      }
+
+      .m-sort-btn:hover {
+        color: var(--ink);
+      }
+
+      .m-num {
+        text-align: right;
+      }
+
+      .sparkline {
+        display: block;
+        width: 84px;
+        height: 22px;
+      }
+
+      /* Spec Renderer interactive split */
+      .spec-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .spec-json {
+        margin: 0;
+        padding: 14px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--code-bg);
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--ink-secondary);
+        overflow-x: auto;
+      }
+
+      .spec-out {
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        padding: 16px;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .spec-log {
+        font-family:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--rule);
+        padding-top: 10px;
+      }
+
+      .token-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 10px 14px;
+        border: 1px solid var(--rule);
+        border-top: 0;
+        border-radius: 0 0 10px 10px;
+        background: var(--bg);
+        font-family:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        color: var(--ink-muted);
+      }
+
+      .token-bar strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Ruled sections below */
+      section.band {
+        border-top: 1px solid var(--rule);
+        padding: 52px 0;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.22;
+      }
+
+      .band-intro {
+        margin: 8px 0 0;
+        max-width: 60ch;
+        color: var(--ink-secondary);
+        font-size: 15px;
+      }
+
+      .kit-ledger {
+        margin-top: 26px;
+        border-top: 1px solid var(--rule);
+        list-style: none;
+        padding: 0;
+      }
+
+      .kit-ledger li {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .kit-row {
+        display: grid;
+        grid-template-columns: 170px 64px minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 16px;
+        padding: 15px 0;
         text-decoration: none;
       }
-      li a:hover {
-        border-color: var(--muted);
+
+      .kit-row:hover .kit-title {
+        color: var(--m-accent-ink);
       }
-      li a:focus-visible {
-        outline: 2px solid var(--link);
-        outline-offset: 2px;
+
+      .kit-title {
+        font-weight: 600;
+        font-size: 15px;
       }
-      li strong {
+
+      .kit-num {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .kit-examples {
+        font-size: 14px;
+        color: var(--ink-secondary);
+      }
+
+      .kit-link {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+
+      .kit-row:hover .kit-link {
+        color: var(--ink);
+      }
+
+      .two-col {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+      }
+
+      .col h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .col p {
+        margin: 0 0 14px;
+        font-size: 14.5px;
+        color: var(--ink-secondary);
+      }
+
+      .code-pre {
+        margin: 0;
+        padding: 15px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--code-bg);
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--ink);
+        overflow-x: auto;
+      }
+
+      .code-pre .c {
+        color: var(--ink-muted);
+      }
+
+      .detail-list {
+        margin: 28px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+      }
+
+      .detail-list h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .detail-list p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--ink-secondary);
+      }
+
+      .detail-list code {
+        font-size: 12.5px;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      /* Toast & Command Palette overlay */
+      .toast-region {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .m-toast {
+        min-width: 280px;
+        max-width: 360px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--rule-strong);
+        background: var(--bg-elevated);
+        color: var(--ink);
+        box-shadow: 0 14px 32px -16px rgb(0 0 0 / 0.35);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13.5px;
+      }
+
+      .m-toast strong {
         display: block;
+        font-size: 13.5px;
       }
-      li span {
-        color: var(--muted);
-        font-size: 0.9375rem;
+
+      .m-toast span {
+        font-size: 12.5px;
+        color: var(--ink-secondary);
       }
-      code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.9375rem;
+
+      .dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgb(0 0 0 / 0.45);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 12vh 16px 16px;
       }
+
+      .dialog-backdrop[data-open="true"] {
+        display: flex;
+      }
+
+      .cmdk-dialog {
+        width: 100%;
+        max-width: 520px;
+        border-radius: 12px;
+        border: 1px solid var(--rule-strong);
+        background: var(--bg-elevated);
+        box-shadow: 0 24px 56px -20px rgb(0 0 0 / 0.5);
+        overflow: hidden;
+      }
+
+      .cmdk-input {
+        width: 100%;
+        height: 46px;
+        padding: 0 16px;
+        border: 0;
+        border-bottom: 1px solid var(--rule);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14.5px;
+      }
+
+      .cmdk-input:focus {
+        outline: none;
+      }
+
+      .cmdk-list {
+        list-style: none;
+        margin: 0;
+        padding: 6px;
+        max-height: 290px;
+        overflow-y: auto;
+      }
+
+      .cmdk-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 10px;
+        border-radius: 7px;
+        font-size: 13.5px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+
+      .cmdk-item[aria-selected="true"],
+      .cmdk-item:hover {
+        background: var(--bg-subtle);
+      }
+
+      .cmdk-item span {
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      /* Footer */
       footer {
-        font-size: 0.875rem;
+        border-top: 1px solid var(--rule);
+        padding: 28px 0 40px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
       }
-      footer a {
-        color: var(--link);
+
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .foot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .foot-links a {
+        color: var(--ink-secondary);
+        text-decoration: none;
+      }
+
+      .foot-links a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      @media (max-width: 920px) {
+        .hero,
+        .spec-split,
+        .two-col,
+        .detail-list {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .span-7,
+        .span-5 {
+          grid-column: span 12;
+        }
+        .kit-row {
+          grid-template-columns: 1fr auto;
+          gap: 4px 12px;
+        }
+        .kit-examples {
+          grid-column: 1 / -1;
+        }
+        .kit-link {
+          display: none;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .hero {
+          padding: 44px 0 32px;
+        }
+        .kit-canvas {
+          padding: 14px;
+        }
+        .cmdk-trigger span {
+          display: none;
+        }
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Mortar</h1>
-      <p>
-        A shared design foundation with Application, Marketing, Docs and
-        Ecommerce UI for React 19 and Tailwind CSS 4. Free and MIT licensed: no
-        account, licence check, telemetry or hosted service.
-      </p>
-      <p><code>npm install @tonycodes-ui/mortar</code></p>
-      <ul>
-        <li>
-          <a href="playground/">
-            <strong>Playground</strong>
-            <span
-              >Every component, page template and theme, live in the
-              browser.</span
+    <header>
+      <div class="wrap topbar">
+        <a class="brand" href="./">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="2"
+              y="3"
+              width="9"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+            />
+            <rect
+              x="13"
+              y="3"
+              width="9"
+              height="7"
+              rx="1.5"
+              fill="currentColor"
+              opacity="0.42"
+            />
+            <rect
+              x="2"
+              y="12"
+              width="13"
+              height="9"
+              rx="1.5"
+              fill="currentColor"
+              opacity="0.72"
+            />
+            <rect
+              x="17"
+              y="12"
+              width="5"
+              height="9"
+              rx="1.5"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Mortar</span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <button
+            type="button"
+            class="cmdk-trigger"
+            id="open-cmdk"
+            aria-label="Search components"
+          >
+            <span>Search 155 components</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <a href="https://trypages.si/s/tony-codes/mortar">Docs</a>
+          <a href="https://github.com/tonycodes/mortar">GitHub</a>
+          <a href="https://www.npmjs.com/package/@tonycodes-ui/mortar">npm</a>
+          <button
+            type="button"
+            class="theme-btn"
+            id="theme-toggle"
+            aria-label="Switch color theme"
+          >
+            Dark
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <h1>
+            React 19 components that stay aligned across every app you ship.
+          </h1>
+          <p class="hero-lead">
+            155 accessible primitives across five kits, four surface modes,
+            runtime brand tokens, an offline MCP server, and a declarative JSON
+            spec renderer. MIT licensed, no account or telemetry.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://trypages.si/s/tony-codes/mortar"
+              >Browse 155 components</a
             >
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/tonycodes/mortar#readme">
-            <strong>Documentation</strong>
-            <span>Install, theming, routing and contribution guides.</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://www.npmjs.com/package/@tonycodes-ui/mortar">
-            <strong>npm package</strong>
-            <span
-              >@tonycodes-ui/mortar on npmjs.com, published with
-              provenance.</span
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/tonycodes/mortar"
+              >View on GitHub</a
             >
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/tonycodes/mortar">
-            <strong>GitHub</strong>
-            <span>Source, issues, pull requests and releases.</span>
-          </a>
-        </li>
-      </ul>
-      <footer>
-        <p>
+          </div>
+        </div>
+
+        <div class="install-box">
+          <div class="pm-row">
+            <div class="pm-switch" role="tablist" aria-label="Package manager">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-pm="npm"
+              >
+                npm
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-pm="pnpm"
+              >
+                pnpm
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-pm="bun"
+              >
+                bun
+              </button>
+            </div>
+            <span class="install-meta">React 19, Tailwind CSS 4</span>
+          </div>
+          <div class="install-code">
+            <code id="install-cmd">npm install @tonycodes-ui/mortar</code>
+            <button type="button" class="copy-btn" id="copy-cmd">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Interactive Kit Workbench -->
+      <section class="workbench" aria-label="Interactive component workbench">
+        <div class="control-strip">
+          <div class="axis-group">
+            <div class="axis">
+              <span class="axis-label">Surface</span>
+              <div class="seg" role="group" aria-label="Surface mode">
+                <button
+                  type="button"
+                  data-surface-btn="bordered"
+                  aria-pressed="true"
+                >
+                  bordered
+                </button>
+                <button
+                  type="button"
+                  data-surface-btn="raised"
+                  aria-pressed="false"
+                >
+                  raised
+                </button>
+                <button
+                  type="button"
+                  data-surface-btn="flat"
+                  aria-pressed="false"
+                >
+                  flat
+                </button>
+                <button
+                  type="button"
+                  data-surface-btn="glass"
+                  aria-pressed="false"
+                >
+                  glass
+                </button>
+              </div>
+            </div>
+
+            <div class="axis">
+              <span class="axis-label">Density</span>
+              <div class="seg" role="group" aria-label="Density">
+                <button
+                  type="button"
+                  data-density-btn="compact"
+                  aria-pressed="false"
+                >
+                  compact
+                </button>
+                <button
+                  type="button"
+                  data-density-btn="comfortable"
+                  aria-pressed="true"
+                >
+                  comfortable
+                </button>
+                <button
+                  type="button"
+                  data-density-btn="spacious"
+                  aria-pressed="false"
+                >
+                  spacious
+                </button>
+              </div>
+            </div>
+
+            <div class="axis">
+              <span class="axis-label">Brand</span>
+              <div class="swatches" role="group" aria-label="Brand token">
+                <button
+                  type="button"
+                  class="swatch"
+                  data-brand-btn="neutral"
+                  aria-label="Neutral brand"
+                  aria-pressed="true"
+                  style="background: #18181b"
+                ></button>
+                <button
+                  type="button"
+                  class="swatch"
+                  data-brand-btn="cobalt"
+                  aria-label="Cobalt brand"
+                  aria-pressed="false"
+                  style="background: #2563eb"
+                ></button>
+                <button
+                  type="button"
+                  class="swatch"
+                  data-brand-btn="emerald"
+                  aria-label="Emerald brand"
+                  aria-pressed="false"
+                  style="background: #059669"
+                ></button>
+                <button
+                  type="button"
+                  class="swatch"
+                  data-brand-btn="amber"
+                  aria-label="Amber brand"
+                  aria-pressed="false"
+                  style="background: #d97706"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <span class="token-pill" id="provider-readout"
+            >&lt;ThemeProvider surface="bordered" density="comfortable"
+            /&gt;</span
+          >
+        </div>
+
+        <div class="kit-canvas">
+          <!-- Specimen 1: Sortable DataTable + Sparklines (Application UI) -->
+          <div class="m-surface span-7">
+            <div class="specimen-head">
+              <p class="specimen-name">DataTable &amp; Sparkline</p>
+              <span class="specimen-kit"
+                >Application UI · Click headers to sort</span
+              >
+            </div>
+
+            <div class="m-table-wrap">
+              <table class="m-table" id="demo-table">
+                <thead>
+                  <tr>
+                    <th aria-sort="none">
+                      <button
+                        type="button"
+                        class="m-sort-btn"
+                        data-sort="service"
+                      >
+                        Package <span aria-hidden="true">↕</span>
+                      </button>
+                    </th>
+                    <th>Status</th>
+                    <th>Trend</th>
+                    <th class="m-num" aria-sort="descending">
+                      <button type="button" class="m-sort-btn" data-sort="size">
+                        Gzip <span aria-hidden="true">↓</span>
+                      </button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="demo-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Specimen 2: Tabs, Input Validation, Switch, Toast (Foundation) -->
+          <div class="m-surface span-5">
+            <div class="specimen-head">
+              <p class="specimen-name">Tabs, Input, Switch &amp; Toast</p>
+              <span class="specimen-kit">Foundation · Arrow keys work</span>
+            </div>
+
+            <div class="m-tabs" role="tablist" aria-label="Webhook settings">
+              <button
+                type="button"
+                class="m-tab"
+                role="tab"
+                aria-selected="true"
+                data-tab="delivery"
+              >
+                Delivery
+              </button>
+              <button
+                type="button"
+                class="m-tab"
+                role="tab"
+                aria-selected="false"
+                data-tab="tokens"
+              >
+                Tokens
+              </button>
+            </div>
+
+            <div
+              id="tab-delivery"
+              style="display: flex; flex-direction: column; gap: var(--m-gap)"
+            >
+              <div class="m-field">
+                <label class="m-label" for="endpoint-input">Webhook URL</label>
+                <input
+                  id="endpoint-input"
+                  class="m-input"
+                  type="url"
+                  value="https://api.example.com/hooks/release"
+                  aria-describedby="endpoint-help"
+                />
+                <span class="m-help" id="endpoint-help"
+                  >Must use HTTPS. Clear or edit to see live validation.</span
+                >
+              </div>
+
+              <div class="m-row">
+                <div>
+                  <div class="m-label">Require provenance check</div>
+                  <div class="m-help">Reject unsigned packages in CI</div>
+                </div>
+                <button
+                  type="button"
+                  class="m-switch"
+                  role="switch"
+                  aria-checked="true"
+                  aria-label="Require provenance check"
+                  id="prov-switch"
+                ></button>
+              </div>
+
+              <div class="m-row" style="justify-content: flex-start; gap: 8px">
+                <button
+                  type="button"
+                  class="m-btn m-btn-primary"
+                  id="save-demo"
+                >
+                  Save changes
+                </button>
+                <button
+                  type="button"
+                  class="m-btn m-btn-secondary"
+                  id="open-cmdk-2"
+                >
+                  Open ⌘K palette
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="tab-tokens"
+              hidden
+              style="display: none; flex-direction: column; gap: 10px"
+            >
+              <div class="m-row">
+                <span class="m-help">Control height</span>
+                <code id="tok-height">36px</code>
+              </div>
+              <div class="m-row">
+                <span class="m-help">Active accent</span>
+                <code id="tok-accent">#111110</code>
+              </div>
+              <div class="m-row">
+                <span class="m-help">Surface mode</span>
+                <code id="tok-surface">bordered</code>
+              </div>
+              <div class="m-row">
+                <span class="m-help">Feedback tokens</span>
+                <span class="m-badge m-badge-ok">Isolated from brand</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Specimen 3: Live Declarative Spec Renderer (/spec) -->
+          <div class="m-surface span-12">
+            <div class="specimen-head">
+              <p class="specimen-name">
+                Declarative JSON Spec Renderer
+                (<code>@tonycodes-ui/mortar/spec</code>)
+              </p>
+              <div class="seg" role="group" aria-label="Spec preset">
+                <button
+                  type="button"
+                  data-spec-preset="deploy"
+                  aria-pressed="true"
+                >
+                  Deploy gate
+                </button>
+                <button
+                  type="button"
+                  data-spec-preset="billing"
+                  aria-pressed="false"
+                >
+                  Quota notice
+                </button>
+              </div>
+            </div>
+
+            <div class="spec-split">
+              <pre class="spec-json" id="spec-json"></pre>
+              <div class="spec-out">
+                <div id="spec-rendered"></div>
+                <div class="spec-log" id="spec-log">
+                  onAction: waiting for interaction…
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="kits-heading">
+        <h2 id="kits-heading">Five purpose kits</h2>
+        <p class="band-intro">
+          Every component ships with a typed manifest, semantic CSS tokens, and
+          a live interactive preview in the documentation.
+        </p>
+
+        <ul class="kit-ledger">
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Foundation</span>
+              <span class="kit-num">51</span>
+              <span class="kit-examples"
+                >Button, Input, Select, Combobox, Dialog, Drawer, Tabs, Toast,
+                Stack, ThemeProvider</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Application UI</span>
+              <span class="kit-num">49</span>
+              <span class="kit-examples"
+                >AppShell, DataGrid, DataTable, LineChart, AreaChart, Kanban,
+                Calendar, AuthLayout, SignInPanel</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Marketing UI</span>
+              <span class="kit-num">31</span>
+              <span class="kit-examples"
+                >MarketingHeader, Hero, FeatureGrid, BentoGrid, Pricing,
+                PlanComparison, FAQ, Footer</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Documentation</span>
+              <span class="kit-num">15</span>
+              <span class="kit-examples"
+                >DocsShell, SearchDialog, CodeTabs, ApiEndpoint, Callout,
+                FileTree, PagerLinks</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+          <li>
+            <a class="kit-row" href="https://trypages.si/s/tony-codes/mortar">
+              <span class="kit-title">Ecommerce</span>
+              <span class="kit-num">9</span>
+              <span class="kit-examples"
+                >ProductOverview, ProductList, ProductFilters, ProductQuickView,
+                ShoppingCart, OrderSummary</span
+              >
+              <span class="kit-link">Open docs</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="band" aria-labelledby="agents-heading">
+        <h2 id="agents-heading">Offline MCP server, audit CLI, and fast CI</h2>
+        <p class="band-intro">
+          Built so both humans and coding agents compose the same primitives
+          without drifting into raw markup or CSS overrides.
+        </p>
+
+        <div class="two-col">
+          <div class="col">
+            <h3>Local MCP server and consumer audit</h3>
+            <p>
+              Reads the installed package's <code>catalog.json</code>, prop
+              types, and examples offline. Run <code>mortar audit .</code> in CI
+              to catch raw HTML controls or <code>.m-*</code> CSS overrides.
+            </p>
+            <pre
+              class="code-pre"
+            ><code><span class="c"># Register the local MCP server</span>
+claude mcp add mortar -- npx -y @tonycodes-ui/mortar mcp
+
+<span class="c"># Search components or audit a consumer repo</span>
+npx mortar search "sign in"
+npx mortar audit .</code></pre>
+          </div>
+
+          <div class="col">
+            <h3>Modular CSS subpaths</h3>
+            <p>
+              Import the full stylesheet or pull only the kits your route uses —
+              no source scanning or Tailwind safelists required.
+            </p>
+            <pre class="code-pre"><code><span class="c">/* Full kit */</span>
+@import "@tonycodes-ui/mortar/styles.css";
+
+<span class="c">/* Or tree-shake by kit */</span>
+@import "@tonycodes-ui/mortar/styles/core.css";
+@import "@tonycodes-ui/mortar/styles/application.css";
+@import "@tonycodes-ui/mortar/styles/docs.css";</code></pre>
+          </div>
+        </div>
+
+        <ul class="detail-list">
+          <li>
+            <h3>Headless UI accessibility</h3>
+            <p>
+              Dialogs, drawers, menus, comboboxes, and tabs inherit focus
+              containment, Escape return, and keyboard navigation out of the
+              box.
+            </p>
+          </li>
+          <li>
+            <h3>Brand tokens without forks</h3>
+            <p>
+              Declare <code>--m-brand-*</code> once to theme light, dark, and
+              inverse surfaces while keeping upgrades a single package bump.
+            </p>
+          </li>
+          <li>
+            <h3>Playwright-free verification</h3>
+            <p>
+              DOM interaction, focus-return, and spec contract tests run in Node
+              with <code>happy-dom</code> in under a second — zero browser
+              binaries in CI.
+            </p>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <span>Mortar — MIT Licence</span>
+        <div class="foot-links">
+          <a href="https://trypages.si/s/tony-codes/mortar">Live Docs</a>
+          <a href="https://github.com/tonycodes/mortar">GitHub</a>
+          <a href="https://www.npmjs.com/package/@tonycodes-ui/mortar">npm</a>
           <a href="https://github.com/tonycodes/mortar/blob/main/CHANGELOG.md"
             >Changelog</a
           >
-          ·
-          <a href="https://github.com/tonycodes/mortar/blob/main/LICENSE"
-            >MIT licence</a
-          >
-        </p>
-      </footer>
-    </main>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Live Toast Region -->
+    <div
+      class="toast-region"
+      id="toast-region"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- Interactive Command Palette (⌘K) -->
+    <div
+      class="dialog-backdrop"
+      id="cmdk-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search Mortar components"
+    >
+      <div class="cmdk-dialog">
+        <input
+          type="search"
+          class="cmdk-input"
+          id="cmdk-input"
+          placeholder="Filter components (e.g. DataGrid, DocsShell, Toast)…"
+          autocomplete="off"
+        />
+        <ul class="cmdk-list" id="cmdk-list" role="listbox"></ul>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const themeBtn = document.getElementById("theme-toggle");
+        const providerReadout = document.getElementById("provider-readout");
+        const tokHeight = document.getElementById("tok-height");
+        const tokAccent = document.getElementById("tok-accent");
+        const tokSurface = document.getElementById("tok-surface");
+
+        const updateReadout = () => {
+          const s = root.dataset.surface;
+          const d = root.dataset.density;
+          const b = root.dataset.brand;
+          const bAttr = b === "neutral" ? "" : ` brand="${b}"`;
+          providerReadout.textContent = `<ThemeProvider surface="${s}" density="${d}"${bAttr} />`;
+          const cs = getComputedStyle(root);
+          tokHeight.textContent = cs.getPropertyValue("--m-control-h").trim();
+          tokAccent.textContent = cs.getPropertyValue("--m-accent").trim();
+          tokSurface.textContent = s;
+        };
+
+        const setTheme = (t) => {
+          root.dataset.theme = t;
+          themeBtn.textContent = t === "dark" ? "Light" : "Dark";
+          updateReadout();
+        };
+
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          setTheme("dark");
+        } else {
+          updateReadout();
+        }
+
+        themeBtn.addEventListener("click", () =>
+          setTheme(root.dataset.theme === "dark" ? "light" : "dark"),
+        );
+
+        document.querySelectorAll("[data-surface-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            root.dataset.surface = btn.dataset.surfaceBtn;
+            document
+              .querySelectorAll("[data-surface-btn]")
+              .forEach((b) =>
+                b.setAttribute("aria-pressed", String(b === btn)),
+              );
+            updateReadout();
+          });
+        });
+
+        document.querySelectorAll("[data-density-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            root.dataset.density = btn.dataset.densityBtn;
+            document
+              .querySelectorAll("[data-density-btn]")
+              .forEach((b) =>
+                b.setAttribute("aria-pressed", String(b === btn)),
+              );
+            updateReadout();
+          });
+        });
+
+        document.querySelectorAll("[data-brand-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            root.dataset.brand = btn.dataset.brandBtn;
+            document
+              .querySelectorAll("[data-brand-btn]")
+              .forEach((b) =>
+                b.setAttribute("aria-pressed", String(b === btn)),
+              );
+            updateReadout();
+          });
+        });
+
+        // Install switcher
+        const cmds = {
+          npm: "npm install @tonycodes-ui/mortar",
+          pnpm: "pnpm add @tonycodes-ui/mortar",
+          bun: "bun add @tonycodes-ui/mortar",
+        };
+        const installCmd = document.getElementById("install-cmd");
+        const copyBtn = document.getElementById("copy-cmd");
+        document.querySelectorAll("[data-pm]").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            installCmd.textContent = cmds[tab.dataset.pm];
+            document
+              .querySelectorAll("[data-pm]")
+              .forEach((t) =>
+                t.setAttribute("aria-selected", String(t === tab)),
+              );
+          });
+        });
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(installCmd.textContent);
+            copyBtn.textContent = "Copied";
+            setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
+          } catch {
+            copyBtn.textContent = "Select text";
+          }
+        });
+
+        // Sortable DataTable + Sparklines
+        const rows = [
+          {
+            service: "styles/core.css",
+            status: "Stable",
+            tone: "ok",
+            pts: "2,17 18,15 34,16 50,11 66,9 82,6",
+            size: 6.4,
+          },
+          {
+            service: "styles/application.css",
+            status: "Stable",
+            tone: "ok",
+            pts: "2,14 18,13 34,12 50,12 66,8 82,7",
+            size: 9.2,
+          },
+          {
+            service: "@tonycodes-ui/mortar/spec",
+            status: "Zero deps",
+            tone: "accent",
+            pts: "2,18 18,16 34,13 50,10 66,8 82,5",
+            size: 4.1,
+          },
+          {
+            service: "styles/docs.css",
+            status: "Stable",
+            tone: "ok",
+            pts: "2,15 18,14 34,15 50,13 66,11 82,9",
+            size: 3.8,
+          },
+        ];
+        let sortKey = "size";
+        let sortDir = -1;
+        const tbody = document.getElementById("demo-tbody");
+
+        const renderTable = () => {
+          const sorted = [...rows].sort((a, b) =>
+            typeof a[sortKey] === "number"
+              ? (a[sortKey] - b[sortKey]) * sortDir
+              : a[sortKey].localeCompare(b[sortKey]) * sortDir,
+          );
+          tbody.innerHTML = sorted
+            .map(
+              (r) => `<tr>
+                <td><code>${r.service}</code></td>
+                <td><span class="m-badge m-badge-${r.tone}">${r.status}</span></td>
+                <td>
+                  <svg class="sparkline" viewBox="0 0 84 22" fill="none" aria-hidden="true">
+                    <polyline points="${r.pts}" stroke="var(--m-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </td>
+                <td class="m-num">${r.size.toFixed(1)} kB</td>
+              </tr>`,
+            )
+            .join("");
+        };
+        renderTable();
+
+        document.querySelectorAll("[data-sort]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.sort;
+            if (sortKey === key) sortDir *= -1;
+            else {
+              sortKey = key;
+              sortDir = key === "size" ? -1 : 1;
+            }
+            document.querySelectorAll("#demo-table th").forEach((th) => {
+              const b = th.querySelector("[data-sort]");
+              if (!b) return;
+              const active = b.dataset.sort === sortKey;
+              th.setAttribute(
+                "aria-sort",
+                active ? (sortDir === 1 ? "ascending" : "descending") : "none",
+              );
+              b.querySelector("span").textContent = active
+                ? sortDir === 1
+                  ? "↑"
+                  : "↓"
+                : "↕";
+            });
+            renderTable();
+          });
+        });
+
+        // Tabs with ArrowLeft/ArrowRight keyboard support
+        const tabs = [...document.querySelectorAll("[data-tab]")];
+        const panels = {
+          delivery: document.getElementById("tab-delivery"),
+          tokens: document.getElementById("tab-tokens"),
+        };
+        const activateTab = (tab) => {
+          tabs.forEach((t) => {
+            const on = t === tab;
+            t.setAttribute("aria-selected", String(on));
+            t.tabIndex = on ? 0 : -1;
+            panels[t.dataset.tab].hidden = !on;
+            panels[t.dataset.tab].style.display = on ? "flex" : "none";
+          });
+        };
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => activateTab(tab));
+          tab.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              const next =
+                tabs[
+                  (idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+                    tabs.length
+                ];
+              activateTab(next);
+              next.focus();
+            }
+          });
+        });
+
+        // Live Input validation + Switch + Toast
+        const endpointInput = document.getElementById("endpoint-input");
+        const endpointHelp = document.getElementById("endpoint-help");
+        const validateUrl = () => {
+          const v = endpointInput.value.trim();
+          const ok = /^https:\/\/.+\..+/.test(v);
+          endpointInput.setAttribute("aria-invalid", String(!ok));
+          endpointHelp.classList.toggle("is-error", !ok);
+          endpointHelp.textContent = ok
+            ? "Valid HTTPS webhook destination."
+            : "Enter a valid https:// URL before saving.";
+          return ok;
+        };
+        endpointInput.addEventListener("input", validateUrl);
+
+        const provSwitch = document.getElementById("prov-switch");
+        provSwitch.addEventListener("click", () => {
+          const next = provSwitch.getAttribute("aria-checked") !== "true";
+          provSwitch.setAttribute("aria-checked", String(next));
+        });
+
+        const toastRegion = document.getElementById("toast-region");
+        const pushToast = (title, detail) => {
+          const el = document.createElement("div");
+          el.className = "m-toast";
+          el.innerHTML = `<div><strong>${title}</strong><span>${detail}</span></div><button type="button" class="copy-btn" aria-label="Dismiss">×</button>`;
+          el.querySelector("button").addEventListener("click", () =>
+            el.remove(),
+          );
+          toastRegion.appendChild(el);
+          setTimeout(() => el.remove(), 3500);
+        };
+
+        document.getElementById("save-demo").addEventListener("click", () => {
+          if (!validateUrl()) {
+            endpointInput.focus();
+            return;
+          }
+          const prov = provSwitch.getAttribute("aria-checked") === "true";
+          pushToast(
+            "Webhook saved",
+            `Provenance ${prov ? "enforced" : "optional"} · ${root.dataset.surface} surface`,
+          );
+        });
+
+        // Interactive Declarative Spec Renderer
+        const specs = {
+          deploy: {
+            json: `{
+  "root": "gate",
+  "elements": {
+    "gate": { "type": "ActionPanel", "props": { "title": "Release v0.77.0", "description": { "$ref": "/release/summary" } }, "children": ["approve", "hold"] },
+    "approve": { "type": "Button", "props": { "label": "Publish to npm", "action": { "type": "publish", "target": "/release/0.77.0" } } },
+    "hold": { "type": "Button", "props": { "variant": "secondary", "label": "Hold", "action": { "type": "hold" } } }
+  }
+}`,
+            title: "Release v0.77.0",
+            desc: "735 happy-dom checks passed · provenance ready",
+            badge: { text: "Ready", tone: "ok" },
+            actions: [
+              {
+                label: "Publish to npm",
+                primary: true,
+                payload: '{ type: "publish", target: "/release/0.77.0" }',
+              },
+              { label: "Hold", primary: false, payload: '{ type: "hold" }' },
+            ],
+          },
+          billing: {
+            json: `{
+  "root": "notice",
+  "elements": {
+    "notice": { "type": "Notice", "props": { "tone": "warning", "title": "Build minutes at 85%", "description": { "$ref": "/usage/detail" } }, "children": ["upgrade"] },
+    "upgrade": { "type": "Button", "props": { "label": "Adjust cap", "action": { "type": "open_limits", "target": "/billing/cap" } } }
+  }
+}`,
+            title: "Build minutes at 85%",
+            desc: "4,250 of 5,000 CI minutes used this billing cycle.",
+            badge: { text: "Warning", tone: "warn" },
+            actions: [
+              {
+                label: "Adjust cap",
+                primary: true,
+                payload: '{ type: "open_limits", target: "/billing/cap" }',
+              },
+            ],
+          },
+        };
+
+        const specJsonEl = document.getElementById("spec-json");
+        const specRenderedEl = document.getElementById("spec-rendered");
+        const specLogEl = document.getElementById("spec-log");
+
+        const renderSpec = (key) => {
+          const s = specs[key];
+          specJsonEl.textContent = s.json;
+          specRenderedEl.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="m-row">
+                <strong style="font-size:15px;">${s.title}</strong>
+                <span class="m-badge m-badge-${s.badge.tone}">${s.badge.text}</span>
+              </div>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">${s.desc}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${s.actions
+                  .map(
+                    (a, i) =>
+                      `<button type="button" class="m-btn ${a.primary ? "m-btn-primary" : "m-btn-secondary"}" data-spec-action="${i}">${a.label}</button>`,
+                  )
+                  .join("")}
+              </div>
+            </div>`;
+          specRenderedEl
+            .querySelectorAll("[data-spec-action]")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const act = s.actions[Number(btn.dataset.specAction)];
+                specLogEl.textContent = `onAction(${act.payload})`;
+                pushToast("Spec action dispatched", act.payload);
+              });
+            });
+        };
+        renderSpec("deploy");
+
+        document.querySelectorAll("[data-spec-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll("[data-spec-preset]")
+              .forEach((b) =>
+                b.setAttribute("aria-pressed", String(b === btn)),
+              );
+            renderSpec(btn.dataset.specPreset);
+          });
+        });
+
+        // Interactive Command Palette (⌘K / Ctrl+K)
+        const catalog = [
+          ["AppShell", "Application UI"],
+          ["AppSwitcher", "Application UI"],
+          ["AuthLayout", "Application UI"],
+          ["Button", "Foundation"],
+          ["Combobox", "Foundation"],
+          ["CommandPalette", "Application UI"],
+          ["DataGrid", "Application UI"],
+          ["DataTable", "Application UI"],
+          ["DocsShell", "Documentation"],
+          ["Kanban", "Application UI"],
+          ["LineChart", "Application UI"],
+          ["Modal", "Foundation"],
+          ["Pricing", "Marketing UI"],
+          ["ProductOverview", "Ecommerce"],
+          ["SurfaceRenderer", "Spec (/spec)"],
+          ["Tabs", "Foundation"],
+          ["ThemeProvider", "Foundation"],
+          ["Toast", "Foundation"],
+        ];
+        const backdrop = document.getElementById("cmdk-backdrop");
+        const cmdkInput = document.getElementById("cmdk-input");
+        const cmdkList = document.getElementById("cmdk-list");
+        let lastFocused = null;
+        let activeIdx = 0;
+
+        const renderCmdk = (q = "") => {
+          const ql = q.trim().toLowerCase();
+          const filtered = catalog.filter(
+            ([name, kit]) =>
+              name.toLowerCase().includes(ql) || kit.toLowerCase().includes(ql),
+          );
+          activeIdx = 0;
+          cmdkList.innerHTML = filtered.length
+            ? filtered
+                .map(
+                  ([name, kit], i) => `<li>
+                  <a class="cmdk-item" role="option" aria-selected="${i === 0}" href="https://trypages.si/s/tony-codes/mortar">
+                    <strong>${name}</strong>
+                    <span>${kit}</span>
+                  </a>
+                </li>`,
+                )
+                .join("")
+            : `<li class="cmdk-item" style="color:var(--ink-muted)">No matching component</li>`;
+        };
+
+        const openCmdk = () => {
+          lastFocused = document.activeElement;
+          backdrop.dataset.open = "true";
+          cmdkInput.value = "";
+          renderCmdk();
+          cmdkInput.focus();
+        };
+
+        const closeCmdk = () => {
+          backdrop.dataset.open = "false";
+          if (lastFocused && typeof lastFocused.focus === "function")
+            lastFocused.focus();
+        };
+
+        document
+          .getElementById("open-cmdk")
+          .addEventListener("click", openCmdk);
+        document
+          .getElementById("open-cmdk-2")
+          .addEventListener("click", openCmdk);
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeCmdk();
+        });
+        cmdkInput.addEventListener("input", () => renderCmdk(cmdkInput.value));
+        cmdkInput.addEventListener("keydown", (e) => {
+          const items = [...cmdkList.querySelectorAll("a.cmdk-item")];
+          if (e.key === "Escape") {
+            closeCmdk();
+          } else if (e.key === "ArrowDown" && items.length) {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % items.length;
+            items.forEach((el, i) =>
+              el.setAttribute("aria-selected", String(i === activeIdx)),
+            );
+          } else if (e.key === "ArrowUp" && items.length) {
+            e.preventDefault();
+            activeIdx = (activeIdx - 1 + items.length) % items.length;
+            items.forEach((el, i) =>
+              el.setAttribute("aria-selected", String(i === activeIdx)),
+            );
+          } else if (e.key === "Enter" && items[activeIdx]) {
+            items[activeIdx].click();
+          }
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            if (backdrop.dataset.open === "true") closeCmdk();
+            else openCmdk();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -62,6 +62,12 @@ export interface AppShellProps {
   brand: string;
   /** Logo node shown in place of the placeholder brand mark. */
   logo?: ReactNode;
+  /**
+   * Interactive app switcher (e.g. `<AppSwitcher compact />`) rendered beside
+   * the brand link or `brandMenu` without nesting inside it or hiding it from
+   * assistive technology. Replaces the placeholder brand mark.
+   */
+  appSwitcher?: ReactNode;
   workspace?: string;
   /** Destination for the brand link; defaults to the first navigation item. */
   homeHref?: string;
@@ -132,6 +138,13 @@ export interface AppShellProps {
    * one column. lg is `--m-page-width` (default 1280px). Not with `aside`.
    */
   width?: "md" | "lg" | "xl" | "full";
+  /**
+   * Shell framing: `default` puts the sidebar and main column flush with a
+   * dividing hairline; `inset` keeps the sidebar transparent on the ambient
+   * ground and floats the main column as a rounded inset card (and frosted
+   * glass panel under `surface="glass"`).
+   */
+  layout?: "default" | "inset";
   /** Adds a button at the bottom of the sidebar that collapses it to an icon rail. */
   collapsible?: boolean;
   /** Shows the sidebar as an icon rail (controlled); pair with onCollapsedChange. */
@@ -233,6 +246,7 @@ function railItems(items: NavigationItem[]): NavigationItem[] {
 function SidebarContent({
   brand,
   logo,
+  appSwitcher,
   workspace,
   homeHref,
   switcher,
@@ -317,7 +331,43 @@ function SidebarContent({
   const nothing = !!typed && !links.length && !groups.length;
   return (
     <>
-      {brand &&
+      {appSwitcher ? (
+        <div className="m-workspace-row">
+          <div className="m-workspace-switcher">{appSwitcher}</div>
+          {brand &&
+            (brandMenu ? (
+              <Dropdown
+                className="m-workspace"
+                label={brandMenu.label}
+                header={brandMenu.header}
+                items={brandMenu.items}
+                align="start"
+                trigger={
+                  <>
+                    <span>
+                      <strong>{brand}</strong>
+                      {workspace && <small>{workspace}</small>}
+                    </span>
+                    <span className="m-workspace-switch" aria-hidden="true">
+                      <ChevronUpDown />
+                    </span>
+                  </>
+                }
+              />
+            ) : (
+              <KitLink
+                className="m-workspace"
+                href={homeHref || navigation[0]?.href || "#"}
+              >
+                <span>
+                  <strong>{brand}</strong>
+                  {workspace && <small>{workspace}</small>}
+                </span>
+              </KitLink>
+            ))}
+        </div>
+      ) : (
+        brand &&
         (brandMenu ? (
           <Dropdown
             className="m-workspace"
@@ -349,7 +399,8 @@ function SidebarContent({
               {workspace && <small>{workspace}</small>}
             </span>
           </KitLink>
-        ))}
+        ))
+      )}
       {switcher && <div className="m-switcher">{switcher}</div>}
       {filter && !rail ? (
         <>
@@ -689,6 +740,8 @@ function PanelSidebar({
 export interface SidebarProps {
   brand?: string;
   logo?: ReactNode;
+  /** Interactive app switcher rendered beside the brand row without nesting. */
+  appSwitcher?: ReactNode;
   workspace?: string;
   /** Destination for the brand link; defaults to the first navigation item. */
   homeHref?: string;
@@ -717,6 +770,7 @@ export function Sidebar({ className, ...props }: SidebarProps) {
 export function AppShell({
   brand,
   logo,
+  appSwitcher,
   workspace,
   homeHref,
   switcher,
@@ -737,6 +791,7 @@ export function AppShell({
   aside,
   asideLabel = "Details",
   width = "full",
+  layout = "default",
   sidebar: sidebarMode = "list",
   railFooter,
   pins,
@@ -813,6 +868,7 @@ export function AppShell({
     brandMenu,
     brand,
     logo,
+    appSwitcher,
     workspace,
     homeHref,
     switcher,
@@ -879,6 +935,7 @@ export function AppShell({
       ref={shellRef}
       {...componentRoot("AppShell")}
       className={cx("m-app-shell", className)}
+      data-layout={layout === "inset" ? "inset" : undefined}
       data-collapsed={collapsed || undefined}
       data-banner={banner ? "" : undefined}
       data-sidebar={panel ? "panel" : undefined}

@@ -118,6 +118,54 @@ const factories = {
       html(UI.ButtonGroup, { label: "Actions", items: [{ label: "Copy" }] }),
   ],
   Button: [() => html(UI.Button, null, "Save")],
+  AppSwitcher: [
+    () =>
+      html(UI.AppSwitcher, {
+        apps: [{ id: "a", name: "Alpha", href: "#a" }],
+        activeId: "a",
+      }),
+  ],
+  EcosystemSection: [
+    () =>
+      html(UI.EcosystemSection, {
+        title: "Suite",
+        items: [{ id: "a", name: "Alpha", summary: "Summary" }],
+      }),
+  ],
+  LiveStage: [
+    () =>
+      html(UI.LiveStage, {
+        title: "Demo",
+        stages: [{ id: "s1", label: "One", code: "ok" }],
+      }),
+  ],
+  Timeline: [
+    () =>
+      html(UI.Timeline, {
+        title: "Roadmap",
+        columns: ["Q1", "Q2"],
+        items: [{ id: "m1", label: "Launch", start: 0, span: 50 }],
+      }),
+  ],
+  StatusStepper: [
+    () =>
+      html(UI.StatusStepper, {
+        steps: [
+          { id: "a", label: "Todo" },
+          { id: "b", label: "Done" },
+        ],
+        currentId: "a",
+        onChange: noop,
+      }),
+  ],
+  ProviderIcon: [() => html(UI.ProviderIcon, { provider: "github" })],
+  CatalogGallery: [
+    () =>
+      html(UI.CatalogGallery, {
+        items: [{ id: "a", title: "Alpha", href: "#a" }],
+      }),
+  ],
+  MagicLinkForm: [() => html(UI.MagicLinkForm, { onSubmit: noop })],
   Calendar: [
     () => html(UI.Calendar, { today: "2026-10-17" }),
     () => html(UI.Calendar, { today: "2026-10-17", agenda: true }),
@@ -212,6 +260,14 @@ const factories = {
   ],
   ContactSection: [
     () => html(UI.ContactSection, { title: "Contact", children: "Form" }),
+  ],
+  ComponentPreview: [
+    () =>
+      html(UI.ComponentPreview, {
+        title: "Button",
+        code: "<Button>Save</Button>",
+        children: "Preview",
+      }),
   ],
   Container: [() => html(UI.Container, null, "Body")],
   ContentSection: [() => html(UI.ContentSection, { title: "Story" })],

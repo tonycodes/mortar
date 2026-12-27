@@ -1,7 +1,7 @@
 // API conventions and accessibility fixes for the foundation controls:
 // className on the root, data-tone, loading, announced errors and status
 // regions. Browser behaviour (focus, portals, live updates) is in
-// tests/browser/controls.spec.mjs.
+// tests/toaster.test.mjs and tests/interactions.test.mjs.
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";

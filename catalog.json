@@ -48,6 +48,7 @@
     "--m-brand-l-selected",
     "--m-brand-l-sunken",
     "--m-brand-l-surface",
+    "--m-card-backdrop",
     "--m-card-border",
     "--m-card-fill",
     "--m-card-shadow",
@@ -65,6 +66,9 @@
     "--m-code-line",
     "--m-control",
     "--m-danger",
+    "--m-docs-canvas",
+    "--m-docs-rail",
+    "--m-docs-well",
     "--m-duration",
     "--m-duration-fast",
     "--m-duration-panel",
@@ -78,6 +82,11 @@
     "--m-font",
     "--m-font-heading",
     "--m-font-size",
+    "--m-glass-ambient",
+    "--m-glass-border",
+    "--m-glass-fill",
+    "--m-glass-specular",
+    "--m-glass-well",
     "--m-icon",
     "--m-info",
     "--m-ink",
@@ -257,8 +266,8 @@
         "probe": "accordion"
       },
       "integrity": {
-        "source": "d0fc5c03632f91c80b32601746c8e150298447b7c7261331fa5a7604bef0a11d",
-        "preview": "33cce06d8597a76bfb12db4a331536ee53d59290583bbcd8313a16d212269a44"
+        "source": "8ffa3cc57af2420e8d7011c73d88d3009602c8cba5e78e09fbc7a75e8b27449a",
+        "preview": "4c3abf18a2e6814e9b0ace3fa1bb6a814be2edb7dab13cb65752884d28895f61"
       }
     },
     {
@@ -329,8 +338,8 @@
         "probe": "link"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "f1cb44efeab6f6cf7234a4492ffa2f6bec751db37abf80bafab16705a9dfccc6"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "4af089e584ba19d9bf899adfc25a888e313a1b999a4986831bef3f431c48323e"
       }
     },
     {
@@ -411,8 +420,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "14c9fea6f490494485695669b8ab4e4296bff6329bdd88340c33d34f70f0fbc9"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "66a36d0637f00d430765ded8510cd015552f3171e10f2ed8ddf469359fa031ea"
       }
     },
     {
@@ -466,8 +475,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "f2b63dba2f1f4fef4d9ebf880ea7fe2de0df4f2c8e7f24350dbb5c17774e04a8"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "605f6e4647188e522a35050b5374d34ea8575059f9a0c5207be21c57598cf8be"
       }
     },
     {
@@ -558,8 +567,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "e4a95417a059ca7359a9ee627a301057190b4092ad5963b69623eb6896279de1"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "edea70a76272af2c7e922a313277c3a3d76980fe0ccc207fe36a179ae0081d43"
       }
     },
     {
@@ -589,6 +598,7 @@
           "actions": "ReactNode",
           "children": "ReactNode",
           "logo": "ReactNode",
+          "appSwitcher": "ReactNode (interactive app switcher such as <AppSwitcher compact /> rendered beside the brand link or brandMenu without nesting or aria-hidden)",
           "aside": "ReactNode",
           "asideLabel": "string",
           "homeHref": "string",
@@ -614,6 +624,7 @@
           "label": "string (accessible name of the navigation landmark; default \"Primary\")",
           "menuLabel": "string (text of the narrow-screen button that opens the navigation; default \"Menu\")",
           "width": "\"md\" | \"lg\" | \"xl\" | \"full\" (default full: the page column fills the space beside the sidebar; md, lg and xl centre it at StackedShell's widths, lg being --m-page-width, default 1280px; not with aside). An app's --m-page-gutter sets the page's side padding in both shells.",
+          "layout": "\"default\" | \"inset\" (default puts the sidebar and main column flush with a dividing hairline; inset keeps the sidebar transparent on the ambient ground and floats the main column as a rounded inset card, or frosted glass panel under surface=\"glass\")",
           "sidebar": "\"list\" | \"panel\" (list, the default: the links and labelled groups down the sidebar; panel: a rail of the sections, each with its icon, beside a panel of the open section's links with their descriptions; the section holding the current page opens; narrow screens list every section in the drawer)",
           "railFooter": "ReactNode (panel sidebar only: content at the foot of the rail, such as theme and account buttons)",
           "pins": "{ pinned: string[] (the pinned links' hrefs, in order); onChange: (pinned: string[]) => void; label?: string (default \"Pinned\"); hint?: string (default \"Star a page to pin it\"); empty?: string (default \"Nothing pinned yet.\"); restLabel?: string (the disclosure holding every other link, with a count; default \"All tools\") } (each link has a star that pins or unpins it; not in the rail)",
@@ -622,6 +633,10 @@
         },
         "propTypes": {
           "actions": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "appSwitcher": {
             "type": "ReactNode",
             "required": false
           },
@@ -716,6 +731,11 @@
             "type": "string",
             "required": false
           },
+          "layout": {
+            "type": "\"default\" | \"inset\"",
+            "required": false,
+            "default": "\"default\""
+          },
           "logo": {
             "type": "ReactNode",
             "required": false
@@ -805,8 +825,96 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "917d331b60f72fcc1766c8f01409b43ffbe18c517d9500a48563d4c7ecfb9a5a"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "327b5b9be28599be07bf83e9c63e51988ade720f5f6706ad9082fd88b8811eb8"
+      }
+    },
+    {
+      "id": "mortar-app-switcher",
+      "logicalId": "app-switcher",
+      "name": "AppSwitcher",
+      "description": "Body-portaled multi-product application switcher with a tooltip-only trigger (no chevron arrow) and a frosted popover menu.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "AppSwitcher",
+      "source": "src/suite.tsx",
+      "capabilities": ["theme", "application", "navigation"],
+      "owner": "Mortar maintainers",
+      "kitId": "application",
+      "provenance": {
+        "kitId": "application",
+        "exampleId": "mortar-application-reference"
+      },
+      "contract": {
+        "props": {
+          "apps": "readonly AppSwitcherItem[]",
+          "activeId": "string",
+          "heading": "string (default \"Applications\")",
+          "tooltip": "string (default \"Switch application\")",
+          "badge": "string",
+          "compact": "boolean (default false)",
+          "onSelectCurrent": "() => void",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "activeId": {
+            "type": "string",
+            "required": true
+          },
+          "apps": {
+            "type": "readonly AppSwitcherItem[]",
+            "required": true
+          },
+          "badge": {
+            "type": "string",
+            "required": false
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "compact": {
+            "type": "boolean",
+            "required": false,
+            "default": "false"
+          },
+          "heading": {
+            "type": "string",
+            "required": false,
+            "default": "\"Applications\""
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "onSelectCurrent": {
+            "type": "() => void",
+            "required": false
+          },
+          "tooltip": {
+            "type": "string",
+            "required": false,
+            "default": "\"Switch application\""
+          }
+        },
+        "usage": "Import { AppSwitcher } from @tonycodes-ui/mortar. Pass the product list in `apps` and the current product id in `activeId`. The menu portals to document.body with position:fixed so nested backdrop-filter and overflow:hidden containers never clip or bleed through.",
+        "avoid": "Do not add a chevron arrow beside the logo trigger; rely on the tooltip and aria-haspopup.",
+        "accessibility": "Trigger exposes aria-haspopup=\"menu\", aria-expanded and aria-controls; Escape closes the menu and returns focus to the trigger.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/AppSwitcherPreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-app-switcher",
+        "states": []
+      },
+      "integrity": {
+        "source": "51d5f74ecc1c1c977fd4afe68827d7763496d72222aede041d194a05b00102c9",
+        "preview": "ce00629b003d3b3d9c39ced98d8efbb9a55236efd5e3ee4b34e489d4a0f339cf"
       }
     },
     {
@@ -861,8 +969,8 @@
         "probe": "appearance"
       },
       "integrity": {
-        "source": "c3f5ad6f5e249519f4c6f8be5d15dfa9ca5040d6dd8f3f1424bedd57dc600814",
-        "preview": "67c635603663337a5b97c3bd70658c7727997a3d902040b75bf47626e44f904c"
+        "source": "6196de59ea14d5b64efc5e8fb6f4fa417de4ad0b10252dc309aed3b02e6ecc72",
+        "preview": "f330cc621a089aa64efc098696799f136206db7a4c6e846255de87f7c1a211da"
       }
     },
     {
@@ -993,8 +1101,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "0afc635bfebde925bad7d0128d3fe57820881d821d35a72e356f2ea8dbed6240",
-        "preview": "fe4ae44b983fc661a0bb66d26f96d5533e690fb3f5c94f1c21ab5ecda6c75513"
+        "source": "7985344027fdd15a1c2278741b2e8b049bc1e9da7d3691262baee250126ed374",
+        "preview": "eaa7cf2f9f89d5a93b48ea549d5d951ff4be67c09f1722a98d960ba60c0e299c"
       }
     },
     {
@@ -1049,8 +1157,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "66f6c9cf3e1f3e70861f90c351d7741639e7abca788ed3ee5477953b4204c406"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "e8cab2a5cf1e7d555f961b866f7226750de9e9fbedd90faaa47d4c9210811d19"
       }
     },
     {
@@ -1080,11 +1188,16 @@
           "children": "ReactNode (the form)",
           "footer": "ReactNode",
           "aside": "ReactNode (shown with layout=\"split\")",
+          "backdrop": "ReactNode (optional decorative background rendered behind the auth shell)",
           "id": "string",
           "className": "string"
         },
         "propTypes": {
           "aside": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "backdrop": {
             "type": "ReactNode",
             "required": false
           },
@@ -1142,8 +1255,8 @@
         "states": []
       },
       "integrity": {
-        "source": "5e3c9a632e28b2a831ffdf5ee0a3026e43d05dc85371380fb07264e839a27cd1",
-        "preview": "62dffd5a26f0f2cb845acb6a2de4c323065c6b025305d93b5d515a4f2e7e695e"
+        "source": "e0c9298bfb28a524653cae74a532a806fd4d602e409dde890e6ffbca3685f5d4",
+        "preview": "3ed119a2338183102d94f75c8feea7b882384c24807cdb1a25916ea42d3d2202"
       }
     },
     {
@@ -1203,8 +1316,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "30c8610db804459e433ef3f76b2d63e38eaca9bb8ee10752c5045257c848f7d3"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "4f3a7dc13ae3805bdffda609ca6e80b0076c7bde4476c831f68e39856a91daac"
       }
     },
     {
@@ -1293,8 +1406,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "7be87416984b3a7474769eb88812f79c480c3f15f4ab60f40896285526b9e57c"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "03db086ca5e691c6aa9dee857fe62210092090ee1e46dec91be82257dc82599d"
       }
     },
     {
@@ -1349,8 +1462,8 @@
         "states": []
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "f18c67246adb0a6c5caae511ba66896b3c20b28707365fbebbbc7ba43a7381e7"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "ab2c8ed66bf9519ac5110df145c8ca535aed7fc816f7212c40f8dd2ddd46efe7"
       }
     },
     {
@@ -1446,8 +1559,8 @@
         "states": []
       },
       "integrity": {
-        "source": "c1128257d5e016602ac5828e5ca662a93efe39220e67f5d94056826c2d54ea94",
-        "preview": "65d255d7ed6cf8666287c4ccb6d2f72c969d70fd7506c27653720e90ccc10a89"
+        "source": "b98eabbf2253a4149836ac8cd9323d15ba2db1459d8c1745bd3601fde0530607",
+        "preview": "1e0502ba9e25ac5438fd152f4e32ba4c97cc2ff0f9c9bdfb5707191e4ab55059"
       }
     },
     {
@@ -1578,8 +1691,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "0afc635bfebde925bad7d0128d3fe57820881d821d35a72e356f2ea8dbed6240",
-        "preview": "1a35b95d49a91e6906c8b6e4bb01205cf88cd2e2395aa053bcd4ddbc01300fc9"
+        "source": "7985344027fdd15a1c2278741b2e8b049bc1e9da7d3691262baee250126ed374",
+        "preview": "32e157de7afef8ed76766a8da1b9076b58bda6e184d0e03a9a8fbda8d82c8375"
       }
     },
     {
@@ -1660,8 +1773,8 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "f12b07f03c40ac3263dab5e3637b6bf17c6d3402d5ca55546482ed18b0ee477b"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "94e244a6a9afaa9b2115863a7d42ad310177df84c2ae7500d0b738f055206150"
       }
     },
     {
@@ -1722,8 +1835,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "3f36ade077662c8ca62a7a9810883e07828df28dd1df9813e646f1d074701b3d"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "3096d8c006bb971045e9c5a03fb8abb871bcd73896c3bf0bd2e7524c6ede1f70"
       }
     },
     {
@@ -1778,8 +1891,8 @@
         "states": []
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "881838e8ef7b729762a47edfc25af585cac2e75e9929d11cb7cd6d0b674448fc"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "604d3fb6da2acc0a46ba56510cedbeb616831f6056e9ec9ce933cd251dd29255"
       }
     },
     {
@@ -1865,8 +1978,8 @@
         "probe": "button"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "021372348f7b989d3e9f3a7c9203233657021a92881d65b83964241f5bee0b9b"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "e8d98c6608459f0d603daff41f85274d0a34c0612bb4971aaf6a5efd56089696"
       }
     },
     {
@@ -2021,8 +2134,8 @@
         "states": []
       },
       "integrity": {
-        "source": "fbc510a7a3dbc49be0151749347568a75f22abc1fe3afa33c89cb165cb21301f",
-        "preview": "15d93cc3392d9f7fc65593bf31b518dcbd3b0beb3cf38e7bdf299b0e0c4af478"
+        "source": "35ccbd7ea530135c360739702150196314989b9269ffbd3030275ed64fbfe866",
+        "preview": "90ad64cdb97114f1c50738ebab55e044c593bd394844ea1b1a9a6804cb664336"
       }
     },
     {
@@ -2113,8 +2226,8 @@
         "states": ["surface", "inverse"]
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "242a92a80f86b19d9bf50830527ebad37705fc2b46b279f9a58b16f101750ba8"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "5cdc28caf3200df032534448585e35664ea75a99f7dcc5c54db29e38afc9bfb6"
       }
     },
     {
@@ -2179,8 +2292,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "399428fdea5d5935a2400b1c93a3b6296f849420e82b5662b8d0ab5f8193f507"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "878be72fed641c21d0a1ac8ff398ff1b8b9f36fb41e8659d2e16898e79733a31"
       }
     },
     {
@@ -2278,8 +2391,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "457cc2684284ddf67ef519892a07d8de0971402be7ddb3237d6f61dd0b67f581"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "e149fcc840343e3a4ac8a320f622aaeda3ce7f012a66c6312cf534febcfabeb3"
       }
     },
     {
@@ -2362,8 +2475,75 @@
         "probe": "carousel"
       },
       "integrity": {
-        "source": "eaabc443b607c681900820e295e50712464a3735e3b6d5d6b8eea3a32ed8703b",
-        "preview": "594f6d2be47d0f223aace9b647a51502f78c1cbc6ebeea8d71f541eea942c846"
+        "source": "5a5e559f21175974c7ca8efcda710268d6d67d42e1c9c4f356d42c42b94d78bb",
+        "preview": "99b256c00d0c7552f6fa78d1c3dd9d50164ef9468be8e3cdcd038036cc9511d0"
+      }
+    },
+    {
+      "id": "mortar-catalog-gallery",
+      "logicalId": "catalog-gallery",
+      "name": "CatalogGallery",
+      "description": "Three-column preview gallery for components, templates or documentation spaces with framed preview stages, metadata pills and hairline footers.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "CatalogGallery",
+      "source": "src/suite.tsx",
+      "capabilities": ["theme", "docs", "navigation", "responsive"],
+      "owner": "Mortar maintainers",
+      "kitId": "docs",
+      "provenance": {
+        "kitId": "docs",
+        "exampleId": "mortar-docs-reference"
+      },
+      "contract": {
+        "props": {
+          "items": "readonly CatalogGalleryItem[]",
+          "label": "string (default \"Component gallery\")",
+          "interactive": "boolean (default true; keeps live previews interactive while the card footer navigates)",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "interactive": {
+            "type": "boolean",
+            "required": false,
+            "default": "true"
+          },
+          "items": {
+            "type": "readonly CatalogGalleryItem[]",
+            "required": true
+          },
+          "label": {
+            "type": "string",
+            "required": false,
+            "default": "\"Component gallery\""
+          }
+        },
+        "usage": "Import { CatalogGallery } from @tonycodes-ui/mortar. Pass items with a live interactive preview node, optional badges, title, description and href or onSelect.",
+        "avoid": "Do not wrap the entire card in an outer link when interactive previews are enabled; the card footer handles navigation.",
+        "accessibility": "Renders a labelled region of article cards with live interactive preview stages and accessible footer links or buttons.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/CatalogGalleryPreview.tsx"
+      },
+      "testing": {
+        "profile": "composite",
+        "target": ".m-catalog-gallery",
+        "states": []
+      },
+      "integrity": {
+        "source": "51d5f74ecc1c1c977fd4afe68827d7763496d72222aede041d194a05b00102c9",
+        "preview": "2602a6b30e2dca9edd405bea86e331d405818010e42a8780eeed9208ee494132"
       }
     },
     {
@@ -2512,8 +2692,8 @@
         "states": ["loading", "disabled", "error", "long"]
       },
       "integrity": {
-        "source": "b280d517b8ea25f0f9912c1f1b059bfabf7b0e27a592a93abcb9a5bfcfde38a0",
-        "preview": "dbda27d663a95d4af459d08c7f061569f0f299c99f326afdee7eba188bafc0c4"
+        "source": "2491e2681941699bef8b9ed1c69b4a4674efc12fa127c16c9d6ea4afc28697c1",
+        "preview": "e3fc5995e339ccd192eefe76a29c25514bac8459162d84289acfb26119f3d0dc"
       }
     },
     {
@@ -2601,8 +2781,8 @@
         "states": []
       },
       "integrity": {
-        "source": "00b531b743c97a18dfcecfe3c447d21ccc6e17f6014079d8355f977b4c7e2c29",
-        "preview": "311ce304f87921ca3259b9ee3d7edd8c556d91654d40ddf2bdf2f97967a655da"
+        "source": "175da7cdfd0ca30b4346d6124238ce8bc66f5da7e33a79b8e47a23eb8b181401",
+        "preview": "aef1db411790bfd4cf4c7c209e1cb2699207c99a931d5fb83a9379adfc595bfe"
       }
     },
     {
@@ -2702,8 +2882,8 @@
         "states": ["empty", "long"]
       },
       "integrity": {
-        "source": "b280d517b8ea25f0f9912c1f1b059bfabf7b0e27a592a93abcb9a5bfcfde38a0",
-        "preview": "5213b03e8985df7e91c1ca89c5c8b75fa46b034de7056ddf1cee2f2da36c184e"
+        "source": "2491e2681941699bef8b9ed1c69b4a4674efc12fa127c16c9d6ea4afc28697c1",
+        "preview": "8f037a9257bc62953b085208cba34f56b0d05f419a4d10cb44d12b2a8be270d7"
       }
     },
     {
@@ -2769,8 +2949,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "8a17c3805fe4ce2cf2112017c032295aadae02501eddc160f3c06136f307f40f"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "fe1fe2a9e32c1f82afb306a7850b0c6a22d8f96ba5228996b37d24e3cb63b8b3"
       }
     },
     {
@@ -2837,8 +3017,8 @@
         "probe": "checkbox"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "f56abd28c5019725f1663d3f142297eecab3424877fa557430c88996d6fc97e4"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "e720b6fc929e7c2cba36dd6be3372b685ced4b94ba41bc73f4262d0c054ed58d"
       }
     },
     {
@@ -2893,8 +3073,8 @@
         "states": []
       },
       "integrity": {
-        "source": "9385c5912288c568905a611c42e58eaff111fee6d75eda6d2be64023bcabd073",
-        "preview": "b390ef24fbda5eca8f836ecd0b16dc150c33cfe1581e18530f71e35a6e404377"
+        "source": "7426f5bf952d40a5becec7f80e5615486e140101e3a4630d0295d13939078c7e",
+        "preview": "2c0cd89bade77c26c7f7b18369b6a1d0e7119ad006d9b9f6c0785b175cbc8a6c"
       }
     },
     {
@@ -3018,8 +3198,8 @@
         "probe": "code"
       },
       "integrity": {
-        "source": "5e3c9a632e28b2a831ffdf5ee0a3026e43d05dc85371380fb07264e839a27cd1",
-        "preview": "c524ac206a7024c3c10b5a1f4ac3191b0ba3d4b309a276e0cbf4730b65d08bed"
+        "source": "e0c9298bfb28a524653cae74a532a806fd4d602e409dde890e6ffbca3685f5d4",
+        "preview": "4baccad42cec9ebf0b20454aa09d9f5cc0b57d863e96686701698386efaa80be"
       }
     },
     {
@@ -3101,8 +3281,8 @@
         "probe": "code-tabs"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "d79ea75941453306b7d757f06e9459edd9a2cfa1120dadd30089ce0c3271e2cc"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "aaf72aea86aea2502c56d1b654a0c4533eb26cd4a95b3d3b009a2bb9b9670832"
       }
     },
     {
@@ -3199,8 +3379,8 @@
         "states": ["disabled", "error", "long"]
       },
       "integrity": {
-        "source": "f9d8e7fa7ebc0868221447572d0814b21aac40b3b5fa783674ed978147cdcabb",
-        "preview": "c04e5e4a976b6ba9ed26506cfc0890979a27967ebc21c924bcc5ce73fd1de241"
+        "source": "e0357b2583190a468c1db367ee4d9e45d40c0a1bbb7d0098140723a594745e5f",
+        "preview": "61661f623d007483987601e393452931d6e91b94455f0063e4c7a3f7903171f8"
       }
     },
     {
@@ -3298,8 +3478,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "7afbd3dbe035ce261f6e281e1a3eb673fa01e9b5c9abe54557e15b708db1b332",
-        "preview": "448c0b589ac3d0e21ec490b42cc9d93aee43591d4cbdcb91f0ea2acb5cdce2a6"
+        "source": "5a4c6cdf3217cc011cb2b19501fda309ea65fc6a5b7ef53ebd691aafa32fdfd6",
+        "preview": "9dc302fbff22e488e95f65409f0a23f0d867d5c67675a1a24977a09a9ce477ed"
       }
     },
     {
@@ -3425,8 +3605,103 @@
         "states": ["error"]
       },
       "integrity": {
-        "source": "e3ba7328188450fe609bad1ec2bc0a5428f2835a0fb05335179899c9de8cdf5d",
-        "preview": "d2df60050583b68871f7bd9a67db763ea481b9eb3525c501e7e4b6f9809b3193"
+        "source": "fe2f9a4c722af5bc71fc8c6c79c419bd85598d2dd173f30f118c6cb182264153",
+        "preview": "9c4601d1e048de1cb17fb836d7de41fcfe8d6e3275af5bf7183cf9a9d7b8b39d"
+      }
+    },
+    {
+      "id": "mortar-component-preview",
+      "logicalId": "component-preview",
+      "name": "ComponentPreview",
+      "description": "Interactive Preview / Code showcase card for documentation sites and component catalogues.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "ComponentPreview",
+      "source": "src/docs.tsx",
+      "capabilities": ["theme", "docs", "navigation", "responsive"],
+      "owner": "Mortar maintainers",
+      "kitId": "docs",
+      "provenance": {
+        "kitId": "docs",
+        "exampleId": "mortar-docs-reference"
+      },
+      "contract": {
+        "props": {
+          "title": "string",
+          "description": "string",
+          "href": "string",
+          "code": "string (optional code snippet shown when toggled to Code view)",
+          "filename": "string",
+          "view": "preview | code",
+          "onViewChange": "(view: preview | code) => void",
+          "toolbar": "ReactNode",
+          "children": "ReactNode",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "children": {
+            "type": "ReactNode",
+            "required": true
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "code": {
+            "type": "string",
+            "required": false
+          },
+          "description": {
+            "type": "string",
+            "required": false
+          },
+          "filename": {
+            "type": "string",
+            "required": false
+          },
+          "href": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "onViewChange": {
+            "type": "(view: \"preview\" | \"code\") => void",
+            "required": false
+          },
+          "title": {
+            "type": "string",
+            "required": false
+          },
+          "toolbar": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "view": {
+            "type": "\"code\" | \"preview\"",
+            "required": false
+          }
+        },
+        "usage": "Import { ComponentPreview } from @tonycodes-ui/mortar. Pass live preview children and an optional code snippet to render a Preview / Code card.",
+        "avoid": "Do not rebuild bespoke Preview/Code wrappers in documentation apps.",
+        "accessibility": "Uses a labelled section landmark and SegmentedControl to toggle between live Preview and Code views.",
+        "dependencies": ["mortar-segmented-control", "mortar-code-tabs"]
+      },
+      "preview": {
+        "source": "previews/ComponentPreviewPreview.tsx"
+      },
+      "testing": {
+        "profile": "composite",
+        "target": ".m-component-preview",
+        "states": []
+      },
+      "integrity": {
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "f1b683bf26bbc6e113288522c7c24a1a60b1d62465f941f62702c1f86ec99b65"
       }
     },
     {
@@ -3530,8 +3805,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "c1128257d5e016602ac5828e5ca662a93efe39220e67f5d94056826c2d54ea94",
-        "preview": "8ab45a613df9cb31838ea6fb3a85f5f4ff84db29da34a3db18b8d17f2d6f80f0"
+        "source": "b98eabbf2253a4149836ac8cd9323d15ba2db1459d8c1745bd3601fde0530607",
+        "preview": "89b00cadb87bbaa73c1db6263af49c74dfca47823eec9a76181318b9715ef1f0"
       }
     },
     {
@@ -3623,8 +3898,8 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "0553cc495d35a02631132429920955eabdf044d832f8777264b856a170d985fd"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "0d5bbdf7fe368e282c43c647d808dd2d7ebdb4079198b4720a0b9eff9bd00b48"
       }
     },
     {
@@ -3691,8 +3966,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "2c34a05be40e09f9aefa7d586cca0c0d82bb8d153f74301a2e9dafbdbfae55bf"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "c047fcc9bfce68e437b6e31d137ce5d6e63a60df93b10b81c9a3748a7f8f1756"
       }
     },
     {
@@ -3804,8 +4079,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "14087380b8cbe93718dca977bec8378d6557ba6bf060bc822fa823ffcb4a0796"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "a2effde6e915073034c71c153419fc76e6e01f181f55050e2becdfd0e0a22b6a"
       }
     },
     {
@@ -4127,8 +4402,8 @@
         "probe": "data-grid"
       },
       "integrity": {
-        "source": "031ea2b15c4709324426044fe983b23497ff1a7d7fb342c426c5cd8c2f2bf0e8",
-        "preview": "9ad86e0784074f4a1ea5bc29e2f714a2c1fde9222fa8086c51d8058ae98a4d7c"
+        "source": "c98baabbcb579e43cf181faf10c76f2db9c2a1509a115b2ba55daaa804d04039",
+        "preview": "70e84221599f3425b13ec98f5e4f807475c27f0c43890dc7b2d5494371f0cbd6"
       }
     },
     {
@@ -4299,8 +4574,8 @@
         "probe": "table-sort"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "4734c1a9304e035805692d77ffbfc94a3e7ecb773f27be734f386b4f11b83e5d"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "b5af52eb19c0f1941841a9d2f3665dde8e38e443bcd719c4753a1db50a3cf47e"
       }
     },
     {
@@ -4433,8 +4708,8 @@
         "probe": "date-picker"
       },
       "integrity": {
-        "source": "1c7e8f52a8e646b40d3d30356bd0718bf09f1ee1cc4380bf5f37d3021702ea3f",
-        "preview": "cde4f6dea8e73fcd62236e2ba007d51cabd50e927bdcc1abe87e30808adf2764"
+        "source": "3488909fd4f0d0034339510b157efbcf7f9d19e3726203dbece3b72fa03be7c3",
+        "preview": "a4b5b52a7915537001e5974108db6365f1cfb9191c8f7d1bae864a6bcf3b37d9"
       }
     },
     {
@@ -4577,8 +4852,8 @@
         "probe": "date-range-picker"
       },
       "integrity": {
-        "source": "1c7e8f52a8e646b40d3d30356bd0718bf09f1ee1cc4380bf5f37d3021702ea3f",
-        "preview": "1d3245b8b4da38339bfc551f7bd26020847a636aad53aa8fff596a6893b2caaf"
+        "source": "3488909fd4f0d0034339510b157efbcf7f9d19e3726203dbece3b72fa03be7c3",
+        "preview": "7d239bcd0c4b8b757e155feeae88202a8479b1100621bf3cec69aa47c4e56990"
       }
     },
     {
@@ -4660,8 +4935,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "b69b43305608218f95bdc30815672d5a801c55ae7259e7450b75952b0b60c409"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "043f360d8e60f827be2182b1ad9be7e75108f3137176e8273582805e40bc663b"
       }
     },
     {
@@ -4722,8 +4997,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "b36c84a7006bfea49d9bd43bd7a1bf5ff6c41a5bc66310c81c96179077a822e4"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "97d20d5df686424e5fb0672a412bac90794f30c51ecf490e116fc1785403a323"
       }
     },
     {
@@ -4756,9 +5031,17 @@
           "search": "ReactNode",
           "actions": "ReactNode",
           "children": "ReactNode",
-          "layout": "article | wide",
+          "layout": "article | wide | inset",
+          "contentWidth": "centered | full (default centered; controls whether the main docs content is centered or spans full width)",
           "navigationLabel": "string",
           "logo": "ReactNode",
+          "sidebarHeader": "ReactNode (optional custom header replacing the default brand link inside the inset sidebar)",
+          "sidebarSearch": "ReactNode (optional search trigger placed inside the inset sidebar)",
+          "sidebarToolbar": "ReactNode (optional inline toolbar placed inside the inset sidebar)",
+          "sidebarContent": "ReactNode (optional custom scrollable sidebar body rendered in place of navigation)",
+          "sidebarFooter": "ReactNode (optional pinned footer at the bottom of the inset sidebar)",
+          "sidebarCollapsible": "boolean (allow collapsing the inset desktop sidebar, default true)",
+          "topbarStart": "ReactNode (optional leading content inside the inset top bar)",
           "className": "string (layout only: margins or grid placement)"
         },
         "propTypes": {
@@ -4778,13 +5061,18 @@
             "type": "string",
             "required": false
           },
+          "contentWidth": {
+            "type": "\"centered\" | \"full\"",
+            "required": false,
+            "default": "\"centered\""
+          },
           "homeHref": {
             "type": "string",
             "required": false,
             "default": "\"/\""
           },
           "layout": {
-            "type": "\"article\" | \"wide\"",
+            "type": "\"article\" | \"inset\" | \"wide\"",
             "required": false,
             "default": "\"article\""
           },
@@ -4794,7 +5082,8 @@
           },
           "navigation": {
             "type": "ItemGroup<NavigationItem>[]",
-            "required": true
+            "required": false,
+            "default": "[]"
           },
           "navigationLabel": {
             "type": "string",
@@ -4810,6 +5099,31 @@
             "required": false,
             "default": "[]"
           },
+          "sidebarCollapsible": {
+            "type": "boolean",
+            "required": false,
+            "default": "true"
+          },
+          "sidebarContent": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "sidebarFooter": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "sidebarHeader": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "sidebarSearch": {
+            "type": "ReactNode",
+            "required": false
+          },
+          "sidebarToolbar": {
+            "type": "ReactNode",
+            "required": false
+          },
           "toc": {
             "type": "{ id: string; label: string; current?: boolean | undefined; }[]",
             "required": false,
@@ -4823,6 +5137,10 @@
             "type": "string",
             "required": false,
             "default": "\"On this page\""
+          },
+          "topbarStart": {
+            "type": "ReactNode",
+            "required": false
           },
           "version": {
             "type": "ReactNode",
@@ -4844,8 +5162,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "75f268f26a93c2252d8494bdefc73f4ee683ffd4287402fd5aa75d4b89a36bf9"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "255a2a068f3d052364c02f30320aeaaf74d718f1470d1e64995699b40ac04943"
       }
     },
     {
@@ -4945,8 +5263,110 @@
         "probe": "menu"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "55579021ff33cf9c36646fd2e2d96270918cf1b1d0866659d13c3e2d2f34aefa"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "f0357a73e9559c66b8376bcabb5596bb1d46542332d843e6a079dca9ad63f83c"
+      }
+    },
+    {
+      "id": "mortar-ecosystem-section",
+      "logicalId": "ecosystem-section",
+      "name": "EcosystemSection",
+      "description": "Multi-product ecosystem section with an optional architecture flow ribbon and a responsive bento grid highlighting the active product.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "EcosystemSection",
+      "source": "src/suite.tsx",
+      "capabilities": ["theme", "marketing", "navigation", "responsive"],
+      "owner": "Mortar maintainers",
+      "kitId": "marketing",
+      "provenance": {
+        "kitId": "marketing",
+        "exampleId": "mortar-marketing-reference"
+      },
+      "contract": {
+        "props": {
+          "eyebrow": "string",
+          "title": "string",
+          "description": "string",
+          "flow": "readonly EcosystemFlowStep[]",
+          "items": "readonly EcosystemItem[]",
+          "activeId": "string",
+          "activeBadge": "string (default \"ACTIVE\")",
+          "activeActionLabel": "string",
+          "onActiveAction": "() => void",
+          "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2)",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "activeActionLabel": {
+            "type": "string",
+            "required": false
+          },
+          "activeBadge": {
+            "type": "string",
+            "required": false,
+            "default": "\"ACTIVE\""
+          },
+          "activeId": {
+            "type": "string",
+            "required": false
+          },
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "description": {
+            "type": "string",
+            "required": false
+          },
+          "eyebrow": {
+            "type": "string",
+            "required": false
+          },
+          "flow": {
+            "type": "readonly EcosystemFlowStep[]",
+            "required": false
+          },
+          "headingLevel": {
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "required": false,
+            "default": "2"
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "items": {
+            "type": "readonly EcosystemItem[]",
+            "required": true
+          },
+          "onActiveAction": {
+            "type": "() => void",
+            "required": false
+          },
+          "title": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "usage": "Import { EcosystemSection } from @tonycodes-ui/mortar. Supply `items` and an optional `flow` array to showcase related products in a suite.",
+        "avoid": "Do not hard-code heading levels inside cards; item headings derive from headingLevel.",
+        "accessibility": "Section is named by its heading via aria-labelledby; arrows in the flow ribbon are aria-hidden.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/EcosystemSectionPreview.tsx"
+      },
+      "testing": {
+        "profile": "composite",
+        "target": ".m-ecosystem",
+        "states": []
+      },
+      "integrity": {
+        "source": "51d5f74ecc1c1c977fd4afe68827d7763496d72222aede041d194a05b00102c9",
+        "preview": "60d3f07c00ed624fa72b12f2ff5e60ff2202881b4b829f86b2d9cefc504a4eae"
       }
     },
     {
@@ -5037,8 +5457,8 @@
         "states": []
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "623866236f17e12a329dfe220aee1b2befca11aaf241b6100008e41230987e9a"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "2d81a224be8d31fd3e09ca486edcdd5334ad416105aa41773979d1caf55b5bae"
       }
     },
     {
@@ -5116,8 +5536,8 @@
         "probe": "error-summary"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "1f511b7c03e1e3a16d0896f3a35369341d98f0ea238e7cfe6dd3b199cee9a24a"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "a1f1fc6b882c3fcb3578791a71ccf8809f82af16f617d3ecd7f03868e2e28956"
       }
     },
     {
@@ -5194,8 +5614,8 @@
         "probe": "faq"
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "9f56284be92ae4569d5b3d58c9f83f0da67106734af13f6d43cd6abab7693f90"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "783c0de8119a3ad6025c32bb4b61d480fc16df865f036f6acf98730e4272b7de"
       }
     },
     {
@@ -5293,8 +5713,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "da3926674c5aee21a6b542273475f885c81d86e530c06e7de5413624f5eba642"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "51b2d91dad38e5d29bf43bf94f43cc2ea612a582e5a77c6bb79d07ece3cff3d1"
       }
     },
     {
@@ -5409,8 +5829,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "32031b7900774f7226c77b53a316c86c4a37c49b35cd7e63dddba3a3638fcdbd"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "7b86898f2fa1ccc63387be3bf3e2659d47129733bb9b3c7c8ca1e61c36e0d01d"
       }
     },
     {
@@ -5474,8 +5894,8 @@
         "states": ["disabled"]
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "cfbdeb1f797fda9e2394441a5d5c008210468cb14da3d339c4ac3d4dba363b75"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "d6e8a3034b5cb75cd721e4d2fbccd038fa6c8d2997da4b8bad408862d9bb1e5e"
       }
     },
     {
@@ -5534,8 +5954,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "edae18bbe7b1346d4118bb1b00cda60e4432c584f5f286fe1c098d08bea5336a"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "b88b1dec0f18fb1fcea37b3ed7a768aedcbeceaf08a3427e524ff12e066dd237"
       }
     },
     {
@@ -5647,8 +6067,8 @@
         "probe": "file-upload"
       },
       "integrity": {
-        "source": "43d94056a998bfc87b35b6afe8c0cbca0ffba7215e7a01293a069910febcf6aa",
-        "preview": "e68bd4919eb14c61a88426ba9de35a60c628fc2f37383fdf4ae39a119fdadeb4"
+        "source": "b680fd29605617f13730e6951c528d301281165efb12743cbc5ea9e4ebdbecf5",
+        "preview": "26f6393123f5e14007929a04e1d681a85950fe0dc3cbc14f0ce26639403abb16"
       }
     },
     {
@@ -5714,8 +6134,8 @@
         "probe": "chip"
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "039c0b55f77fbbf5a119e87413b9775741bb3f32fa00697db335b8fc05f321e1"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "c5e62307609b84a38353cad366673021b90d0bb5093899095141835f567f031b"
       }
     },
     {
@@ -5824,8 +6244,8 @@
         "states": ["heading-3"]
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "b31fe5f33949cc34d9b20680aa276312975bd685517a22929c0ce15643e8de9b"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "eb3417bd897aed69190f399fcdcfb2f4e520af512ddf4ffa3552211cc6568096"
       }
     },
     {
@@ -5897,8 +6317,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "b69f17ed37ae6d4890ea098e25d68c106fcb444f61f232bdd317797f0ff1a9c6"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "fdc15a5a4ad09c7e79924214a61592dd19d771cb7baf2d74819367a184af4352"
       }
     },
     {
@@ -5997,8 +6417,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "3129307221157b69a8fc3b1a6a276205e143e4b61e6284ab1c02fb9311add4a9"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "864b4f96673022ca07fadb0014359e7eadb13ab9d54847226b7af05f32aaaf15"
       }
     },
     {
@@ -6117,8 +6537,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "be6b1886757b13526391f5411762902d2677339da8fa42f78f36f790706c3cb5"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "5e7596c62d1a345faaef3f2a8599de73bce8d4f3b925e1f8e3b5c25f662c3154"
       }
     },
     {
@@ -6221,8 +6641,8 @@
         "probe": "input"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "1aceaaf09c28b022fe20ef551f54694183dea4e9d11dee4bd7de4d9db2b3b361"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "a19b29492aacbb6e53e6a6d38621454da623798ddb2caf7282737a4ecb6f4859"
       }
     },
     {
@@ -6289,8 +6709,8 @@
         "states": []
       },
       "integrity": {
-        "source": "d36785807ebd5ce25f7c51007be26d017b11d87508f8987f2b10acb7d3025ca1",
-        "preview": "939febb6d6e340dccc131ebd7205586bb73d205aef1fba21b48ec54ec643e75e"
+        "source": "f6905e3693cdffeaf4b70f6cb3397f805d8b1d7b237d43de5e95782c61e11b81",
+        "preview": "0d88bb9aeb1d94569ac8faeda9452063b36b59002330c19d6bd04573083b936b"
       }
     },
     {
@@ -6339,8 +6759,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "65711b63b573dd624141b552d017364987aea01d7314003129cec2a8c48688a2"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "fce7762e9e0fce4acf8ebedd4cd46a2f936cd3c3101ebbb0064f69b70f7aaf84"
       }
     },
     {
@@ -6426,8 +6846,8 @@
         "states": []
       },
       "integrity": {
-        "source": "c1128257d5e016602ac5828e5ca662a93efe39220e67f5d94056826c2d54ea94",
-        "preview": "136d7500af41c7088430f7427a7530f4886cc78c6bd7e61f6caff63704b9abde"
+        "source": "b98eabbf2253a4149836ac8cd9323d15ba2db1459d8c1745bd3601fde0530607",
+        "preview": "c6e6885cc2ef879fac1a85fb0d6dca2226b6a56a6bf8401cb87e442f6287abee"
       }
     },
     {
@@ -6558,8 +6978,8 @@
         "probe": "chart"
       },
       "integrity": {
-        "source": "0afc635bfebde925bad7d0128d3fe57820881d821d35a72e356f2ea8dbed6240",
-        "preview": "d1e59cd24fa40434d70d6fd186464721b6751a6ec0abb02b72ea02127effc75b"
+        "source": "7985344027fdd15a1c2278741b2e8b049bc1e9da7d3691262baee250126ed374",
+        "preview": "afd9def4d21b4905e13d1d5a0fd933b3eab6bcd9988bf759ad654afab8338ea0"
       }
     },
     {
@@ -6613,8 +7033,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "047efd18233177d2c2580ccc7bdbff1c6e8707d67f3eaacd896485190b94fa86"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "05f768abd5a6909297bf1167bb2901e0096636126ae96c05c19bc2fb5ea7ff6c"
       }
     },
     {
@@ -6706,8 +7126,85 @@
         "states": ["disabled", "error", "long"]
       },
       "integrity": {
-        "source": "f9d8e7fa7ebc0868221447572d0814b21aac40b3b5fa783674ed978147cdcabb",
-        "preview": "cd1a29a3aa6b0776bf022027bba09fbd88f054cfccf4f4df26f5ffadd3750e5b"
+        "source": "e0357b2583190a468c1db367ee4d9e45d40c0a1bbb7d0098140723a594745e5f",
+        "preview": "d8166a5ed12a128d58215edcfbf23ae5d9ec2e716c432f65e01c9f36c4b35af4"
+      }
+    },
+    {
+      "id": "mortar-live-stage",
+      "logicalId": "live-stage",
+      "name": "LiveStage",
+      "description": "Fixed-height interactive demo card that cycles through stages with tab selection and zero layout shift.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "LiveStage",
+      "source": "src/suite.tsx",
+      "capabilities": ["theme", "marketing"],
+      "owner": "Mortar maintainers",
+      "kitId": "marketing",
+      "provenance": {
+        "kitId": "marketing",
+        "exampleId": "mortar-marketing-reference"
+      },
+      "contract": {
+        "props": {
+          "title": "string",
+          "subtitle": "string",
+          "stages": "readonly LiveStageItem[]",
+          "intervalMs": "number (default 3800)",
+          "height": "number (default 360)",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "height": {
+            "type": "number",
+            "required": false,
+            "default": "360"
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "intervalMs": {
+            "type": "number",
+            "required": false,
+            "default": "3800"
+          },
+          "stages": {
+            "type": "readonly LiveStageItem[]",
+            "required": true
+          },
+          "subtitle": {
+            "type": "string",
+            "required": false
+          },
+          "title": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "usage": "Import { LiveStage } from @tonycodes-ui/mortar. Pass a list of stages with code and captions; set intervalMs={0} to disable automatic cycling.",
+        "avoid": "Do not remove the fixed height when pairing beside an auth form, as varying stage lengths would cause layout shift.",
+        "accessibility": "Stage buttons expose role=\"tab\" and aria-selected inside a labelled tablist.",
+        "dependencies": ["mortar-badge"]
+      },
+      "preview": {
+        "source": "previews/LiveStagePreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-live-stage",
+        "states": []
+      },
+      "integrity": {
+        "source": "51d5f74ecc1c1c977fd4afe68827d7763496d72222aede041d194a05b00102c9",
+        "preview": "7b996d7d9bab9900a87d34fa8697ce9c5eb8555dcd4752bc228c3f6d09ef652b"
       }
     },
     {
@@ -6794,8 +7291,93 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "ff1b33bcb556dd056bf0a35300ac92ea97ee2cb0656c3db37dc49b390a1f3fe9"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "bf0d8330974e105911cad86a95a2bb1c84f83d78938c1c1638b5a21fd6e06ad7"
+      }
+    },
+    {
+      "id": "mortar-magic-link-form",
+      "logicalId": "magic-link-form",
+      "name": "MagicLinkForm",
+      "description": "Passwordless email magic-link sign-in form built from Mortar Input and Button with live-region status feedback.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "MagicLinkForm",
+      "source": "src/auth.tsx",
+      "capabilities": ["theme", "application", "input", "form"],
+      "owner": "Mortar maintainers",
+      "kitId": "application",
+      "provenance": {
+        "kitId": "application",
+        "exampleId": "mortar-application-reference"
+      },
+      "contract": {
+        "props": {
+          "onSubmit": "(email: string) => void | Promise<void>",
+          "label": "string (default \"Email address\")",
+          "placeholder": "string (default \"name@company.com\")",
+          "submitLabel": "string (default \"Send magic link\")",
+          "submittingLabel": "string (default \"Sending link…\")",
+          "sentMessage": "string (default \"Check {email} for your sign-in link.\")",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": false,
+            "default": "\"Email address\""
+          },
+          "onSubmit": {
+            "type": "(email: string) => void | Promise<void>",
+            "required": true
+          },
+          "placeholder": {
+            "type": "string",
+            "required": false,
+            "default": "\"name@company.com\""
+          },
+          "sentMessage": {
+            "type": "string",
+            "required": false,
+            "default": "\"Check {email} for your sign-in link.\""
+          },
+          "submitLabel": {
+            "type": "string",
+            "required": false,
+            "default": "\"Send magic link\""
+          },
+          "submittingLabel": {
+            "type": "string",
+            "required": false,
+            "default": "\"Sending link…\""
+          }
+        },
+        "usage": "Import { MagicLinkForm } from @tonycodes-ui/mortar. Pair with ProviderButtons inside AuthLayout for passwordless sign-in.",
+        "avoid": "Do not swallow errors in onSubmit if you want MagicLinkForm to announce failures in its status region.",
+        "accessibility": "Email input has autocomplete=\"email\"; submission results announce in a mounted role=\"status\" live region.",
+        "dependencies": ["mortar-input", "mortar-button"]
+      },
+      "preview": {
+        "source": "previews/MagicLinkFormPreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-magic-link",
+        "states": []
+      },
+      "integrity": {
+        "source": "e0c9298bfb28a524653cae74a532a806fd4d602e409dde890e6ffbca3685f5d4",
+        "preview": "f0bf5cd1d4d930d382d1f75fbda2d058ae0d16d18268cf97a3905d46637351c5"
       }
     },
     {
@@ -6893,8 +7475,8 @@
         "probe": "navigation"
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "f709090b1987cb96740c942d82916c0b99b0fa3a6d9aede7a3920165bbc329b1"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "8168671b128d52a45e78eab9ea6fe007a18461ec3656a29889e7ac9b45107a36"
       }
     },
     {
@@ -6964,8 +7546,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "d991ec0228cfeaf2ce93f1272534b56350c3e7fb37d6a91ec2608e236cac78f1"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "37bf55383dd362b45cafc9348b166b96849611891c93ed3fb647c42318d9ed1f"
       }
     },
     {
@@ -7036,8 +7618,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "fb158bb3a6cef319027fdbd7415891eaf3e1a34d0de3e9ccf360240b0101d40f"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "3a57b5dc427b712140e7884ed9a4ba63038523c664ee186f4a2988aa5d843021"
       }
     },
     {
@@ -7166,8 +7748,8 @@
         "probe": "menu-list"
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "95e4e971a3d92f97d11bb6ae0a06a6e6ee9976cb9bacab784b7c81a502551d98"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "3374662dd2ea7c963774cfb235da82885eeb13f6d26483f28d0fc0e854d72005"
       }
     },
     {
@@ -7243,8 +7825,8 @@
         "states": []
       },
       "integrity": {
-        "source": "0f49593fb3f792e869360c2f64dc85d1f60a6f767f7f9fa66e31dfe6929118a5",
-        "preview": "4edacb18ef9fe1b4ec6b0fb6a7468309813fe96b9eaa35126d478c07a7c2fe94"
+        "source": "5bd0d530855dbc2703d259eeb5f1b0f1ce17c52ae492958bd5303ce0ee285bdc",
+        "preview": "3a9e8ccb3be0ea919fc32f02cb209feeddb504cc8931a3086fc4a7946829c4ba"
       }
     },
     {
@@ -7304,8 +7886,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "6f80c359ef2943017e1dd372c9f9ea0d876183c50d0d18f99878b34f6f21f5e7"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "5cbf97a4350a788fb5e44d10f2b4de69df4d5c42bce5a4bfcad20826bfa02902"
       }
     },
     {
@@ -7375,8 +7957,8 @@
         "states": []
       },
       "integrity": {
-        "source": "00b531b743c97a18dfcecfe3c447d21ccc6e17f6014079d8355f977b4c7e2c29",
-        "preview": "51d6051e5399ff54a5b9d71fa0893f4ef7bf01e3410b7ab1282c3f83f451de8e"
+        "source": "175da7cdfd0ca30b4346d6124238ce8bc66f5da7e33a79b8e47a23eb8b181401",
+        "preview": "c50897f77e38580b9392079676ea6f26b2244b5ed32eadca046dab356d4a10a3"
       }
     },
     {
@@ -7465,8 +8047,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "7e303209c37a19ff01a785513b8aa06aded71deb50c46e4f0b1ea21ecbe5047f"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "cf11d9ba3ccc0ef6d29a993c789461a2ca2030c24c9f82362b160d8154d6902d"
       }
     },
     {
@@ -7574,8 +8156,8 @@
         "probe": "multi-select"
       },
       "integrity": {
-        "source": "f9d8e7fa7ebc0868221447572d0814b21aac40b3b5fa783674ed978147cdcabb",
-        "preview": "e271753ea4e8ce71e0a9d8794b236647fe7359929a1a3469a0a01977bd94c48f"
+        "source": "e0357b2583190a468c1db367ee4d9e45d40c0a1bbb7d0098140723a594745e5f",
+        "preview": "021c7fcbf531acd68c384a26e2776adbb3aeceb38ea2e9a5ad2a807b002c6989"
       }
     },
     {
@@ -7687,8 +8269,8 @@
         "states": ["inverse"]
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "3f2ec0a17efe5a210cb2ebfaa0c6e92ec8a03cf4fcff15707222e5330345f8c4"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "06e7c5a25a2150567ec234c1e976e7e7ad2b2e88041e206bdb0ec979f9a22126"
       }
     },
     {
@@ -7792,8 +8374,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7d767b2febb7273c294a385df19f50a240d0957eb0c1634c7e476491608909ed",
-        "preview": "1114fb6617326f47f3bfee56426d9469d81a672ce46383f4041bb274ead1a007"
+        "source": "fd79cac5f31196fdda92ecbc700365337571d3d7e0cf1c26273da21341d7f1c7",
+        "preview": "5dc2ed4ecd98e15434c6b18898a26079fc0b6a30818301426485f66f3907d68f"
       }
     },
     {
@@ -7893,8 +8475,8 @@
         "probe": "newsletter"
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "4874accf850f8f94a9ee1424495615a1ab1d6dc38291a28fc3f5ba85624dd7db"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "77344e276ee4315399db2ed3aa095fdbd682f8dd7676acf38e18711de8cb8785"
       }
     },
     {
@@ -7980,8 +8562,8 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "483ce857ac870815f5b19b0866286b712399a9f22ef6b1988c29f3aca4161a81"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "e85c471014bfcfa279bf51fc864bb9884161581c9b31a1b43f607036207cab8c"
       }
     },
     {
@@ -8068,8 +8650,8 @@
         "probe": "notice"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "ef7e2ca57189a5069a5f53dffb1cf3f2e0a2e0dc47340ae65f63f69076c18fd5"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "f80ba3543b497b3c4f67b6cd25f8443c75967f15b760f25aba92e6ba47ce7dcd"
       }
     },
     {
@@ -8191,8 +8773,8 @@
         "probe": "number-input"
       },
       "integrity": {
-        "source": "6597dd8d8f72b4161881daf2a72d3efb307d3a196971c38ab7342d9e3c746ee8",
-        "preview": "3723599ec3b2307b89307b6eb9caaeac753224084e3e917f923ec508da76b3b2"
+        "source": "f45677ded48b01d932500120f1e1c9f1f30108fa94a24e722b49c4ef9de312e5",
+        "preview": "34b3847f06a8bb489f78cd93f73792491780b24bf7ca17c217ea9edcac573761"
       }
     },
     {
@@ -8258,8 +8840,8 @@
         "states": ["empty"]
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "bf5dceafb5f257acc40fdf1a97e289399efe1d2bc440aae12219bd8787051256"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "2d7f211e68a1f65de3206e1ace8fa67e19fd0dd6938f0a27a5aeba3cb41cee4a"
       }
     },
     {
@@ -8340,8 +8922,8 @@
         "states": []
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "965a7d01a943112de0be8a53991020da966aebe66eab35cc3a52fd2fdadd4d30"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "04a5b71ecf5de1c8f1e760adbe5bee0c391672ad2925b47c7b1e708d05af4085"
       }
     },
     {
@@ -8412,8 +8994,8 @@
         "probe": "feedback"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "02546e8c2e9064f44ac02f757cd6cd6c07df179b408d6949e10ccca3177d676f"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "1186c0488f07bb5125a25462bdf24d7e052d55949ebd19ec4801b16ada921611"
       }
     },
     {
@@ -8504,8 +9086,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "0914b6f26be2f5475fba532492e29542207b57ac7b23dd21f5bc90d433258dc2"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "a7e264c413f4eb439969a68d188f5ad76bf9c03a15063a56cadfa2b13b23dea2"
       }
     },
     {
@@ -8570,8 +9152,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "551537b78708eeb196fc19ac75b1048bd3f4b90456f8b822eceae2f4ea9796d7"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "141762b43fa6e8e820b68dda56e92606be72ba9e45384c500bab4458165cb8ef"
       }
     },
     {
@@ -8648,8 +9230,8 @@
         "probe": "pagination"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "0d4d0e05843060170aeadf128c729749efce3f9e43b8a36e49089f059ef0230f"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "48c85a53334d18c553548a1884b3b1b71d58a94ec3aa4ec2593d3389a00e424c"
       }
     },
     {
@@ -8738,8 +9320,8 @@
         "probe": "password"
       },
       "integrity": {
-        "source": "5e3c9a632e28b2a831ffdf5ee0a3026e43d05dc85371380fb07264e839a27cd1",
-        "preview": "1ad0d1827103e2357e11d39a2f3cf2bad2de8b63167b8899319daa97dcb6bbcb"
+        "source": "e0c9298bfb28a524653cae74a532a806fd4d602e409dde890e6ffbca3685f5d4",
+        "preview": "81d414beb60897047d2409b3135af819407ae1755c71920c9499ca43d5631bf9"
       }
     },
     {
@@ -8837,8 +9419,8 @@
         "states": ["long"]
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "20cf7f5f4c6005aa7aa5e944cb5e90f1d46ee46b209fb846a755eeebf15e905d"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "0a063aa0a7ab203f47501f3b0f545da4b94b21c05377d4e0492f574a71aa1e33"
       }
     },
     {
@@ -8921,8 +9503,8 @@
         "probe": "popover"
       },
       "integrity": {
-        "source": "3f0b446940c7a0658c9fa8c0e678d285e51a774b8ea9fa115c85cae84426329e",
-        "preview": "732f4349fc894267c636615af063f3a90321bbcea86628649d15a421ac0ca35e"
+        "source": "b4ff4fdf0052cd1c34c318a73d924b7d54db0d7eff4d1ce46587eeb47be1602f",
+        "preview": "ccb68ffc408a1eb58177e0a5278492b1d263af6494feb41a9792c72261768f8e"
       }
     },
     {
@@ -9002,8 +9584,8 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "3518b658b82f0d2cb20944f19961f5e3e3ce4d07bde2fd8ad14ac52ffcdbef9c"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "f1eaa63c9202ccca79ef2c3fce57b7a6b5b104f56e6e5f478602c3215ed57b70"
       }
     },
     {
@@ -9062,8 +9644,8 @@
         "states": []
       },
       "integrity": {
-        "source": "9385c5912288c568905a611c42e58eaff111fee6d75eda6d2be64023bcabd073",
-        "preview": "dda4ebbfa827d1c24125ecdf2be4490fbcd9345fc2940635d95f6f122e4cf813"
+        "source": "7426f5bf952d40a5becec7f80e5615486e140101e3a4630d0295d13939078c7e",
+        "preview": "855843bab1d9dc30d6def09b5369a5953fb4002ddd921a0db12671e31822797e"
       }
     },
     {
@@ -9162,8 +9744,8 @@
         "probe": "pricing"
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "628f5ac0ad51c37291d191e3c33406602c2ed96a70d4bb85afd5d28da24dcbf9"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "8c3c0c73dd246ed8c3924a43b782eb881e25dd28ab0f39d5aa743bb582093283"
       }
     },
     {
@@ -9223,8 +9805,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ad08f3b579024ecfcd0f0b605de4eb3fdf6c87fa0e30e46e43da5f7ada075546",
-        "preview": "4c87706ace9e6e6e8c75e25c9c3ce2e70b3962d75b9447e14eae1648fc872572"
+        "source": "b2fbb3edcb7a58c66290ae76a2ba584c173a39d88a3e6acc43f6930005fff8e5",
+        "preview": "f45c493b7bb3fd669f10c0022d6d48ab1609a437601bf0c973d676017fa528a8"
       }
     },
     {
@@ -9310,8 +9892,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "9662e6b31f4c4f2981b0977b37e8f46bf7b56c0ad9a5d8b1b079d5f7a57b10c5"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "47be678deb7a2b186432471b2a93a2f1b8361759b5218a73a6145201a47526c9"
       }
     },
     {
@@ -9382,8 +9964,8 @@
         "states": []
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "6a4418c2b2f2d746394920f978729f7e710aa266565ee52eace3c3824fd65520"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "56ea05c7d5951772929a036fe83ea8d17f80182c9a8c37ccb74bb7e87312d17f"
       }
     },
     {
@@ -9460,8 +10042,8 @@
         "states": []
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "9bdbc38d157e247d85b8ab3a70308ac03ad62e69ec18c6d435133a6e391fd963"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "6390019a875bde81adf93403c55a29d5fa6146365d62e62c0f9de6d1a5481658"
       }
     },
     {
@@ -9594,8 +10176,8 @@
         "states": []
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "cc5c6ff4867659e689989ff6cfae00f599356cf5772b54ca86ce5eb1ef5c6980"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "5f38a96da930981dedcca15344a1a8c0de4023834bea453a2e229c7464c65c1f"
       }
     },
     {
@@ -9730,8 +10312,8 @@
         "states": []
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "b2561cfdd1f2e50c0b0967dc665f9a5f96d49502a3d8b60b041ff788dd0b0d8b"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "771442190669b3a835bc87deca9a597e7720b769999a970f5cec9e3c53100321"
       }
     },
     {
@@ -9823,8 +10405,8 @@
         "states": []
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "55020a7ac79002f18097ccbc685b42dc0ae5d197b59b2e4ff8cd8cfc701ae8bf"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "9e823b6c70fbc012ba7a76fc178edba718979aa3612113683b357ce538b11d70"
       }
     },
     {
@@ -9895,8 +10477,8 @@
         "states": []
       },
       "integrity": {
-        "source": "60b6d9c3b75b82b2dc56793d79036e8041752784f2cfda6d8b1ad658ebd64eb9",
-        "preview": "b63d0f1226fada5c43cea1faa34d52e30bd8fa499444b268520d5cea742c7be9"
+        "source": "c2c0cc7dadece4232a5a6954fbb5a42dedb698cb853a30adfdd6387a1cb55cff",
+        "preview": "ed1b9b2898f0d151247a3f0a78f18de0e7ce94f0e0e2ab8cb32719dd59fb4064"
       }
     },
     {
@@ -9963,8 +10545,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "10fd8d697e08a62fe89944d522c73f2be6e80fbdae73f0bbd20554f28c74349e"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "cf429a8486f11915ead9a8aa3613b599f4ac4460c178161b82013fe254abd3fd"
       }
     },
     {
@@ -10013,8 +10595,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "aac8b76a2c2767bd599ef0bce35f1c90ac7cd7a4a68fd9f09a812c2c22c226af"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "bcbd10d5d5605d3977c19766f8b250f798a9dac4e80c6db78244a33a77eb52ab"
       }
     },
     {
@@ -10075,8 +10657,64 @@
         "probe": "providers"
       },
       "integrity": {
-        "source": "5e3c9a632e28b2a831ffdf5ee0a3026e43d05dc85371380fb07264e839a27cd1",
-        "preview": "4e485b7ac007eb53b70d83106bcbcf18fe30bdf08b02f3d0851d80dfda328aeb"
+        "source": "e0c9298bfb28a524653cae74a532a806fd4d602e409dde890e6ffbca3685f5d4",
+        "preview": "7762fef190740bddc173a0151caa7cb3c7a2515145bfdd915dd61c3c177ee606"
+      }
+    },
+    {
+      "id": "mortar-provider-icon",
+      "logicalId": "provider-icon",
+      "name": "ProviderIcon",
+      "description": "Decorative OAuth provider brand mark (GitHub, Google, Apple, Bitbucket) for ProviderButtons.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "ProviderIcon",
+      "source": "src/auth.tsx",
+      "capabilities": ["theme", "application"],
+      "owner": "Mortar maintainers",
+      "kitId": "application",
+      "provenance": {
+        "kitId": "application",
+        "exampleId": "mortar-application-reference"
+      },
+      "contract": {
+        "props": {
+          "provider": "\"github\" | \"google\" | \"apple\" | \"bitbucket\"",
+          "size": "number (default 16)",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "provider": {
+            "type": "\"apple\" | \"bitbucket\" | \"github\" | \"google\"",
+            "required": true
+          },
+          "size": {
+            "type": "number",
+            "required": false,
+            "default": "16"
+          }
+        },
+        "usage": "Import { ProviderIcon } from @tonycodes-ui/mortar and pass it as the `icon` prop on each ProviderButtons item.",
+        "avoid": "Do not render ProviderIcon without a visible text label beside it.",
+        "accessibility": "Marked aria-hidden=\"true\"; the button label carries the accessible name.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/ProviderIconPreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-provider-icon",
+        "states": []
+      },
+      "integrity": {
+        "source": "e0c9298bfb28a524653cae74a532a806fd4d602e409dde890e6ffbca3685f5d4",
+        "preview": "91c47f350f754bdd0988509cbd1bba1e2adf5b917199a1dbe71a909b589c9432"
       }
     },
     {
@@ -10190,8 +10828,8 @@
         "probe": "quantity-stepper"
       },
       "integrity": {
-        "source": "6597dd8d8f72b4161881daf2a72d3efb307d3a196971c38ab7342d9e3c746ee8",
-        "preview": "224f70f4d7b14366f33a9437d4a700040ed313723d9fe0598d8a5e4f35479993"
+        "source": "f45677ded48b01d932500120f1e1c9f1f30108fa94a24e722b49c4ef9de312e5",
+        "preview": "10f99f975cb700ce055915f3dcb2c994586a5b5685c98429c16be73fc6720d99"
       }
     },
     {
@@ -10294,8 +10932,8 @@
         "probe": "radio"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "34ae5e1a1302d9a6705e6f7c25238bfaba72054781dffe77a63f917828385a4a"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "aedcf9aadc175f18f820d4455fa5b4d9db1103b97519c832a2864dafd3f299cc"
       }
     },
     {
@@ -10402,8 +11040,8 @@
         "probe": "rating"
       },
       "integrity": {
-        "source": "f8936e0eb9d5bb10ea1b19dd1d1cca8f141b21aa2a23c1ebf3d0c221a53f1974",
-        "preview": "139975c32923a7a11837162a6aafe2ac832afa94f29c72b2a54c74dd6889fccd"
+        "source": "dd3adf07180dc2ea01bdaddb3c2c5dca93afd470dd3b5e71add69c02393fa654",
+        "preview": "812ac373366b94d21b183b4ad6b0db62bfb3fbd2efb6f2b63fa9085971d7a0b3"
       }
     },
     {
@@ -10478,8 +11116,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "c98bd617503beee993be5dcd6209884f133a66db45edb73ec700f13471180f1f"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "adf9b964ee62278e19137ec82c3539099b66b977179a6216a3bd3114a989b0f7"
       }
     },
     {
@@ -10546,8 +11184,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "3a0253f57c6bb680e0fec04b288644edecd37dd9a4a62cad39e810faf4794311"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "80b7b9866cdaa9eb6453fea91ac29a9e12167b5f4e7624a8580be73943d89d03"
       }
     },
     {
@@ -10636,8 +11274,8 @@
         "probe": "save"
       },
       "integrity": {
-        "source": "c1128257d5e016602ac5828e5ca662a93efe39220e67f5d94056826c2d54ea94",
-        "preview": "868355f03df19dc1456e31f3d33d2709c0a585e651490f4374e6ef629119a21b"
+        "source": "b98eabbf2253a4149836ac8cd9323d15ba2db1459d8c1745bd3601fde0530607",
+        "preview": "db177d5d502ed6d91608813ca0af78e6470dd205ec25faa1b7da739b3ec7df4f"
       }
     },
     {
@@ -10712,8 +11350,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "37e51ba04609e2c136897f1f9eb457e28e362426b7d3211b71dcdedd9f9899bf"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "cac6e3a356b9990945c8c40e28f4f398abf9d0f8689ddc3ba8cfbea82478baf1"
       }
     },
     {
@@ -10774,8 +11412,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "ec9e4c506553f24177a0e335da87ce0e8a2c3dcd2c244f4e3f8432ca106374ed"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "95f5985e45372e732e6fdceabdaecb913ce143ccfbfc33e44a0d339f8a0f525f"
       }
     },
     {
@@ -10856,8 +11494,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "220fb19e7e2ed94e23eedd74bf523316b9086414cda847fcad5d7418f7629925"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "960eb25c151a558567deb22dd7f5eee87e3f8c1b6e866aa66b23e47625f7fcda"
       }
     },
     {
@@ -10949,8 +11587,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "336dc0d3695efb5fc991ee486bb5f22151de36764ae8618e34f32ac91f77e3fd"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "4de6953544d5b4ff5b5df2755dd0bbdb806950d68b20547c72442abf8dfe8b38"
       }
     },
     {
@@ -11021,8 +11659,8 @@
         "probe": "segmented"
       },
       "integrity": {
-        "source": "9385c5912288c568905a611c42e58eaff111fee6d75eda6d2be64023bcabd073",
-        "preview": "75a0ba021705ef297355b5f0347f7e7c60e2d126f0a84545443fe78d41e8f2cf"
+        "source": "7426f5bf952d40a5becec7f80e5615486e140101e3a4630d0295d13939078c7e",
+        "preview": "0f7be31d46a2c4694ac50f374cb1290d4f591a45091a016749050fd59c75fb5e"
       }
     },
     {
@@ -11094,8 +11732,8 @@
         "probe": "select"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "5893e3739de1eb9d9b1d2d077c1b34c965fe828fd67363ec60971aec00ca2081"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "9cd7b667992c4faf7c959cf5b6556abac1d8ffd14dd861c9f22ae875817120bd"
       }
     },
     {
@@ -11165,8 +11803,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "a046c7be40d78632680c0b6e5ffb9e5385470b5976e55f9acebd484c92a950f0"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "e479e4f7f82a6641bece448fd1229281561a57052f06b24df24267bbb929af72"
       }
     },
     {
@@ -11290,8 +11928,8 @@
         "states": ["empty"]
       },
       "integrity": {
-        "source": "bf5e9c9dc0c06dfee33a77e09fcdf96c4ec9e5e062614f148c0d054070b50de5",
-        "preview": "4345e473591d1c91e64a909f47a584db6a5431c1859bbeb5a17fda0f0bea024f"
+        "source": "5a7632c67306bf6e6fa947f2ab70fcfe9ceb1439e8dfba25631f9c1b5074a305",
+        "preview": "39ea51c1d11a9be094dbf00c45dc1e7c22cc9a70d6b2457e6f32e166b61c9965"
       }
     },
     {
@@ -11315,6 +11953,7 @@
         "props": {
           "brand": "string",
           "logo": "ReactNode",
+          "appSwitcher": "ReactNode (interactive app switcher such as <AppSwitcher compact /> rendered beside the brand row without nesting or aria-hidden)",
           "workspace": "string",
           "homeHref": "string",
           "switcher": "ReactNode (a control under the brand, such as a workspace or location switcher)",
@@ -11325,6 +11964,10 @@
           "className": "string"
         },
         "propTypes": {
+          "appSwitcher": {
+            "type": "ReactNode",
+            "required": false
+          },
           "brand": {
             "type": "string",
             "required": false
@@ -11385,8 +12028,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "8b881617e23d8654af3e4af7dcede90093b49599d926f9cd55cb9580641ccebb"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "73374df1631c5831c14b31996902a84e22bb0ec7f8c531a6c217d01b91a9d249"
       }
     },
     {
@@ -11489,8 +12132,8 @@
         "probe": "sign-in"
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "90e57c6bdef499e0cb992fa3f472952b9f5c99d37b2a62e1d716f55b18d2c1aa"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "282096e6e6750d1148d7c1653b23c3519cf3ab0a38ebe0a2e4a6b5ff4cd454d9"
       }
     },
     {
@@ -11567,8 +12210,8 @@
         "states": []
       },
       "integrity": {
-        "source": "e8a31f5d78ac306b9e08601f17475d1ff01b3354a9f47e781895551959b6cde5",
-        "preview": "6ef6fda96ec902c294ed631e2cbc893fcc2ec87481049cbe9201defe6b28f14a"
+        "source": "6b7f1a409a95feb5dc3a40c99d7172d4f598e00c05eb3786f85695f1d9b9186f",
+        "preview": "8c635e47a951c59448c608f8411e1c7b24448075efc4b128bfc5649546aa458d"
       }
     },
     {
@@ -11700,8 +12343,8 @@
         "probe": "dialog"
       },
       "integrity": {
-        "source": "7afbd3dbe035ce261f6e281e1a3eb673fa01e9b5c9abe54557e15b708db1b332",
-        "preview": "c219e68adb5b72c1d4500b68c16ca87daedaaa168af470df445c6f6ba4c13f45"
+        "source": "5a4c6cdf3217cc011cb2b19501fda309ea65fc6a5b7ef53ebd691aafa32fdfd6",
+        "preview": "346ee0d8d3b5266aee719bb0f7a4b4480717e56ad16031d4663d6801013ac528"
       }
     },
     {
@@ -11825,8 +12468,8 @@
         "probe": "slider"
       },
       "integrity": {
-        "source": "ca6bc22302b2043b2cf9e981835f9b1328322b37d68a0deea8ebaaf6a6a22ac6",
-        "preview": "eaa8122263ae6fbec338a6433425bf0b0664ee6ace0e9d6e907439554ba2d1c8"
+        "source": "aaca91eed2d7ede23b14e8e295a6b061d35b503d80ffc9b5eb3f63c9d6c0ea11",
+        "preview": "e7a62860a96e9f2cca68b51252abb0c8a78410ee9fc4868f96081eaa4600ad6f"
       }
     },
     {
@@ -11919,8 +12562,8 @@
         "states": []
       },
       "integrity": {
-        "source": "dd59b2d7ab199d166a3ceda9b6dd0c20f97a1da71c90dbe9db6abe546460f214",
-        "preview": "71f338ad9eccc2082cd78de1ae773e44ab1bf46bc377b77c6c82e310f6accd0a"
+        "source": "27e84cbc5c17c079c9c435bc0cfded7c9e106a28156959dedad48fbad442bcd2",
+        "preview": "4553e166cddded1cf379116363273c764529d5a00c88f681c53712871ced4263"
       }
     },
     {
@@ -12003,8 +12646,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "5b6bb798daca147f5f2296e4b87bc0c42e14d80172c98b975d82ee2a552f816a"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "cd993e8d1889dd566396586050f3deb1417f153caee21976880dd4a9e6855677"
       }
     },
     {
@@ -12092,8 +12735,8 @@
         "states": []
       },
       "integrity": {
-        "source": "7afbd3dbe035ce261f6e281e1a3eb673fa01e9b5c9abe54557e15b708db1b332",
-        "preview": "698687bf739fa71f7b90ef1dd03995c03a399945861a5291d293684f78aa0728"
+        "source": "5a4c6cdf3217cc011cb2b19501fda309ea65fc6a5b7ef53ebd691aafa32fdfd6",
+        "preview": "1c6f4faeb5fdc406f186ade63209d594cd837e4570745b4af623638985b19c11"
       }
     },
     {
@@ -12220,8 +12863,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "0fea67000a34fcb582bd6b4b7776e0f64b259a5dddaf760db5b88fb952e26a6e"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "303fabfcf84a4c08bab1c4f653edb35342345939091ca8f7dee915f336f16902"
       }
     },
     {
@@ -12291,8 +12934,85 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "8725b7dac514ac9d1c833397e4fc69f6f407e03f944ed194a82babc82af9c6c1"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "9f7143f7e2670b6fbdf5e0d291f8b2d3f9a53b431bb75323d3e8718da03c4759"
+      }
+    },
+    {
+      "id": "mortar-status-stepper",
+      "logicalId": "status-stepper",
+      "name": "StatusStepper",
+      "description": "Interactive workflow status stepper with optional inline confirmation before transitioning to a new stage.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "StatusStepper",
+      "source": "src/suite.tsx",
+      "capabilities": ["theme", "application", "action", "status"],
+      "owner": "Mortar maintainers",
+      "kitId": "application",
+      "provenance": {
+        "kitId": "application",
+        "exampleId": "mortar-application-reference"
+      },
+      "contract": {
+        "props": {
+          "steps": "readonly StatusStepItem[]",
+          "currentId": "string",
+          "label": "string (default \"Status workflow\")",
+          "confirmBeforeChange": "boolean (default true)",
+          "onChange": "(stepId: string) => void",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "confirmBeforeChange": {
+            "type": "boolean",
+            "required": false,
+            "default": "true"
+          },
+          "currentId": {
+            "type": "string",
+            "required": true
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "label": {
+            "type": "string",
+            "required": false,
+            "default": "\"Status workflow\""
+          },
+          "onChange": {
+            "type": "(stepId: string) => void",
+            "required": true
+          },
+          "steps": {
+            "type": "readonly StatusStepItem[]",
+            "required": true
+          }
+        },
+        "usage": "Import { StatusStepper } from @tonycodes-ui/mortar. Keep confirmBeforeChange enabled when status changes trigger side effects or notifications.",
+        "avoid": "Do not use StatusStepper for read-only progress display; use ProgressSteps instead.",
+        "accessibility": "Steps render inside a labelled role=\"group\" with aria-current=\"step\" on the active stage and a role=\"alert\" inline confirmation prompt.",
+        "dependencies": ["mortar-button"]
+      },
+      "preview": {
+        "source": "previews/StatusStepperPreview.tsx"
+      },
+      "testing": {
+        "profile": "display",
+        "target": ".m-status-stepper",
+        "states": []
+      },
+      "integrity": {
+        "source": "51d5f74ecc1c1c977fd4afe68827d7763496d72222aede041d194a05b00102c9",
+        "preview": "41c51b9790e81b8896b049b9f370cadf0fe995636fc5b9a14859e8ae50617ae3"
       }
     },
     {
@@ -12352,8 +13072,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "7697b85eee2245c889e0b138c4150a3fb8ff077e1fc50bfab8b99ea8adefb296"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "93350e8ebe45ae4d7269fbd9c3bcbc6c0b25ff0dc04ef9f16aa3e82e52d1c793"
       }
     },
     {
@@ -12413,8 +13133,8 @@
         "probe": "switch"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "a7641d77b67a0fa4d3528cbaa444f05254a360b74faf056f8ebbe6bc51719b96"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "5c911ac37f3d1704b2552b156438ec64ab704acc9deb97fb7a71eda4d0d438b7"
       }
     },
     {
@@ -12480,8 +13200,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "704fca7aaecf9cc617d5cd759714a1c43d81917f73f05786431d4c06b78fd09e"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "3e2cb54f6d39c980a9298c23debe4c3720323ea2cb7def1012dbd6b7f0384914"
       }
     },
     {
@@ -12570,8 +13290,8 @@
         "states": []
       },
       "integrity": {
-        "source": "ae3664a830e9e919d57e657e2a23d0eabca1e88e7cd8d5da5598df1c3e0a5ab9",
-        "preview": "d76ef515be342a337301d5030182929818112527e2c992b49fef578da344eeff"
+        "source": "d06b08fe55232bfb3a056a6424828384e93dbbd05d0c2b4174dc7745372a3d6c",
+        "preview": "ae130fbcc78133e9adfb783f40de01e90c0ecbd982c1bcea320299817c4ef83e"
       }
     },
     {
@@ -12659,8 +13379,8 @@
         "probe": "tabs"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "b9cbc5f1321c8a994a39b453430af8e8fa8d7bf0c02f734cbd0b089bcbc299a2"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "42b99c04167e3d1ce42fe894f5dde319634cacf549d28063f7a471174beed3a1"
       }
     },
     {
@@ -12736,8 +13456,8 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "86d9451a5779b7d7efbb5e0cf4010b478242315bcc318d98ade0a86918196581"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "5bc21c8843c07327dd05a70ac1f0b785b50010788fbccb23bb1e3248150334e1"
       }
     },
     {
@@ -12808,8 +13528,8 @@
         "states": []
       },
       "integrity": {
-        "source": "28ddf4f90177364ec436f5e41c726875fb029e909ea402f914f6f7e99126912f",
-        "preview": "3640a448be0f0c4fd87af7cb38f7610a700bdb2afbc576da07c3ad0a8cf96724"
+        "source": "4b88c0757e7cf89f7a26c5316d9eb1cf8240b760ba9ab20342b7eee6e6f8d3a8",
+        "preview": "1d8f65a666cd1fa1806f0ea4a995b791fa52c0fdc1afef458aa6d816136afcaf"
       }
     },
     {
@@ -12889,8 +13609,8 @@
         "states": []
       },
       "integrity": {
-        "source": "72ef86011585f2d38b8708d1e502730f5756d711930fea074c7ec816ab0a354d",
-        "preview": "5a43966e9f6b1ff74329608783504b031ca8520bfa30e3868f728c24a7229d4f"
+        "source": "3a8bb6e729a9cfa9d49140afc63df171e541b66f27d4a7c3d34d245b7ce2df6d",
+        "preview": "01ee1f6d20d3e1b61853c2d32203f463f2127fa26274e9da87573b6046444614"
       }
     },
     {
@@ -12963,8 +13683,8 @@
         "probe": "textarea"
       },
       "integrity": {
-        "source": "8066e7717d374495102c90e365bc332f2460edf34d8c26286dd793ae13812d1c",
-        "preview": "4571a57e30ae2d369499e9af9cae4fe79d1d0c179f5507cdc19a201a7e97cea8"
+        "source": "1fa35a96e5b6e1c3fb0b5f8fb4900f64c19e269ff790d9efe3a09675225648d2",
+        "preview": "83e15badefa0a637ca5370d47701da4d21f3edade1d94c9fabe49117991b8190"
       }
     },
     {
@@ -13037,8 +13757,8 @@
         "states": []
       },
       "integrity": {
-        "source": "b3190c0bbb0c7f18e5fbdb0216d9d080d0627db295f8617979315151dfdafad9",
-        "preview": "0316b438124cc7b61217b0785487f328962e01082264119f84ffee65e4d6bf54"
+        "source": "2903071fbd428f47d6b2e9fb754f9907019bdd18b8ad659ffe15139eaac64f0e",
+        "preview": "91f5161160966ffe791dc9ebfed01099c4770d465220dd1f02a59bbc7e63dd98"
       }
     },
     {
@@ -13066,7 +13786,7 @@
           "brandTokens": "BrandDefinition ({ light?, dark? } of primary, primaryHover, primaryActive, onPrimary, accent, onAccent, focus, link, selected, paper, surface, sunken, accentGradient; fonts?: { body?, heading?, emphasis?, emphasisStyle? }; shape?; surface?; headings?; scale?); defines brand at runtime, omitted values derive from primary",
           "density": "compact | comfortable | spacious",
           "shape": "\"square\" | \"crisp\" | \"soft\" | \"round\" | \"pill\" (optional; corner shape, defaults to brandTokens.shape, else soft; pill fully rounds buttons and fields)",
-          "surface": "\"bordered\" | \"raised\" | \"flat\" (optional; how content cards stand off the page, defaults to brandTokens.surface, else bordered)",
+          "surface": "\"bordered\" | \"raised\" | \"flat\" | \"glass\" (optional; how content cards stand off the page, defaults to brandTokens.surface, else bordered)",
           "headings": "\"default\" | \"light\" | \"bold\" (optional; title weight and display tracking, defaults to brandTokens.headings, else default)",
           "scale": "\"small\" | \"default\" | \"large\" (optional; display title size, defaults to brandTokens.scale, else default)",
           "appearance": "\"light\" | \"dark\" | \"system\" (optional; controlled together with onAppearanceChange)",
@@ -13139,7 +13859,7 @@
             "required": false
           },
           "surface": {
-            "type": "\"bordered\" | \"flat\" | \"raised\"",
+            "type": "\"bordered\" | \"flat\" | \"glass\" | \"raised\"",
             "required": false
           }
         },
@@ -13158,8 +13878,8 @@
         "probe": "appearance"
       },
       "integrity": {
-        "source": "c3f5ad6f5e249519f4c6f8be5d15dfa9ca5040d6dd8f3f1424bedd57dc600814",
-        "preview": "ba4a4f92d5ea3de3c78406512be5e7c36d400f1d8c02d441c5fef1ec2b345e65"
+        "source": "6196de59ea14d5b64efc5e8fb6f4fa417de4ad0b10252dc309aed3b02e6ecc72",
+        "preview": "cb6813c83cb89cc6c90991ddcf3e2abc5092fd844aa9d7225df01cdea661f360"
       }
     },
     {
@@ -13277,8 +13997,79 @@
         "probe": "time-slots"
       },
       "integrity": {
-        "source": "02c8f1ff2a82324923c092559dc31fba9e150fc45e9ca6c04c5ddc2c87c3f5d2",
-        "preview": "04274cb8ec205dbe8d01ea1ee7206d4621ed410ee849f0b344ff6025aff1bfcf"
+        "source": "d71f73cc00ead3895c6bc243010d8978284a4206639113c5f339a87392ac5401",
+        "preview": "2e8585571a6e718bfa0707894bbaa11468808b665b73de45972db0b821b458c6"
+      }
+    },
+    {
+      "id": "mortar-timeline",
+      "logicalId": "timeline",
+      "name": "Timeline",
+      "description": "Horizontal Gantt-style milestone timeline grouped by optional lanes or goals, with progress fills and target dates.",
+      "stack": "react-tailwind",
+      "package": "@tonycodes-ui/mortar",
+      "version": "0.11.0",
+      "export": "Timeline",
+      "source": "src/suite.tsx",
+      "capabilities": ["theme", "application", "summary", "responsive"],
+      "owner": "Mortar maintainers",
+      "kitId": "application",
+      "provenance": {
+        "kitId": "application",
+        "exampleId": "mortar-application-reference"
+      },
+      "contract": {
+        "props": {
+          "title": "string",
+          "columns": "readonly string[]",
+          "items": "readonly TimelineItem[]",
+          "headingLevel": "1 | 2 | 3 | 4 | 5 | 6 (default 2)",
+          "id": "string",
+          "className": "string"
+        },
+        "propTypes": {
+          "className": {
+            "type": "string",
+            "required": false
+          },
+          "columns": {
+            "type": "readonly string[]",
+            "required": true
+          },
+          "headingLevel": {
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "required": false,
+            "default": "2"
+          },
+          "id": {
+            "type": "string",
+            "required": false
+          },
+          "items": {
+            "type": "readonly TimelineItem[]",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "usage": "Import { Timeline } from @tonycodes-ui/mortar. Pass axis columns (e.g. months or sprints) and items with start/span percentages and optional group, progress and target labels.",
+        "avoid": "Do not use Timeline for single-day appointment scheduling; use Calendar or TimeSlots instead.",
+        "accessibility": "Section is named by its heading via aria-labelledby; interactive milestone labels render as buttons.",
+        "dependencies": []
+      },
+      "preview": {
+        "source": "previews/TimelinePreview.tsx"
+      },
+      "testing": {
+        "profile": "composite",
+        "target": ".m-timeline",
+        "states": []
+      },
+      "integrity": {
+        "source": "51d5f74ecc1c1c977fd4afe68827d7763496d72222aede041d194a05b00102c9",
+        "preview": "38a65a1326fdbd5086acbf7e25f5ab7d135232c9991888b5b1075d85f0425dfb"
       }
     },
     {
@@ -13359,8 +14150,8 @@
         "probe": "toast"
       },
       "integrity": {
-        "source": "c1128257d5e016602ac5828e5ca662a93efe39220e67f5d94056826c2d54ea94",
-        "preview": "4ec987049d157f22abc70e113dca34352c2bd1ef2fb3586d510a73b3308de023"
+        "source": "b98eabbf2253a4149836ac8cd9323d15ba2db1459d8c1745bd3601fde0530607",
+        "preview": "5cb19b0672a14e68f734a9ba2c1b907ab432bb748b11710af2fedf836bd07c7a"
       }
     },
     {
@@ -13426,8 +14217,8 @@
         "probe": "toast"
       },
       "integrity": {
-        "source": "c1128257d5e016602ac5828e5ca662a93efe39220e67f5d94056826c2d54ea94",
-        "preview": "242c707b42a478e116054a4407d87e72e9ddeffd3be4aa5caff407b3db0ab8ec"
+        "source": "b98eabbf2253a4149836ac8cd9323d15ba2db1459d8c1745bd3601fde0530607",
+        "preview": "f55e56bddfa8823994c00b5c7542ce62da1bfd64165110138e8d1f07901089f5"
       }
     },
     {
@@ -13494,8 +14285,8 @@
         "probe": "tooltip"
       },
       "integrity": {
-        "source": "3f0b446940c7a0658c9fa8c0e678d285e51a774b8ea9fa115c85cae84426329e",
-        "preview": "c3f7a4cd16703200cbe7eec97065b4c05fb3852449d33a644485942ace466f81"
+        "source": "b4ff4fdf0052cd1c34c318a73d924b7d54db0d7eff4d1ce46587eeb47be1602f",
+        "preview": "90bfdd94ea4f221aa6cc768942e421de5a407d62f7e99c8eb109747696dfe756"
       }
     },
     {
@@ -13603,8 +14394,8 @@
         "states": []
       },
       "integrity": {
-        "source": "77cea51471e5114eb25c860c0684c33e99a4a97e4437fcca91a2dacbffc7390a",
-        "preview": "8de4257153e11620a7db9989375fa590c3ad6f42c145d3cab3612b27140b0abd"
+        "source": "c822c2f9da6441d53ff3ae3ab9123fa0f5d3296845c9a6471daa631e033f5bea",
+        "preview": "85a35e341267e95d95de5a2a078b481fa62577064d3e3f88bcccfb627933b5be"
       }
     }
   ]

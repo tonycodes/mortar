@@ -1,0 +1,36 @@
+{
+  "id": "mortar-status-stepper",
+  "logicalId": "status-stepper",
+  "name": "StatusStepper",
+  "description": "Interactive workflow status stepper with optional inline confirmation before transitioning to a new stage.",
+  "stack": "react-tailwind",
+  "package": "@tonycodes-ui/mortar",
+  "export": "StatusStepper",
+  "source": "src/suite.tsx",
+  "capabilities": ["action", "status"],
+  "owner": "Mortar maintainers",
+  "kitId": "application",
+  "contract": {
+    "props": {
+      "steps": "readonly StatusStepItem[]",
+      "currentId": "string",
+      "label": "string (default \"Status workflow\")",
+      "confirmBeforeChange": "boolean (default true)",
+      "onChange": "(stepId: string) => void",
+      "id": "string",
+      "className": "string"
+    },
+    "usage": "Import { StatusStepper } from @tonycodes-ui/mortar. Keep confirmBeforeChange enabled when status changes trigger side effects or notifications.",
+    "avoid": "Do not use StatusStepper for read-only progress display; use ProgressSteps instead.",
+    "accessibility": "Steps render inside a labelled role=\"group\" with aria-current=\"step\" on the active stage and a role=\"alert\" inline confirmation prompt.",
+    "dependencies": ["mortar-button"]
+  },
+  "preview": {
+    "source": "previews/StatusStepperPreview.tsx"
+  },
+  "testing": {
+    "profile": "display",
+    "target": ".m-status-stepper",
+    "states": []
+  }
+}
