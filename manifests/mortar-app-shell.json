@@ -20,6 +20,7 @@
       "actions": "ReactNode",
       "children": "ReactNode",
       "logo": "ReactNode",
+      "appSwitcher": "ReactNode (interactive app switcher such as <AppSwitcher compact /> rendered beside the brand link or brandMenu without nesting or aria-hidden)",
       "aside": "ReactNode",
       "asideLabel": "string",
       "homeHref": "string",
