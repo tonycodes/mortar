@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Badge,
   Button,
   Dropdown,
   EmptyState,
@@ -30,7 +31,7 @@ import {
   SortArrows,
   Star,
 } from "./icons.js";
-import { Kbd } from "./display.js";
+import { Avatar, Kbd } from "./display.js";
 import { SearchTrigger, useSearchShortcut } from "./docs.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
@@ -80,6 +81,12 @@ export interface AppShellProps {
   brandMenu?: AppShellBrandMenu;
   /** Account menu or other content pinned to the bottom of the sidebar. */
   footer?: ReactNode;
+  /**
+   * Standardised account row pinned to the bottom of the sidebar (avatar, name,
+   * subtitle, top-opening menu, optional status badge). Collapses cleanly to the
+   * avatar button when the sidebar is in the icon rail.
+   */
+  account?: AppShellAccount;
   navigation: NavigationItem[];
   /** Labelled groups of links under the main navigation. */
   sections?: NavigationSection[];
@@ -183,6 +190,27 @@ export interface AppShellBrandMenu {
   header?: ReactNode;
   items: DropdownItem[];
 }
+/** Account menu pinned to the bottom of AppShell's sidebar (account). */
+export interface AppShellAccount {
+  /** Person's display name, e.g. "Tony". */
+  name: string;
+  /** Secondary line under the name, e.g. organisation or role. */
+  subtitle?: string;
+  /** Avatar image URL; initials are shown when omitted. */
+  avatar?: string;
+  /** Online presence dot on the avatar. */
+  status?: "online" | "offline";
+  /** Accessible name for the account menu trigger (defaults to `${name} account menu`). */
+  menuLabel?: string;
+  /** Account menu items (e.g. Profile, Notifications, Sign out). */
+  items: DropdownItem[];
+  /** Optional status badge beside the account row; hidden in the collapsed icon rail. */
+  badge?: {
+    label: string;
+    tone?: Tone;
+    title?: string;
+  };
+}
 /** A labelled group of AppShell links, with what the panel sidebar shows for it. */
 export interface NavigationSection extends ItemGroup<NavigationItem> {
   /** Its icon, on the panel sidebar's rail. */
@@ -266,6 +294,7 @@ function SidebarContent({
   navigation,
   sections = [],
   footer,
+  account,
   label = "Primary",
   onNavigate,
   rail = false,
@@ -489,7 +518,46 @@ function SidebarContent({
         )}
       </nav>
       {toggle}
-      {footer && <div className="m-user">{footer}</div>}
+      {(account || footer) && (
+        <div className="m-user">
+          {account && (
+            <div className="m-sidebar-account">
+              <Dropdown
+                className="m-sidebar-account-trigger"
+                side="top"
+                align="start"
+                label={account.menuLabel ?? `${account.name} account menu`}
+                header={account.name}
+                items={account.items}
+                trigger={
+                  <>
+                    <Avatar
+                      name={account.name}
+                      src={account.avatar}
+                      size="sm"
+                      status={account.status}
+                      decorative
+                    />
+                    <span className="m-sidebar-account-meta">
+                      <strong>{account.name}</strong>
+                      {account.subtitle && <small>{account.subtitle}</small>}
+                    </span>
+                  </>
+                }
+              />
+              {account.badge && (
+                <span
+                  className="m-sidebar-account-badge"
+                  title={account.badge.title}
+                >
+                  <Badge tone={account.badge.tone}>{account.badge.label}</Badge>
+                </span>
+              )}
+            </div>
+          )}
+          {footer}
+        </div>
+      )}
     </>
   );
 }
@@ -760,6 +828,8 @@ export interface SidebarProps {
   sections?: ItemGroup<NavigationItem>[];
   /** Account menu or other content pinned to the bottom. */
   footer?: ReactNode;
+  /** Standardised account menu pinned to the bottom; collapses cleanly to the avatar. */
+  account?: AppShellAccount;
   /** Accessible name of the navigation landmark. */
   label?: string;
   className?: string;
@@ -784,6 +854,7 @@ export function AppShell({
   switcher,
   brandMenu,
   footer,
+  account,
   navigation,
   sections = [],
   search,
@@ -883,6 +954,7 @@ export function AppShell({
     navigation,
     sections,
     footer,
+    account,
     label,
   };
   // Escape hides the rail's labels until the pointer or focus moves on (WCAG 1.4.13).

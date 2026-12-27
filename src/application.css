@@ -230,6 +230,46 @@
     margin-top: auto;
     padding: 8px 0 2px;
     font-size: 13px;
+    min-width: 0;
+  }
+  .m-sidebar-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .m-sidebar-account-trigger {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: calc(var(--m-radius) * 1.25);
+    text-align: left;
+  }
+  .m-sidebar-account-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .m-sidebar-account-meta strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: var(--m-weight-semibold, 600);
+    color: var(--m-ink);
+  }
+  .m-sidebar-account-meta small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    color: var(--m-muted);
+  }
+  .m-sidebar-account-badge {
+    flex-shrink: 0;
   }
   /* A line across the sidebar above whatever ends it: the collapse button,
      or the footer when there is none. */
@@ -867,6 +907,25 @@
   }
   .m-sidebar[data-collapsed] .m-rail-toggle .m-nav-icon svg {
     rotate: 180deg;
+  }
+  .m-sidebar[data-collapsed] .m-user {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-account {
+    justify-content: center;
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-account-trigger {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 4px;
+    gap: 0;
+  }
+  .m-sidebar[data-collapsed] .m-sidebar-account-meta,
+  .m-sidebar[data-collapsed] .m-sidebar-account-badge {
+    display: none;
   }
   .m-sidebar[data-collapsed] .m-nav-count {
     position: absolute;
