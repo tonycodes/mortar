@@ -18,6 +18,32 @@
   .m-app-shell[data-banner] {
     grid-template-rows: auto minmax(0, 1fr);
   }
+  .m-app-shell[data-layout="inset"] {
+    background: var(--m-sunken);
+  }
+  .m-app-shell[data-layout="inset"] > .m-sidebar {
+    background: transparent;
+    border-right: none;
+    padding: 14px 10px 14px 12px;
+  }
+  .m-app-shell[data-layout="inset"] > .m-app-main {
+    margin: 10px 10px 10px 0;
+    border-radius: var(--m-radius-lg);
+    border: 1px solid var(--m-line);
+    background: var(--m-surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 20px);
+    min-height: calc(100dvh - 20px);
+  }
+  .m-app-shell[data-layout="inset"] > .m-app-main > .m-app-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--m-z-sticky);
+    min-height: 58px;
+    padding: 12px 24px;
+  }
   .m-app-banner {
     grid-column: 1 / -1;
     position: sticky;
@@ -889,6 +915,13 @@
     .m-app-shell,
     .m-app-shell[data-collapsed] {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .m-app-shell[data-layout="inset"] > .m-app-main {
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      min-height: 100vh;
+      min-height: 100dvh;
     }
     .m-sidebar {
       display: none;

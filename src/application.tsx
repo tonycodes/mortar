@@ -132,6 +132,13 @@ export interface AppShellProps {
    * one column. lg is `--m-page-width` (default 1280px). Not with `aside`.
    */
   width?: "md" | "lg" | "xl" | "full";
+  /**
+   * Shell framing: `default` puts the sidebar and main column flush with a
+   * dividing hairline; `inset` keeps the sidebar transparent on the ambient
+   * ground and floats the main column as a rounded inset card (and frosted
+   * glass panel under `surface="glass"`).
+   */
+  layout?: "default" | "inset";
   /** Adds a button at the bottom of the sidebar that collapses it to an icon rail. */
   collapsible?: boolean;
   /** Shows the sidebar as an icon rail (controlled); pair with onCollapsedChange. */
@@ -737,6 +744,7 @@ export function AppShell({
   aside,
   asideLabel = "Details",
   width = "full",
+  layout = "default",
   sidebar: sidebarMode = "list",
   railFooter,
   pins,
@@ -879,6 +887,7 @@ export function AppShell({
       ref={shellRef}
       {...componentRoot("AppShell")}
       className={cx("m-app-shell", className)}
+      data-layout={layout === "inset" ? "inset" : undefined}
       data-collapsed={collapsed || undefined}
       data-banner={banner ? "" : undefined}
       data-sidebar={panel ? "panel" : undefined}

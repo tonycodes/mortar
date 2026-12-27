@@ -100,17 +100,29 @@
   --m-glass-ambient:
     radial-gradient(
       900px 520px at 14% -8%,
-      rgb(99 102 241 / 0.14),
+      color-mix(
+        in srgb,
+        var(--m-brand-l-accent, rgb(99 102 241)) 16%,
+        transparent
+      ),
       transparent 62%
     ),
     radial-gradient(
       780px 480px at 88% 8%,
-      rgb(14 165 233 / 0.12),
+      color-mix(
+        in srgb,
+        var(--m-brand-l-accent, rgb(14 165 233)) 12%,
+        transparent
+      ),
       transparent 60%
     ),
     radial-gradient(
       700px 460px at 52% 96%,
-      rgb(168 85 247 / 0.08),
+      color-mix(
+        in srgb,
+        var(--m-brand-l-accent, rgb(168 85 247)) 8%,
+        transparent
+      ),
       transparent 62%
     );
   --m-glass-fill: rgb(255 255 255 / 0.68);
@@ -223,17 +235,29 @@
   --m-glass-ambient:
     radial-gradient(
       920px 520px at 14% -10%,
-      rgb(59 130 246 / 0.22),
+      color-mix(
+        in srgb,
+        var(--m-brand-d-accent, rgb(59 130 246)) 22%,
+        transparent
+      ),
       transparent 62%
     ),
     radial-gradient(
       820px 480px at 88% 6%,
-      rgb(139 92 246 / 0.18),
+      color-mix(
+        in srgb,
+        var(--m-brand-d-accent, rgb(139 92 246)) 16%,
+        transparent
+      ),
       transparent 60%
     ),
     radial-gradient(
       760px 480px at 50% 100%,
-      rgb(14 165 233 / 0.12),
+      color-mix(
+        in srgb,
+        var(--m-brand-d-accent, rgb(14 165 233)) 12%,
+        transparent
+      ),
       transparent 62%
     );
   --m-glass-fill: rgb(24 24 28 / 0.62);
@@ -339,17 +363,29 @@
     --m-glass-ambient:
       radial-gradient(
         920px 520px at 14% -10%,
-        rgb(59 130 246 / 0.22),
+        color-mix(
+          in srgb,
+          var(--m-brand-d-accent, rgb(59 130 246)) 22%,
+          transparent
+        ),
         transparent 62%
       ),
       radial-gradient(
         820px 480px at 88% 6%,
-        rgb(139 92 246 / 0.18),
+        color-mix(
+          in srgb,
+          var(--m-brand-d-accent, rgb(139 92 246)) 16%,
+          transparent
+        ),
         transparent 60%
       ),
       radial-gradient(
         760px 480px at 50% 100%,
-        rgb(14 165 233 / 0.12),
+        color-mix(
+          in srgb,
+          var(--m-brand-d-accent, rgb(14 165 233)) 12%,
+          transparent
+        ),
         transparent 62%
       );
     --m-glass-fill: rgb(24 24 28 / 0.62);
