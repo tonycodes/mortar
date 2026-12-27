@@ -25,14 +25,14 @@
       "asideLabel": "string",
       "homeHref": "string",
       "sections": "NavigationSection[] ({ label: string; items: NavigationItem[]; icon?: ReactNode (its icon on the panel sidebar's rail); description?: string (a line under its name in the panel); content?: ReactNode (after its links in the panel, such as a setup checklist) })",
-      "search": "{ label?: string; onOpen: () => void } (a search field under the brand that opens your search, also on Cmd/Ctrl+K; an icon in the rail and in the narrow-screen header)",
+      "search": "{ label?: string; onOpen: () => void; shortcut?: boolean } (a search field under the brand that opens your search, also on Cmd/Ctrl+K unless shortcut is false; an icon in the rail and in the narrow-screen header)",
       "callout": "ReactNode (between the search field and the links, such as a setup progress card; hidden in the rail)",
       "collapsibleSections": "boolean (group titles become buttons that show or hide their links; not in the rail or the narrow-screen drawer)",
       "collapsedSections": "string[] (labels of the collapsed groups, controlled; pair with onCollapsedSectionsChange)",
       "defaultCollapsedSections": "string[] (the groups collapsed at the start when collapsedSections is not set)",
       "onCollapsedSectionsChange": "(labels: string[]) => void (called with the collapsed groups' labels when a group title is pressed)",
       "footer": "ReactNode (account menu pinned to the bottom of the sidebar)",
-      "account": "{ name: string; subtitle?: string; avatar?: string; status?: \"online\" | \"offline\"; menuLabel?: string; items: DropdownItem[]; badge?: { label: string; tone?: Tone; title?: string } } (standardised account row pinned to the bottom of the sidebar; collapses cleanly to the avatar button in the icon rail)",
+      "account": "{ name: string; subtitle?: string; avatar?: string; status?: \"online\" | \"offline\"; menuLabel?: string; items: DropdownItem[]; appearance?: boolean; badge?: { label: string; tone?: Tone; title?: string } } (standardised account row pinned to the bottom of the sidebar; collapses cleanly to the avatar button in the icon rail; appearance adds Light/Dark/System choices)",
       "className": "string",
       "switcher": "ReactNode (a control under the brand, such as a workspace or location switcher; hidden in the icon rail)",
       "brandMenu": "{ label: string; header?: ReactNode; items: DropdownItem[] } (the brand row opens this menu instead of linking home, such as a list of locations; the rail still shows only the mark)",
@@ -63,7 +63,8 @@
       "mortar-button",
       "mortar-dropdown",
       "mortar-search-trigger",
-      "mortar-kbd"
+      "mortar-kbd",
+      "mortar-theme-provider"
     ]
   },
   "preview": {

@@ -2461,6 +2461,16 @@
     color: var(--m-muted);
     font-size: 12px;
   }
+  .m-menu-check {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--m-accent);
+  }
+  .m-menu-check svg {
+    width: 15px;
+    height: 15px;
+  }
   .m-menu-heading {
     padding: 8px 10px 4px;
     color: var(--m-muted);
@@ -3096,6 +3106,24 @@
       :is(.m-calendar [aria-current="date"], .m-radio-card:has(:checked)) {
       outline: 2px solid CanvasText;
       outline-offset: -2px;
+    }
+  }
+  @media (max-width: 760px) {
+    .m-button,
+    .m-segmented button {
+      min-height: 44px;
+    }
+    .m-field input,
+    .m-field textarea,
+    .m-field select,
+    .m-input,
+    .m-textarea,
+    .m-select {
+      min-height: 44px;
+      font-size: 16px;
+    }
+    .m-notice-actions {
+      flex-basis: 100%;
     }
   }
 }

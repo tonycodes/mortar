@@ -21,7 +21,7 @@
       "navigation": "NavigationItem[] ({ label; href; current?; count?; icon?; children?: NavigationItem[] }; a parent with children is a disclosure whose own href is its first link)",
       "sections": "{ label: string; items: NavigationItem[] }[]",
       "footer": "ReactNode",
-      "account": "{ name: string; subtitle?: string; avatar?: string; status?: \"online\" | \"offline\"; menuLabel?: string; items: DropdownItem[]; badge?: { label: string; tone?: Tone; title?: string } } (standardised account row pinned to the bottom of the sidebar; collapses cleanly to the avatar button in the icon rail)",
+      "account": "{ name: string; subtitle?: string; avatar?: string; status?: \"online\" | \"offline\"; menuLabel?: string; items: DropdownItem[]; appearance?: boolean; badge?: { label: string; tone?: Tone; title?: string } } (standardised account row pinned to the bottom of the sidebar; collapses cleanly to the avatar button in the icon rail; appearance adds Light/Dark/System choices)",
       "label": "string",
       "className": "string"
     },
@@ -33,7 +33,8 @@
       "mortar-badge",
       "mortar-dropdown",
       "mortar-kbd",
-      "mortar-search-trigger"
+      "mortar-search-trigger",
+      "mortar-theme-provider"
     ]
   },
   "preview": {

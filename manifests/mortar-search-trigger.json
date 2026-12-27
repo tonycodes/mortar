@@ -15,6 +15,7 @@
       "onOpen": "() => void",
       "label": "string",
       "icon": "ReactNode (decorative icon before the label, such as a magnifier)",
+      "shortcut": "boolean (bind Cmd/Ctrl+K automatically; default true)",
       "className": "string (layout only: margins or grid placement)"
     },
     "usage": "Import { SearchTrigger } from @tonycodes-ui/mortar. Compose with the public typed props.",
