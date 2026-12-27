@@ -243,6 +243,19 @@ function railItems(items: NavigationItem[]): NavigationItem[] {
       : item,
   );
 }
+function brandHref(
+  homeHref: string | undefined,
+  navigation: NavigationItem[],
+  sections: NavigationSection[] | undefined,
+): string {
+  return (
+    homeHref ||
+    navigation[0]?.href ||
+    sections?.find((s) => s.items.length > 0)?.items[0]?.href ||
+    "#"
+  );
+}
+
 function SidebarContent({
   brand,
   logo,
@@ -391,7 +404,7 @@ function SidebarContent({
         ) : (
           <KitLink
             className="m-workspace"
-            href={homeHref || navigation[0]?.href || "#"}
+            href={brandHref(homeHref, navigation, sections)}
           >
             <BrandMark logo={logo} />
             <span>
@@ -657,12 +670,7 @@ function PanelSidebar({
         {brand && (
           <KitLink
             className="m-section-brand"
-            href={
-              homeHref ||
-              navigation[0]?.href ||
-              sections[0]?.items[0]?.href ||
-              "#"
-            }
+            href={brandHref(homeHref, navigation, sections)}
             aria-label={brand}
           >
             <BrandMark logo={logo} />
@@ -1007,7 +1015,7 @@ export function AppShell({
           {brand && (
             <KitLink
               className="m-header-brand"
-              href={homeHref || navigation[0]?.href || "#"}
+              href={brandHref(homeHref, navigation, sections)}
               aria-label={brand}
             >
               <BrandMark logo={logo} />

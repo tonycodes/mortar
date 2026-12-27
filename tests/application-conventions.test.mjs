@@ -666,3 +666,17 @@ test("AppShell: label names the navigation landmark and menuLabel the menu butto
     /<button[^>]*m-menu-trigger[^>]*><span class="m-button-icon" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><span class="m-sr-only">Menu<\/span><\/button>/,
   );
 });
+
+test("AppShell brand links fall back to the first section item when navigation is empty", () => {
+  const markup = html(UI.AppShell, {
+    brand: "Pace SI",
+    navigation: [],
+    sections: [
+      { label: "Empty", items: [] },
+      { label: "Main", items: [{ label: "Overview", href: "/overview" }] },
+    ],
+    children: "x",
+  });
+  assert.match(markup, /<a class="m-workspace" href="\/overview"/);
+  assert.match(markup, /<a class="m-header-brand" href="\/overview"/);
+});
