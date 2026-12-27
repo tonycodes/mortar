@@ -80,6 +80,27 @@
   .m-workspace:hover {
     background: var(--m-sunken);
   }
+  .m-workspace-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .m-workspace-row > .m-workspace {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .m-workspace-switcher {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .m-sidebar[data-collapsed] .m-workspace-row {
+    justify-content: center;
+  }
+  .m-sidebar[data-collapsed] .m-workspace-row > .m-workspace {
+    display: none;
+  }
   /* brandMenu: the row opens a menu, marked by up/down chevrons. */
   .m-workspace-switch {
     display: inline-flex;
