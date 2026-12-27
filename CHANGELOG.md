@@ -6,6 +6,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Breaking
 
+- **Toasts close on their own.** `Toaster` now calls `onDismiss(id)` 5 seconds after a toast appears, so a toast that used to stay until dismissed will leave. Errors (`tone="danger"`) still stay. To keep another toast open, set `duration: Infinity` on its item, or set any number of milliseconds, on errors too. Hovering the stack or moving keyboard focus into it pauses every toast. `Toaster` also shows only the five newest toasts: older ones are held back, still counting down, and show again if there is room. An app that runs its own timers can keep them if they are shorter, or drop them to get the pause.
 - **Email components read new theme token names.** This affects you only if you spread an email theme and override a colour by hand, such as `{ ...emailTheme(brand), ink: "#222" }`: overrides of `ink`, `muted` and `line` no longer change the email, and `sunken` no longer changes the page behind the card. Pass the colour in the palette instead: `emailTheme(brand, { text: "#222" })`. The new names are `heading` and `text` (were `ink`), `mutedText` (`muted`), `border` (`line`) and `background` (`sunken`). The old names are still on the theme, with the same values. TypeScript code that builds an `EmailTheme` object by hand must add the new fields. Emails themed with `emailTheme(brand)` are unchanged.
 
 ### Added

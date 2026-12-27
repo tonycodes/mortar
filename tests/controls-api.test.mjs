@@ -1,7 +1,8 @@
 // API conventions and accessibility fixes for the foundation controls:
 // className on the root, data-tone, loading, announced errors and status
 // regions. Browser behaviour (focus, portals, live updates) is in
-// tests/browser/controls.spec.mjs.
+// tests/toaster.test.mjs and tests/interactions.test.mjs.
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToString } from "react-dom/server";
@@ -199,6 +200,20 @@ test("Toaster announces through persistent live regions, never a nested alert", 
   assert.match(
     markup,
     /<section data-m-component="Toaster" class="m-toaster" aria-label="Notifications" tabindex="-1">/,
+  );
+});
+
+test("a ToastItem takes an optional duration, and a lone Toast does not", async () => {
+  const types = await readFile(
+    new URL("../dist/feedback.d.ts", import.meta.url),
+    "utf8",
+  );
+  const item = types.match(/export interface ToastItem \{[\s\S]*?\n\}/)?.[0];
+  assert.match(item, /\bduration\?: number;/);
+  // Only Toaster runs timers, so Toast must not accept a duration it ignores.
+  assert.match(
+    types,
+    /function Toast\([\s\S]*?Omit<ToastItem, (?:"id" \| "duration"|"duration" \| "id")>/,
   );
 });
 

@@ -31,6 +31,7 @@ export function ExtendedCase({ name }: { name: string }) {
         title: "Deployed to production",
         description: "Build 4f2a91c is live.",
         tone: "success",
+        duration: Infinity,
       },
     ]);
   const scenario = new URLSearchParams(location.search).get("state");
