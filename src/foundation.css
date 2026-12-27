@@ -334,6 +334,7 @@
   [data-mortar-surface="glass"]
     :is(
       .m-docs-inset-frame,
+      .m-app-shell[data-layout="inset"] > .m-app-main,
       .m-docs-header,
       .m-sidebar,
       .m-navbar,
@@ -351,8 +352,45 @@
     backdrop-filter: var(--m-card-backdrop);
     -webkit-backdrop-filter: var(--m-card-backdrop);
   }
-  [data-mortar-surface="glass"] :is(.m-docs-rail, .m-docs-inset-bar) {
+  [data-mortar-surface="glass"]
+    :is(
+      .m-docs-rail,
+      .m-docs-inset-bar,
+      .m-app-shell[data-layout="inset"] > .m-sidebar
+    ) {
     background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  [data-mortar-surface="glass"]
+    .m-app-shell[data-layout="inset"]
+    > .m-app-main
+    > .m-app-header {
+    background: color-mix(in srgb, var(--m-glass-fill) 86%, transparent);
+    border-bottom-color: var(--m-glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  [data-mortar-surface="glass"]
+    .m-app-shell[data-layout="inset"]
+    > .m-sidebar
+    nav
+    a[aria-current="page"] {
+    background: var(--m-glass-fill);
+    color: var(--m-ink);
+    border: 1px solid var(--m-glass-border);
+    box-shadow: inset 0 1px 0 var(--m-glass-specular);
+  }
+  [data-mortar-surface="glass"]
+    .m-app-shell[data-layout="inset"]
+    > .m-sidebar
+    nav
+    a[aria-current="page"]
+    .m-nav-count:not([data-tone]) {
+    background: var(--m-sunken);
+    color: var(--m-ink);
   }
   [data-mortar-surface="glass"] .m-catalog-card-stage {
     background: var(--m-glass-well);
