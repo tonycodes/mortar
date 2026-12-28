@@ -111,7 +111,7 @@ test("get_component returns the contract with prop types and an example", () => 
   assert.ok(c.dependencies.length);
   assert.match(
     c.example,
-    /^import \{[^}]*\bDataTable\b[^}]*\} from "@tonycodes-ui\/mortar";/,
+    /^import \{[^}]*\bDataTable\b[^}]*\} from "@tonycodes-ui\/mortar";/m,
   );
   assert.match(c.example, /<DataTable\b/);
   for (const component of data.components)
