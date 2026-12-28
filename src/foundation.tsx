@@ -309,6 +309,9 @@ export function ThemeProvider({
     );
   return theme;
 }
+export function useOptionalTheme() {
+  return useContext(ThemeContext);
+}
 export function AppearanceControl({
   value,
   onChange,

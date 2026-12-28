@@ -378,8 +378,9 @@ function ownedKeyPress(target: EventTarget | null) {
  * another search on the page already took it. For SearchTrigger and the
  * search button in a Navbar.
  */
-export function useSearchShortcut(onOpen: () => void) {
+export function useSearchShortcut(onOpen: () => void, enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       if (
         !(e.metaKey || e.ctrlKey) ||
@@ -397,7 +398,7 @@ export function useSearchShortcut(onOpen: () => void) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onOpen]);
+  }, [onOpen, enabled]);
 }
 
 export function SearchTrigger({
@@ -405,12 +406,15 @@ export function SearchTrigger({
   onOpen,
   label = "Search docs",
   icon,
+  shortcut = true,
 }: {
   className?: string;
   onOpen: () => void;
   label?: string;
   /** Decorative icon before the label, such as a magnifier (AppShell's search field). */
   icon?: ReactNode;
+  /** Bind Cmd/Ctrl+K automatically (default true). Set false when the app owns the shortcut. */
+  shortcut?: boolean;
 }) {
   // The shortcut hint is platform-specific; it renders after mount so server
   // and client markup agree.
@@ -420,7 +424,7 @@ export function SearchTrigger({
       /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent),
     );
   }, []);
-  useSearchShortcut(onOpen);
+  useSearchShortcut(onOpen, shortcut);
   return (
     <button
       type="button"

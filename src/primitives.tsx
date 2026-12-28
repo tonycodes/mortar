@@ -25,7 +25,7 @@ import {
   MenuHeading,
   MenuSeparator,
 } from "@headlessui/react";
-import { ChevronDown, Close, More } from "./icons.js";
+import { Check, ChevronDown, Close, More } from "./icons.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import {
   DialogFrame,
@@ -986,6 +986,8 @@ export interface DropdownItem {
   description?: string;
   /** Items sharing a section are grouped under that heading, separated by a divider. */
   section?: string;
+  /** Mark the currently active choice (e.g. active organisation, filter, or appearance). */
+  current?: boolean;
   danger?: boolean;
   disabled?: boolean;
 }
@@ -1053,18 +1055,28 @@ export function Dropdown({
         ) : (
           item.label
         )}
+        {item.current && (
+          <span className="m-menu-check" aria-hidden="true">
+            <Check />
+          </span>
+        )}
       </>
     );
     return (
       <MenuItem key={item.label} disabled={item.disabled}>
         {item.href ? (
-          <KitLink href={item.href} className={item.danger ? "m-error" : ""}>
+          <KitLink
+            href={item.href}
+            className={item.danger ? "m-error" : ""}
+            aria-current={item.current ? "true" : undefined}
+          >
             {content}
           </KitLink>
         ) : (
           <button
             type="button"
             className={item.danger ? "m-error" : ""}
+            aria-current={item.current ? "true" : undefined}
             onClick={item.onSelect}
           >
             {content}

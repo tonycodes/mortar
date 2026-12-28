@@ -32,6 +32,7 @@ import {
   Star,
 } from "./icons.js";
 import { Avatar, Kbd } from "./display.js";
+import { useOptionalTheme, type Appearance } from "./foundation.js";
 import { SearchTrigger, useSearchShortcut } from "./docs.js";
 import { Sparkline } from "./sparkline.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
@@ -204,6 +205,8 @@ export interface AppShellAccount {
   menuLabel?: string;
   /** Account menu items (e.g. Profile, Notifications, Sign out). */
   items: DropdownItem[];
+  /** Include a Light / Dark / System appearance section inside the account menu (requires ThemeProvider). */
+  appearance?: boolean;
   /** Optional status badge beside the account row; hidden in the collapsed icon rail. */
   badge?: {
     label: string;
@@ -248,6 +251,8 @@ export interface AppShellSearch {
   label?: string;
   /** Opens your search, such as a CommandPalette. */
   onOpen: () => void;
+  /** Bind Cmd/Ctrl+K automatically (default true). Set false when the app owns the shortcut. */
+  shortcut?: boolean;
 }
 /** AppShell's tab bar: the links along the bottom of a narrow screen. */
 export interface AppShellTabBar {
@@ -326,6 +331,7 @@ function SidebarContent({
   brandMenu?: AppShellBrandMenu;
 }) {
   const [query, setQuery] = useState("");
+  const theme = useOptionalTheme();
   const filterRef = useRef<HTMLInputElement>(null);
   const typed = filter && !rail ? query.trim().toLowerCase() : "";
   const matches = (item: NavigationItem) =>
@@ -468,7 +474,9 @@ function SidebarContent({
             <Kbd keys={["/"]} />
           </label>
           {/* The filter takes the search field's place; Cmd/Ctrl+K still opens the search. */}
-          {search && <SearchShortcut onOpen={search.onOpen} />}
+          {search && (
+            <SearchShortcut onOpen={search.onOpen} shortcut={search.shortcut} />
+          )}
         </>
       ) : (
         search && (
@@ -477,6 +485,7 @@ function SidebarContent({
             label={search.label ?? "Search"}
             icon={<SearchGlyph />}
             onOpen={search.onOpen}
+            shortcut={search.shortcut}
           />
         )
       )}
@@ -528,7 +537,21 @@ function SidebarContent({
                 align="start"
                 label={account.menuLabel ?? `${account.name} account menu`}
                 header={account.name}
-                items={account.items}
+                items={
+                  account.appearance && theme
+                    ? [
+                        ...account.items,
+                        ...(["light", "dark", "system"] as const).map(
+                          (option: Appearance) => ({
+                            label: option[0].toUpperCase() + option.slice(1),
+                            section: "Appearance",
+                            current: theme.appearance === option,
+                            onSelect: () => theme.setAppearance(option),
+                          }),
+                        ),
+                      ]
+                    : account.items
+                }
                 trigger={
                   <>
                     <Avatar
@@ -562,8 +585,14 @@ function SidebarContent({
   );
 }
 /** Cmd/Ctrl+K opens the search, without a field of its own (AppShell filter). */
-function SearchShortcut({ onOpen }: { onOpen: () => void }) {
-  useSearchShortcut(onOpen);
+function SearchShortcut({
+  onOpen,
+  shortcut = true,
+}: {
+  onOpen: () => void;
+  shortcut?: boolean;
+}) {
+  useSearchShortcut(onOpen, shortcut);
   return null;
 }
 
@@ -1321,6 +1350,8 @@ export interface NavbarSearch {
   label?: string;
   /** Opens your search, such as a CommandPalette. */
   onOpen: () => void;
+  /** Bind Cmd/Ctrl+K automatically (default true). Set false when the app owns the shortcut. */
+  shortcut?: boolean;
   /**
    * icon (default): a magnifier button before the actions. bar: a wide field
    * between the links and the actions, as in a command bar.
@@ -1340,7 +1371,7 @@ function NavbarSearchButton({
   search: NavbarSearch;
   className?: string;
 }) {
-  useSearchShortcut(search.onOpen);
+  useSearchShortcut(search.onOpen, search.shortcut ?? true);
   return (
     <Button
       variant="ghost"
@@ -1476,6 +1507,7 @@ export function Navbar({
           label={search.label ?? "Search"}
           icon={<SearchGlyph />}
           onOpen={search.onOpen}
+          shortcut={search.shortcut}
         />
       )}
       {/* Outside the actions, which narrow screens fold into the menu: the
