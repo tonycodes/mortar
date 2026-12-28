@@ -1507,6 +1507,7 @@ export function Navbar({
           label={search.label ?? "Search"}
           icon={<SearchGlyph />}
           onOpen={search.onOpen}
+          shortcut={search.shortcut}
         />
       )}
       {/* Outside the actions, which narrow screens fold into the menu: the

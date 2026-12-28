@@ -3114,12 +3114,14 @@
       min-height: 44px;
     }
     .m-field input,
-    .m-field textarea,
     .m-field select,
     .m-input,
-    .m-textarea,
     .m-select {
       min-height: 44px;
+      font-size: 16px;
+    }
+    .m-field textarea,
+    .m-textarea {
       font-size: 16px;
     }
     .m-notice-actions {
