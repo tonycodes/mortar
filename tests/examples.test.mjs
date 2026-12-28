@@ -31,13 +31,28 @@ test("examples import only public exports and never show the fixtures' UI namesp
     ];
     if (!lines.length) problems.push(`${c.export}: no import line`);
     for (const [, , specifier] of lines)
-      if (!(specifier in COMPONENT_ENTRIES))
+      if (specifier !== "react" && !(specifier in COMPONENT_ENTRIES))
         problems.push(`${c.export}: imports ${specifier}`);
     const own = lines.find(([, , specifier]) => specifier === c.package);
     if (lines.length && !own?.[1].split(", ").includes(c.export))
       problems.push(`${c.export}: does not import itself`);
   }
   assert.deepEqual(problems, []);
+});
+
+test("stateful examples declare their own useState bindings", () => {
+  const missing = [];
+  for (const c of components) {
+    const code = examples[c.export];
+    const setters = new Set(code.match(/\bset[A-Z][a-zA-Z0-9]*\b/g) || []);
+    for (const setter of setters) {
+      const declared = new RegExp(`\\[\\s*\\w+\\s*,\\s*${setter}\\s*\\]`).test(
+        code,
+      );
+      if (!declared) missing.push(`${c.export}: ${setter}`);
+    }
+  }
+  assert.deepEqual(missing, []);
 });
 
 test("extraction handles nested parentheses, fall-through cases and local variables", () => {

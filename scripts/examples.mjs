@@ -83,7 +83,7 @@ export function previewTarget(previewText, previewFile = "Preview.tsx") {
 
 /** Find `const <id> = …` visible from `from`, walking outwards through enclosing blocks. */
 function resolveLocal(id, from) {
-  for (let scope = from.parent; scope; scope = scope.parent) {
+  for (let scope = from; scope; scope = scope.parent) {
     if (!ts.isBlock(scope) && !ts.isSourceFile(scope)) continue;
     for (const statement of scope.statements) {
       if (!ts.isVariableStatement(statement)) continue;
@@ -235,9 +235,48 @@ const hosted = {
   },
 };
 
+/** Collect `const [getter, setter] = useState(...)` declarations visible from `from`. */
+function collectStateDeclarations(tree, from) {
+  const found = [];
+  const seen = new Set();
+  for (let scope = from; scope; scope = scope.parent) {
+    if (!ts.isBlock(scope) && !ts.isSourceFile(scope)) continue;
+    for (const statement of scope.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (
+          !ts.isArrayBindingPattern(declaration.name) ||
+          declaration.name.elements.length < 1 ||
+          !declaration.initializer ||
+          !ts.isCallExpression(declaration.initializer)
+        )
+          continue;
+        const callee = declaration.initializer.expression.getText(tree);
+        if (callee !== "useState" && callee !== "React.useState") continue;
+        const names = declaration.name.elements
+          .map((el) =>
+            ts.isBindingElement(el) && ts.isIdentifier(el.name)
+              ? el.name.text
+              : null,
+          )
+          .filter(Boolean);
+        if (!names.length || seen.has(names[0])) continue;
+        seen.add(names[0]);
+        found.push({
+          names,
+          text: `const ${declaration.getText(tree)};`,
+        });
+      }
+    }
+  }
+  return found;
+}
+
 /**
  * The Code view text for one component: public imports plus the JSX its
- * fixture case renders, with the fixtures' `UI.` namespace removed.
+ * fixture case renders, with the fixtures' `UI.` namespace removed. When the
+ * snippet references local `useState` bindings from its fixture, those state
+ * declarations are included so the example is self-contained and runnable.
  */
 export function exampleCode(
   name,
@@ -270,7 +309,34 @@ export function exampleCode(
     );
   for (const space of spaces.keys())
     body = body.replace(new RegExp(`\\b${space}\\.`, "g"), "");
-  return [...lines, "", body].join("\n");
+  const exprBody = body.replace(/\b[a-zA-Z_$][\w$]*\s*=(?!=)/g, "");
+  const stateDecls = collectStateDeclarations(tree, found.scope)
+    .filter((d) =>
+      d.names.some((id) => new RegExp(`\\b${id}\\b`).test(exprBody)),
+    )
+    .map((d) => {
+      let text = d.text;
+      for (const space of spaces.keys())
+        text = text.replace(new RegExp(`\\b${space}\\.`, "g"), "");
+      return { ...d, text };
+    });
+  if (!stateDecls.length) return [...lines, "", body].join("\n");
+  const indentedBody = body
+    .split("\n")
+    .map((l) => (l ? `    ${l}` : l))
+    .join("\n");
+  return [
+    'import { useState } from "react";',
+    ...lines,
+    "",
+    "export function Example() {",
+    ...stateDecls.map((d) => `  ${d.text}`),
+    "",
+    "  return (",
+    indentedBody,
+    "  );",
+    "}",
+  ].join("\n");
 }
 
 /** Code view text for every catalogue component, keyed by export name. */
