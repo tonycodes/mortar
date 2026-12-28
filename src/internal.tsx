@@ -329,6 +329,14 @@ export function rovingIndex(key: string, index: number, count: number) {
   return null;
 }
 
+/** Arrow keys follow reading direction: in right-to-left text ArrowLeft moves forward. */
+export function logicalKey(key: string, element: Element) {
+  if (getComputedStyle(element).direction !== "rtl") return key;
+  if (key === "ArrowLeft") return "ArrowRight";
+  if (key === "ArrowRight") return "ArrowLeft";
+  return key;
+}
+
 /** Colour swatch whose label is announced in place of the colour. */
 export function Swatch({ color, label }: { color?: string; label: ReactNode }) {
   return (

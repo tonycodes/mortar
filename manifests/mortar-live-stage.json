@@ -20,9 +20,9 @@
       "id": "string",
       "className": "string"
     },
-    "usage": "Import { LiveStage } from @tonycodes-ui/mortar. Pass a list of stages with code and captions; set intervalMs={0} to disable automatic cycling.",
+    "usage": "Import { LiveStage } from @tonycodes-ui/mortar. Pass a list of stages with code and captions; set intervalMs={0} to disable automatic cycling, which also removes the pause button.",
     "avoid": "Do not remove the fixed height when pairing beside an auth form, as varying stage lengths would cause layout shift.",
-    "accessibility": "Stage buttons expose role=\"tab\" and aria-selected inside a labelled tablist.",
+    "accessibility": "Stage buttons expose role=\"tab\" and aria-selected inside a labelled tablist and control one labelled tabpanel; Left and Right arrows, Home and End move between them. Automatic cycling has a pause button, waits while the pointer or focus is inside, and is off under reduced motion.",
     "dependencies": ["mortar-badge"]
   },
   "preview": {

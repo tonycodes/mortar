@@ -175,6 +175,11 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **AppSwitcher, EcosystemSection and CatalogGallery links use your router.** They now follow ThemeProvider `navigate` like every other kit link, instead of reloading the page. EcosystemSection links open in the same tab; they used to open a new one. Decorative arrows in its links are hidden from assistive technology.
+- **AppSwitcher works from the keyboard and keeps its theme.** Focus moves into the menu when it opens, and arrow keys, Home and End move between apps. Tab closes it. Inside a ThemeProvider `scope="container"` the menu keeps the container's brand, and it stacks with the other popovers (`--m-z-popover`).
+- **LiveStage can be paused.** Automatic cycling has a pause button, waits while the pointer or focus is inside or the card is out of view, and stays off under reduced motion. Its tabs control a labelled panel and follow the arrow keys, Home and End.
+- **StatusStepper keeps focus.** Confirm and Cancel return focus to the step instead of dropping it to the page body, and the alert region stays mounted.
+- **A provider nested in `surface="glass"` no longer keeps the blur.** `bordered`, `raised` and `flat` now reset `--m-card-backdrop`.
 - **ThemeProvider `portal="contained"`: menus and flyouts opened a second time stay inside the container.** Headless UI removes a portal target once its last portal closes, and the next portal appended Mortar's overlay host to `<body>`, outside the container and its scoped styles, so a menu opened again rendered unstyled. The host now keeps a permanent hidden child, so it never empties. Its markup gains `<span hidden>`.
 - **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.
 - **AppShell `sidebar="panel"`: an icon logo on the rail sits at 16px**, centred in its 32px tile, as in the other brand spots. It used to stretch to the tile's edges, where the rounded corners clipped it.

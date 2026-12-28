@@ -29,7 +29,7 @@ Mortar is an MIT React 19 + Tailwind 4 UI kit. Its agent tooling ships in the pa
 
 ## Contributing to the kit
 
-If a shared pattern is missing or a component is wrong, fix it centrally instead of working around it in the app. Search the catalogue first. Contribute through a GitHub pull request at https://github.com/tonycodes/mortar: read AGENTS.md, CONTRIBUTING.md, DESIGN.md and TESTING.md (`get_guide contributing`, `design`, `testing`), run `npm run check`, `npm run test:browser` and `npm run test:visual`, and attach visual evidence. Maintainer review and CI decide what merges and what is released. Agents never approve, merge, publish or bump the version of their own contributions.
+If a shared pattern is missing or a component is wrong, fix it centrally instead of working around it in the app. Search the catalogue first. Contribute through a GitHub pull request at https://github.com/tonycodes/mortar: read AGENTS.md, CONTRIBUTING.md, DESIGN.md and TESTING.md (`get_guide contributing`, `design`, `testing`), run `npm run check` (and `npm run test:fast` while iterating), and attach visual evidence. Maintainer review and CI decide what merges and what is released. Agents never approve, merge, publish or bump the version of their own contributions.
 
 ## Completion
 
