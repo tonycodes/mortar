@@ -27,7 +27,7 @@
     },
     "usage": "Import { EcosystemSection } from @tonycodes-ui/mortar. Supply `items` and an optional `flow` array to showcase related products in a suite.",
     "avoid": "Do not hard-code heading levels inside cards; item headings derive from headingLevel.",
-    "accessibility": "Section is named by its heading via aria-labelledby; arrows in the flow ribbon are aria-hidden.",
+    "accessibility": "Section is named by its heading via aria-labelledby; decorative arrows are aria-hidden. Links open in the same tab and follow the ThemeProvider navigate adapter.",
     "dependencies": []
   },
   "preview": {

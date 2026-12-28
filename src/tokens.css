@@ -665,6 +665,7 @@
   --m-card-fill: initial;
   --m-inv-card-fill: initial;
   --m-card-shadow: initial;
+  --m-card-backdrop: initial;
 }
 [data-mortar-surface="raised"] {
   --m-card-border: initial;
@@ -672,12 +673,14 @@
   --m-inv-card-fill: initial;
   --m-card-shadow:
     0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  --m-card-backdrop: initial;
 }
 [data-mortar-surface="flat"] {
   --m-card-border: 1px solid transparent;
   --m-card-fill: var(--m-sunken);
   --m-inv-card-fill: var(--m-inv-sunken);
   --m-card-shadow: initial;
+  --m-card-backdrop: initial;
 }
 [data-mortar-surface="glass"] {
   --m-card-border: 1px solid var(--m-glass-border);

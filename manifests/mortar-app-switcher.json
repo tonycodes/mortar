@@ -22,9 +22,9 @@
       "id": "string",
       "className": "string"
     },
-    "usage": "Import { AppSwitcher } from @tonycodes-ui/mortar. Pass the product list in `apps` and the current product id in `activeId`. The menu portals to document.body with position:fixed so nested backdrop-filter and overflow:hidden containers never clip or bleed through.",
+    "usage": "Import { AppSwitcher } from @tonycodes-ui/mortar. Pass the product list in `apps` and the current product id in `activeId`. The menu portals out of the page with position:fixed, keeping a container-scoped theme, so nested backdrop-filter and overflow:hidden containers never clip or bleed through.",
     "avoid": "Do not add a chevron arrow beside the logo trigger; rely on the tooltip and aria-haspopup.",
-    "accessibility": "Trigger exposes aria-haspopup=\"menu\", aria-expanded and aria-controls; Escape closes the menu and returns focus to the trigger.",
+    "accessibility": "Trigger exposes aria-haspopup=\"menu\", aria-expanded and aria-controls. Focus moves to the current app when the menu opens; Up and Down arrows, Home and End move between apps. Escape and Tab close the menu and return focus to the trigger.",
     "dependencies": []
   },
   "preview": {

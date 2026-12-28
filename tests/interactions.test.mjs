@@ -18,7 +18,9 @@ globalThis.document = bootWindow.document;
 const {
   AppSwitcher,
   Button,
+  CatalogGallery,
   DocsShell,
+  EcosystemSection,
   LiveStage,
   MagicLinkForm,
   StatusStepper,
@@ -135,6 +137,178 @@ describe("fast happy-dom interactive contracts", () => {
     });
     assert.equal(tabs[1].getAttribute("aria-selected"), "true");
     assert.ok(host.textContent.includes("second-code"));
+  });
+
+  const press = (target, key) =>
+    act(() => {
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
+    });
+
+  it("AppSwitcher moves focus into the menu, roves with arrow keys and closes on Tab", () => {
+    const apps = [
+      { id: "a", name: "Alpha", href: "/a" },
+      { id: "b", name: "Beta", href: "/b" },
+      { id: "c", name: "Gamma", href: "/c" },
+    ];
+    act(() => {
+      root.render(createElement(AppSwitcher, { apps, activeId: "b" }));
+    });
+    const trigger = host.querySelector("button[aria-haspopup='menu']");
+    act(() => trigger.click());
+    const focused = () => document.activeElement?.getAttribute("href");
+    assert.equal(focused(), "/b", "the current app takes focus");
+    press(document.activeElement, "ArrowDown");
+    assert.equal(focused(), "/c");
+    press(document.activeElement, "ArrowDown");
+    assert.equal(focused(), "/a", "wraps to the first");
+    press(document.activeElement, "ArrowUp");
+    assert.equal(focused(), "/c", "wraps to the last");
+    press(document.activeElement, "Home");
+    assert.equal(focused(), "/a");
+    press(document.activeElement, "End");
+    assert.equal(focused(), "/c");
+    press(document.activeElement, "Tab");
+    assert.equal(document.querySelector(".m-app-switcher-menu"), null);
+    assert.ok(document.activeElement === trigger);
+  });
+
+  it("suite links follow the navigate adapter, and the AppSwitcher menu keeps a container's brand", () => {
+    const visited = [];
+    act(() => {
+      root.render(
+        createElement(
+          ThemeProvider,
+          {
+            scope: "container",
+            brand: "green",
+            navigate: (href) => void visited.push(href),
+          },
+          createElement(AppSwitcher, {
+            apps: [
+              { id: "a", name: "Alpha", href: "/a" },
+              { id: "b", name: "Beta", href: "/b" },
+            ],
+            activeId: "a",
+          }),
+          createElement(EcosystemSection, {
+            title: "Suite",
+            items: [{ id: "e", name: "Echo", summary: "S", href: "/eco" }],
+          }),
+          createElement(CatalogGallery, {
+            items: [{ id: "c", title: "Card", href: "/cat" }],
+          }),
+        ),
+      );
+    });
+    act(() => host.querySelector("a.m-ecosystem-link").click());
+    act(() => host.querySelector("a.m-catalog-card-foot").click());
+    act(() => host.querySelector(".m-app-switcher-trigger").click());
+    const menu = document.querySelector(".m-app-switcher-menu");
+    assert.equal(
+      menu.closest("[data-mortar-brand]")?.getAttribute("data-mortar-brand"),
+      "green",
+    );
+    assert.equal(document.activeElement?.getAttribute("href"), "/a");
+    act(() => menu.querySelector("a[href='/b']").click());
+    assert.deepEqual(visited, ["/eco", "/cat", "/b"]);
+    assert.equal(document.querySelector(".m-app-switcher-menu"), null);
+  });
+
+  const stages = [
+    { id: "s1", label: "One", code: "first" },
+    { id: "s2", label: "Two", code: "second" },
+  ];
+  const selectedTab = () =>
+    host.querySelector("[role='tab'][aria-selected='true']").textContent;
+  const wait = (ms) =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ms));
+    });
+
+  it("LiveStage cycles until paused", async () => {
+    act(() => {
+      root.render(
+        createElement(LiveStage, { title: "Demo", intervalMs: 200, stages }),
+      );
+    });
+    await wait(300);
+    assert.equal(selectedTab(), "Two");
+    const toggle = host.querySelector(".m-live-stage-toggle");
+    assert.equal(toggle.textContent, "Pause stages");
+    act(() => toggle.click());
+    assert.equal(toggle.textContent, "Play stages");
+    const at = selectedTab();
+    await wait(450);
+    assert.equal(selectedTab(), at);
+  });
+
+  it("LiveStage does not cycle under reduced motion", async () => {
+    win.matchMedia = (media) => ({
+      media,
+      matches: media.includes("reduce"),
+      addEventListener() {},
+      removeEventListener() {},
+    });
+    act(() => {
+      root.render(
+        createElement(LiveStage, { title: "Demo", intervalMs: 40, stages }),
+      );
+    });
+    await wait(150);
+    assert.equal(selectedTab(), "One");
+    assert.equal(host.querySelector(".m-live-stage-toggle"), null);
+  });
+
+  it("LiveStage tabs control a labelled panel and follow arrow keys", () => {
+    act(() => {
+      root.render(
+        createElement(LiveStage, { title: "Demo", intervalMs: 0, stages }),
+      );
+    });
+    const tabs = [...host.querySelectorAll("[role='tab']")];
+    const panel = host.querySelector("[role='tabpanel']");
+    assert.equal(tabs[0].getAttribute("aria-controls"), panel.id);
+    assert.equal(panel.getAttribute("aria-labelledby"), tabs[0].id);
+    assert.deepEqual(
+      tabs.map((tab) => tab.tabIndex),
+      [0, -1],
+    );
+    act(() => tabs[0].focus());
+    press(tabs[0], "ArrowRight");
+    assert.equal(selectedTab(), "Two");
+    assert.ok(document.activeElement === tabs[1]);
+    assert.equal(panel.getAttribute("aria-labelledby"), tabs[1].id);
+  });
+
+  it("StatusStepper keeps its alert mounted and returns focus to the step", () => {
+    act(() => {
+      root.render(
+        createElement(StatusStepper, {
+          steps: [
+            { id: "a", label: "Todo" },
+            { id: "b", label: "Done" },
+          ],
+          currentId: "a",
+          onChange: () => {},
+        }),
+      );
+    });
+    const alert = host.querySelector("[role='alert']");
+    assert.equal(alert.childNodes.length, 0, "mounted and empty");
+    const step = host.querySelectorAll(".m-status-step")[1];
+    for (const name of ["Cancel", "Confirm"]) {
+      act(() => step.click());
+      assert.ok(host.querySelector("[role='alert']") === alert);
+      const button = [...alert.querySelectorAll("button")].find(
+        (b) => b.textContent.trim() === name,
+      );
+      act(() => button.focus());
+      act(() => button.click());
+      assert.ok(document.activeElement === step, name);
+      assert.equal(alert.childNodes.length, 0);
+    }
   });
 
   it("MagicLinkForm submits email and announces status in role=status", async () => {

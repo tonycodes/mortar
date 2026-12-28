@@ -497,8 +497,9 @@ test("every surface preset declares each card token, and inverse bands switch th
     "m-card-fill",
     "m-inv-card-fill",
     "m-card-shadow",
+    "m-card-backdrop",
   ];
-  for (const surface of ["bordered", "raised", "flat"]) {
+  for (const surface of ["bordered", "raised", "flat", "glass"]) {
     const body = customProperties(
       selectorBody(css, `[data-mortar-surface="${surface}"]`),
     );

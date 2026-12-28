@@ -13,12 +13,20 @@ import {
   useId,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
+import { Portal } from "@headlessui/react";
 import { Badge, Button } from "./primitives.js";
-import { createPortal } from "react-dom";
 import { headingTag, type HeadingLevel } from "./heading.js";
-import { componentRoot, cx } from "./internal.js";
+import {
+  componentRoot,
+  cx,
+  logicalKey,
+  rovingIndex,
+  usePlayback,
+} from "./internal.js";
+import { KitLink } from "./navigation.js";
 
 export interface AppSwitcherItem {
   id: string;
@@ -54,9 +62,11 @@ export interface AppSwitcherProps {
 }
 
 /**
- * Product switcher popover portaled to `document.body` (`position: fixed`) so
+ * Product switcher menu portaled out of the page (`position: fixed`) so
  * `backdrop-filter` blurs page content cleanly and `overflow: hidden` parents
- * never clip the menu. Trigger uses a tooltip only (no chevron arrow).
+ * never clip it. It keeps the theme of a container-scoped ThemeProvider. Focus
+ * moves into the menu when it opens; arrow keys, Home and End move between
+ * apps. Trigger uses a tooltip only (no chevron arrow).
  */
 export function AppSwitcher({
   apps,
@@ -72,7 +82,7 @@ export function AppSwitcher({
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 64, left: 16 });
   const btnRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<HTMLDivElement | null>(null);
   const menuId = useId();
 
   const activeApp = apps.find((a) => a.id === activeId) ?? apps[0];
@@ -92,7 +102,7 @@ export function AppSwitcher({
     const onDocClick = (e: MouseEvent) => {
       if (
         btnRef.current?.contains(e.target as Node) ||
-        menuRef.current?.contains(e.target as Node)
+        menu?.contains(e.target as Node)
       ) {
         return;
       }
@@ -114,7 +124,45 @@ export function AppSwitcher({
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, updatePos]);
+  }, [open, menu, updatePos]);
+
+  // Focus the current app, or the first, once the menu is in the document. A
+  // container-scoped portal mounts after `open` and attaches its host in an
+  // effect, so this waits for the mounted menu rather than for `open`.
+  useEffect(() => {
+    (
+      menu?.querySelector<HTMLElement>('[aria-current="page"]') ??
+      menu?.querySelector<HTMLElement>('[role="menuitem"]')
+    )?.focus({ preventScroll: true });
+  }, [menu]);
+
+  const onMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Tab") {
+      // Leave from the trigger, so Tab continues from its place in the page.
+      btnRef.current?.focus();
+      setOpen(false);
+      return;
+    }
+    const entries = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    );
+    const at = entries.indexOf(
+      (e.target as Element).closest<HTMLElement>('[role="menuitem"]')!,
+    );
+    const next =
+      e.key === "ArrowDown"
+        ? (at + 1) % entries.length
+        : e.key === "ArrowUp"
+          ? (Math.max(at, 0) - 1 + entries.length) % entries.length
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? entries.length - 1
+              : null;
+    if (next === null) return;
+    e.preventDefault();
+    entries[next]?.focus();
+  };
 
   if (!activeApp) return null;
 
@@ -153,30 +201,33 @@ export function AppSwitcher({
         )}
       </button>
 
-      {open &&
-        typeof document !== "undefined" &&
-        createPortal(
+      {open && (
+        <Portal>
           <div
-            ref={menuRef}
+            ref={setMenu}
             id={menuId}
             className="m-app-switcher-menu"
             role="menu"
+            aria-label={heading || tooltip}
+            onKeyDown={onMenuKeyDown}
             style={{ top: pos.top, left: pos.left }}
           >
             {heading && <div className="m-app-switcher-head">{heading}</div>}
             {apps.map((app) => {
               const current = app.id === activeId;
               return (
-                <a
+                <KitLink
                   key={app.id}
                   className="m-app-switcher-item"
                   role="menuitem"
+                  tabIndex={-1}
                   href={app.href}
                   aria-current={current ? "page" : undefined}
                   onClick={(e) => {
+                    setOpen(false);
                     if (current && onSelectCurrent) {
                       e.preventDefault();
-                      setOpen(false);
+                      btnRef.current?.focus();
                       onSelectCurrent();
                     }
                   }}
@@ -203,12 +254,12 @@ export function AppSwitcher({
                       </span>
                     )}
                   </span>
-                </a>
+                </KitLink>
               );
             })}
-          </div>,
-          document.body,
-        )}
+          </div>
+        </Portal>
+      )}
     </span>
   );
 }
@@ -354,17 +405,18 @@ export function EcosystemSection({
                     className="m-ecosystem-link"
                     onClick={onActiveAction}
                   >
-                    {activeActionLabel ?? `Open ${item.name} →`}
+                    {activeActionLabel ?? (
+                      <>
+                        Open {item.name}
+                        <span aria-hidden="true"> →</span>
+                      </>
+                    )}
                   </button>
                 ) : item.href ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="m-ecosystem-link"
-                  >
-                    Visit {item.domain ?? item.name} ↗
-                  </a>
+                  <KitLink href={item.href} className="m-ecosystem-link">
+                    Visit {item.domain ?? item.name}
+                    <span aria-hidden="true"> ↗</span>
+                  </KitLink>
                 ) : null}
               </div>
             </article>
@@ -398,7 +450,9 @@ export interface LiveStageProps {
 
 /**
  * Fixed-height animated workflow/demo card that cycles through stages with
- * zero layout shift and interactive tab selection.
+ * zero layout shift and interactive tab selection. Cycling has a pause button,
+ * waits while the pointer or focus is inside or the card is out of view, and
+ * stays off when the user prefers reduced motion.
  */
 export function LiveStage({
   title,
@@ -409,25 +463,42 @@ export function LiveStage({
   id,
   className,
 }: LiveStageProps) {
-  const [index, setIndex] = useState(0);
-  const active = stages[index] ?? stages[0];
+  const ref = useRef<HTMLDivElement>(null);
+  const base = useId();
+  const [selected, setSelected] = useState(0);
+  const [held, setHeld] = useState(false);
+  const index = selected < stages.length ? selected : 0;
+  const active = stages[index];
+  const cycles = intervalMs > 0 && stages.length > 1;
+  const { reason, reduced, userPaused, toggle } = usePlayback(ref, {
+    enabled: cycles,
+  });
+  const playing = cycles && !reason && !held;
 
   useEffect(() => {
-    if (!intervalMs || stages.length <= 1) return;
+    if (!playing) return;
     const timer = window.setInterval(() => {
-      setIndex((i) => (i + 1) % stages.length);
+      setSelected((i) => (i + 1) % stages.length);
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [intervalMs, stages.length]);
+  }, [playing, intervalMs, stages.length]);
 
   if (!active) return null;
 
   return (
     <div
+      ref={ref}
       id={id}
       {...componentRoot("LiveStage")}
       className={cx("m-live-stage", className)}
       style={{ height: `${height}px` }}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          setHeld(false);
+      }}
     >
       <div className="m-live-stage-head">
         <span className="m-live-stage-title">
@@ -435,24 +506,57 @@ export function LiveStage({
           {title}
         </span>
         {subtitle && <code className="m-live-stage-sub">{subtitle}</code>}
+        {cycles && !reduced && (
+          <button
+            type="button"
+            className="m-live-stage-toggle"
+            onClick={toggle}
+          >
+            {userPaused ? "Play stages" : "Pause stages"}
+          </button>
+        )}
       </div>
 
-      <div className="m-live-stage-tabs" role="tablist" aria-label={title}>
+      <div
+        className="m-live-stage-tabs"
+        role="tablist"
+        aria-label={title}
+        onKeyDown={(e) => {
+          const next = rovingIndex(
+            logicalKey(e.key, e.currentTarget),
+            index,
+            stages.length,
+          );
+          if (next === null) return;
+          e.preventDefault();
+          setSelected(next);
+          (e.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+        }}
+      >
         {stages.map((s, i) => (
           <button
             key={s.id}
+            id={`${base}-${s.id}-tab`}
             type="button"
             role="tab"
             className="m-live-stage-tab"
             aria-selected={i === index}
-            onClick={() => setIndex(i)}
+            aria-controls={`${base}-panel`}
+            tabIndex={i === index ? 0 : -1}
+            onClick={() => setSelected(i)}
           >
             {s.label}
           </button>
         ))}
       </div>
 
-      <div className="m-live-stage-body" role="tabpanel">
+      <div
+        className="m-live-stage-body"
+        role="tabpanel"
+        id={`${base}-panel`}
+        aria-labelledby={`${base}-${active.id}-tab`}
+        tabIndex={0}
+      >
         {(active.title || active.badge) && (
           <div className="m-live-stage-meta">
             {active.title && (
@@ -619,7 +723,8 @@ export interface StatusStepperProps {
 
 /**
  * Interactive workflow status stepper with optional inline confirmation so
- * clicking a stage never silently mutates status without intent.
+ * clicking a stage never silently mutates status without intent. Answering the
+ * confirmation returns focus to the step it was about.
  */
 export function StatusStepper({
   steps,
@@ -633,6 +738,14 @@ export function StatusStepper({
   const [pendingId, setPendingId] = useState<string | null>(null);
   const currentIdx = steps.findIndex((s) => s.id === currentId);
   const pendingStep = steps.find((s) => s.id === pendingId);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // The confirmation's buttons are about to go, so focus moves off them first.
+  const closeConfirm = (stepId: string) => {
+    const at = steps.findIndex((s) => s.id === stepId);
+    (listRef.current?.children[at] as HTMLElement | undefined)?.focus();
+    setPendingId(null);
+  };
 
   const handleSelect = (stepId: string) => {
     if (stepId === currentId) {
@@ -652,7 +765,12 @@ export function StatusStepper({
       {...componentRoot("StatusStepper")}
       className={cx("m-status-stepper", className)}
     >
-      <div className="m-status-stepper-list" role="group" aria-label={label}>
+      <div
+        ref={listRef}
+        className="m-status-stepper-list"
+        role="group"
+        aria-label={label}
+      >
         {steps.map((step, idx) => {
           const state =
             idx < currentIdx
@@ -679,28 +797,33 @@ export function StatusStepper({
         })}
       </div>
 
-      {pendingStep && (
-        <div className="m-status-confirm" role="alert">
-          <span>
-            Move status to <strong>{pendingStep.label}</strong>?
-          </span>
-          <div className="m-status-confirm-actions">
-            <Button
-              variant="primary"
-              onClick={() => {
-                const next = pendingStep.id;
-                setPendingId(null);
-                onChange(next);
-              }}
-            >
-              Confirm
-            </Button>
-            <Button variant="secondary" onClick={() => setPendingId(null)}>
-              Cancel
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Always mounted, so each confirmation is announced when it appears. */}
+      <div className="m-status-confirm" role="alert">
+        {pendingStep && (
+          <>
+            <span>
+              Move status to <strong>{pendingStep.label}</strong>?
+            </span>
+            <div className="m-status-confirm-actions">
+              <Button
+                variant="primary"
+                onClick={() => {
+                  closeConfirm(pendingStep.id);
+                  onChange(pendingStep.id);
+                }}
+              >
+                Confirm
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => closeConfirm(pendingStep.id)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -827,7 +950,7 @@ export function CatalogGallery({
               </div>
             </div>
             {item.href ? (
-              <a
+              <KitLink
                 href={item.href}
                 className="m-catalog-card-foot"
                 onClick={
@@ -840,7 +963,7 @@ export function CatalogGallery({
                 }
               >
                 {footerContent}
-              </a>
+              </KitLink>
             ) : (
               <button
                 type="button"

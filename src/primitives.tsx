@@ -37,6 +37,7 @@ import {
   componentRoot,
   useComponentName,
   focusAway,
+  logicalKey,
   rovingIndex,
   useDomId,
   useField,
@@ -754,13 +755,6 @@ export function RadioGroup({
       ))}
     </fieldset>
   );
-}
-/** Arrow keys follow reading direction: in right-to-left text ArrowLeft moves forward. */
-function logicalKey(key: string, element: Element) {
-  if (getComputedStyle(element).direction !== "rtl") return key;
-  if (key === "ArrowLeft") return "ArrowRight";
-  if (key === "ArrowRight") return "ArrowLeft";
-  return key;
 }
 export function Tabs({
   label,
