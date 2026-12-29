@@ -215,7 +215,12 @@ export type {
   KanbanItem,
   KanbanAssignee,
 } from "./kanban.js";
-export type { KanbanFxPreset, KanbanFxMode } from "./kanban-fx.js";
+export type {
+  KanbanFxBackend,
+  KanbanFxLoader,
+  KanbanFxMode,
+  KanbanFxPreset,
+} from "./kanban-fx.js";
 export { Workbench } from "./workbench.js";
 export type {
   WorkbenchProps,

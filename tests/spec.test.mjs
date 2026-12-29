@@ -186,17 +186,50 @@ describe("@tonycodes-ui/mortar/spec", () => {
       },
     };
 
-    const html = renderToStaticMarkup(
+    // Without onAction: no dead select buttons, toggle buttons or action containers render.
+    const readOnlyHtml = renderToStaticMarkup(
       createElement(SurfaceRenderer, { spec, state }),
     );
-    assert.match(html, /data-m-component="Kanban"/);
-    assert.match(html, /data-m-component="Avatar"/);
-    assert.ok(html.includes("Declarative Kanban spec"));
-    assert.ok(html.includes("Anthropic"));
-    assert.ok(html.includes("Claude Sonnet 4.6"));
-    assert.ok(html.includes("Claim"));
-    assert.ok(html.includes("Show"));
-    assert.ok(html.includes("1 delivered"));
+    assert.match(readOnlyHtml, /data-m-component="Kanban"/);
+    assert.match(readOnlyHtml, /data-m-component="Avatar"/);
+    assert.ok(readOnlyHtml.includes("Declarative Kanban spec"));
+    assert.ok(readOnlyHtml.includes("Anthropic"));
+    assert.ok(readOnlyHtml.includes("Claude Sonnet 4.6"));
+    assert.ok(readOnlyHtml.includes("1 delivered"));
+    assert.doesNotMatch(readOnlyHtml, /<button[^>]*m-kanban-title/);
+    assert.doesNotMatch(readOnlyHtml, /m-kanban-toggle/);
+    assert.doesNotMatch(readOnlyHtml, /m-kanban-actions/);
+
+    // With onAction: interactive buttons render, while an empty actions array omits the container.
+    const withEmptyActionsState = {
+      board: {
+        columns: [
+          {
+            ...state.board.columns[0],
+            items: [
+              state.board.columns[0].items[0],
+              { id: "pac-143", title: "Empty actions item", actions: [] },
+            ],
+          },
+          state.board.columns[1],
+        ],
+      },
+    };
+    const interactiveHtml = renderToStaticMarkup(
+      createElement(SurfaceRenderer, {
+        spec,
+        state: withEmptyActionsState,
+        onAction: () => {},
+      }),
+    );
+    assert.match(interactiveHtml, /<button[^>]*m-kanban-title/);
+    assert.ok(interactiveHtml.includes("Claim"));
+    assert.ok(interactiveHtml.includes("Show"));
+    assert.equal(
+      interactiveHtml.match(/class="m-kanban-actions"/g)?.length,
+      1,
+      "empty actions array does not render an empty container",
+    );
 
     const dispatched = [];
     const adapted = adaptKanbanSpecProps(
@@ -209,6 +242,14 @@ describe("@tonycodes-ui/mortar/spec", () => {
       { name: "ticket.open", payload: { id: "pac-142" } },
       { name: "column.toggle", payload: { id: "done" } },
     ]);
+
+    const readOnlyAdapted = adaptKanbanSpecProps({
+      label: "Board",
+      columns: state.board.columns,
+    });
+    assert.equal(readOnlyAdapted.columns[0].items[0].onSelect, undefined);
+    assert.equal(readOnlyAdapted.columns[0].items[0].actions, undefined);
+    assert.equal(readOnlyAdapted.columns[1].onToggleCollapsed, undefined);
 
     const customReg = createMortarSpecRegistry({ Custom: Badge });
     assert.ok(customReg.Kanban);

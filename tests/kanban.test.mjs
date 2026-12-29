@@ -310,11 +310,13 @@ test("Kanban's props and item types are exported", async () => {
     "KanbanItem",
     "KanbanAssignee",
     "KanbanFxPreset",
+    "KanbanFxLoader",
+    "KanbanFxBackend",
   ])
     assert.match(types, new RegExp(`\\b${name}\\b`), name);
 });
 
-test("assignee renders Mortar Avatar, name, provider, model and active status", () => {
+test("assignee renders Mortar Avatar, name, provider, model, title tooltips and accessible active text", () => {
   const markup = board({
     columns: [
       {
@@ -338,7 +340,14 @@ test("assignee renders Mortar Avatar, name, provider, model and active status", 
     ],
   });
   assert.match(markup, /data-m-component="Avatar"/);
-  assert.match(markup, /class="m-kanban-assignee-name">Coder 1</);
+  assert.match(
+    markup,
+    /class="m-kanban-assignee-name" title="Coder 1">Coder 1<span class="m-sr-only"> \(active\)<\/span>/,
+  );
+  assert.match(
+    markup,
+    /class="m-kanban-assignee-model" title="Anthropic · Claude Sonnet 4\.6"/,
+  );
   assert.match(markup, /class="m-kanban-assignee-provider">Anthropic</);
   assert.match(markup, /Claude Sonnet 4\.6/);
   assert.match(markup, /data-status="online"/);
@@ -346,13 +355,13 @@ test("assignee renders Mortar Avatar, name, provider, model and active status", 
   assert.match(markup, /class="m-kanban-column-dot" data-tone="info"/);
 });
 
-test("fx defaults to subtle (omitting data-fx) and fx='none' omits aria-hidden canvases", () => {
+test("fx defaults to none (omitting data-fx and canvases) and opts in with aria-hidden canvases", () => {
   const def = board({ columns: [ready] });
   assert.doesNotMatch(opening(def), /data-fx=/);
-  assert.match(def, /class="m-kanban-fx-under" aria-hidden="true"/);
-  assert.match(def, /class="m-kanban-fx-over" aria-hidden="true"/);
+  assert.doesNotMatch(def, /m-kanban-fx-under|m-kanban-fx-over/);
 
-  const none = board({ columns: [ready], fx: "none" });
-  assert.match(opening(none), /data-fx="none"/);
-  assert.doesNotMatch(none, /m-kanban-fx-under|m-kanban-fx-over/);
+  const subtle = board({ columns: [ready], fx: "subtle" });
+  assert.match(opening(subtle), /data-fx="subtle"/);
+  assert.match(subtle, /class="m-kanban-fx-under" aria-hidden="true"/);
+  assert.match(subtle, /class="m-kanban-fx-over" aria-hidden="true"/);
 });

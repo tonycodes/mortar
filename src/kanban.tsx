@@ -11,8 +11,8 @@ import { headingTag, type HeadingLevel } from "./heading.js";
 import { componentRoot, cx } from "./internal.js";
 import {
   createKanbanFxController,
-  loadThreeKanbanBackend,
   type KanbanFxBackend,
+  type KanbanFxLoader,
   type KanbanFxPoint,
   type KanbanFxPreset,
 } from "./kanban-fx.js";
@@ -29,7 +29,7 @@ export interface KanbanAssignee {
   provider?: string;
   /** Optional model name, e.g. "Claude Sonnet 4.6", "Gemini 2.5 Pro". */
   model?: string;
-  /** Marks the assignee as actively running (shows a live status dot on the avatar). */
+  /** Marks the assignee as actively running (shows a live status dot and screen-reader status). */
   active?: boolean;
 }
 
@@ -93,14 +93,20 @@ export interface KanbanProps {
   /** Level of the column titles; default 3. */
   headingLevel?: HeadingLevel;
   /**
-   * Optional progressive-enhancement WebGL transition FX (uses optional peer
-   * dependency `three` when available, otherwise degrades cleanly). Default
-   * "subtle".
+   * Opt-in progressive-enhancement WebGL transition FX (`"none"` by default).
+   * Pass `fxLoader={loadThreeKanbanFx}` from `@tonycodes-ui/mortar/kanban-fx`
+   * alongside `"subtle"`, `"expressive"`, or `"minimal"`.
    */
   fx?: KanbanFxPreset;
+  /**
+   * Loader for the optional WebGL FX backend (e.g. `loadThreeKanbanFx` from
+   * `@tonycodes-ui/mortar/kanban-fx`). Keeps Three.js statically bundlable in
+   * Vite/Rollup only for apps that opt in.
+   */
+  fxLoader?: KanbanFxLoader;
   /** auto: animate moves when motion is allowed; static: disable motion. */
   motion?: "auto" | "static";
-  /** Glide moved and shifted cards into place via FLIP when motion is allowed. Default true. */
+  /** Opt-in FLIP glide on moved/shifted visible cards when motion is allowed. Default false. */
   flip?: boolean;
   /** Layout only. */
   className?: string;
@@ -180,6 +186,7 @@ function Title({ item }: { item: KanbanItem }) {
 
 function Assignee({ assignee }: { assignee: KanbanAssignee }) {
   const details = [assignee.provider, assignee.model].filter(Boolean);
+  const detailsText = details.join(" · ");
   return (
     <div className="m-kanban-assignee">
       <Avatar
@@ -190,9 +197,12 @@ function Assignee({ assignee }: { assignee: KanbanAssignee }) {
         decorative
       />
       <div className="m-kanban-assignee-info">
-        <span className="m-kanban-assignee-name">{assignee.name}</span>
+        <span className="m-kanban-assignee-name" title={assignee.name}>
+          {assignee.name}
+          {assignee.active && <span className="m-sr-only"> (active)</span>}
+        </span>
         {details.length > 0 && (
-          <span className="m-kanban-assignee-model">
+          <span className="m-kanban-assignee-model" title={detailsText}>
             {assignee.provider && (
               <span className="m-kanban-assignee-provider">
                 {assignee.provider}
@@ -321,20 +331,34 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * Measure visible cards and column headers in board-scrolled content
+ * coordinates (`left - boardRect.left + board.scrollLeft`, etc.) so both FLIP
+ * deltas and WebGL coordinates stay invariant across page and board scrolling.
+ * Hidden items inside collapsed columns are skipped.
+ */
 function captureRects(board: HTMLElement) {
   const sr = board.getBoundingClientRect();
+  const sLeft = board.scrollLeft || 0;
+  const sTop = board.scrollTop || 0;
   const points = new Map<string, KanbanFxPoint>();
   const boxes = new Map<string, { left: number; top: number }>();
+
   board.querySelectorAll<HTMLElement>("li[data-kanban-item]").forEach((el) => {
+    if (el.closest(".m-kanban-list[hidden]")) return;
     const id = el.getAttribute("data-kanban-item");
     if (!id) return;
     const r = el.getBoundingClientRect();
-    boxes.set(id, { left: r.left, top: r.top });
+    if (r.width === 0 && r.height === 0) return;
+    const left = r.left - sr.left + sLeft;
+    const top = r.top - sr.top + sTop;
+    boxes.set(id, { left, top });
     points.set(`item:${id}`, {
-      x: r.left - sr.left + r.width / 2,
-      y: r.top - sr.top + r.height / 2,
+      x: left + r.width / 2,
+      y: top + r.height / 2,
     });
   });
+
   board
     .querySelectorAll<HTMLElement>("section[data-kanban-column]")
     .forEach((el) => {
@@ -342,11 +366,13 @@ function captureRects(board: HTMLElement) {
       if (!id) return;
       const header = el.querySelector<HTMLElement>(".m-kanban-header") ?? el;
       const r = header.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return;
       points.set(`col:${id}`, {
-        x: r.left - sr.left + r.width / 2,
-        y: r.top - sr.top + r.height / 2,
+        x: r.left - sr.left + sLeft + r.width / 2,
+        y: r.top - sr.top + sTop + r.height / 2,
       });
     });
+
   return { points, boxes };
 }
 
@@ -360,9 +386,10 @@ export function Kanban({
   columns,
   layout = "scroll",
   headingLevel = 3,
-  fx = "subtle",
+  fx = "none",
+  fxLoader,
   motion = "auto",
-  flip = true,
+  flip = false,
   className,
 }: KanbanProps) {
   // useId's punctuation is not valid in a CSS id selector; keep it plain.
@@ -374,78 +401,139 @@ export function Kanban({
     typeof createKanbanFxController
   > | null>(null);
   const backendRef = useRef<KanbanFxBackend | null>(null);
+  const rafIdRef = useRef(0);
+  const lastFrameRef = useRef(0);
+  const startLoopRef = useRef<() => void>(() => {});
   const prevRectsRef = useRef<{
     points: Map<string, KanbanFxPoint>;
     boxes: Map<string, { left: number; top: number }>;
   } | null>(null);
 
-  // Mount/unmount optional Three.js WebGL FX layer cleanly on client.
+  const fxEnabled = fx !== "none";
+
+  // Mount/unmount optional WebGL FX backend and on-demand rAF loop.
   useEffect(() => {
     const board = boardRef.current;
     const under = underCanvasRef.current;
     const over = overCanvasRef.current;
-    if (!board || fx === "none") return;
+    if (!board || !fxEnabled) return;
 
-    const controller = createKanbanFxController({
-      preset: fx,
-      motion,
-      reducedMotion: prefersReducedMotion(),
-    });
-    controllerRef.current = controller;
+    let controller = controllerRef.current;
+    if (!controller) {
+      controller = createKanbanFxController({
+        preset: fx,
+        motion,
+        reducedMotion: prefersReducedMotion(),
+      });
+      controller.seed(columns);
+      controllerRef.current = controller;
+    }
 
     let cancelled = false;
-    let rafId = 0;
-    let last = performance.now();
+
+    const stopLoop = () => {
+      if (rafIdRef.current) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (cancelled || rafIdRef.current) return;
+      if (!controllerRef.current?.needsLoop()) return;
+      lastFrameRef.current = performance.now();
+      const loop = (now: number) => {
+        rafIdRef.current = 0;
+        if (cancelled) return;
+        const ctrl = controllerRef.current;
+        if (!ctrl) return;
+        const dt = Math.min((now - lastFrameRef.current) / 1000, 0.05);
+        lastFrameRef.current = now;
+        ctrl.tick(dt);
+        if (ctrl.needsLoop()) {
+          rafIdRef.current = requestAnimationFrame(loop);
+        }
+      };
+      rafIdRef.current = requestAnimationFrame(loop);
+    };
+    startLoopRef.current = startLoop;
 
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const onMedia = () => {
-      controller.updateOptions({ reducedMotion: Boolean(media?.matches) });
+      controllerRef.current?.updateOptions({
+        reducedMotion: Boolean(media?.matches),
+      });
+      if (!controllerRef.current?.needsLoop()) stopLoop();
+      else startLoop();
     };
     media?.addEventListener?.("change", onMedia);
 
+    const onScroll = () => {
+      backendRef.current?.setScroll?.(
+        board.scrollLeft || 0,
+        board.scrollTop || 0,
+      );
+    };
+    board.addEventListener("scroll", onScroll, { passive: true });
+
     const ro =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => backendRef.current?.resize?.())
+        ? new ResizeObserver(() => {
+            backendRef.current?.resize?.();
+            startLoop();
+          })
         : null;
     ro?.observe(board);
 
-    if (under && over) {
-      void loadThreeKanbanBackend(under, over, board).then((backend) => {
-        if (cancelled) {
-          backend?.dispose();
-          return;
-        }
-        backendRef.current = backend;
-        controller.setBackend(backend);
-        if (backend) {
-          const loop = (now: number) => {
-            if (cancelled) return;
-            const dt = Math.min((now - last) / 1000, 0.05);
-            last = now;
-            controller.tick(dt);
-            rafId = requestAnimationFrame(loop);
-          };
-          rafId = requestAnimationFrame(loop);
-        }
-      });
+    if (under && over && fxLoader) {
+      Promise.resolve(fxLoader(under, over, board))
+        .then((backend) => {
+          if (cancelled) {
+            backend?.dispose();
+            return;
+          }
+          backendRef.current = backend;
+          controllerRef.current?.setBackend(backend);
+          if (backend) {
+            backend.setScroll?.(board.scrollLeft || 0, board.scrollTop || 0);
+            backend.syncActiveAuras?.();
+            startLoop();
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            backendRef.current = null;
+            controllerRef.current?.setBackend(null);
+          }
+        });
     }
 
     return () => {
       cancelled = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
+      startLoopRef.current = () => {};
       media?.removeEventListener?.("change", onMedia);
+      board.removeEventListener("scroll", onScroll);
       ro?.disconnect();
-      controller.dispose();
+      controllerRef.current?.dispose();
       controllerRef.current = null;
       backendRef.current = null;
     };
-  }, [fx === "none"]);
+  }, [fxEnabled, fxLoader]);
 
   useEffect(() => {
-    controllerRef.current?.updateOptions({ preset: fx, motion });
+    const ctrl = controllerRef.current;
+    if (!ctrl) return;
+    ctrl.updateOptions({ preset: fx, motion });
+    if (ctrl.needsLoop()) {
+      startLoopRef.current();
+    } else if (rafIdRef.current) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = 0;
+    }
   }, [fx, motion]);
 
-  // Synchronized FLIP glide + WebGL ribbon/ripple commit on column changes.
+  // Synchronized scroll-invariant FLIP glide + WebGL ribbon/ripple commit.
   useIsomorphicLayoutEffect(() => {
     const board = boardRef.current;
     if (!board) return;
@@ -458,6 +546,7 @@ export function Kanban({
       board
         .querySelectorAll<HTMLElement>("li[data-kanban-item]")
         .forEach((el) => {
+          if (el.closest(".m-kanban-list[hidden]")) return;
           const itemId = el.getAttribute("data-kanban-item");
           if (!itemId) return;
           const prevBox = before.boxes.get(itemId);
@@ -475,16 +564,30 @@ export function Kanban({
         });
     }
 
-    const controller = controllerRef.current;
-    if (controller) {
-      controller.commit(columns, (phase, key) =>
-        phase === "before"
-          ? (before?.points.get(key) ?? null)
-          : (after.points.get(key) ?? null),
-      );
-      backendRef.current?.syncActiveAuras?.();
+    if (fxEnabled) {
+      let controller = controllerRef.current;
+      if (!controller) {
+        // Seed on initial layout commit so the very first move emits WebGL FX.
+        controller = createKanbanFxController({
+          preset: fx,
+          motion,
+          reducedMotion: reduced,
+        });
+        controller.seed(columns);
+        controllerRef.current = controller;
+      } else {
+        const res = controller.commit(columns, (phase, key) =>
+          phase === "before"
+            ? (before?.points.get(key) ?? null)
+            : (after.points.get(key) ?? null),
+        );
+        backendRef.current?.syncActiveAuras?.();
+        if (res.emitted > 0 || controller.needsLoop()) {
+          startLoopRef.current();
+        }
+      }
     }
-  }, [columns, flip, motion, fx]);
+  }, [columns, flip, motion, fx, fxEnabled]);
 
   return (
     <section
@@ -493,11 +596,11 @@ export function Kanban({
       className={cx("m-kanban", className)}
       aria-label={label}
       data-layout={layout === "stack" ? "stack" : "scroll"}
-      data-fx={fx === "subtle" ? undefined : fx}
+      data-fx={fx === "none" ? undefined : fx}
       data-motion={motion === "auto" ? undefined : motion}
       onKeyDown={moveFocus}
     >
-      {fx !== "none" && (
+      {fxEnabled && (
         <canvas
           ref={underCanvasRef}
           className="m-kanban-fx-under"
@@ -512,7 +615,7 @@ export function Kanban({
           headingLevel={headingLevel}
         />
       ))}
-      {fx !== "none" && (
+      {fxEnabled && (
         <canvas
           ref={overCanvasRef}
           className="m-kanban-fx-over"

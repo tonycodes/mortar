@@ -60,10 +60,24 @@ export interface KanbanFxBackend {
   spawnRibbon: (spec: KanbanFxRibbonSpec) => KanbanFxEffect | null;
   spawnRipple: (spec: KanbanFxRippleSpec) => KanbanFxEffect | null;
   syncActiveAuras?: () => void;
+  hasActiveAuras?: () => boolean;
+  setScroll?: (scrollLeft: number, scrollTop: number) => void;
   resize?: () => void;
+  clear?: () => void;
   render?: (dt: number) => void;
   dispose: () => void;
 }
+
+/**
+ * Loader function that constructs a `KanbanFxBackend` for a mounted board.
+ * Pass `loadThreeKanbanFx` from `@tonycodes-ui/mortar/kanban-fx` to enable the
+ * Three.js WebGL renderer with full Vite/Rollup bundling support.
+ */
+export type KanbanFxLoader = (
+  underCanvas: HTMLCanvasElement,
+  overCanvas: HTMLCanvasElement,
+  stageEl: HTMLElement,
+) => Promise<KanbanFxBackend | null> | KanbanFxBackend | null;
 
 export function snapshotBoard(
   columns: readonly KanbanFxColumnSnapshotInput[],
@@ -142,17 +156,29 @@ export function createKanbanFxController({
     return "webgl";
   }
 
+  function clearActiveEffects() {
+    for (const fx of activeEffects) fx.dispose();
+    activeEffects.clear();
+    activeBackend?.clear?.();
+  }
+
+  function seed(columns: readonly KanbanFxColumnSnapshotInput[]) {
+    prevSnapshot = snapshotBoard(columns);
+  }
+
   function setBackend(nextBackend: KanbanFxBackend | null) {
     if (disposed) {
       nextBackend?.dispose();
       return;
     }
     if (activeBackend && activeBackend !== nextBackend) {
-      for (const fx of activeEffects) fx.dispose();
-      activeEffects.clear();
+      clearActiveEffects();
       activeBackend.dispose();
     }
     activeBackend = nextBackend;
+    if (!isAnimating()) {
+      activeBackend?.clear?.();
+    }
   }
 
   function commit(
@@ -213,6 +239,11 @@ export function createKanbanFxController({
     return { moves, emitted, mode: mode() };
   }
 
+  function needsLoop() {
+    if (!isAnimating() || !activeBackend) return false;
+    return activeEffects.size > 0 || Boolean(activeBackend.hasActiveAuras?.());
+  }
+
   function tick(dt: number) {
     if (!isAnimating() || !activeBackend) return 0;
     let completed = 0;
@@ -230,21 +261,26 @@ export function createKanbanFxController({
   function updateOptions(
     patch: Partial<Omit<KanbanFxControllerOptions, "backend">>,
   ) {
+    const wasAnimating = isAnimating();
     state = { ...state, ...patch };
+    if (wasAnimating && !isAnimating()) {
+      clearActiveEffects();
+    }
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
-    for (const fx of activeEffects) fx.dispose();
-    activeEffects.clear();
+    clearActiveEffects();
     activeBackend?.dispose();
     activeBackend = null;
   }
 
   return {
+    seed,
     commit,
     tick,
+    needsLoop,
     updateOptions,
     setBackend,
     dispose,
@@ -254,12 +290,13 @@ export function createKanbanFxController({
 }
 
 // ---------------------------------------------------------------------------
-// Optional Three.js 2D Orthographic WebGL Backend (loaded dynamically so
-// consumers without `three` installed and happy-dom / SSR pay zero cost).
+// Three.js 2D Orthographic WebGL Backend (pure factory accepting a `THREE`
+// module; loaded via `@tonycodes-ui/mortar/kanban-fx` with a static literal
+// `import("three")` so Vite/Rollup/esbuild bundle it cleanly).
 // ---------------------------------------------------------------------------
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type ThreeModule = Record<string, any>;
+export type ThreeModuleLike = Record<string, any>;
 
 const QUAD_VERT = `
   varying vec2 vUv;
@@ -321,7 +358,7 @@ const AURA_FRAG = `
 `;
 
 function resolveToneColor(
-  THREE: ThreeModule,
+  THREE: ThreeModuleLike,
   host: HTMLElement,
   tone: Tone | "accent",
 ) {
@@ -344,7 +381,7 @@ function resolveToneColor(
       color.set(raw);
       return color;
     } catch {
-      // Fall through to canvas/probe parsing for rgb(...) or color-mix(...)
+      // Fall through to probe parsing for rgb(...) or color-mix(...)
     }
   }
   const probe = document.createElement("span");
@@ -365,7 +402,7 @@ function resolveToneColor(
 }
 
 function buildRibbonGeometry(
-  THREE: ThreeModule,
+  THREE: ThreeModuleLike,
   curve: any,
   segments: number,
   halfWidth: number,
@@ -417,38 +454,55 @@ function buildRibbonGeometry(
 }
 
 export function createThreeKanbanBackend(
-  THREE: ThreeModule,
+  THREE: ThreeModuleLike,
   underCanvas: HTMLCanvasElement,
   overCanvas: HTMLCanvasElement,
   stageEl: HTMLElement,
 ): KanbanFxBackend | null {
-  let underRenderer: any;
   let overRenderer: any;
+  let underRenderer: any = null;
   try {
-    underRenderer = new THREE.WebGLRenderer({
-      canvas: underCanvas,
-      alpha: true,
-      antialias: true,
-    });
     overRenderer = new THREE.WebGLRenderer({
       canvas: overCanvas,
       alpha: true,
       antialias: true,
     });
   } catch {
-    underRenderer?.dispose?.();
     overRenderer?.dispose?.();
     return null;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  underRenderer.setPixelRatio(dpr);
+  const dpr = Math.min(
+    typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,
+    2,
+  );
   overRenderer.setPixelRatio(dpr);
 
   const underScene = new THREE.Scene();
   const overScene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
   const auras: { mesh: any; mat: any }[] = [];
+  let viewW = 1;
+  let viewH = 1;
+  let scrollX = 0;
+  let scrollY = 0;
+
+  function ensureUnderRenderer() {
+    if (underRenderer) return underRenderer;
+    try {
+      underRenderer = new THREE.WebGLRenderer({
+        canvas: underCanvas,
+        alpha: true,
+        antialias: true,
+      });
+      underRenderer.setPixelRatio(dpr);
+      underRenderer.setSize(viewW, viewH, false);
+      return underRenderer;
+    } catch {
+      underRenderer = null;
+      return null;
+    }
+  }
 
   function isDark() {
     return (
@@ -459,14 +513,35 @@ export function createThreeKanbanBackend(
     );
   }
 
-  function resize() {
-    const w = stageEl.clientWidth || 1;
-    const h = stageEl.clientHeight || 1;
-    underRenderer.setSize(w, h, false);
-    overRenderer.setSize(w, h, false);
-    camera.right = w;
-    camera.bottom = -h;
+  function updateCameraAndCanvases() {
+    camera.left = scrollX;
+    camera.right = scrollX + viewW;
+    camera.top = -scrollY;
+    camera.bottom = -(scrollY + viewH);
     camera.updateProjectionMatrix();
+    const transform = `translate3d(${scrollX}px, ${scrollY}px, 0)`;
+    underCanvas.style.transform = transform;
+    overCanvas.style.transform = transform;
+  }
+
+  function setScroll(nextScrollLeft: number, nextScrollTop: number) {
+    scrollX = nextScrollLeft;
+    scrollY = nextScrollTop;
+    updateCameraAndCanvases();
+    if (underRenderer && auras.length > 0) {
+      underRenderer.render(underScene, camera);
+    }
+    overRenderer.render(overScene, camera);
+  }
+
+  function resize() {
+    viewW = stageEl.clientWidth || 1;
+    viewH = stageEl.clientHeight || 1;
+    scrollX = stageEl.scrollLeft || 0;
+    scrollY = stageEl.scrollTop || 0;
+    overRenderer.setSize(viewW, viewH, false);
+    underRenderer?.setSize(viewW, viewH, false);
+    updateCameraAndCanvases();
     syncActiveAuras();
   }
 
@@ -477,36 +552,48 @@ export function createThreeKanbanBackend(
       a.mesh.geometry.dispose();
       a.mat.dispose();
     }
+    const activeNodes = [
+      ...stageEl.querySelectorAll<HTMLElement>('li[data-active-agent="true"]'),
+    ].filter((li) => !li.closest(".m-kanban-list[hidden]"));
+
+    if (activeNodes.length === 0) {
+      underRenderer?.clear?.();
+      return;
+    }
+
+    const ur = ensureUnderRenderer();
+    if (!ur) return;
+
     const sr = stageEl.getBoundingClientRect();
+    const sLeft = stageEl.scrollLeft || 0;
+    const sTop = stageEl.scrollTop || 0;
     const accent = resolveToneColor(THREE, stageEl, "accent");
     const strength = isDark() ? 0.2 : 0.12;
-    stageEl
-      .querySelectorAll<HTMLElement>('li[data-active-agent="true"]')
-      .forEach((li, idx) => {
-        const r = li.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const cx = r.left - sr.left + r.width / 2;
-        const cy = r.top - sr.top + r.height / 2;
-        const mat = new THREE.ShaderMaterial({
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          uniforms: {
-            uColor: { value: accent.clone() },
-            uTime: { value: idx * 1.3 },
-            uStrength: { value: strength },
-          },
-          vertexShader: QUAD_VERT,
-          fragmentShader: AURA_FRAG,
-        });
-        const mesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(r.width + 52, r.height + 48),
-          mat,
-        );
-        mesh.position.set(cx, -cy, 0);
-        underScene.add(mesh);
-        auras.push({ mesh, mat });
+    activeNodes.forEach((li, idx) => {
+      const r = li.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const cx = r.left - sr.left + sLeft + r.width / 2;
+      const cy = r.top - sr.top + sTop + r.height / 2;
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: accent.clone() },
+          uTime: { value: idx * 1.3 },
+          uStrength: { value: strength },
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: AURA_FRAG,
       });
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(r.width + 52, r.height + 48),
+        mat,
+      );
+      mesh.position.set(cx, -cy, 0);
+      underScene.add(mesh);
+      auras.push({ mesh, mat });
+    });
   }
 
   function spawnRipple(spec: KanbanFxRippleSpec): KanbanFxEffect {
@@ -639,50 +726,38 @@ export function createThreeKanbanBackend(
     };
   }
 
+  function clear() {
+    while (auras.length) {
+      const a = auras.pop()!;
+      underScene.remove(a.mesh);
+      a.mesh.geometry.dispose();
+      a.mat.dispose();
+    }
+    underRenderer?.clear?.();
+    overRenderer.clear?.();
+  }
+
   resize();
 
   return {
     spawnRibbon,
     spawnRipple,
     syncActiveAuras,
+    hasActiveAuras: () => auras.length > 0,
+    setScroll,
     resize,
+    clear,
     render(dt) {
-      for (const a of auras) a.mat.uniforms.uTime.value += dt;
-      underRenderer.render(underScene, camera);
+      if (underRenderer && auras.length > 0) {
+        for (const a of auras) a.mat.uniforms.uTime.value += dt;
+        underRenderer.render(underScene, camera);
+      }
       overRenderer.render(overScene, camera);
     },
     dispose() {
-      while (auras.length) {
-        const a = auras.pop()!;
-        underScene.remove(a.mesh);
-        a.mesh.geometry.dispose();
-        a.mat.dispose();
-      }
-      underRenderer.dispose();
+      clear();
+      underRenderer?.dispose?.();
       overRenderer.dispose();
     },
   };
-}
-
-export async function loadThreeKanbanBackend(
-  underCanvas: HTMLCanvasElement,
-  overCanvas: HTMLCanvasElement,
-  stageEl: HTMLElement,
-): Promise<KanbanFxBackend | null> {
-  if (typeof window === "undefined") return null;
-  // Fast exit in happy-dom / environments without WebGL before dynamic import.
-  try {
-    const probe =
-      underCanvas.getContext("webgl2") ?? underCanvas.getContext("webgl");
-    if (!probe) return null;
-  } catch {
-    return null;
-  }
-  try {
-    const specifier = "three";
-    const THREE = (await import(specifier)) as ThreeModule;
-    return createThreeKanbanBackend(THREE, underCanvas, overCanvas, stageEl);
-  } catch {
-    return null;
-  }
 }

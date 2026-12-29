@@ -340,29 +340,31 @@ export function adaptKanbanSpecProps(
       const { selectAction, onSelect, actions, ...itemRest } = item;
       let resolvedActions: ReactNode = actions as ReactNode;
       if (isKanbanSpecActionList(actions)) {
-        resolvedActions = createElement(
-          Fragment,
-          null,
-          actions.map((specAction, idx) =>
-            createElement(
-              Button,
-              {
-                key: `${specAction.action.name}-${idx}`,
-                size: "sm",
-                variant: specAction.variant ?? "secondary",
-                onClick: onAction
-                  ? () => onAction(specAction.action)
-                  : undefined,
-              },
-              specAction.label,
+        if (!onAction || actions.length === 0) {
+          resolvedActions = undefined;
+        } else {
+          resolvedActions = createElement(
+            Fragment,
+            null,
+            actions.map((specAction, idx) =>
+              createElement(
+                Button,
+                {
+                  key: `${specAction.action.name}-${idx}`,
+                  size: "sm",
+                  variant: specAction.variant ?? "secondary",
+                  onClick: () => onAction(specAction.action),
+                },
+                specAction.label,
+              ),
             ),
-          ),
-        );
+          );
+        }
       }
       const resolvedOnSelect =
         onSelect ??
-        (isActionDescriptor(selectAction)
-          ? () => onAction?.(selectAction)
+        (onAction && isActionDescriptor(selectAction)
+          ? () => onAction(selectAction)
           : undefined);
       return {
         ...itemRest,
@@ -373,8 +375,8 @@ export function adaptKanbanSpecProps(
 
     const resolvedToggle =
       onToggleCollapsed ??
-      (isActionDescriptor(toggleAction)
-        ? () => onAction?.(toggleAction)
+      (onAction && isActionDescriptor(toggleAction)
+        ? () => onAction(toggleAction)
         : undefined);
 
     return {

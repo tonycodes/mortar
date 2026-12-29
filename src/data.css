@@ -816,8 +816,6 @@
     overscroll-behavior-x: contain;
   }
   .m-kanban-column {
-    position: relative;
-    z-index: 1;
     display: flex;
     flex: 1 0 15rem;
     flex-direction: column;
@@ -827,12 +825,18 @@
     border-radius: var(--m-radius-lg);
     background: var(--m-sunken);
   }
+  .m-kanban[data-fx] {
+    isolation: isolate;
+  }
+  .m-kanban[data-fx] > .m-kanban-column {
+    position: relative;
+    z-index: 1;
+  }
   .m-kanban-fx-under,
   .m-kanban-fx-over {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: 0;
+    left: 0;
     pointer-events: none;
   }
   .m-kanban-fx-under {

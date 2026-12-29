@@ -75,6 +75,10 @@
     "./charts": {
       "types": "./dist/charts.d.ts",
       "import": "./dist/charts.js"
+    },
+    "./kanban-fx": {
+      "types": "./dist/kanban-fx-three.d.ts",
+      "import": "./dist/kanban-fx-three.js"
     }
   },
   "sideEffects": [
