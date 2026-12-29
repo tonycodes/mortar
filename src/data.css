@@ -816,6 +816,8 @@
     overscroll-behavior-x: contain;
   }
   .m-kanban-column {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex: 1 0 15rem;
     flex-direction: column;
@@ -824,6 +826,26 @@
     padding: 12px;
     border-radius: var(--m-radius-lg);
     background: var(--m-sunken);
+  }
+  .m-kanban-fx-under,
+  .m-kanban-fx-over {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .m-kanban-fx-under {
+    z-index: 0;
+  }
+  .m-kanban-fx-over {
+    z-index: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-kanban-fx-under,
+    .m-kanban-fx-over {
+      display: none;
+    }
   }
   .m-kanban[data-layout="stack"] {
     flex-direction: column;
@@ -862,6 +884,25 @@
     font-size: var(--m-font-size);
     font-weight: var(--m-weight-semibold);
     overflow-wrap: anywhere;
+  }
+  .m-kanban-column-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-muted);
+  }
+  .m-kanban-column-dot[data-tone="info"] {
+    background: var(--m-info);
+  }
+  .m-kanban-column-dot[data-tone="success"] {
+    background: var(--m-success);
+  }
+  .m-kanban-column-dot[data-tone="warning"] {
+    background: var(--m-warning);
+  }
+  .m-kanban-column-dot[data-tone="danger"] {
+    background: var(--m-danger);
   }
   .m-kanban-count {
     display: inline-flex;
@@ -951,6 +992,46 @@
   .m-kanban-meta {
     color: var(--m-muted);
     font-size: 12px;
+  }
+  .m-kanban-assignee {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 2px;
+    padding: 6px 8px;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    background: var(--m-sunken);
+  }
+  .m-kanban-assignee-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .m-kanban-assignee-name {
+    color: var(--m-ink);
+    font-size: 12px;
+    font-weight: var(--m-weight-semibold);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-kanban-assignee-model {
+    color: var(--m-muted);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-kanban-assignee-provider {
+    color: var(--m-secondary);
+    font-weight: var(--m-weight-medium);
+  }
+  .m-kanban-list > li[data-active-agent="true"] {
+    border-color: color-mix(in oklab, var(--m-accent) 45%, var(--m-line));
   }
   .m-kanban-actions {
     gap: 8px;

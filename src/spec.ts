@@ -6,11 +6,27 @@
  * functions can be run directly in Node tests without React or a browser.
  */
 import {
+  createContext,
   createElement,
   Fragment,
+  useContext,
   type ComponentType,
   type ReactNode,
 } from "react";
+import {
+  Kanban,
+  type KanbanColumn,
+  type KanbanItem,
+  type KanbanProps,
+} from "./kanban.js";
+import { Card, Section, Stack, Text } from "./layout.js";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Notice,
+  type ButtonProps,
+} from "./primitives.js";
 
 export interface JsonPointerRef {
   $ref: string;
@@ -243,28 +259,189 @@ export function validateSurfaceSpec(
   return { valid: errors.length === 0, errors };
 }
 
+export type SpecActionHandler = (action: ActionDescriptor) => void;
+
+const SpecActionContext = createContext<SpecActionHandler | undefined>(
+  undefined,
+);
+
+/** Read the nearest `SurfaceRenderer`'s declarative action dispatcher. */
+export function useSpecAction(): SpecActionHandler | undefined {
+  return useContext(SpecActionContext);
+}
+
+/** Declarative button descriptor for a JSON-driven Kanban item action. */
+export interface KanbanSpecAction {
+  label: string;
+  action: ActionDescriptor;
+  variant?: ButtonProps["variant"];
+}
+
+/** JSON-serializable Kanban item where callbacks become declarative actions. */
+export interface KanbanSpecItem extends Omit<
+  KanbanItem,
+  "actions" | "onSelect"
+> {
+  /** Declarative action dispatched when the item title button is activated. */
+  selectAction?: ActionDescriptor;
+  /** Declarative inline action buttons, or a pre-built ReactNode. */
+  actions?: KanbanSpecAction[] | ReactNode;
+  onSelect?: () => void;
+}
+
+/** JSON-serializable Kanban column where collapse toggling is a declarative action. */
+export interface KanbanSpecColumn extends Omit<
+  KanbanColumn,
+  "items" | "onToggleCollapsed"
+> {
+  /** Declarative action dispatched when the column's Collapse / Show button is clicked. */
+  toggleAction?: ActionDescriptor;
+  onToggleCollapsed?: () => void;
+  items: KanbanSpecItem[];
+}
+
+export interface KanbanSpecProps extends Omit<KanbanProps, "columns"> {
+  columns: KanbanSpecColumn[];
+}
+
+function isActionDescriptor(value: unknown): value is ActionDescriptor {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as ActionDescriptor).name === "string"
+  );
+}
+
+function isKanbanSpecActionList(value: unknown): value is KanbanSpecAction[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (entry) =>
+        typeof entry === "object" &&
+        entry !== null &&
+        typeof (entry as KanbanSpecAction).label === "string" &&
+        isActionDescriptor((entry as KanbanSpecAction).action),
+    )
+  );
+}
+
+/**
+ * Pure adapter translating declarative JSON Kanban columns/items
+ * (`selectAction`, `toggleAction`, `actions: KanbanSpecAction[]`) into
+ * `KanbanProps` wired to `onAction`.
+ */
+export function adaptKanbanSpecProps(
+  props: KanbanSpecProps,
+  onAction?: SpecActionHandler,
+): KanbanProps {
+  const columns: KanbanColumn[] = (props.columns ?? []).map((col) => {
+    const { toggleAction, onToggleCollapsed, items, ...colRest } = col;
+    const adaptedItems: KanbanItem[] = (items ?? []).map((item) => {
+      const { selectAction, onSelect, actions, ...itemRest } = item;
+      let resolvedActions: ReactNode = actions as ReactNode;
+      if (isKanbanSpecActionList(actions)) {
+        resolvedActions = createElement(
+          Fragment,
+          null,
+          actions.map((specAction, idx) =>
+            createElement(
+              Button,
+              {
+                key: `${specAction.action.name}-${idx}`,
+                size: "sm",
+                variant: specAction.variant ?? "secondary",
+                onClick: onAction
+                  ? () => onAction(specAction.action)
+                  : undefined,
+              },
+              specAction.label,
+            ),
+          ),
+        );
+      }
+      const resolvedOnSelect =
+        onSelect ??
+        (isActionDescriptor(selectAction)
+          ? () => onAction?.(selectAction)
+          : undefined);
+      return {
+        ...itemRest,
+        actions: resolvedActions,
+        onSelect: resolvedOnSelect,
+      };
+    });
+
+    const resolvedToggle =
+      onToggleCollapsed ??
+      (isActionDescriptor(toggleAction)
+        ? () => onAction?.(toggleAction)
+        : undefined);
+
+    return {
+      ...colRest,
+      onToggleCollapsed: resolvedToggle,
+      items: adaptedItems,
+    };
+  });
+
+  return {
+    ...props,
+    columns,
+  };
+}
+
+/** Declarative `Kanban` adapter for `SurfaceRenderer` specs. */
+export function KanbanSpec(props: KanbanSpecProps): ReactNode {
+  const onAction = useSpecAction();
+  return createElement(Kanban, adaptKanbanSpecProps(props, onAction));
+}
+
 export type SpecComponentRegistry = Record<
   string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ComponentType<any>
 >;
 
+/** Built-in declarative Mortar component registry for `SurfaceRenderer`. */
+export const mortarSpecRegistry: SpecComponentRegistry = {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Kanban: KanbanSpec,
+  Notice,
+  Section,
+  Stack,
+  Text,
+};
+
+/** Extend the built-in Mortar spec registry with app-specific components. */
+export function createMortarSpecRegistry(
+  extra?: SpecComponentRegistry,
+): SpecComponentRegistry {
+  return extra
+    ? { ...mortarSpecRegistry, ...extra }
+    : { ...mortarSpecRegistry };
+}
+
 export interface SurfaceRendererProps {
   spec: SurfaceSpec;
   state: Record<string, unknown>;
-  registry: SpecComponentRegistry;
-  onAction?: (action: ActionDescriptor) => void;
+  /** Component registry. Defaults to `mortarSpecRegistry`. */
+  registry?: SpecComponentRegistry;
+  onAction?: SpecActionHandler;
 }
 
 /**
  * Thin stateless renderer for validated flat `SurfaceSpec` graphs.
  * Translates any prop named `action` (`ActionDescriptor`) into an `onClick`
- * handler calling `onAction(action)`.
+ * handler calling `onAction(action)`, and exposes `onAction` via context for
+ * composite declarative adapters such as `KanbanSpec`.
  */
 export function SurfaceRenderer({
   spec,
   state,
-  registry,
+  registry = mortarSpecRegistry,
   onAction,
 }: SurfaceRendererProps): ReactNode {
   const renderNode = (
@@ -331,5 +508,9 @@ export function SurfaceRenderer({
     return createElement(Comp, finalProps);
   };
 
-  return renderNode(spec.root);
+  return createElement(
+    SpecActionContext.Provider,
+    { value: onAction },
+    renderNode(spec.root),
+  );
 }

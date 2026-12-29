@@ -304,6 +304,55 @@ test("Kanban's props and item types are exported", async () => {
     new URL("../dist/index.d.ts", import.meta.url),
     "utf8",
   );
-  for (const name of ["KanbanProps", "KanbanColumn", "KanbanItem"])
+  for (const name of [
+    "KanbanProps",
+    "KanbanColumn",
+    "KanbanItem",
+    "KanbanAssignee",
+    "KanbanFxPreset",
+  ])
     assert.match(types, new RegExp(`\\b${name}\\b`), name);
+});
+
+test("assignee renders Mortar Avatar, name, provider, model and active status", () => {
+  const markup = board({
+    columns: [
+      {
+        id: "doing",
+        title: "In progress",
+        tone: "info",
+        active: true,
+        items: [
+          {
+            id: "pac-1",
+            title: "Build token bridge",
+            assignee: {
+              name: "Coder 1",
+              provider: "Anthropic",
+              model: "Claude Sonnet 4.6",
+              active: true,
+            },
+          },
+        ],
+      },
+    ],
+  });
+  assert.match(markup, /data-m-component="Avatar"/);
+  assert.match(markup, /class="m-kanban-assignee-name">Coder 1</);
+  assert.match(markup, /class="m-kanban-assignee-provider">Anthropic</);
+  assert.match(markup, /Claude Sonnet 4\.6/);
+  assert.match(markup, /data-status="online"/);
+  assert.match(markup, /data-active-agent="true"/);
+  assert.match(markup, /class="m-kanban-column-dot" data-tone="info"/);
+});
+
+test("fx defaults to subtle (omitting data-fx) and fx='none' omits aria-hidden canvases", () => {
+  const def = board({ columns: [ready] });
+  assert.doesNotMatch(opening(def), /data-fx=/);
+  assert.match(def, /class="m-kanban-fx-under" aria-hidden="true"/);
+  assert.match(def, /class="m-kanban-fx-over" aria-hidden="true"/);
+
+  const none = board({ columns: [ready], fx: "none" });
+  assert.match(opening(none), /data-fx="none"/);
+  assert.doesNotMatch(none, /m-kanban-fx-under|m-kanban-fx-over/);
 });

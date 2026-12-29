@@ -1,8 +1,37 @@
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Avatar } from "./display.js";
 import { headingTag, type HeadingLevel } from "./heading.js";
 import { componentRoot, cx } from "./internal.js";
+import {
+  createKanbanFxController,
+  loadThreeKanbanBackend,
+  type KanbanFxBackend,
+  type KanbanFxPoint,
+  type KanbanFxPreset,
+} from "./kanban-fx.js";
 import { KitLink } from "./navigation.js";
 import { Badge, Button, type Tone } from "./primitives.js";
+
+/** Person or AI agent assigned to a Kanban card. */
+export interface KanbanAssignee {
+  /** Display name of the person or agent. */
+  name: string;
+  /** Optional avatar image URL; falls back to initials. */
+  src?: string;
+  /** Optional AI provider label, e.g. "Anthropic", "Google", "OpenAI". */
+  provider?: string;
+  /** Optional model name, e.g. "Claude Sonnet 4.6", "Gemini 2.5 Pro". */
+  model?: string;
+  /** Marks the assignee as actively running (shows a live status dot on the avatar). */
+  active?: boolean;
+}
 
 /** One card on a Kanban board. */
 export interface KanbanItem {
@@ -15,6 +44,8 @@ export interface KanbanItem {
   description?: ReactNode;
   /** Status badges in Mortar's tones; each always carries its text. */
   badges?: { label: string; tone?: Tone }[];
+  /** Optional person or agent assigned to the card, with avatar, provider and model. */
+  assignee?: KanbanAssignee;
   /** For example the owner and "moved 10:40". No links or buttons. */
   meta?: ReactNode;
   /** For example a small Button. Rendered beside the title, never inside it. */
@@ -35,6 +66,10 @@ export interface KanbanColumn {
   description?: string;
   /** Shown beside the title. Defaults to the number of items. */
   count?: number;
+  /** Optional semantic tone for the column indicator and transition accents. */
+  tone?: Tone;
+  /** Marks cards in this column as actively running for ambient FX. */
+  active?: boolean;
   /** Controlled: hides the items and shows `collapsedSummary` instead. */
   collapsed?: boolean;
   /** Shown instead of the items while collapsed, e.g. "3 delivered". */
@@ -57,6 +92,16 @@ export interface KanbanProps {
   layout?: "scroll" | "stack";
   /** Level of the column titles; default 3. */
   headingLevel?: HeadingLevel;
+  /**
+   * Optional progressive-enhancement WebGL transition FX (uses optional peer
+   * dependency `three` when available, otherwise degrades cleanly). Default
+   * "subtle".
+   */
+  fx?: KanbanFxPreset;
+  /** auto: animate moves when motion is allowed; static: disable motion. */
+  motion?: "auto" | "static";
+  /** Glide moved and shifted cards into place via FLIP when motion is allowed. Default true. */
+  flip?: boolean;
   /** Layout only. */
   className?: string;
 }
@@ -133,9 +178,48 @@ function Title({ item }: { item: KanbanItem }) {
   return <span className="m-kanban-title">{item.title}</span>;
 }
 
-function Card({ item }: { item: KanbanItem }) {
+function Assignee({ assignee }: { assignee: KanbanAssignee }) {
+  const details = [assignee.provider, assignee.model].filter(Boolean);
   return (
-    <li>
+    <div className="m-kanban-assignee">
+      <Avatar
+        name={assignee.name}
+        src={assignee.src}
+        size="sm"
+        status={assignee.active ? "online" : undefined}
+        decorative
+      />
+      <div className="m-kanban-assignee-info">
+        <span className="m-kanban-assignee-name">{assignee.name}</span>
+        {details.length > 0 && (
+          <span className="m-kanban-assignee-model">
+            {assignee.provider && (
+              <span className="m-kanban-assignee-provider">
+                {assignee.provider}
+              </span>
+            )}
+            {assignee.provider && assignee.model ? " · " : null}
+            {assignee.model}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Card({
+  item,
+  activeColumn,
+}: {
+  item: KanbanItem;
+  activeColumn?: boolean;
+}) {
+  const isActive = item.assignee?.active || activeColumn;
+  return (
+    <li
+      data-kanban-item={item.id}
+      data-active-agent={isActive ? "true" : undefined}
+    >
       {item.eyebrow && <p className="m-kanban-eyebrow">{item.eyebrow}</p>}
       <Title item={item} />
       {item.description && (
@@ -152,6 +236,7 @@ function Card({ item }: { item: KanbanItem }) {
             ))}
         </div>
       )}
+      {item.assignee && <Assignee assignee={item.assignee} />}
       {item.meta && <div className="m-kanban-meta">{item.meta}</div>}
       {item.actions && <div className="m-kanban-actions">{item.actions}</div>}
     </li>
@@ -173,9 +258,21 @@ function Column({
   const collapsed = column.collapsed === true;
   const empty = column.items.length === 0;
   return (
-    <section className="m-kanban-column" aria-labelledby={headingId}>
+    <section
+      className="m-kanban-column"
+      data-kanban-column={column.id}
+      data-tone={column.tone}
+      aria-labelledby={headingId}
+    >
       <div className="m-kanban-header">
         <Heading id={headingId} className="m-kanban-heading">
+          {column.tone && (
+            <span
+              className="m-kanban-column-dot"
+              data-tone={column.tone}
+              aria-hidden="true"
+            />
+          )}
           {`${column.title} `}
           <span className="m-kanban-count">
             {column.count ?? column.items.length}
@@ -200,7 +297,7 @@ function Column({
       )}
       <ul id={listId} className="m-kanban-list" hidden={collapsed || empty}>
         {column.items.map((item) => (
-          <Card key={item.id} item={item} />
+          <Card key={item.id} item={item} activeColumn={column.active} />
         ))}
       </ul>
       {collapsed
@@ -216,6 +313,43 @@ function Column({
   );
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+function prefersReducedMotion() {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function captureRects(board: HTMLElement) {
+  const sr = board.getBoundingClientRect();
+  const points = new Map<string, KanbanFxPoint>();
+  const boxes = new Map<string, { left: number; top: number }>();
+  board.querySelectorAll<HTMLElement>("li[data-kanban-item]").forEach((el) => {
+    const id = el.getAttribute("data-kanban-item");
+    if (!id) return;
+    const r = el.getBoundingClientRect();
+    boxes.set(id, { left: r.left, top: r.top });
+    points.set(`item:${id}`, {
+      x: r.left - sr.left + r.width / 2,
+      y: r.top - sr.top + r.height / 2,
+    });
+  });
+  board
+    .querySelectorAll<HTMLElement>("section[data-kanban-column]")
+    .forEach((el) => {
+      const id = el.getAttribute("data-kanban-column");
+      if (!id) return;
+      const header = el.querySelector<HTMLElement>(".m-kanban-header") ?? el;
+      const r = header.getBoundingClientRect();
+      points.set(`col:${id}`, {
+        x: r.left - sr.left + r.width / 2,
+        y: r.top - sr.top + r.height / 2,
+      });
+    });
+  return { points, boxes };
+}
+
 /**
  * A board of labelled columns of item cards, such as Ready, In progress,
  * Blocked and Done. Moves between columns happen through the app's own
@@ -226,18 +360,150 @@ export function Kanban({
   columns,
   layout = "scroll",
   headingLevel = 3,
+  fx = "subtle",
+  motion = "auto",
+  flip = true,
   className,
 }: KanbanProps) {
   // useId's punctuation is not valid in a CSS id selector; keep it plain.
   const id = `m-kanban-${useId().replace(/[^\w-]/g, "")}`;
+  const boardRef = useRef<HTMLElement | null>(null);
+  const underCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const overCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const controllerRef = useRef<ReturnType<
+    typeof createKanbanFxController
+  > | null>(null);
+  const backendRef = useRef<KanbanFxBackend | null>(null);
+  const prevRectsRef = useRef<{
+    points: Map<string, KanbanFxPoint>;
+    boxes: Map<string, { left: number; top: number }>;
+  } | null>(null);
+
+  // Mount/unmount optional Three.js WebGL FX layer cleanly on client.
+  useEffect(() => {
+    const board = boardRef.current;
+    const under = underCanvasRef.current;
+    const over = overCanvasRef.current;
+    if (!board || fx === "none") return;
+
+    const controller = createKanbanFxController({
+      preset: fx,
+      motion,
+      reducedMotion: prefersReducedMotion(),
+    });
+    controllerRef.current = controller;
+
+    let cancelled = false;
+    let rafId = 0;
+    let last = performance.now();
+
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const onMedia = () => {
+      controller.updateOptions({ reducedMotion: Boolean(media?.matches) });
+    };
+    media?.addEventListener?.("change", onMedia);
+
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => backendRef.current?.resize?.())
+        : null;
+    ro?.observe(board);
+
+    if (under && over) {
+      void loadThreeKanbanBackend(under, over, board).then((backend) => {
+        if (cancelled) {
+          backend?.dispose();
+          return;
+        }
+        backendRef.current = backend;
+        controller.setBackend(backend);
+        if (backend) {
+          const loop = (now: number) => {
+            if (cancelled) return;
+            const dt = Math.min((now - last) / 1000, 0.05);
+            last = now;
+            controller.tick(dt);
+            rafId = requestAnimationFrame(loop);
+          };
+          rafId = requestAnimationFrame(loop);
+        }
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      media?.removeEventListener?.("change", onMedia);
+      ro?.disconnect();
+      controller.dispose();
+      controllerRef.current = null;
+      backendRef.current = null;
+    };
+  }, [fx === "none"]);
+
+  useEffect(() => {
+    controllerRef.current?.updateOptions({ preset: fx, motion });
+  }, [fx, motion]);
+
+  // Synchronized FLIP glide + WebGL ribbon/ripple commit on column changes.
+  useIsomorphicLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    const before = prevRectsRef.current;
+    const after = captureRects(board);
+    prevRectsRef.current = after;
+
+    const reduced = prefersReducedMotion();
+    if (flip && motion !== "static" && !reduced && before) {
+      board
+        .querySelectorAll<HTMLElement>("li[data-kanban-item]")
+        .forEach((el) => {
+          const itemId = el.getAttribute("data-kanban-item");
+          if (!itemId) return;
+          const prevBox = before.boxes.get(itemId);
+          const nextBox = after.boxes.get(itemId);
+          if (!prevBox || !nextBox) return;
+          const dx = prevBox.left - nextBox.left;
+          const dy = prevBox.top - nextBox.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+          el.style.transition = "none";
+          el.style.transform = `translate(${dx}px, ${dy}px)`;
+          void el.getBoundingClientRect();
+          el.style.transition =
+            "transform var(--m-duration-panel) var(--m-ease)";
+          el.style.transform = "";
+        });
+    }
+
+    const controller = controllerRef.current;
+    if (controller) {
+      controller.commit(columns, (phase, key) =>
+        phase === "before"
+          ? (before?.points.get(key) ?? null)
+          : (after.points.get(key) ?? null),
+      );
+      backendRef.current?.syncActiveAuras?.();
+    }
+  }, [columns, flip, motion, fx]);
+
   return (
     <section
+      ref={boardRef}
       {...componentRoot("Kanban")}
       className={cx("m-kanban", className)}
       aria-label={label}
       data-layout={layout === "stack" ? "stack" : "scroll"}
+      data-fx={fx === "subtle" ? undefined : fx}
+      data-motion={motion === "auto" ? undefined : motion}
       onKeyDown={moveFocus}
     >
+      {fx !== "none" && (
+        <canvas
+          ref={underCanvasRef}
+          className="m-kanban-fx-under"
+          aria-hidden="true"
+        />
+      )}
       {columns.map((column, index) => (
         <Column
           key={column.id}
@@ -246,6 +512,13 @@ export function Kanban({
           headingLevel={headingLevel}
         />
       ))}
+      {fx !== "none" && (
+        <canvas
+          ref={overCanvasRef}
+          className="m-kanban-fx-over"
+          aria-hidden="true"
+        />
+      )}
     </section>
   );
 }
