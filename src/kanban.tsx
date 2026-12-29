@@ -546,6 +546,10 @@ export function Kanban({
       if (!target?.matches?.("li[data-kanban-item]")) return;
       delete target.dataset.kanbanFlipping;
       target.style.transition = "";
+      // Effects that loaded, or a board that resized, mid-glide measured the
+      // card on its way. Put its aura where it landed, unless motion is off.
+      if (controllerRef.current?.needsLoop())
+        backendRef.current?.syncActiveAuras?.();
     };
     board.addEventListener("transitionend", onTransitionEnd);
     return () => board.removeEventListener("transitionend", onTransitionEnd);
