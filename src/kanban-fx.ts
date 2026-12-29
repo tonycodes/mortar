@@ -59,6 +59,7 @@ export interface KanbanFxRippleSpec {
 export interface KanbanFxBackend {
   spawnRibbon: (spec: KanbanFxRibbonSpec) => KanbanFxEffect | null;
   spawnRipple: (spec: KanbanFxRippleSpec) => KanbanFxEffect | null;
+  /** Rebuild auras from the active cards. Not called while motion is off. */
   syncActiveAuras?: () => void;
   hasActiveAuras?: () => boolean;
   setScroll?: (scrollLeft: number, scrollTop: number) => void;
@@ -258,6 +259,11 @@ export function createKanbanFxController({
     return completed;
   }
 
+  /** Rebuild active-card auras, or do nothing while motion is off. */
+  function syncActiveAuras() {
+    if (isAnimating()) activeBackend?.syncActiveAuras?.();
+  }
+
   function updateOptions(
     patch: Partial<Omit<KanbanFxControllerOptions, "backend">>,
   ) {
@@ -281,6 +287,7 @@ export function createKanbanFxController({
     commit,
     tick,
     needsLoop,
+    syncActiveAuras,
     updateOptions,
     setBackend,
     dispose,
@@ -699,7 +706,6 @@ export function createThreeKanbanBackend(
     underRenderer?.setSize(viewW, viewH, true);
     applyCanvasCssSize(underCanvas);
     updateCameraAndCanvases();
-    syncActiveAuras();
   }
 
   function syncActiveAuras() {

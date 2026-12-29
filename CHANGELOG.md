@@ -176,6 +176,7 @@ Mortar follows [semantic versioning](https://semver.org/). Before 1.0, a minor r
 
 ### Fixed
 
+- **`SurfaceRenderer` and Kanban handle actions and motion safely.** In a spec, malformed or partial Kanban actions are dropped instead of crashing the surface. The built-in `EmptyState` turns its action into a button, from `{ label, action }` or from an action with `actionLabel`. It and `Button` show no control for an action when `onAction` is missing. Kanban with `motion="static"`, or for a viewer who prefers reduced motion, never draws the active-card aura, including on scroll.
 - **Kanban `flip` and `fx`: cards and effects stay in step.** Rendering again part-way through a glide continues from where the card is instead of jumping. At a device pixel ratio of 2 the effect canvases stay the size of the board. With both on, an active card's aura ends up on the card, also when Three.js loads or the board resizes during a glide.
 - **ThemeProvider `portal="contained"`: menus and flyouts opened a second time stay inside the container.** Headless UI removes a portal target once its last portal closes, and the next portal appended Mortar's overlay host to `<body>`, outside the container and its scoped styles, so a menu opened again rendered unstyled. The host now keeps a permanent hidden child, so it never empties. Its markup gains `<span hidden>`.
 - **A very long malformed colour no longer stalls `emailTheme`.** Brand and palette numbers are now checked in linear time; the colours it accepts are unchanged.

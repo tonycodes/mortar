@@ -465,7 +465,7 @@ export function Kanban({
       if (reduced) {
         stopLoop();
       } else {
-        backendRef.current?.syncActiveAuras?.();
+        controllerRef.current?.syncActiveAuras();
         startLoop();
       }
     };
@@ -483,6 +483,7 @@ export function Kanban({
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
             backendRef.current?.resize?.();
+            controllerRef.current?.syncActiveAuras();
             startLoop();
           })
         : null;
@@ -499,7 +500,7 @@ export function Kanban({
           controllerRef.current?.setBackend(backend);
           if (backend) {
             backend.setScroll?.(board.scrollLeft || 0, board.scrollTop || 0);
-            backend.syncActiveAuras?.();
+            controllerRef.current?.syncActiveAuras();
             startLoop();
           }
         })
@@ -528,6 +529,8 @@ export function Kanban({
     const ctrl = controllerRef.current;
     if (!ctrl) return;
     ctrl.updateOptions({ preset: fx, motion });
+    // Turning motion off cleared the auras; bring them back when it is on.
+    ctrl.syncActiveAuras();
     if (ctrl.needsLoop()) {
       startLoopRef.current();
     } else if (rafIdRef.current) {
@@ -548,8 +551,7 @@ export function Kanban({
       target.style.transition = "";
       // Effects that loaded, or a board that resized, mid-glide measured the
       // card on its way. Put its aura where it landed, unless motion is off.
-      if (controllerRef.current?.needsLoop())
-        backendRef.current?.syncActiveAuras?.();
+      controllerRef.current?.syncActiveAuras();
     };
     board.addEventListener("transitionend", onTransitionEnd);
     return () => board.removeEventListener("transitionend", onTransitionEnd);
@@ -620,7 +622,7 @@ export function Kanban({
             ? (before?.points.get(key) ?? null)
             : (after.points.get(key) ?? null),
         );
-        backendRef.current?.syncActiveAuras?.();
+        controllerRef.current?.syncActiveAuras();
         if (res.emitted > 0 || controller.needsLoop()) {
           startLoopRef.current();
         }

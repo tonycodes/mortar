@@ -10,6 +10,7 @@ import {
   createElement,
   Fragment,
   useContext,
+  type ComponentProps,
   type ComponentType,
   type ReactNode,
 } from "react";
@@ -312,17 +313,53 @@ function isActionDescriptor(value: unknown): value is ActionDescriptor {
   );
 }
 
-function isKanbanSpecActionList(value: unknown): value is KanbanSpecAction[] {
+function isSpecAction(value: unknown): value is KanbanSpecAction {
+  if (typeof value !== "object" || value === null) return false;
+  const { label, action } = value as Partial<KanbanSpecAction>;
   return (
-    Array.isArray(value) &&
-    value.every(
-      (entry) =>
-        typeof entry === "object" &&
-        entry !== null &&
-        typeof (entry as KanbanSpecAction).label === "string" &&
-        isActionDescriptor((entry as KanbanSpecAction).action),
-    )
+    typeof label === "string" &&
+    label.trim() !== "" &&
+    isActionDescriptor(action)
   );
+}
+
+/** A plain data object, which React throws on. Elements and portals are not. */
+function isPlainData(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  if (typeof (value as { $$typeof?: unknown }).$$typeof === "symbol")
+    return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/**
+ * Specs are written by agents and often streamed, so entries can be partial:
+ * valid actions become buttons, React nodes stay, and the rest is dropped.
+ */
+function renderSpecActions(
+  actions: unknown,
+  onAction?: SpecActionHandler,
+  buttonProps?: Pick<ButtonProps, "size" | "variant">,
+): ReactNode {
+  const nodes = (Array.isArray(actions) ? actions.flat(Infinity) : [actions])
+    .map((entry, idx): ReactNode => {
+      if (isSpecAction(entry))
+        return onAction
+          ? createElement(
+              Button,
+              {
+                ...buttonProps,
+                key: `${entry.action.name}-${idx}`,
+                variant: entry.variant ?? buttonProps?.variant,
+                onClick: () => onAction(entry.action),
+              },
+              entry.label,
+            )
+          : null;
+      return isPlainData(entry) ? null : (entry as ReactNode);
+    })
+    .filter((node) => node != null && typeof node !== "boolean" && node !== "");
+  return nodes.length > 0 ? createElement(Fragment, null, ...nodes) : undefined;
 }
 
 /**
@@ -338,29 +375,6 @@ export function adaptKanbanSpecProps(
     const { toggleAction, onToggleCollapsed, items, ...colRest } = col;
     const adaptedItems: KanbanItem[] = (items ?? []).map((item) => {
       const { selectAction, onSelect, actions, ...itemRest } = item;
-      let resolvedActions: ReactNode = actions as ReactNode;
-      if (isKanbanSpecActionList(actions)) {
-        if (!onAction || actions.length === 0) {
-          resolvedActions = undefined;
-        } else {
-          resolvedActions = createElement(
-            Fragment,
-            null,
-            actions.map((specAction, idx) =>
-              createElement(
-                Button,
-                {
-                  key: `${specAction.action.name}-${idx}`,
-                  size: "sm",
-                  variant: specAction.variant ?? "secondary",
-                  onClick: () => onAction(specAction.action),
-                },
-                specAction.label,
-              ),
-            ),
-          );
-        }
-      }
       const resolvedOnSelect =
         onSelect ??
         (onAction && isActionDescriptor(selectAction)
@@ -368,7 +382,10 @@ export function adaptKanbanSpecProps(
           : undefined);
       return {
         ...itemRest,
-        actions: resolvedActions,
+        actions: renderSpecActions(actions, onAction, {
+          size: "sm",
+          variant: "secondary",
+        }),
         onSelect: resolvedOnSelect,
       };
     });
@@ -398,6 +415,49 @@ export function KanbanSpec(props: KanbanSpecProps): ReactNode {
   return createElement(Kanban, adaptKanbanSpecProps(props, onAction));
 }
 
+export interface ButtonSpecProps extends ButtonProps {
+  /** Dispatched on click. When given, the button shows only if it can run. */
+  action?: ActionDescriptor;
+}
+
+/** Declarative `Button` adapter: no control that can't do anything. */
+export function ButtonSpec(allProps: ButtonSpecProps): ReactNode {
+  const onAction = useSpecAction();
+  const { action, ...props } = allProps;
+  // No action asked for, e.g. a submit button.
+  if (!("action" in allProps)) return createElement(Button, props);
+  if (!onAction || !isActionDescriptor(action)) return null;
+  return createElement(Button, { ...props, onClick: () => onAction(action) });
+}
+
+export interface EmptyStateSpecProps extends Omit<
+  ComponentProps<typeof EmptyState>,
+  "action"
+> {
+  /** `{ label, action }`, a bare action with `actionLabel`, or a ReactNode. */
+  action?: KanbanSpecAction | ActionDescriptor | ReactNode;
+  /** Button label for a bare action. Defaults to the action's name. */
+  actionLabel?: string;
+}
+
+/** Declarative `EmptyState` adapter: its action becomes a button. */
+export function EmptyStateSpec({
+  action,
+  actionLabel,
+  ...props
+}: EmptyStateSpecProps): ReactNode {
+  const onAction = useSpecAction();
+  const label =
+    typeof actionLabel === "string" && actionLabel.trim() ? actionLabel : null;
+  const entry = isActionDescriptor(action)
+    ? { label: label ?? action.name, action }
+    : action;
+  return createElement(EmptyState, {
+    ...props,
+    action: renderSpecActions(entry, onAction),
+  });
+}
+
 export type SpecComponentRegistry = Record<
   string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -407,15 +467,19 @@ export type SpecComponentRegistry = Record<
 /** Built-in declarative Mortar component registry for `SurfaceRenderer`. */
 export const mortarSpecRegistry: SpecComponentRegistry = {
   Badge,
-  Button,
+  Button: ButtonSpec,
   Card,
-  EmptyState,
+  EmptyState: EmptyStateSpec,
   Kanban: KanbanSpec,
   Notice,
   Section,
   Stack,
   Text,
 };
+
+/** Built-in components that read their own `action` instead of `onClick`. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const readsAction = new Set<ComponentType<any>>([ButtonSpec, EmptyStateSpec]);
 
 /** Extend the built-in Mortar spec registry with app-specific components. */
 export function createMortarSpecRegistry(
@@ -436,8 +500,10 @@ export interface SurfaceRendererProps {
 
 /**
  * Thin stateless renderer for validated flat `SurfaceSpec` graphs.
- * Translates any prop named `action` (`ActionDescriptor`) into an `onClick`
- * handler calling `onAction(action)`, and exposes `onAction` via context for
+ * The built-in `Button` and `EmptyState` show their action as a control only
+ * when `onAction` is set. For other components, a prop named `action`
+ * (`ActionDescriptor`) becomes an `onClick` handler calling `onAction(action)`,
+ * or is left out without `onAction`. Also exposes `onAction` via context for
  * composite declarative adapters such as `KanbanSpec`.
  */
 export function SurfaceRenderer({
@@ -490,15 +556,11 @@ export function SurfaceRenderer({
       key: `${id}${keySuffix}`,
     };
 
-    if (
-      onAction &&
-      typeof resolved.action === "object" &&
-      resolved.action !== null &&
-      typeof (resolved.action as ActionDescriptor).name === "string"
-    ) {
-      const descriptor = resolved.action as ActionDescriptor;
+    // Other components get `onClick`, and never the raw descriptor.
+    const { action } = resolved;
+    if (!readsAction.has(Comp) && isActionDescriptor(action)) {
       delete finalProps.action;
-      finalProps.onClick = () => onAction(descriptor);
+      if (onAction) finalProps.onClick = () => onAction(action);
     }
 
     const childNodes = (node.children ?? []).map((cid) =>
