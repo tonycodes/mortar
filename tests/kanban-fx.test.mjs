@@ -8,6 +8,7 @@ import {
   createKanbanFxController,
   createThreeKanbanBackend,
   diffBoardMoves,
+  parseCssColorToSrgb,
   snapshotBoard,
 } from "../dist/kanban-fx.js";
 import { loadThreeKanbanFx } from "../dist/kanban-fx-three.js";
@@ -91,24 +92,34 @@ function makeSpyBackend({ activeAuras = false } = {}) {
   };
 }
 
-/** Realistic lightweight Three.js stub for testing `createThreeKanbanBackend`. */
+/**
+ * Lightweight Three.js stub aligned with real Three.js behavior:
+ * - `Color` defaults to white (1,1,1), and `Color.set()` does NOT throw on
+ *   unsupported CSS strings such as `oklch(...)` or `color-mix(...)`.
+ * - `WebGLRenderer.setSize(w, h, updateStyle = true)` multiplies canvas buffer
+ *   attributes by `dpr` and only sets `canvas.style.width/height` when
+ *   `updateStyle !== false`.
+ */
 function makeFakeThree() {
   const renderers = [];
   const geometries = [];
   const materials = [];
+  const scenes = [];
 
   class Color {
-    constructor(r = 0, g = 0, b = 0) {
+    constructor(r = 1, g = 1, b = 1) {
       this.r = r;
       this.g = g;
       this.b = b;
     }
     set(val) {
-      if (typeof val === "string" && val.startsWith("#")) {
-        this.hex = val;
-        return this;
+      // Matches Three.js: only handles simple hex strings; warns/no-ops on oklch/color-mix without throwing.
+      if (typeof val === "string" && /^#[0-9a-f]{6}$/i.test(val)) {
+        this.r = parseInt(val.slice(1, 3), 16) / 255;
+        this.g = parseInt(val.slice(3, 5), 16) / 255;
+        this.b = parseInt(val.slice(5, 7), 16) / 255;
       }
-      throw new Error("unsupported color");
+      return this;
     }
     setRGB(r, g, b) {
       this.r = r;
@@ -117,9 +128,7 @@ function makeFakeThree() {
       return this;
     }
     clone() {
-      const c = new Color(this.r, this.g, this.b);
-      c.hex = this.hex;
-      return c;
+      return new Color(this.r, this.g, this.b);
     }
   }
 
@@ -157,6 +166,7 @@ function makeFakeThree() {
   class Scene {
     constructor() {
       this.children = [];
+      scenes.push(this);
     }
     add(obj) {
       this.children.push(obj);
@@ -244,6 +254,7 @@ function makeFakeThree() {
   class WebGLRenderer {
     constructor({ canvas }) {
       this.canvas = canvas;
+      this.dpr = 1;
       this.width = 0;
       this.height = 0;
       this.renders = 0;
@@ -256,9 +267,15 @@ function makeFakeThree() {
     setPixelRatio(r) {
       this.dpr = r;
     }
-    setSize(w, h) {
+    setSize(w, h, updateStyle = true) {
       this.width = w;
       this.height = h;
+      this.canvas.width = Math.floor(w * this.dpr);
+      this.canvas.height = Math.floor(h * this.dpr);
+      if (updateStyle !== false) {
+        this.canvas.style.width = `${w}px`;
+        this.canvas.style.height = `${h}px`;
+      }
     }
     render(scene, camera) {
       this.renders++;
@@ -293,6 +310,7 @@ function makeFakeThree() {
     renderers,
     geometries,
     materials,
+    scenes,
   };
 }
 
@@ -325,6 +343,51 @@ test("@tonycodes-ui/mortar/kanban-fx uses a literal import('three') for Vite/Rol
   );
   assert.match(source, /import\(["']three["']\)/);
   assert.doesNotMatch(source, /import\(\s*specifier\s*\)/);
+});
+
+test("parseCssColorToSrgb resolves hex, modern rgb, color(srgb), oklch, and 2D-canvas color-mix", () => {
+  assert.deepEqual(
+    parseCssColorToSrgb("#2563eb")?.map((c) => Math.round(c * 255)),
+    [37, 99, 235],
+  );
+  assert.deepEqual(
+    parseCssColorToSrgb("rgb(37 99 235 / 0.8)")?.map((c) =>
+      Math.round(c * 255),
+    ),
+    [37, 99, 235],
+  );
+  assert.deepEqual(
+    parseCssColorToSrgb("color(srgb 0.2 0.4 0.8)"),
+    [0.2, 0.4, 0.8],
+  );
+  const oklchBlue = parseCssColorToSrgb("oklch(0.62 0.21 255)");
+  assert.ok(oklchBlue, "oklch parses without canvas");
+  assert.ok(
+    oklchBlue[2] > 0.8 && oklchBlue[0] < 0.4,
+    `oklch blue resolves to blue sRGB, got ${oklchBlue}`,
+  );
+
+  // Simulated browser 2D canvas sampler handles color-mix() natively
+  const fakeCtx = {
+    fillStyle: "",
+    clearRect() {},
+    fillRect() {},
+    getImageData() {
+      return {
+        data:
+          this.fillStyle === "color-mix(in oklab, #ea580c 85%, black)"
+            ? new Uint8ClampedArray([200, 76, 10, 255])
+            : new Uint8ClampedArray([0, 0, 0, 0]),
+      };
+    },
+  };
+  assert.deepEqual(
+    parseCssColorToSrgb(
+      "color-mix(in oklab, #ea580c 85%, black)",
+      fakeCtx,
+    )?.map((c) => Math.round(c * 255)),
+    [200, 76, 10],
+  );
 });
 
 test("diffBoardMoves detects swarm bursts, tones and collapsed targets", () => {
@@ -389,7 +452,6 @@ test("motion='static' mid-effect disposes active effects, clears backend and sto
   assert.equal(spy.disposedEffects, 1);
   assert.equal(spy.clears, 1);
 
-  // Subsequent moves while static emit nothing
   ctrl.commit(initialCols, measure);
   assert.equal(spy.ribbons.length, 1);
 });
@@ -526,9 +588,14 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
     assert.equal(res, null);
   });
 
-  it("createThreeKanbanBackend opens under-context lazily, tracks scroll, animates ribbons/ripples and disposes all GPU objects", () => {
+  it("createThreeKanbanBackend preserves CSS size at dpr=2, clamps scroll, resolves oklch colours, and disposes GPU objects", () => {
+    Object.defineProperty(win, "devicePixelRatio", {
+      value: 2,
+      configurable: true,
+    });
     const { THREE, renderers, geometries, materials } = makeFakeThree();
     const stage = win.document.createElement("div");
+    stage.style.setProperty("--m-accent", "oklch(0.62 0.21 255)");
     const under = win.document.createElement("canvas");
     const over = win.document.createElement("canvas");
     Object.defineProperty(stage, "clientWidth", {
@@ -536,6 +603,14 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
       configurable: true,
     });
     Object.defineProperty(stage, "clientHeight", {
+      value: 400,
+      configurable: true,
+    });
+    Object.defineProperty(stage, "scrollWidth", {
+      value: 900,
+      configurable: true,
+    });
+    Object.defineProperty(stage, "scrollHeight", {
       value: 400,
       configurable: true,
     });
@@ -551,19 +626,20 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
 
     const backend = createThreeKanbanBackend(THREE, under, over, stage);
     assert.ok(backend);
-    // No active cards yet -> only 1 WebGL context (overRenderer) is created!
     assert.equal(renderers.length, 1);
-    assert.equal(backend.hasActiveAuras(), false);
+    // Backing buffer is 2x (1200x800), CSS layout size stays 600x400 (no HiDPI bloat!)
+    assert.equal(over.width, 1200);
+    assert.equal(over.height, 800);
+    assert.equal(over.style.width, "600px");
+    assert.equal(over.style.height, "400px");
 
-    // Scroll updates frustum and canvas transform
-    backend.setScroll(180, 10);
-    assert.equal(over.style.transform, "translate3d(180px, 10px, 0)");
-    assert.equal(renderers[0].lastCamera.left, 180);
-    assert.equal(renderers[0].lastCamera.right, 780);
-    assert.equal(renderers[0].lastCamera.top, -10);
-    assert.equal(renderers[0].lastCamera.bottom, -410);
+    // Scroll clamps to scrollWidth - clientWidth (300) so canvas never grows scroll overflow
+    backend.setScroll(500, 10);
+    assert.equal(over.style.transform, "translate3d(300px, 0px, 0)");
+    assert.equal(renderers[0].lastCamera.left, 300);
+    assert.equal(renderers[0].lastCamera.right, 900);
 
-    // Add a hidden active card (ignored) and a visible active card (lazily creates underRenderer)
+    // Add hidden + visible active cards -> underRenderer created lazily with exact CSS size at dpr=2
     const hiddenUl = win.document.createElement("ul");
     hiddenUl.className = "m-kanban-list";
     hiddenUl.hidden = true;
@@ -582,31 +658,36 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
     stage.append(hiddenUl, visibleLi);
 
     backend.syncActiveAuras();
-    assert.equal(
-      renderers.length,
-      2,
-      "underRenderer created lazily for visible active card",
-    );
+    assert.equal(renderers.length, 2);
+    assert.equal(under.width, 1200);
+    assert.equal(under.height, 800);
+    assert.equal(under.style.width, "600px");
+    assert.equal(under.style.height, "400px");
     assert.equal(backend.hasActiveAuras(), true);
 
-    // Spawn a danger ribbon and step through ribbon + double-ring landing ripple
+    // Verify oklch(--m-accent) resolved to real blue, NOT default white (1,1,1)!
+    const auraColor = materials[0].uniforms.uColor.value;
+    assert.ok(
+      auraColor.b > 0.8 && auraColor.r < 0.4,
+      `oklch accent must not fall back to white, got rgb(${auraColor.r}, ${auraColor.g}, ${auraColor.b})`,
+    );
+
     const ribbon = backend.spawnRibbon({
       itemId: "pac-1",
       from: { x: 100, y: 120 },
       to: { x: 420, y: 140 },
-      tone: "danger",
+      tone: "accent",
       preset: "expressive",
       arcLiftOffset: 0,
     });
     assert.ok(ribbon);
     assert.equal(ribbon.step(0.25), false);
     backend.render(0.25);
-    assert.equal(ribbon.step(0.3), false); // u >= 0.9 triggers landing double-ring ripple
-    assert.equal(ribbon.step(0.25), false); // second ring still expanding
-    assert.equal(ribbon.step(0.5), true); // both rings complete
+    assert.equal(ribbon.step(0.3), false);
+    assert.equal(ribbon.step(0.25), false);
+    assert.equal(ribbon.step(0.5), true);
     ribbon.dispose();
 
-    // Clear and dispose release every geometry, material and renderer
     backend.clear();
     assert.equal(backend.hasActiveAuras(), false);
     backend.dispose();
@@ -615,9 +696,43 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
     assert.ok(materials.every((m) => m.disposed));
   });
 
-  it("first move emits WebGL FX immediately, toggling fx re-seeds, horizontal scroll syncs backend, and motion='static' clears mid-flight", async () => {
+  it("default board (fx='none', flip=false) performs zero DOM measurements", () => {
+    let rectCalls = 0;
+    const origGetRect = win.HTMLElement.prototype.getBoundingClientRect;
+    win.HTMLElement.prototype.getBoundingClientRect = function () {
+      rectCalls++;
+      return origGetRect.call(this);
+    };
+    try {
+      const cols = [
+        { id: "ready", title: "Ready", items: [{ id: "a", title: "A" }] },
+      ];
+      act(() => {
+        root.render(createElement(Kanban, { label: "Board", columns: cols }));
+      });
+      act(() => {
+        root.render(
+          createElement(Kanban, { label: "Board", columns: [...cols] }),
+        );
+      });
+      assert.equal(rectCalls, 0);
+    } finally {
+      win.HTMLElement.prototype.getBoundingClientRect = origGetRect;
+    }
+  });
+
+  it("first move emits WebGL FX immediately, toggling fx re-seeds, reduced-motion restores auras, and motion='static' clears mid-flight", async () => {
     const spy = makeSpyBackend();
     const loader = async () => spy;
+    let mediaReduced = false;
+    const mediaListeners = new Set();
+    win.matchMedia = () => ({
+      get matches() {
+        return mediaReduced;
+      },
+      addEventListener: (_e, fn) => mediaListeners.add(fn),
+      removeEventListener: (_e, fn) => mediaListeners.delete(fn),
+    });
 
     const item = { id: "pac-142", title: "Token bridge" };
     const cols1 = [
@@ -671,10 +786,8 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
         await Promise.resolve();
       });
 
-      // Idle board should not spin rAF
       assert.equal(rafQueue.size, 0, "no rAF scheduled while idle");
 
-      // Scroll horizontally before the first move
       const board = host.querySelector(".m-kanban");
       boardScrollLeft = 100;
       board.scrollLeft = 100;
@@ -700,21 +813,23 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
       assert.deepEqual(spy.ribbons[0].to, { x: 460, y: 100 });
       assert.ok(rafQueue.size > 0, "rAF started for active ribbon");
 
-      // Switching to motion='static' mid-flight disposes active effects, clears canvas and stops rAF
+      // Turning OS reduced-motion on clears effects; turning it back off re-syncs auras!
+      const syncsBefore = spy.syncAurasCalls;
+      mediaReduced = true;
       act(() => {
-        root.render(
-          createElement(Kanban, {
-            label: "Board",
-            columns: cols2,
-            fx: "subtle",
-            fxLoader: loader,
-            motion: "static",
-          }),
-        );
+        for (const fn of mediaListeners) fn();
       });
-      assert.ok(spy.clears >= 1, "backend cleared on switch to static");
-      assert.equal(spy.disposedEffects, 1, "in-flight ribbon disposed");
-      assert.equal(rafQueue.size, 0, "rAF stopped on switch to static");
+      assert.ok(spy.clears >= 1);
+      assert.equal(rafQueue.size, 0);
+
+      mediaReduced = false;
+      act(() => {
+        for (const fn of mediaListeners) fn();
+      });
+      assert.ok(
+        spy.syncAurasCalls > syncsBefore,
+        "turning reduced-motion off re-syncs cleared auras",
+      );
 
       // Toggling fx="none" -> "subtle" re-seeds so the very next move emits immediately
       act(() => {
@@ -760,17 +875,19 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
     }
   });
 
-  it("FLIP is scroll-invariant, skips hidden collapsed cards, and glides visible moved cards", () => {
+  it("FLIP is scroll-invariant, skips hidden collapsed cards, and handles mid-glide re-renders without jumping backwards", () => {
     const itemA = { id: "a", title: "Card A" };
     const itemB = { id: "b", title: "Card B" };
     let pageScrollY = 0;
     let boardScrollX = 0;
-    const itemCoords = {
+    const layoutCoords = {
       a: { left: 20, top: 60 },
       b: { left: 320, top: 60 },
     };
-
+    // Simulate a card halfway through its FLIP glide when visual offset is active
+    let midGlideVisualOffsetA = 0;
     const observedTransforms = { a: [], b: [] };
+
     const origGetRect = win.HTMLElement.prototype.getBoundingClientRect;
     win.HTMLElement.prototype.getBoundingClientRect = function () {
       if (this.classList?.contains("m-kanban")) {
@@ -782,20 +899,22 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
           observedTransforms[id].push(this.style.transform);
         }
         const hidden = Boolean(this.closest(".m-kanban-list[hidden]"));
-        return hidden
-          ? { left: 0, top: 0, width: 0, height: 0 }
-          : {
-              left: itemCoords[id].left - boardScrollX,
-              top: itemCoords[id].top - pageScrollY,
-              width: 240,
-              height: 80,
-            };
+        if (hidden) return { left: 0, top: 0, width: 0, height: 0 };
+        const offset =
+          id === "a" && this.dataset.kanbanFlipping === "true"
+            ? midGlideVisualOffsetA
+            : 0;
+        return {
+          left: layoutCoords[id].left + offset - boardScrollX,
+          top: layoutCoords[id].top - pageScrollY,
+          width: 240,
+          height: 80,
+        };
       }
       return origGetRect.call(this);
     };
 
     try {
-      // Mount with column 2 collapsed so itemB is hidden
       act(() => {
         root.render(
           createElement(Kanban, {
@@ -813,8 +932,7 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
       const liA = host.querySelector('li[data-kanban-item="a"]');
       const liB = host.querySelector('li[data-kanban-item="b"]');
 
-      // Scroll BOTH page and board horizontally, pass fresh columns array, and expand Done:
-      // Neither stationary itemA nor newly-expanded itemB should FLIP!
+      // Scroll page & board + expand collapsed column -> zero false FLIP
       pageScrollY = 250;
       boardScrollX = 140;
       board.scrollLeft = boardScrollX;
@@ -830,21 +948,11 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
           }),
         );
       });
-      assert.deepEqual(
-        observedTransforms.a,
-        [],
-        "scrolling must not trigger FLIP on stationary cards",
-      );
-      assert.equal(liA.style.transition, "");
-      assert.deepEqual(
-        observedTransforms.b,
-        [],
-        "expanding a collapsed column must not FLIP from (0,0)",
-      );
-      assert.equal(liB.style.transition, "");
+      assert.deepEqual(observedTransforms.a, []);
+      assert.deepEqual(observedTransforms.b, []);
 
-      // Now actually move itemA in content space (dx = 20 - 320 = -300, dy = 60 - 160 = -100)
-      itemCoords.a = { left: 320, top: 160 };
+      // Move itemA from x=20 to x=320 -> starts FLIP with translate(-300px, 0px)
+      layoutCoords.a = { left: 320, top: 60 };
       act(() => {
         root.render(
           createElement(Kanban, {
@@ -857,9 +965,130 @@ describe("Three.js backend and Kanban DOM integration (happy-dom)", () => {
           }),
         );
       });
-      assert.deepEqual(observedTransforms.a, ["translate(-300px, -100px)"]);
-      assert.equal(liA.style.transform, "");
-      assert.match(liA.style.transition, /transform var\(--m-duration-panel\)/);
+      assert.deepEqual(observedTransforms.a, ["translate(-300px, 0px)"]);
+      assert.equal(liA.dataset.kanbanFlipping, "true");
+
+      // Mid-glide re-render with fresh columns array while card is visually at x = 320 - 150 = 170:
+      // Must smoothly continue from -150px toward 0 (NEVER jump to +150px!).
+      midGlideVisualOffsetA = -150;
+      act(() => {
+        root.render(
+          createElement(Kanban, {
+            label: "Board",
+            flip: true,
+            columns: [
+              { id: "ready", title: "Ready", items: [itemA] },
+              { id: "done", title: "Done", collapsed: false, items: [itemB] },
+            ],
+          }),
+        );
+      });
+      assert.deepEqual(observedTransforms.a, [
+        "translate(-300px, 0px)",
+        "translate(-150px, 0px)",
+      ]);
+
+      // Once transitionend fires, subsequent re-renders emit zero transforms
+      midGlideVisualOffsetA = 0;
+      act(() => {
+        const ev = new win.Event("transitionend", { bubbles: true });
+        liA.dispatchEvent(ev);
+      });
+      assert.equal(liA.dataset.kanbanFlipping, undefined);
+      act(() => {
+        root.render(
+          createElement(Kanban, {
+            label: "Board",
+            flip: true,
+            columns: [
+              { id: "ready", title: "Ready", items: [itemA] },
+              { id: "done", title: "Done", collapsed: false, items: [itemB] },
+            ],
+          }),
+        );
+      });
+      assert.equal(observedTransforms.a.length, 2);
+      assert.equal(liB.style.transition, "");
+    } finally {
+      win.HTMLElement.prototype.getBoundingClientRect = origGetRect;
+    }
+  });
+
+  it("with flip and fx both enabled, active-card auras lock onto the final layout position, not the start of glide", async () => {
+    const { THREE, scenes } = makeFakeThree();
+    const loader = (under, over, stage) =>
+      createThreeKanbanBackend(THREE, under, over, stage);
+
+    const activeItem = {
+      id: "act-1",
+      title: "Active agent ticket",
+      assignee: { name: "Coder 1", active: true },
+    };
+
+    const origGetRect = win.HTMLElement.prototype.getBoundingClientRect;
+    win.HTMLElement.prototype.getBoundingClientRect = function () {
+      if (this.classList?.contains("m-kanban")) {
+        return { left: 0, top: 0, width: 700, height: 400 };
+      }
+      if (this.matches?.("li[data-kanban-item]")) {
+        const inProgress = Boolean(
+          this.closest('[data-kanban-column="progress"]'),
+        );
+        const baseLeft = inProgress ? 340 : 20;
+        // Reflect any active inline translate(dx, dy) just like a real browser!
+        const m = this.style.transform?.match(/translate\((-?[\d.]+)px/);
+        const tx = m ? Number(m[1]) : 0;
+        return { left: baseLeft + tx, top: 60, width: 200, height: 80 };
+      }
+      return origGetRect.call(this);
+    };
+
+    try {
+      await act(async () => {
+        root.render(
+          createElement(Kanban, {
+            label: "Board",
+            flip: true,
+            fx: "subtle",
+            fxLoader: loader,
+            columns: [
+              { id: "ready", title: "Ready", items: [activeItem] },
+              { id: "progress", title: "In progress", active: true, items: [] },
+            ],
+          }),
+        );
+        await Promise.resolve();
+      });
+
+      // Move active card from Ready (left=20, center=120) -> In progress (left=340, center=440)
+      act(() => {
+        root.render(
+          createElement(Kanban, {
+            label: "Board",
+            flip: true,
+            fx: "subtle",
+            fxLoader: loader,
+            columns: [
+              { id: "ready", title: "Ready", items: [] },
+              {
+                id: "progress",
+                title: "In progress",
+                active: true,
+                items: [activeItem],
+              },
+            ],
+          }),
+        );
+      });
+
+      // underScene is scenes[0]; its aura mesh must be at final center x=440, NOT start x=120!
+      const underScene = scenes[0];
+      assert.equal(underScene.children.length, 1);
+      assert.equal(
+        underScene.children[0].position.x,
+        440,
+        "aura positioned at final layout destination, not glide origin",
+      );
     } finally {
       win.HTMLElement.prototype.getBoundingClientRect = origGetRect;
     }

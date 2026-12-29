@@ -460,11 +460,14 @@ export function Kanban({
 
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const onMedia = () => {
-      controllerRef.current?.updateOptions({
-        reducedMotion: Boolean(media?.matches),
-      });
-      if (!controllerRef.current?.needsLoop()) stopLoop();
-      else startLoop();
+      const reduced = Boolean(media?.matches);
+      controllerRef.current?.updateOptions({ reducedMotion: reduced });
+      if (reduced) {
+        stopLoop();
+      } else {
+        backendRef.current?.syncActiveAuras?.();
+        startLoop();
+      }
     };
     media?.addEventListener?.("change", onMedia);
 
@@ -533,37 +536,69 @@ export function Kanban({
     }
   }, [fx, motion]);
 
+  // Clear in-flight FLIP marker once a card's transform transition completes.
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board || !flip) return;
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.propertyName && event.propertyName !== "transform") return;
+      const target = event.target as HTMLElement | null;
+      if (!target?.matches?.("li[data-kanban-item]")) return;
+      delete target.dataset.kanbanFlipping;
+      target.style.transition = "";
+    };
+    board.addEventListener("transitionend", onTransitionEnd);
+    return () => board.removeEventListener("transitionend", onTransitionEnd);
+  }, [flip]);
+
   // Synchronized scroll-invariant FLIP glide + WebGL ribbon/ripple commit.
   useIsomorphicLayoutEffect(() => {
     const board = boardRef.current;
     if (!board) return;
+
+    // Default boards with both FLIP and FX disabled do zero DOM measurement.
+    if (!flip && !fxEnabled) {
+      prevRectsRef.current = null;
+      return;
+    }
+
+    const sr = board.getBoundingClientRect();
+    const sLeft = board.scrollLeft || 0;
+    const sTop = board.scrollTop || 0;
+
+    // Capture current visual positions for any cards mid-glide, then clear
+    // their transforms so `captureRects` always records true untransformed
+    // final layout coordinates (for FLIP, ribbons, and active-card auras).
+    const inFlightVisual = new Map<string, { left: number; top: number }>();
+    const flippingEls = [
+      ...board.querySelectorAll<HTMLElement>(
+        'li[data-kanban-item][data-kanban-flipping="true"]',
+      ),
+    ];
+    for (const el of flippingEls) {
+      const itemId = el.getAttribute("data-kanban-item");
+      if (itemId && !el.closest(".m-kanban-list[hidden]")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 || r.height > 0) {
+          inFlightVisual.set(itemId, {
+            left: r.left - sr.left + sLeft,
+            top: r.top - sr.top + sTop,
+          });
+        }
+      }
+      el.style.transition = "none";
+      el.style.transform = "";
+      delete el.dataset.kanbanFlipping;
+    }
+
     const before = prevRectsRef.current;
     const after = captureRects(board);
     prevRectsRef.current = after;
 
     const reduced = prefersReducedMotion();
-    if (flip && motion !== "static" && !reduced && before) {
-      board
-        .querySelectorAll<HTMLElement>("li[data-kanban-item]")
-        .forEach((el) => {
-          if (el.closest(".m-kanban-list[hidden]")) return;
-          const itemId = el.getAttribute("data-kanban-item");
-          if (!itemId) return;
-          const prevBox = before.boxes.get(itemId);
-          const nextBox = after.boxes.get(itemId);
-          if (!prevBox || !nextBox) return;
-          const dx = prevBox.left - nextBox.left;
-          const dy = prevBox.top - nextBox.top;
-          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-          el.style.transition = "none";
-          el.style.transform = `translate(${dx}px, ${dy}px)`;
-          void el.getBoundingClientRect();
-          el.style.transition =
-            "transform var(--m-duration-panel) var(--m-ease)";
-          el.style.transform = "";
-        });
-    }
 
+    // Commit WebGL ribbons and sync active-card auras BEFORE applying FLIP
+    // transforms so auras always lock onto each card's true final layout box.
     if (fxEnabled) {
       let controller = controllerRef.current;
       if (!controller) {
@@ -586,6 +621,33 @@ export function Kanban({
           startLoopRef.current();
         }
       }
+    }
+
+    if (flip && motion !== "static" && !reduced && before) {
+      board
+        .querySelectorAll<HTMLElement>("li[data-kanban-item]")
+        .forEach((el) => {
+          if (el.closest(".m-kanban-list[hidden]")) return;
+          const itemId = el.getAttribute("data-kanban-item");
+          if (!itemId) return;
+          const startBox =
+            inFlightVisual.get(itemId) ?? before.boxes.get(itemId);
+          const nextBox = after.boxes.get(itemId);
+          if (!startBox || !nextBox) return;
+          const dx = startBox.left - nextBox.left;
+          const dy = startBox.top - nextBox.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+            el.style.transition = "";
+            return;
+          }
+          el.dataset.kanbanFlipping = "true";
+          el.style.transition = "none";
+          el.style.transform = `translate(${dx}px, ${dy}px)`;
+          void el.getBoundingClientRect();
+          el.style.transition =
+            "transform var(--m-duration-panel) var(--m-ease)";
+          el.style.transform = "";
+        });
     }
   }, [columns, flip, motion, fx, fxEnabled]);
 

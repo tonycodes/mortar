@@ -357,10 +357,144 @@ const AURA_FRAG = `
   }
 `;
 
+function linearToSrgbChannel(c: number): number {
+  const clamped = Math.max(0, Math.min(1, c));
+  return clamped <= 0.0031308
+    ? 12.92 * clamped
+    : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+}
+
+/**
+ * Parse a CSS colour string into normalized sRGB `[r, g, b]` (`0..1`) without
+ * relying on `THREE.Color.set()` (which warns and stays white on `oklch()`,
+ * `color-mix()`, `color(srgb ...)`, etc.).
+ *
+ * Uses a 1×1 2D canvas rasterizer in real browsers (handling every CSS Color 4
+ * syntax natively), with a pure-JS parser fallback for hex, comma/space `rgb()`,
+ * `color(srgb ...)`, and `oklch()` when 2D canvas is unavailable (e.g. happy-dom).
+ */
+export function parseCssColorToSrgb(
+  cssColor: string,
+  canvas2d?: CanvasRenderingContext2D | null,
+): [number, number, number] | null {
+  const trimmed = cssColor.trim();
+  if (!trimmed) return null;
+
+  // 1. Browser 2D canvas rasterization handles oklch(), color-mix(), display-p3, etc.
+  if (canvas2d) {
+    try {
+      canvas2d.clearRect(0, 0, 1, 1);
+      // Sentinel check: if fillStyle ignores an invalid value, it won't change from transparent.
+      canvas2d.fillStyle = "rgba(0, 0, 0, 0)";
+      canvas2d.fillStyle = trimmed;
+      canvas2d.fillRect(0, 0, 1, 1);
+      const data = canvas2d.getImageData(0, 0, 1, 1).data;
+      if (data && data.length >= 4 && data[3] > 0) {
+        return [data[0] / 255, data[1] / 255, data[2] / 255];
+      }
+    } catch {
+      // Fall through to pure-JS parser
+    }
+  }
+
+  // 2. #rgb / #rrggbb / #rrggbbaa
+  const hex = trimmed.match(/^#([0-9a-f]{3,8})$/i);
+  if (hex) {
+    const h = hex[1];
+    if (h.length === 3 || h.length === 4) {
+      return [
+        parseInt(h[0] + h[0], 16) / 255,
+        parseInt(h[1] + h[1], 16) / 255,
+        parseInt(h[2] + h[2], 16) / 255,
+      ];
+    }
+    if (h.length === 6 || h.length === 8) {
+      return [
+        parseInt(h.slice(0, 2), 16) / 255,
+        parseInt(h.slice(2, 4), 16) / 255,
+        parseInt(h.slice(4, 6), 16) / 255,
+      ];
+    }
+  }
+
+  // 3. rgb(r, g, b) or CSS Color 4 space-separated rgb(r g b / a)
+  const rgb = trimmed.match(
+    /^rgba?\(\s*([\d.]+%?)[,\s]+([\d.]+%?)[,\s]+([\d.]+%?)(?:[\s,/]+[\d.%]+)?\s*\)$/i,
+  );
+  if (rgb) {
+    const ch = (s: string) =>
+      s.endsWith("%")
+        ? Math.max(0, Math.min(1, parseFloat(s) / 100))
+        : Math.max(0, Math.min(1, parseFloat(s) / 255));
+    return [ch(rgb[1]), ch(rgb[2]), ch(rgb[3])];
+  }
+
+  // 4. color(srgb r g b [/ a])
+  const srgb = trimmed.match(
+    /^color\(\s*srgb\s+([\d.+-]+%?)\s+([\d.+-]+%?)\s+([\d.+-]+%?)(?:\s*\/\s*[\d.%]+)?\s*\)$/i,
+  );
+  if (srgb) {
+    const ch = (s: string) =>
+      Math.max(
+        0,
+        Math.min(1, s.endsWith("%") ? parseFloat(s) / 100 : parseFloat(s)),
+      );
+    return [ch(srgb[1]), ch(srgb[2]), ch(srgb[3])];
+  }
+
+  // 5. oklch(L C H [/ a]) -> Oklab -> linear sRGB -> sRGB
+  const oklch = trimmed.match(
+    /^oklch\(\s*([\d.+-]+%?)\s+([\d.+-]+)\s+([\d.+-]+)(?:deg|rad|turn)?(?:\s*\/\s*[\d.%]+)?\s*\)$/i,
+  );
+  if (oklch) {
+    const L = oklch[1].endsWith("%")
+      ? parseFloat(oklch[1]) / 100
+      : parseFloat(oklch[1]);
+    const C = parseFloat(oklch[2]);
+    let hueRad = (parseFloat(oklch[3]) * Math.PI) / 180;
+    if (/rad\b/i.test(trimmed)) hueRad = parseFloat(oklch[3]);
+    else if (/turn\b/i.test(trimmed))
+      hueRad = parseFloat(oklch[3]) * 2 * Math.PI;
+    const a = C * Math.cos(hueRad);
+    const b = C * Math.sin(hueRad);
+
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+    const l = l_ * l_ * l_;
+    const m = m_ * m_ * m_;
+    const s = s_ * s_ * s_;
+
+    const rLin = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
+    return [
+      linearToSrgbChannel(rLin),
+      linearToSrgbChannel(gLin),
+      linearToSrgbChannel(bLin),
+    ];
+  }
+
+  return null;
+}
+
+function createColorSampler(): CanvasRenderingContext2D | null {
+  if (typeof document === "undefined") return null;
+  try {
+    const c = document.createElement("canvas");
+    c.width = 1;
+    c.height = 1;
+    return c.getContext("2d", { willReadFrequently: true });
+  } catch {
+    return null;
+  }
+}
+
 function resolveToneColor(
   THREE: ThreeModuleLike,
   host: HTMLElement,
   tone: Tone | "accent",
+  sampler: CanvasRenderingContext2D | null,
 ) {
   const token =
     tone === "danger"
@@ -374,29 +508,28 @@ function resolveToneColor(
             : tone === "neutral"
               ? "--m-muted"
               : "--m-accent";
-  const raw = getComputedStyle(host).getPropertyValue(token).trim();
+
   const color = new THREE.Color();
-  if (raw) {
-    try {
-      color.set(raw);
-      return color;
-    } catch {
-      // Fall through to probe parsing for rgb(...) or color-mix(...)
-    }
+
+  // First try resolving via the browser's computed colour on a probe element
+  // (resolves var() chains and color-mix() in real browsers).
+  let resolved = "";
+  if (typeof document !== "undefined") {
+    const probe = document.createElement("span");
+    probe.style.display = "none";
+    probe.style.color = `var(${token})`;
+    host.appendChild(probe);
+    resolved = getComputedStyle(probe).color || "";
+    probe.remove();
   }
-  const probe = document.createElement("span");
-  probe.style.display = "none";
-  probe.style.color = `var(${token})`;
-  host.appendChild(probe);
-  const computed = getComputedStyle(probe).color;
-  probe.remove();
-  const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-  if (match) {
-    color.setRGB(
-      Number(match[1]) / 255,
-      Number(match[2]) / 255,
-      Number(match[3]) / 255,
-    );
+
+  const raw = getComputedStyle(host).getPropertyValue(token).trim();
+  const srgb =
+    (resolved ? parseCssColorToSrgb(resolved, sampler) : null) ??
+    (raw ? parseCssColorToSrgb(raw, sampler) : null);
+
+  if (srgb) {
+    color.setRGB(srgb[0], srgb[1], srgb[2]);
   }
   return color;
 }
@@ -478,6 +611,7 @@ export function createThreeKanbanBackend(
   );
   overRenderer.setPixelRatio(dpr);
 
+  const colorSampler = createColorSampler();
   const underScene = new THREE.Scene();
   const overScene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
@@ -486,6 +620,11 @@ export function createThreeKanbanBackend(
   let viewH = 1;
   let scrollX = 0;
   let scrollY = 0;
+
+  function applyCanvasCssSize(canvas: HTMLCanvasElement) {
+    canvas.style.width = `${viewW}px`;
+    canvas.style.height = `${viewH}px`;
+  }
 
   function ensureUnderRenderer() {
     if (underRenderer) return underRenderer;
@@ -496,7 +635,8 @@ export function createThreeKanbanBackend(
         antialias: true,
       });
       underRenderer.setPixelRatio(dpr);
-      underRenderer.setSize(viewW, viewH, false);
+      underRenderer.setSize(viewW, viewH, true);
+      applyCanvasCssSize(underCanvas);
       return underRenderer;
     } catch {
       underRenderer = null;
@@ -513,6 +653,15 @@ export function createThreeKanbanBackend(
     );
   }
 
+  function clampScroll(left: number, top: number) {
+    const maxScrollX = Math.max(0, (stageEl.scrollWidth || viewW) - viewW);
+    const maxScrollY = Math.max(0, (stageEl.scrollHeight || viewH) - viewH);
+    return {
+      x: Math.max(0, Math.min(left, maxScrollX)),
+      y: Math.max(0, Math.min(top, maxScrollY)),
+    };
+  }
+
   function updateCameraAndCanvases() {
     camera.left = scrollX;
     camera.right = scrollX + viewW;
@@ -525,8 +674,9 @@ export function createThreeKanbanBackend(
   }
 
   function setScroll(nextScrollLeft: number, nextScrollTop: number) {
-    scrollX = nextScrollLeft;
-    scrollY = nextScrollTop;
+    const clamped = clampScroll(nextScrollLeft, nextScrollTop);
+    scrollX = clamped.x;
+    scrollY = clamped.y;
     updateCameraAndCanvases();
     if (underRenderer && auras.length > 0) {
       underRenderer.render(underScene, camera);
@@ -537,10 +687,17 @@ export function createThreeKanbanBackend(
   function resize() {
     viewW = stageEl.clientWidth || 1;
     viewH = stageEl.clientHeight || 1;
-    scrollX = stageEl.scrollLeft || 0;
-    scrollY = stageEl.scrollTop || 0;
-    overRenderer.setSize(viewW, viewH, false);
-    underRenderer?.setSize(viewW, viewH, false);
+    const clamped = clampScroll(
+      stageEl.scrollLeft || 0,
+      stageEl.scrollTop || 0,
+    );
+    scrollX = clamped.x;
+    scrollY = clamped.y;
+    // Pass `true` so Three.js keeps CSS layout size equal to viewW × viewH on HiDPI screens.
+    overRenderer.setSize(viewW, viewH, true);
+    applyCanvasCssSize(overCanvas);
+    underRenderer?.setSize(viewW, viewH, true);
+    applyCanvasCssSize(underCanvas);
     updateCameraAndCanvases();
     syncActiveAuras();
   }
@@ -567,7 +724,7 @@ export function createThreeKanbanBackend(
     const sr = stageEl.getBoundingClientRect();
     const sLeft = stageEl.scrollLeft || 0;
     const sTop = stageEl.scrollTop || 0;
-    const accent = resolveToneColor(THREE, stageEl, "accent");
+    const accent = resolveToneColor(THREE, stageEl, "accent", colorSampler);
     const strength = isDark() ? 0.2 : 0.12;
     activeNodes.forEach((li, idx) => {
       const r = li.getBoundingClientRect();
@@ -597,7 +754,7 @@ export function createThreeKanbanBackend(
   }
 
   function spawnRipple(spec: KanbanFxRippleSpec): KanbanFxEffect {
-    const color = resolveToneColor(THREE, stageEl, spec.tone);
+    const color = resolveToneColor(THREE, stageEl, spec.tone, colorSampler);
     const rings: { mesh: any; mat: any; delay: number }[] = [];
     const count = spec.doubleRing ? 2 : 1;
     for (let i = 0; i < count; i++) {
@@ -647,7 +804,7 @@ export function createThreeKanbanBackend(
   }
 
   function spawnRibbon(spec: KanbanFxRibbonSpec): KanbanFxEffect {
-    const color = resolveToneColor(THREE, stageEl, spec.tone);
+    const color = resolveToneColor(THREE, stageEl, spec.tone, colorSampler);
     const dist = Math.hypot(spec.to.x - spec.from.x, spec.to.y - spec.from.y);
     const lift = Math.min(110, Math.max(36, dist * 0.22)) + spec.arcLiftOffset;
     const midX = (spec.from.x + spec.to.x) * 0.5;
