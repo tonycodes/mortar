@@ -6,11 +6,28 @@
  * functions can be run directly in Node tests without React or a browser.
  */
 import {
+  createContext,
   createElement,
   Fragment,
+  useContext,
+  type ComponentProps,
   type ComponentType,
   type ReactNode,
 } from "react";
+import {
+  Kanban,
+  type KanbanColumn,
+  type KanbanItem,
+  type KanbanProps,
+} from "./kanban.js";
+import { Card, Section, Stack, Text } from "./layout.js";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Notice,
+  type ButtonProps,
+} from "./primitives.js";
 
 export interface JsonPointerRef {
   $ref: string;
@@ -243,28 +260,256 @@ export function validateSurfaceSpec(
   return { valid: errors.length === 0, errors };
 }
 
+export type SpecActionHandler = (action: ActionDescriptor) => void;
+
+const SpecActionContext = createContext<SpecActionHandler | undefined>(
+  undefined,
+);
+
+/** Read the nearest `SurfaceRenderer`'s declarative action dispatcher. */
+export function useSpecAction(): SpecActionHandler | undefined {
+  return useContext(SpecActionContext);
+}
+
+/** Declarative button descriptor for a JSON-driven Kanban item action. */
+export interface KanbanSpecAction {
+  label: string;
+  action: ActionDescriptor;
+  variant?: ButtonProps["variant"];
+}
+
+/** JSON-serializable Kanban item where callbacks become declarative actions. */
+export interface KanbanSpecItem extends Omit<
+  KanbanItem,
+  "actions" | "onSelect"
+> {
+  /** Declarative action dispatched when the item title button is activated. */
+  selectAction?: ActionDescriptor;
+  /** Declarative inline action buttons, or a pre-built ReactNode. */
+  actions?: KanbanSpecAction[] | ReactNode;
+  onSelect?: () => void;
+}
+
+/** JSON-serializable Kanban column where collapse toggling is a declarative action. */
+export interface KanbanSpecColumn extends Omit<
+  KanbanColumn,
+  "items" | "onToggleCollapsed"
+> {
+  /** Declarative action dispatched when the column's Collapse / Show button is clicked. */
+  toggleAction?: ActionDescriptor;
+  onToggleCollapsed?: () => void;
+  items: KanbanSpecItem[];
+}
+
+export interface KanbanSpecProps extends Omit<KanbanProps, "columns"> {
+  columns: KanbanSpecColumn[];
+}
+
+function isActionDescriptor(value: unknown): value is ActionDescriptor {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as ActionDescriptor).name === "string"
+  );
+}
+
+function isSpecAction(value: unknown): value is KanbanSpecAction {
+  if (typeof value !== "object" || value === null) return false;
+  const { label, action } = value as Partial<KanbanSpecAction>;
+  return (
+    typeof label === "string" &&
+    label.trim() !== "" &&
+    isActionDescriptor(action)
+  );
+}
+
+/** A plain data object, which React throws on. Elements and portals are not. */
+function isPlainData(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  if (typeof (value as { $$typeof?: unknown }).$$typeof === "symbol")
+    return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/**
+ * Specs are written by agents and often streamed, so entries can be partial:
+ * valid actions become buttons, React nodes stay, and the rest is dropped.
+ */
+function renderSpecActions(
+  actions: unknown,
+  onAction?: SpecActionHandler,
+  buttonProps?: Pick<ButtonProps, "size" | "variant">,
+): ReactNode {
+  const nodes = (Array.isArray(actions) ? actions.flat(Infinity) : [actions])
+    .map((entry, idx): ReactNode => {
+      if (isSpecAction(entry))
+        return onAction
+          ? createElement(
+              Button,
+              {
+                ...buttonProps,
+                key: `${entry.action.name}-${idx}`,
+                variant: entry.variant ?? buttonProps?.variant,
+                onClick: () => onAction(entry.action),
+              },
+              entry.label,
+            )
+          : null;
+      return isPlainData(entry) ? null : (entry as ReactNode);
+    })
+    .filter((node) => node != null && typeof node !== "boolean" && node !== "");
+  return nodes.length > 0 ? createElement(Fragment, null, ...nodes) : undefined;
+}
+
+/**
+ * Pure adapter translating declarative JSON Kanban columns/items
+ * (`selectAction`, `toggleAction`, `actions: KanbanSpecAction[]`) into
+ * `KanbanProps` wired to `onAction`.
+ */
+export function adaptKanbanSpecProps(
+  props: KanbanSpecProps,
+  onAction?: SpecActionHandler,
+): KanbanProps {
+  const columns: KanbanColumn[] = (props.columns ?? []).map((col) => {
+    const { toggleAction, onToggleCollapsed, items, ...colRest } = col;
+    const adaptedItems: KanbanItem[] = (items ?? []).map((item) => {
+      const { selectAction, onSelect, actions, ...itemRest } = item;
+      const resolvedOnSelect =
+        onSelect ??
+        (onAction && isActionDescriptor(selectAction)
+          ? () => onAction(selectAction)
+          : undefined);
+      return {
+        ...itemRest,
+        actions: renderSpecActions(actions, onAction, {
+          size: "sm",
+          variant: "secondary",
+        }),
+        onSelect: resolvedOnSelect,
+      };
+    });
+
+    const resolvedToggle =
+      onToggleCollapsed ??
+      (onAction && isActionDescriptor(toggleAction)
+        ? () => onAction(toggleAction)
+        : undefined);
+
+    return {
+      ...colRest,
+      onToggleCollapsed: resolvedToggle,
+      items: adaptedItems,
+    };
+  });
+
+  return {
+    ...props,
+    columns,
+  };
+}
+
+/** Declarative `Kanban` adapter for `SurfaceRenderer` specs. */
+export function KanbanSpec(props: KanbanSpecProps): ReactNode {
+  const onAction = useSpecAction();
+  return createElement(Kanban, adaptKanbanSpecProps(props, onAction));
+}
+
+export interface ButtonSpecProps extends ButtonProps {
+  /** Dispatched on click. When given, the button shows only if it can run. */
+  action?: ActionDescriptor;
+}
+
+/** Declarative `Button` adapter: no control that can't do anything. */
+export function ButtonSpec(allProps: ButtonSpecProps): ReactNode {
+  const onAction = useSpecAction();
+  const { action, ...props } = allProps;
+  // No action asked for, e.g. a submit button.
+  if (!("action" in allProps)) return createElement(Button, props);
+  if (!onAction || !isActionDescriptor(action)) return null;
+  return createElement(Button, { ...props, onClick: () => onAction(action) });
+}
+
+export interface EmptyStateSpecProps extends Omit<
+  ComponentProps<typeof EmptyState>,
+  "action"
+> {
+  /** `{ label, action }`, a bare action with `actionLabel`, or a ReactNode. */
+  action?: KanbanSpecAction | ActionDescriptor | ReactNode;
+  /** Button label for a bare action. Defaults to the action's name. */
+  actionLabel?: string;
+}
+
+/** Declarative `EmptyState` adapter: its action becomes a button. */
+export function EmptyStateSpec({
+  action,
+  actionLabel,
+  ...props
+}: EmptyStateSpecProps): ReactNode {
+  const onAction = useSpecAction();
+  const label =
+    typeof actionLabel === "string" && actionLabel.trim() ? actionLabel : null;
+  const entry = isActionDescriptor(action)
+    ? { label: label ?? action.name, action }
+    : action;
+  return createElement(EmptyState, {
+    ...props,
+    action: renderSpecActions(entry, onAction),
+  });
+}
+
 export type SpecComponentRegistry = Record<
   string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ComponentType<any>
 >;
 
+/** Built-in declarative Mortar component registry for `SurfaceRenderer`. */
+export const mortarSpecRegistry: SpecComponentRegistry = {
+  Badge,
+  Button: ButtonSpec,
+  Card,
+  EmptyState: EmptyStateSpec,
+  Kanban: KanbanSpec,
+  Notice,
+  Section,
+  Stack,
+  Text,
+};
+
+/** Built-in components that read their own `action` instead of `onClick`. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const readsAction = new Set<ComponentType<any>>([ButtonSpec, EmptyStateSpec]);
+
+/** Extend the built-in Mortar spec registry with app-specific components. */
+export function createMortarSpecRegistry(
+  extra?: SpecComponentRegistry,
+): SpecComponentRegistry {
+  return extra
+    ? { ...mortarSpecRegistry, ...extra }
+    : { ...mortarSpecRegistry };
+}
+
 export interface SurfaceRendererProps {
   spec: SurfaceSpec;
   state: Record<string, unknown>;
-  registry: SpecComponentRegistry;
-  onAction?: (action: ActionDescriptor) => void;
+  /** Component registry. Defaults to `mortarSpecRegistry`. */
+  registry?: SpecComponentRegistry;
+  onAction?: SpecActionHandler;
 }
 
 /**
  * Thin stateless renderer for validated flat `SurfaceSpec` graphs.
- * Translates any prop named `action` (`ActionDescriptor`) into an `onClick`
- * handler calling `onAction(action)`.
+ * The built-in `Button` and `EmptyState` show their action as a control only
+ * when `onAction` is set. For other components, a prop named `action`
+ * (`ActionDescriptor`) becomes an `onClick` handler calling `onAction(action)`,
+ * or is left out without `onAction`. Also exposes `onAction` via context for
+ * composite declarative adapters such as `KanbanSpec`.
  */
 export function SurfaceRenderer({
   spec,
   state,
-  registry,
+  registry = mortarSpecRegistry,
   onAction,
 }: SurfaceRendererProps): ReactNode {
   const renderNode = (
@@ -311,15 +556,11 @@ export function SurfaceRenderer({
       key: `${id}${keySuffix}`,
     };
 
-    if (
-      onAction &&
-      typeof resolved.action === "object" &&
-      resolved.action !== null &&
-      typeof (resolved.action as ActionDescriptor).name === "string"
-    ) {
-      const descriptor = resolved.action as ActionDescriptor;
+    // Other components get `onClick`, and never the raw descriptor.
+    const { action } = resolved;
+    if (!readsAction.has(Comp) && isActionDescriptor(action)) {
       delete finalProps.action;
-      finalProps.onClick = () => onAction(descriptor);
+      if (onAction) finalProps.onClick = () => onAction(action);
     }
 
     const childNodes = (node.children ?? []).map((cid) =>
@@ -331,5 +572,9 @@ export function SurfaceRenderer({
     return createElement(Comp, finalProps);
   };
 
-  return renderNode(spec.root);
+  return createElement(
+    SpecActionContext.Provider,
+    { value: onAction },
+    renderNode(spec.root),
+  );
 }

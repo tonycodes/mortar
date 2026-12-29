@@ -75,6 +75,10 @@
     "./charts": {
       "types": "./dist/charts.d.ts",
       "import": "./dist/charts.js"
+    },
+    "./kanban-fx": {
+      "types": "./dist/kanban-fx-three.d.ts",
+      "import": "./dist/kanban-fx-three.js"
     }
   },
   "sideEffects": [
@@ -99,7 +103,8 @@
     "lucide-react": ">=1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwindcss": "^4.0.0"
+    "tailwindcss": "^4.0.0",
+    "three": ">=0.160.0"
   },
   "peerDependenciesMeta": {
     "@react-email/components": {
@@ -113,6 +118,9 @@
     },
     "lucide-react": {
       "optional": true
+    },
+    "three": {
+      "optional": true
     }
   },
   "dependencies": {
@@ -125,14 +133,17 @@
     "@tanstack/react-virtual": "^3.14.28",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
     "lucide-react": "^1.84.0",
     "prettier": "^3.9.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
+    "three": "^0.187.0",
     "typescript": "^7.0.2",
-    "typescript-api": "npm:typescript@~6.0.3"
+    "typescript-api": "npm:typescript@~6.0.3",
+    "vite": "^8.4.5"
   },
   "license": "MIT",
   "publishConfig": {

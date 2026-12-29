@@ -23,6 +23,11 @@ export default function Preview() {
           eyebrow: "GD-61 · GitDocs",
           description: "Index headings and code blocks",
           badges: [{ label: "Gates 2/3", tone: "info" }],
+          assignee: {
+            name: "Coder 1",
+            provider: "Anthropic",
+            model: "Claude Sonnet 4.6",
+          },
           meta: "Opened by Ray · 09:12",
           actions: (
             <UI.Button
@@ -48,6 +53,8 @@ export default function Preview() {
     {
       id: "doing",
       title: "In progress",
+      tone: "info",
+      active: true,
       items: [
         {
           id: "gd-58",
@@ -62,6 +69,12 @@ export default function Preview() {
             { label: "Customer facing" },
             { label: "Tests passing", tone: "success" },
           ],
+          assignee: {
+            name: "Ana",
+            provider: "Google",
+            model: "Gemini 2.5 Pro",
+            active: true,
+          },
           meta: "Ana · moved 10:40",
           onSelect: open("Migrate every legacy billing export"),
         },
@@ -69,15 +82,22 @@ export default function Preview() {
           id: "gd-59",
           title: "Write release notes",
           eyebrow: "GD-59 · Docs",
+          assignee: {
+            name: "Agent 3",
+            provider: "OpenAI",
+            model: "GPT-5 Codex",
+            active: true,
+          },
           meta: "Agent 3 · moved 11:05",
           onSelect: open("Write release notes"),
         },
       ],
     },
-    { id: "blocked", title: "Blocked", items: [] },
+    { id: "blocked", title: "Blocked", tone: "danger", items: [] },
     {
       id: "done",
       title: "Done",
+      tone: "success",
       collapsed: doneCollapsed,
       collapsedSummary: "3 delivered",
       onToggleCollapsed: () => setDoneCollapsed((value) => !value),
