@@ -263,8 +263,8 @@ export function mountBoard(t, { dpr = 1 } = {}) {
             ...(props.fx && { fxLoader: loader }),
             ...props,
             columns: Object.entries(columns).map(([name, items]) => ({
-              id: name.replace("*", ""),
-              title: name.replace("*", ""),
+              id: name.replace(/\*$/, ""),
+              title: name.replace(/\*$/, ""),
               collapsed: name.endsWith("*"),
               items: items.map((item) =>
                 typeof item === "string" ? { id: item, title: item } : item,
