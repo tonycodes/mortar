@@ -202,6 +202,71 @@ describe("fast happy-dom interactive contracts", () => {
     ]);
   });
 
+  it("SurfaceRenderer dispatches declarative Kanban select, action, and column toggle events", () => {
+    const dispatched = [];
+    const spec = {
+      surfaceId: "kanban-spec",
+      root: "board",
+      nodes: {
+        board: {
+          type: "Kanban",
+          props: {
+            label: "Delivery",
+            columns: { $ref: "/columns" },
+          },
+        },
+      },
+    };
+    const state = {
+      columns: [
+        {
+          id: "ready",
+          title: "Ready",
+          toggleAction: { name: "col.toggle", payload: { id: "ready" } },
+          items: [
+            {
+              id: "pac-1",
+              title: "Stream board JSON",
+              selectAction: { name: "card.open", payload: { id: "pac-1" } },
+              actions: [
+                {
+                  label: "Claim",
+                  action: { name: "card.claim", payload: { id: "pac-1" } },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    act(() => {
+      root.render(
+        createElement(SurfaceRenderer, {
+          spec,
+          state,
+          onAction: (a) => dispatched.push(a),
+        }),
+      );
+    });
+
+    const titleBtn = host.querySelector("button.m-kanban-title");
+    const claimBtn = host.querySelector(".m-kanban-actions button");
+    const toggleBtn = host.querySelector("button.m-kanban-toggle");
+    assert.ok(titleBtn && claimBtn && toggleBtn);
+
+    act(() => {
+      titleBtn.click();
+      claimBtn.click();
+      toggleBtn.click();
+    });
+    assert.deepEqual(dispatched, [
+      { name: "card.open", payload: { id: "pac-1" } },
+      { name: "card.claim", payload: { id: "pac-1" } },
+      { name: "col.toggle", payload: { id: "ready" } },
+    ]);
+  });
+
   it("ThemeProvider applies surface='glass' on container scope", () => {
     act(() => {
       root.render(

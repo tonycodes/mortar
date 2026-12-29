@@ -209,7 +209,18 @@ export type {
 export { PrintRoot } from "./print.js";
 export type { PrintRootProps } from "./print.js";
 export { Kanban } from "./kanban.js";
-export type { KanbanProps, KanbanColumn, KanbanItem } from "./kanban.js";
+export type {
+  KanbanProps,
+  KanbanColumn,
+  KanbanItem,
+  KanbanAssignee,
+} from "./kanban.js";
+export type {
+  KanbanFxBackend,
+  KanbanFxLoader,
+  KanbanFxMode,
+  KanbanFxPreset,
+} from "./kanban-fx.js";
 export { Workbench } from "./workbench.js";
 export type {
   WorkbenchProps,
