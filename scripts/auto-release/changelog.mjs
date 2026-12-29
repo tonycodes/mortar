@@ -17,7 +17,7 @@ function sections(text) {
   }));
 }
 
-function groups(text) {
+export function groups(text) {
   const result = new Map();
   for (const section of sections(text).filter(
     (section) => section.unreleased,

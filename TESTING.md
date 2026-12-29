@@ -60,6 +60,15 @@ State fixtures exercise the scenarios a manifest declares in `testing.states`, c
 
 `tests/interactions.test.mjs` runs DOM interaction tests in `happy-dom` for controls, overlays, focus return, keyboard navigation and shells without launching a browser. `tests/spec.test.mjs` verifies the declarative `@tonycodes-ui/mortar/spec` `SurfaceRenderer`, RFC 6901 JSON pointers, action dispatch and validation. Both run as part of `npm run check` and on their own via `npm run test:fast`.
 
+## Kanban effects, bundling and the changelog
+
+These run in `npm run check`, except the changelog check, which is its own step on every pull request:
+
+- `tests/kanban-motion.test.mjs`: the glide, the WebGL effects and the idle loop. `tests/support/kanban-board.mjs` is a layout model on a clock the test moves: it answers `getBoundingClientRect`, scroll offsets, canvas sizes and running `transform` transitions as a browser would. Scenes are real Three.js; only `WebGLRenderer` is faked. An animation the model can't read, such as `element.animate()`, needs adding there first.
+- `tests/kanban-a11y.test.mjs`: axe-core on the board, plus a Mortar rule that an active assignee's dot is also said in words. axe skips decorative markup, so it has no such rule. Colour contrast is off: it needs a browser.
+- `tests/kanban-bundle.test.mjs`: `vite build` of `tests/fixtures/kanban-fx-app`, with and without `three` installed.
+- `node scripts/check-changelog.mjs --base origin/main`: fails when `src/` changed and `CHANGELOG.md` has no new or reworded entry under `## Unreleased`.
+
 ## Solo-maintainer review
 
 Required CI is the automatic merge gate. The repository does not require a second GitHub reviewer: the owner reviews and authorizes merging. Agents may prepare PRs and evidence, but cannot approve themselves or merge without explicit owner instruction. Baseline changes, waivers, policy changes, API removals and release publication remain maintainer decisions. No waiver mechanism is implemented in this test contract; missing obligations fail.
