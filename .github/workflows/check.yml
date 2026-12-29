@@ -16,6 +16,8 @@ jobs:
     name: Mortar baseline and browser checks
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      TZ: UTC
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +31,12 @@ jobs:
       - name: Check public kit
         id: kit-check
         run: npm run check
+      # Runs even when the kit check fails, so a pull request sees both results.
+      - name: Check src changes have a changelog entry
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check-changelog.mjs --base "origin/$BASE_REF"
       # The GitHub Pages site: site/index.html at https://mortar.tony.codes/.
       - name: Build the GitHub Pages site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
