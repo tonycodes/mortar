@@ -337,3 +337,17 @@ describe("Narrow-screen TextArea minimum height", () => {
     }
   });
 });
+
+describe("Inset AppShell sticky descendants", () => {
+  it("uses overflow: clip on inset main and exposes --m-sticky-top for the sticky header", async () => {
+    const css = await readSource("src/application.css");
+    assert.match(
+      css,
+      /\.m-app-shell\[data-layout="inset"\]\s*>\s*\.m-app-main\s*\{[^}]*overflow:\s*clip;/,
+    );
+    assert.match(
+      css,
+      /\.m-app-shell\[data-layout="inset"\]\s*>\s*\.m-app-main:has\(>\s*\.m-app-header\)\s*\{[^}]*--m-sticky-top:/,
+    );
+  });
+});

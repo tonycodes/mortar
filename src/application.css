@@ -31,15 +31,18 @@
     border-radius: var(--m-radius-lg);
     border: 1px solid var(--m-line);
     background: var(--m-surface);
-    overflow: hidden;
+    overflow: clip;
     display: flex;
     flex-direction: column;
     min-height: calc(100vh - 20px);
     min-height: calc(100dvh - 20px);
   }
+  .m-app-shell[data-layout="inset"] > .m-app-main:has(> .m-app-header) {
+    --m-sticky-top: calc(58px + var(--m-app-banner-size, 0px));
+  }
   .m-app-shell[data-layout="inset"] > .m-app-main > .m-app-header {
     position: sticky;
-    top: 0;
+    top: var(--m-app-banner-size, 0px);
     z-index: var(--m-z-sticky);
     min-height: 58px;
     padding: 12px 24px;
@@ -1002,6 +1005,12 @@
       border: none;
       min-height: 100vh;
       min-height: 100dvh;
+    }
+    .m-app-shell[data-layout="inset"] > .m-app-main:has(> .m-app-header) {
+      --m-sticky-top: var(--m-app-banner-size, 0px);
+    }
+    .m-app-shell[data-layout="inset"] > .m-app-main > .m-app-header {
+      position: static;
     }
     .m-sidebar {
       display: none;
